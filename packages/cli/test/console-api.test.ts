@@ -24,7 +24,7 @@ import {
 import { startUiServer } from '../src/ui.js';
 import { renderSparklineSvg } from '../src/trend.js';
 
-const SECRET = 'ser.TopSecretEnvKey12345';
+const SECRET = 'ser.TopSecretEnvKey12345'; // gitleaks:allow (fake key: tests that redaction removes it)
 
 function audit(runId: string, generatedAt: string, feature: string, score: number, codes: string[] = []): AuditRunOutput {
   return {

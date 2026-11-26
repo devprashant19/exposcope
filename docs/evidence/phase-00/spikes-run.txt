@@ -1,0 +1,156 @@
+
+=== S1: PASS ===
+{
+  "spike": "S1",
+  "pass": true,
+  "experimentId": 1,
+  "flagReturned": {
+    "id": 1,
+    "enabled": true,
+    "value": "on",
+    "variant": "on",
+    "reason": "SPLIT; weight=50.0",
+    "experiment": {
+      "id": 1,
+      "name": "Spike Flag Experiment",
+      "inExperiment": true
+    }
+  },
+  "interceptedCount": 1,
+  "rawBodyShape": [
+    "events"
+  ],
+  "exposureEvent": {
+    "event": "$flag_exposure",
+    "feature_name": "spike_flag",
+    "identifier": "spike-1",
+    "value": "on",
+    "traits": null,
+    "metadata": {
+      "experiment_id": 1,
+      "sdk_version": "12.6.0"
+    },
+    "timestamp": 1795678524940
+  }
+}
+
+=== S2: PASS ===
+{
+  "spike": "S2",
+  "pass": true,
+  "matches": 50,
+  "total": 50,
+  "distribution": {
+    "on": 25,
+    "control": 25
+  },
+  "mismatches": []
+}
+
+=== S3: PASS ===
+{
+  "spike": "S3",
+  "pass": true,
+  "cacheKeys": [
+    "FLAGSMITH_DB_[REDACTED_ENV_KEY]"
+  ],
+  "beforeServer": {
+    "renders": [
+      {
+        "t": 16,
+        "source": "CACHE",
+        "loadingState": {
+          "error": null,
+          "isFetching": true,
+          "isLoading": false,
+          "source": "CACHE"
+        },
+        "variant": "control"
+      }
+    ],
+    "postsSoFar": 0
+  },
+  "afterServer": {
+    "renders": [
+      {
+        "t": 16,
+        "source": "CACHE",
+        "loadingState": {
+          "error": null,
+          "isFetching": true,
+          "isLoading": false,
+          "source": "CACHE"
+        },
+        "variant": "control"
+      },
+      {
+        "t": 2555,
+        "source": "SERVER",
+        "loadingState": {
+          "error": null,
+          "isFetching": false,
+          "isLoading": false,
+          "source": "SERVER"
+        },
+        "variant": "control"
+      }
+    ],
+    "postsTotal": 1,
+    "firstPostMs": 2729
+  }
+}
+
+=== S4: PASS ===
+{
+  "spike": "S4",
+  "pass": true,
+  "none": {
+    "mode": "none",
+    "identity": "spike-exit-none-1795678538179",
+    "routedCount": 0,
+    "rawReqCount": 0
+  },
+  "navXhr": {
+    "mode": "nav-xhr",
+    "identity": "spike-exit-nav-xhr-1795678540869",
+    "routedCount": 0,
+    "rawReqCount": 0
+  },
+  "navKeepalive": {
+    "mode": "nav-keepalive",
+    "identity": "spike-exit-nav-keepalive-1795678543580",
+    "routedCount": 0,
+    "rawReqCount": 0
+  },
+  "closeKeepalive": {
+    "mode": "close-keepalive",
+    "identity": "spike-exit-close-keepalive-1795678546300",
+    "routedCount": 0,
+    "rawReqCount": 0
+  },
+  "vischangeEvent": {
+    "mode": "vischange-event",
+    "identity": "spike-exit-vischange-event-1795678549065",
+    "routedCount": 1,
+    "rawReqCount": 1
+  }
+}
+
+> exposcope-workspace@0.1.0 test G:\exposcope
+> vitest run
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 G:/exposcope
+
+ ✓ packages/core/test/redact.test.ts (2 tests) 7ms
+ ✓ packages/core/test/estimate.test.ts (4 tests) 9ms
+ ✓ packages/core/test/detect-a.test.ts (4 tests) 8ms
+ ✓ packages/core/test/detect-b.test.ts (10 tests) 16ms
+ ✓ packages/core/test/config.test.ts (4 tests) 35ms
+
+ Test Files  5 passed (5)
+      Tests  24 passed (24)
+   Start at  13:05:53
+   Duration  1.10s (transform 531ms, setup 0ms, collect 1.14s, tests 76ms, environment 2ms, prepare 1.30s)
+

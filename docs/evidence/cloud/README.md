@@ -105,7 +105,14 @@ Raw response, redacted: [`results-2026-11-26T17-07-34-169Z.json`](results-2026-1
 - **Requests:** under 1,000 API requests in total, almost all of them browser SDK traffic (400 flag fetches and about 280 event POSTs across the two audits).
 - No call returned 402 or 403, and nothing was deleted.
 
-## TODO for the User
+## Flagsmith Cloud UI
 
-- [ ] Screenshot the Cloud experiment page: app.flagsmith.com → Exposcope Cloud Demo → Development → Experiments → *Free shipping banner (Cloud)*. Save it here as `flagsmith-cloud-experiment.png`. (Logging in to the web UI needs your password, so it wasn't captured.)
-- [ ] Optionally re-run `node scripts/check-cloud-results.mjs --refresh --save` later to capture a later snapshot.
+![Flagsmith Cloud experiment page: Free shipping banner (Cloud), running, 77% winner probability](flagsmith-cloud-experiment.png)
+
+[`flagsmith-cloud-experiment.png`](flagsmith-cloud-experiment.png): the experiment in Flagsmith Cloud (`2.295.2`, Development), running at a 100% rollout split 50/50, with "Checkout Completed" as the primary metric.
+
+**Read the verdict with care.** Flagsmith's banner says *"77% Winner Probability Confirmed … banner is outperforming Control by +29.4%. Consider rolling out banner"*. Those numbers come from the 300 `SEEDED` synthetic visitors (17 vs 22 conversions) plus our crawl identities, so they prove the Cloud results pipeline works end to end, not that the banner works. The experiment's hypothesis says "synthetic traffic only". It also shows why Exposcope matters: Flagsmith recommends a rollout from whatever exposures it receives. If those exposures were diluted (as B1's are: `cloud-b1`, 60/100), the recommendation rests on visitors who never saw the banner.
+
+## Optional
+
+- Re-run `node scripts/check-cloud-results.mjs --refresh --save` later to capture a later snapshot.

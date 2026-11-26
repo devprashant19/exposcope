@@ -1,0 +1,62 @@
+[
+  {
+    "id": "xs-paypal-tutorial-2-12",
+    "feature": "paypal_button",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-paypal-tutorial-2-28",
+    "feature": "paypal_button",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-paypal-tutorial-2-50",
+    "feature": "paypal_button",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-paypal-tutorial-2-78",
+    "feature": "paypal_button",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-paypal-tutorial-2-149",
+    "feature": "paypal_button",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-paypal-tutorial-2-33",
+    "feature": "paypal_button",
+    "expected": "show-paypal",
+    "enrolled": true
+  },
+  {
+    "id": "xs-paypal-tutorial-2-38",
+    "feature": "paypal_button",
+    "expected": "show-paypal",
+    "enrolled": true
+  },
+  {
+    "id": "xs-paypal-tutorial-2-94",
+    "feature": "paypal_button",
+    "expected": "show-paypal",
+    "enrolled": true
+  },
+  {
+    "id": "xs-paypal-tutorial-2-106",
+    "feature": "paypal_button",
+    "expected": "show-paypal",
+    "enrolled": true
+  },
+  {
+    "id": "xs-paypal-tutorial-2-169",
+    "feature": "paypal_button",
+    "expected": "show-paypal",
+    "enrolled": true
+  }
+]

@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "buglab-b8",
+  "generatedAt": "2026-11-26T18:21:33.775Z",
+  "flagsmithApiUrl": "http://localhost:8000/api/v1/",
+  "appBaseUrl": "http://localhost:5183",
+  "experiments": [
+    {
+      "schemaVersion": "1.0.0",
+      "runId": "buglab-b8",
+      "timestamp": "2026-11-26T18:21:33.775Z",
+      "experimentId": 3,
+      "experimentName": "Checkout CTA copy",
+      "feature": "checkout_cta_copy",
+      "sdkVersion": "12.6.0",
+      "score": 20,
+      "scoreBreakdown": [
+        {
+          "code": "XS-12",
+          "weight": 0,
+          "rate": 1,
+          "penalty": 0,
+          "cappedAt": 20
+        }
+      ],
+      "findings": [
+        {
+          "code": "XS-12",
+          "title": "Event-name mismatch (case sensitivity)",
+          "severity": "critical",
+          "feature": "checkout_cta_copy",
+          "affectedSessions": [
+            "xs-buglab-b8-1-checkout_cta_copy-no-scroll-1",
+            "xs-buglab-b8-1-checkout_cta_copy-half-2",
+            "xs-buglab-b8-1-checkout_cta_copy-full-3",
+            "xs-buglab-b8-1-checkout_cta_copy-bounce-3s-4",
+            "xs-buglab-b8-1-checkout_cta_copy-mobile-5",
+            "xs-buglab-b8-1-checkout_cta_copy-repeat-visit-6",
+            "xs-buglab-b8-2-checkout_cta_copy-no-scroll-7",
+            "xs-buglab-b8-2-checkout_cta_copy-half-8",
+            "xs-buglab-b8-2-checkout_cta_copy-full-9",
+            "xs-buglab-b8-2-checkout_cta_copy-bounce-3s-10",
+            "xs-buglab-b8-2-checkout_cta_copy-mobile-11",
+            "xs-buglab-b8-2-checkout_cta_copy-repeat-visit-12",
+            "xs-buglab-b8-3-checkout_cta_copy-no-scroll-13",
+            "xs-buglab-b8-3-checkout_cta_copy-half-14",
+            "xs-buglab-b8-3-checkout_cta_copy-full-15",
+            "xs-buglab-b8-3-checkout_cta_copy-bounce-3s-16",
+            "xs-buglab-b8-3-checkout_cta_copy-mobile-17",
+            "xs-buglab-b8-3-checkout_cta_copy-repeat-visit-18",
+            "xs-buglab-b8-7-checkout_cta_copy-no-scroll-19",
+            "xs-buglab-b8-7-checkout_cta_copy-half-20",
+            "xs-buglab-b8-7-checkout_cta_copy-full-21",
+            "xs-buglab-b8-7-checkout_cta_copy-bounce-3s-22",
+            "xs-buglab-b8-7-checkout_cta_copy-mobile-23",
+            "xs-buglab-b8-7-checkout_cta_copy-repeat-visit-24"
+          ],
+          "applicableSessions": 24,
+          "rate": 1,
+          "ratesByVariant": {
+            "control": 1,
+            "urgent": 1
+          },
+          "ratesByProfile": {
+            "no-scroll": 1,
+            "half": 1,
+            "full": 1,
+            "bounce-3s": 1,
+            "mobile": 1,
+            "repeat-visit": 1
+          },
+          "evidence": {
+            "sessions": [
+              "xs-buglab-b8-1-checkout_cta_copy-no-scroll-1",
+              "xs-buglab-b8-1-checkout_cta_copy-half-2",
+              "xs-buglab-b8-1-checkout_cta_copy-full-3",
+              "xs-buglab-b8-1-checkout_cta_copy-bounce-3s-4",
+              "xs-buglab-b8-1-checkout_cta_copy-mobile-5",
+              "xs-buglab-b8-1-checkout_cta_copy-repeat-visit-6",
+              "xs-buglab-b8-2-checkout_cta_copy-no-scroll-7",
+              "xs-buglab-b8-2-checkout_cta_copy-half-8",
+              "xs-buglab-b8-2-checkout_cta_copy-full-9",
+              "xs-buglab-b8-2-checkout_cta_copy-bounce-3s-10",
+              "xs-buglab-b8-2-checkout_cta_copy-mobile-11",
+              "xs-buglab-b8-2-checkout_cta_copy-repeat-visit-12",
+              "xs-buglab-b8-3-checkout_cta_copy-no-scroll-13",
+              "xs-buglab-b8-3-checkout_cta_copy-half-14",
+              "xs-buglab-b8-3-checkout_cta_copy-full-15",
+              "xs-buglab-b8-3-checkout_cta_copy-bounce-3s-16",
+              "xs-buglab-b8-3-checkout_cta_copy-mobile-17",
+              "xs-buglab-b8-3-checkout_cta_copy-repeat-visit-18",
+              "xs-buglab-b8-7-checkout_cta_copy-no-scroll-19",
+              "xs-buglab-b8-7-checkout_cta_copy-half-20",
+              "xs-buglab-b8-7-checkout_cta_copy-full-21",
+              "xs-buglab-b8-7-checkout_cta_copy-bounce-3s-22",
+              "xs-buglab-b8-7-checkout_cta_copy-mobile-23",
+              "xs-buglab-b8-7-checkout_cta_copy-repeat-visit-24"
+            ],
+            "events": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "details": {
+              "mismatches": {
+                "Checkout_Completed": "checkout_completed"
+              },
+              "expectedMetrics": [
+                "checkout_completed",
+                "checkout_error"
+              ]
+            }
+          },
+          "explanation": "Event `Checkout_Completed` does not exactly match Flagsmith metric `checkout_completed` (case-sensitive join drops conversions).",
+          "fixHint": "CM-7",
+          "locations": [
+            {
+              "feature": "*",
+              "kind": "identify",
+              "file": "apps/brewbox/src/App.tsx",
+              "line": 28,
+              "column": 13,
+              "enclosingComponent": "toggleLogin"
+            },
+            {
+              "feature": "*",
+              "kind": "exitFlush",
+              "file": "apps/brewbox/src/flagsmithClient.ts",
+              "line": 76,
+              "column": 12,
+              "enclosingComponent": "handleFlush"
+            },
+            {
+              "feature": "*",
+              "kind": "init",
+              "file": "apps/brewbox/src/flagsmithClient.ts",
+              "line": 84,
+              "column": 17,
+              "enclosingComponent": "ensureFlagsmithInit"
+            }
+          ]
+        }
+      ],
+      "dilution": {
+        "control": 0,
+        "urgent": 0
+      },
+      "bounceLoss": {
+        "lostCount": 0,
+        "totalBounceSessions": 4,
+        "lossRate": 0,
+        "directionNote": "All short bounce-3s sessions delivered their $flag_exposure before page exit."
+      },
+      "srm": {
+        "observed": {
+          "control": 12,
+          "urgent": 12
+        },
+        "expectedShares": {
+          "control": 0.5,
+          "urgent": 0.5
+        },
+        "pValue": 1,
+        "flagsmithSrmPValue": null,
+        "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
+      },
+      "crossCheck": {
+        "crawlSentByVariant": {
+          "control": 12,
+          "urgent": 12
+        },
+        "flagsmithCountedByVariant": null,
+        "flagsmithAsOf": null,
+        "warehouseRowsByVariant": {
+          "control": 2,
+          "urgent": 2
+        },
+        "warehouseDetails": [
+          {
+            "identifier": "xs-buglab-b8-1",
+            "value": "control",
+            "count": 49
+          },
+          {
+            "identifier": "xs-buglab-b8-2",
+            "value": "control",
+            "count": 49
+          },
+          {
+            "identifier": "xs-buglab-b8-3",
+            "value": "urgent",
+            "count": 49
+          },
+          {
+            "identifier": "xs-buglab-b8-7",
+            "value": "urgent",
+            "count": 49
+          }
+        ],
+        "warehouseSource": "postgres",
+        "pendingNote": "Flagsmith exposures refresh pending or throttled (5-minute refresh interval)."
+      },
+      "metricSemantics": [
+        {
+          "metricName": "Checkout Completed",
+          "eventName": "checkout_completed",
+          "aggregation": "occurrence",
+          "direction": "up",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        },
+        {
+          "metricName": "Checkout Error",
+          "eventName": "checkout_error",
+          "aggregation": "occurrence",
+          "direction": "down",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        }
+      ],
+      "thresholdsUsed": {
+        "visibleRatio": 0.5,
+        "visibleMs": 500,
+        "flickerMs": 100,
+        "failBelowScore": 80,
+        "profileWeights": {
+          "no-scroll": 0.4,
+          "half": 0.4,
+          "full": 0.2
+        }
+      }
+    }
+  ],
+  "overallScore": 20,
+  "coExposureFindings": [],
+  "cliCallsCount": 0
+}

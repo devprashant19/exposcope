@@ -11,10 +11,10 @@ flagsmith:
   # uses /exposures/ and /results/ only (crossCheck.warehouseSource = "api-only").
 
 app:
-  baseUrl: http://localhost:5175
+  baseUrl: http://localhost:${BREWBOX_CLOUD_PORT:-5175}
   # Reads apps/brewbox/.env.cloud.local, written by apps/brewbox/scripts/setup-cloud.sh.
-  start: pnpm --filter brewbox exec vite --mode cloud --port 5175 --strictPort
-  readyUrl: http://localhost:5175
+  start: pnpm --filter brewbox exec vite --mode cloud --port ${BREWBOX_CLOUD_PORT:-5175} --strictPort
+  readyUrl: http://localhost:${BREWBOX_CLOUD_PORT:-5175}
   identity:
     adapter: query
     param: fs_identity

@@ -22,8 +22,9 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Build first: packages typecheck against each other's dist/ (pnpm -r builds in dependency order)
+      - run: pnpm build
       - run: pnpm typecheck
-      - run: pnpm build # stricter than typecheck (indexed-access checks)
       - run: pnpm lint
       - run: pnpm test
 

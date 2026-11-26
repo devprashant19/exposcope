@@ -70,6 +70,7 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
     });
 
     const rest = new FlagsmithRestClient({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
+    vi.spyOn(rest, 'evaluateIdentitySdk').mockRejectedValue(new Error('offline'));
     const exp: ExperimentContext = {
       experimentId: 2,
       experimentName: 'Banner',
@@ -88,6 +89,52 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
     });
     expect(planned.filter((p) => p.expected === 'control')).toHaveLength(3);
     expect(planned.filter((p) => p.expected === 'banner')).toHaveLength(3);
+  });
+
+  it('skips identities outside a partial rollout (CLI says control, SDK says not in experiment)', async () => {
+    const cli = new FlagsmithCli({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
+    vi.spyOn(cli, 'isAvailable').mockResolvedValue(true);
+    // 10% rollout: every 10th identity is enrolled (alternating arms); the rest get the control VALUE unenrolled
+    const idx = (id: string) => Number(id.split('-').pop());
+    vi.spyOn(cli, 'evaluate').mockImplementation(async (feature, id) => {
+      const n = idx(id);
+      const variant = n % 10 === 0 && n % 20 === 0 ? 'show-paypal' : 'control';
+      return { name: feature, enabled: true, value: variant, variant };
+    });
+    const rest = new FlagsmithRestClient({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
+    vi.spyOn(rest, 'evaluateIdentitySdk').mockImplementation(async (id) => ({
+      paypal_button: {
+        enabled: true,
+        value: 'control',
+        experiment: { id: 8, inExperiment: idx(id) % 10 === 0 },
+      },
+    }));
+    const exp: ExperimentContext = {
+      experimentId: 8,
+      experimentName: 'PayPal',
+      feature: 'paypal_button',
+      status: 'running',
+      variants: ['control', 'show-paypal'],
+      expectedWeights: { control: 50, 'show-paypal': 50 },
+      metrics: [],
+      route: '/',
+    };
+    const planned = await planIdentities({
+      cli,
+      rest,
+      options: {
+        runId: 'unit2',
+        experiments: [exp],
+        identitiesPerVariant: 2,
+        concurrency: 2,
+        maxAttemptsMultiplier: 40,
+        cacheDir: '.exposcope/test-cache',
+      },
+    });
+    expect(planned.every((p) => p.enrolled === true)).toBe(true);
+    expect(planned.every((p) => idx(p.id) % 10 === 0)).toBe(true);
+    expect(planned.filter((p) => p.expected === 'control')).toHaveLength(2);
+    expect(planned.filter((p) => p.expected === 'show-paypal')).toHaveLength(2);
   });
 
   it('parses real Flagsmith 2.295.2 results & exposures payloads including Seen metric', async () => {

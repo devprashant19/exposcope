@@ -97,7 +97,15 @@ export async function planIdentities(params: {
           try {
             const ev = await cli.evaluate(exp.feature, id);
             const expected = ev.variant || (ev.value !== null && ev.value !== undefined ? String(ev.value) : 'control');
-            return { id, expected, enrolled: ev.enabled };
+            // The CLI reports the variant but not enrolment. With a rollout below 100%, most identities get the
+            // control value WITHOUT being in the experiment, so enrolment comes from the SDK flags endpoint's
+            // `metadata.experiment.in_experiment` (what the browser SDK itself uses to decide on exposure).
+            const sdkFlag = await rest
+              .evaluateIdentitySdk(id)
+              .then((flags) => flags[exp.feature.toLowerCase().replace(/ /g, '_')])
+              .catch(() => undefined);
+            const enrolled = sdkFlag?.experiment ? sdkFlag.experiment.inExperiment : ev.enabled;
+            return { id, expected, enrolled };
           } catch {
             // Fall through to REST SDK endpoint if CLI evaluate fails
           }
@@ -110,6 +118,8 @@ export async function planIdentities(params: {
       });
 
       for (const res of evaluations) {
+        // Identities outside the experiment rollout never record exposures; they are not part of any arm
+        if (res.enrolled === false) continue;
         const key = buckets.has(res.expected) ? res.expected : targetVariants[0]!;
         const list = buckets.get(key) ?? [];
         if (list.length < options.identitiesPerVariant) {

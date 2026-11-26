@@ -1,25 +1,43 @@
-# Third-Party Validation: Flagsmith PayPal Button Tutorial (`v2 U7`)
+# Third-Party Validation: Flagsmith's PayPal Button Tutorial
 
-We reproduced Flagsmith's official [PayPal Button experimentation example](https://docs.flagsmith.com/experimentation/example-paypal-button) in [`apps/paypal-example/`](../apps/paypal-example/) using plain `flagsmith.getValue('paypal_button')` and `flagsmith.trackEvent('paypal_purchase', { value: 49 })`, without adding any Exposcope SDK helpers or lab switches.
+We rebuilt Flagsmith's [Example: Testing a PayPal Button](https://docs.flagsmith.com/experimentation/example-paypal-button) in [`apps/paypal-example/`](../apps/paypal-example/) and audited it **without adding any Exposcope code**.
 
-## Measured Exposcope Audit Result
+- **Checkout page:** [`CheckoutPage.tsx`](../apps/paypal-example/src/CheckoutPage.tsx) is the tutorial's code block copied character for character from the docs source (`flagsmith/flagsmith`, `docs/docs/experimentation/example-paypal-button.md`): `useExperiment('paypal_button')`, branch on `flag?.variant === 'show-paypal'`, `flagsmith.trackEvent('checkout_completed')`.
+- **Stand-ins:** the tutorial leaves `CardPaymentForm` and `PayPalButton` undefined, so we added minimal versions. Neither carries an Exposcope marker; Exposcope finds the PayPal button through `selector: '.paypal-button'` in the app's `exposcope.yml`, as it would on any real app.
+- **SDK setup:** `enableEvents: true` and an identified user, as the tutorial requires. Everything else uses SDK defaults (`@flagsmith/flagsmith` 12.6.0): the 10 s flush interval and no exit-flush handler, because the tutorial adds none.
+- **Flagsmith setup** (self-hosted 2.295.2, [`setup-paypal-experiment.mjs`](../apps/paypal-example/scripts/setup-paypal-experiment.mjs)):
+  - multivariate flag `paypal_button`, with control = no PayPal and one variation `show-paypal`
+  - metric "Checkout Completion" (occurrence, higher is better, event `checkout_completed`)
+  - experiment with the tutorial's hypothesis and a 10% rollout split evenly
+- **Enrolment check:** a sample of 300 identities matched the tutorial's step 5. 34 (11%) were enrolled, 16 `show-paypal` and 18 control; the other 266 got the default control.
 
-- **Run ID:** `paypal-u7`
-- **Target:** `paypal_button` (Flagsmith experiment #4)
-- **Sessions Audited:** 24
-- **Overall Exposure Integrity Score:** **0/100**
-- **Flagsmith CLI / REST Calls:** 12
+## Measured Result
 
-| Code | Severity | Rate | Explanation | Fix Pattern |
-|---|---|---:|---|---|
-| `XS-02` | high | 100% | 100% of enrolled sessions with visible `paypal_button` (>=500ms) emitted zero `$flag_exposure` events (even after forced flush). | `CM-2` |
-| `XS-07` | high | 100% | 100% of short exit sessions lost their `$flag_exposure` before the SDK's 10s flush timer fired (no `pagehide`/`visibilitychange` `flushEvents()` wiring). | `CM-6` |
+- **Run:** `paypal-tutorial-2`, experiment #8
+- **Sample:** 5 enrolled identities per arm × 4 profiles = 40 sessions
+- **Score:** **60/100**
 
-## Honest Interpretation
+| Code | Severity | Rate | What happened |
+|---|---|---:|---|
+| `XS-07` Lost on exit | high | 100% (40/40) | Every exposure and conversion was still in the SDK's 10 s buffer when the visit ended. Bounce visits (left after 3 s) lost them; longer visits delivered them only because Exposcope forced a flush at session end. |
 
-- Why it fired: The upstream tutorial example reads the feature via `flagsmith.getValue('paypal_button')` before Flagsmith's Event-Based Experimentation helpers (`getExperimentFlag` / `trackExposureEvent`) are wired in.
-- Even when `getValue` renders the visual blue vs gold PayPal button cleanly in the DOM, **zero** `$flag_exposure` events reach Flagsmith — silently excluding every visitor from the experiment denominator (`XS-02` Missing exposure).
-- Applying `exposcope fix` (`CM-2`) converts `getValue('paypal_button')` into a visibility-gated `useExposureOnView` / `trackExposureEvent` flow while leaving the conversion click handler intact.
+What did **not** fire matters as much:
+- **No dilution (`XS-01`):** the PayPal button sits right under the card form, so it is on screen when `useExperiment` records the exposure, on desktop and mobile.
+- **No missing exposures (`XS-02`) and no split problem:** both arms recorded their exposure (15/15 delivered sessions each; Exposcope's SRM check p = 1.0).
+
+So the tutorial's exposure *placement* is sound. The risk is *delivery*: with SDK defaults, anyone who leaves within 10 seconds is never counted, and neither is their conversion. Real traffic has many such visits, and it skews results toward engaged visitors. The fix is `CM-6`: call `flagsmith.flushEvents()` on `pagehide` / `visibilitychange: hidden` (or lower `flushInterval`). The tutorial doesn't mention this.
+
+## What this validation fixed in Exposcope
+
+Running a faithful third-party app found three Exposcope bugs that our own demo app had hidden. All three are now fixed:
+
+1. **Partial rollouts.** The planner put identities that were *outside* the experiment into the control arm. With the tutorial's 10% rollout, 90% of identities get the control value without being enrolled. The planner now uses the SDK endpoint's `in_experiment` and skips non-enrolled identities. (Brewbox uses 100% rollouts, so it never hit this.)
+2. **Apps without markers.** An experiment's `selector:` in `exposcope.yml` was never passed to the browser, and elements matched by selector were picked up only at page load. React renders the PayPal button after flags arrive, so it was never measured. Selector-matched elements are now tracked on every DOM change.
+3. **No reachable SDK handle.** If an app builds its own SDK instance (no `window.flagsmith`), Exposcope can't force a flush. It now waits for the SDK's own flush timer, so buffered exposures aren't misreported as missing. The tutorial app doesn't need this: the default SDK singleton sets `window.flagsmith` itself.
+
+## Earlier, superseded run
+
+An earlier reproduction (run `paypal-u7`, 0/100 with `XS-02` and `XS-07`) read the flag with `getValue()`, tracked `paypal_purchase` and used a 100% rollout. **None of that is in the tutorial**, so its `XS-02` came from our reproduction, not from Flagsmith's code. We replaced it with the faithful rebuild above.
 
 ## Flagsmith Cloud Run
 

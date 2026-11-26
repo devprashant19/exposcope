@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "cloud-clean-v2",
+  "generatedAt": "2026-11-26T17:26:21.790Z",
+  "flagsmithApiUrl": "https://api.flagsmith.com/api/v1/",
+  "appBaseUrl": "http://localhost:5175",
+  "experiments": [
+    {
+      "schemaVersion": "1.0.0",
+      "runId": "cloud-clean-v2",
+      "timestamp": "2026-11-26T17:26:21.790Z",
+      "experimentId": 694,
+      "experimentName": "Free shipping banner (Cloud)",
+      "feature": "free_shipping_banner",
+      "sdkVersion": "12.6.0",
+      "score": 100,
+      "scoreBreakdown": [],
+      "findings": [],
+      "dilution": {
+        "control": 0,
+        "banner": 0
+      },
+      "bounceLoss": {
+        "lostCount": 40,
+        "totalBounceSessions": 40,
+        "lossRate": 1,
+        "directionNote": "100% of short (<3s) sessions lost their $flag_exposure before the 10s flush timer fired. Flagsmith over-represents engaged visitors, inflating absolute conversion rates in both arms and risking non-generalizable lifts."
+      },
+      "srm": {
+        "observed": {
+          "control": 190,
+          "banner": 190
+        },
+        "expectedShares": {
+          "control": 0.5,
+          "banner": 0.5
+        },
+        "pValue": 1,
+        "flagsmithSrmPValue": null,
+        "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
+      },
+      "crossCheck": {
+        "crawlSentByVariant": {
+          "control": 42,
+          "banner": 28
+        },
+        "flagsmithCountedByVariant": {
+          "banner": 190,
+          "control": 190
+        },
+        "flagsmithAsOf": "2026-11-26T17:07:04.292280Z"
+      },
+      "metricSemantics": [
+        {
+          "metricName": "Checkout Completed",
+          "eventName": "checkout_completed",
+          "aggregation": "occurrence",
+          "direction": "up",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        }
+      ],
+      "thresholdsUsed": {
+        "visibleRatio": 0.5,
+        "visibleMs": 500,
+        "flickerMs": 100,
+        "failBelowScore": 80,
+        "profileWeights": {
+          "no-scroll": 0.4,
+          "half": 0.4,
+          "full": 0.2
+        }
+      }
+    }
+  ],
+  "overallScore": 100,
+  "coExposureFindings": [],
+  "cliCallsCount": 0
+}

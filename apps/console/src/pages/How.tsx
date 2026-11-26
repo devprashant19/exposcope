@@ -94,7 +94,7 @@ const SCENES: Scene[] = [
     seconds: 12,
     lanes: ['your code', 'SDK queue', 'POST /api/v1/events'],
     buggy: {
-      code: `const variant = flagsmith.getValue('paypal_button');\nreturn variant === 'paypal' ? <PayPal /> : <Card />;`,
+      code: `const variant = flagsmith.getValue('checkout_cta_copy');\nreturn variant === 'urgent' ? <UrgentCta /> : <Cta />;`,
       spans: [],
       marks: [
         { lane: 0, t: 0.08, tone: 'muted', label: 'getValue()', shape: 'dot' },
@@ -104,7 +104,7 @@ const SCENES: Scene[] = [
       verdict: { counted: false, saw: true, text: 'Saw the variant, missing from results.' },
     },
     fixed: {
-      code: `const flag = flagsmith.getExperimentFlag('paypal_button');\n// getExperimentFlag also calls trackExposureEvent`,
+      code: `const flag = flagsmith.getExperimentFlag('checkout_cta_copy');\n// getExperimentFlag also calls trackExposureEvent`,
       spans: [{ lane: 1, from: 0.12, to: 0.84, tone: 'warn', label: 'queued, waiting for flush' }],
       marks: [
         { lane: 0, t: 0.08, tone: 'muted', label: 'getExperimentFlag()', shape: 'dot' },

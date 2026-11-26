@@ -75,10 +75,11 @@ This log records every architectural, tooling, scoping, and verification decisio
 - **Decision:** Registered exclusively four read-only tools in `@exposcope/mcp` (`exposcope_list_runs`, `exposcope_get_audit`, `exposcope_explain_finding`, `exposcope_run_audit`), omitted all write/restart tools from MCP and `@exposcope/action`, and verified the JSON-RPC surface directly over `@modelcontextprotocol/sdk`'s `InMemoryTransport`.
 - **Why:** Keeps autonomous agent tooling strictly read-only while reserving mutations for human-approved interactive CLI sessions.
 
-## D-015: Honest Validation on Unmodified Third-Party Flagsmith PayPal Example (`U7`)
+## D-015: Honest Validation on Flagsmith's PayPal Tutorial (`U7`)
 - **Context:** Needed non-choreographed validation outside our own Brewbox app.
-- **Decision:** Reproduced Flagsmith's published `paypal_button` docs tutorial verbatim (`flagsmith.getValue` + `trackEvent`, no Exposcope helpers) in `apps/paypal-example`, created a live experiment on self-hosted Flagsmith, and published the unaltered `0/100` (`XS-02`, `XS-07`) result in `docs/validation.md`.
-- **Why:** Shows clearly why reading experiment flags with `getValue()` silently drops Flagsmith exposures unless teams wire `getExperimentFlag`/`trackExposureEvent` or `@exposcope/react`.
+- **Decision:** Rebuild Flagsmith's PayPal Button tutorial with its checkout code copied verbatim from the docs source (`useExperiment`, `show-paypal`, `checkout_completed`, 10% rollout split evenly) and SDK defaults. Audit it unmodified and publish the result (60/100, `XS-07`) in `docs/validation.md`.
+- **Correction:** The first reproduction used `getValue()`, `paypal_purchase` and a 100% rollout, none of which is in the tutorial. Its 0/100 (`XS-02`) reflected our reproduction, not Flagsmith's code. It is kept in the docs as superseded.
+- **Why:** Validation is only worth something if the target is faithful. Rebuilding it faithfully also exposed three Exposcope bugs (D-019).
 
 ## D-016: Flagsmith `2.295.2` Audience Schema Normalization (`segments` -> `segment_ids`)
 - **Context:** Live end-to-end execution of `safeRestartExperiment` on self-hosted Flagsmith `2.295.2` failed step 3 (`POST /experiments/`) with `{"experiment_rollout":{"audience":{"segment_ids":["This field is required."]}}}` because `GET /experiments/{id}/` returns `audience.segments: []` while `POST /experiments/` expects `segment_ids` (or omits empty `audience`).
@@ -106,3 +107,9 @@ This log records every architectural, tooling, scoping, and verification decisio
   - `cloud-clean-v2` scores 100; `buglab-b7-v2` reads 10000 and keeps XS-07 at 100%.
   - Re-scoring every stored bug-lab run changes no expected finding or rate. A first attempt that moved the XS-02 check into `appliesTo` inflated B2 from 50% to 100% and was reverted.
   - 6 new unit tests.
+
+## D-019: Fixes Found by the Faithful PayPal Rebuild
+- **Planner:** identities outside a partial rollout are skipped. Enrolment comes from the SDK flags endpoint's `metadata.experiment.in_experiment`, because the CLI reports the variant but not enrolment. Previously, with a 10% rollout, unenrolled identities filled the control arm.
+- **Selector-tracked elements:** `experiments[].selector` is now passed to the browser. Matched elements are re-scanned on every DOM mutation and re-attached when replaced, so variants rendered after flags load are measured.
+- **Flush fallback:** with no `window.flagsmith.flushEvents`, the crawler waits up to 10.5 s for the SDK's own timer flush instead of ending the session with exposures still buffered.
+- **App ports:** `exposcope.yml`, `exposcope.cloud.yml` and the PayPal config read `BREWBOX_PORT`, `BREWBOX_CLOUD_PORT` and `PAYPAL_PORT` (defaults 5173/5175/5174), so the bug-lab runs when those ports are taken.

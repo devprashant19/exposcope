@@ -1,0 +1,29 @@
+{
+  "runId": "buglab-b1",
+  "planned": [
+    {
+      "id": "xs-buglab-b1-1",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-buglab-b1-5",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-buglab-b1-2",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-buglab-b1-3",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    }
+  ]
+}

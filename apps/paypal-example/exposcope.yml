@@ -5,9 +5,9 @@ flagsmith:
   eventsApiUrl: http://localhost:8000/api/
 
 app:
-  baseUrl: http://localhost:5174
-  start: pnpm --filter paypal-example dev
-  readyUrl: http://localhost:5174
+  baseUrl: http://localhost:${PAYPAL_PORT:-5174}
+  start: pnpm --filter paypal-example exec vite --port ${PAYPAL_PORT:-5174} --strictPort
+  readyUrl: http://localhost:${PAYPAL_PORT:-5174}
   identity:
     adapter: query
     param: fs_identity
@@ -15,17 +15,18 @@ app:
 experiments:
   - feature: paypal_button
     route: /
-    selector: '[data-flag="paypal_button"]'
+    # The tutorial app has no Exposcope marker; the PayPal button is found by its own class name
+    selector: '.paypal-button'
     visualDiff: false
-    metrics: [paypal_purchase]
+    metrics: [checkout_completed]
     journey:
-      - waitFor: '[data-flag="paypal_button"]'
+      - waitFor: '[data-testid="card-pay"]'
       - waitMs: 650
-      - click: '[data-testid="paypal-button"]'
+      - click: '[data-testid="card-pay"]'
 
 plan:
-  identitiesPerVariant: 4
-  maxAttemptsMultiplier: 20
+  identitiesPerVariant: 5
+  maxAttemptsMultiplier: 40
   concurrency: 4
 
 profiles:

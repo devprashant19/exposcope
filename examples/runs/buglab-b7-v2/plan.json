@@ -1,0 +1,242 @@
+[
+  {
+    "id": "xs-buglab-b7-v2-4",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-5",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-6",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-8",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-10",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-11",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-16",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-17",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-18",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-20",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-1",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-2",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-3",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-7",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-9",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-12",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-13",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-14",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-15",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-19",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-25",
+    "feature": "checkout_cta_copy",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-26",
+    "feature": "checkout_cta_copy",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-28",
+    "feature": "checkout_cta_copy",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-29",
+    "feature": "checkout_cta_copy",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-35",
+    "feature": "checkout_cta_copy",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-37",
+    "feature": "checkout_cta_copy",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-38",
+    "feature": "checkout_cta_copy",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-41",
+    "feature": "checkout_cta_copy",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-43",
+    "feature": "checkout_cta_copy",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-46",
+    "feature": "checkout_cta_copy",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-27",
+    "feature": "checkout_cta_copy",
+    "expected": "urgent",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-30",
+    "feature": "checkout_cta_copy",
+    "expected": "urgent",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-31",
+    "feature": "checkout_cta_copy",
+    "expected": "urgent",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-32",
+    "feature": "checkout_cta_copy",
+    "expected": "urgent",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-33",
+    "feature": "checkout_cta_copy",
+    "expected": "urgent",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-34",
+    "feature": "checkout_cta_copy",
+    "expected": "urgent",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-36",
+    "feature": "checkout_cta_copy",
+    "expected": "urgent",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-39",
+    "feature": "checkout_cta_copy",
+    "expected": "urgent",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-40",
+    "feature": "checkout_cta_copy",
+    "expected": "urgent",
+    "enrolled": true
+  },
+  {
+    "id": "xs-buglab-b7-v2-42",
+    "feature": "checkout_cta_copy",
+    "expected": "urgent",
+    "enrolled": true
+  }
+]

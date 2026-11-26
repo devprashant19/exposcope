@@ -30,6 +30,9 @@ import { redactKnownSecrets } from '../redact.js';
 import { buildVisibilityInitScript } from './inject/visibilityScript.js';
 import { applyNetworkProfile, executeProfileBehavior, getProfileSpec } from './profiles.js';
 
+/** flagsmith-js-client `DEFAULT_FLUSH_INTERVAL` (10 s) plus margin: the longest a buffered event waits for the SDK timer. */
+export const SDK_TIMER_FLUSH_WAIT_MS = 10_500;
+
 export interface CrawlOptions {
   runId: string;
   cfg: ExposcopeConfig;
@@ -404,12 +407,27 @@ async function crawlSingleSession(params: {
     // Two-phase termination: snapshot natural events, then force flush unless bounce-3s
     if (!spec.isBounce) {
       currentPhase = 'flush';
-      await page
+      const flushedViaSdk = await page
         .evaluate(async () => {
           const fs = (window as unknown as { flagsmith?: { flushEvents?: () => Promise<void> } }).flagsmith;
-          if (fs?.flushEvents) await fs.flushEvents();
+          if (fs?.flushEvents) {
+            await fs.flushEvents();
+            return true;
+          }
+          return false;
         })
-        .catch(() => {});
+        .catch(() => false);
+      if (!flushedViaSdk) {
+        // The default `@flagsmith/flagsmith` browser singleton assigns `window.flagsmith`, but an app that builds
+        // its own instance (`createFlagsmithInstance()`) has no global, so flushEvents() is unreachable. Wait for
+        // the SDK's own flush timer instead (a setInterval, so the next tick is at most one interval away);
+        // otherwise exposures still buffered at session end would be misread as missing (XS-02).
+        await page
+          .waitForRequest((r) => r.method() === 'POST' && r.url().includes('/v1/events'), {
+            timeout: SDK_TIMER_FLUSH_WAIT_MS,
+          })
+          .catch(() => {});
+      }
       await page.waitForTimeout(350);
     }
 

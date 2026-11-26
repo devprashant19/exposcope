@@ -326,19 +326,22 @@ export async function runAuditPipeline(opts: RunPipelineOptions = {}): Promise<R
   try {
     const markerlessSelectors: Record<string, string> = {};
     for (const exp of experiments) {
-      if (!exp.selector) {
-        const ctrlId = planned.find((p) => p.feature === exp.feature && p.expected === 'control')?.id;
-        const treatId = planned.find((p) => p.feature === exp.feature && p.expected !== 'control')?.id;
-        if (ctrlId && treatId) {
-          const found = await detectVariantSelectorMarkerless({
-            cfg,
-            route: exp.route,
-            controlId: ctrlId,
-            treatmentId: treatId,
-            queryExtra: opts.queryExtra,
-          }).catch(() => null);
-          if (found) markerlessSelectors[exp.feature] = found;
-        }
+      // An explicit `selector:` in exposcope.yml is how apps without `data-flag` markers are tracked
+      if (exp.selector) {
+        markerlessSelectors[exp.feature] = exp.selector;
+        continue;
+      }
+      const ctrlId = planned.find((p) => p.feature === exp.feature && p.expected === 'control')?.id;
+      const treatId = planned.find((p) => p.feature === exp.feature && p.expected !== 'control')?.id;
+      if (ctrlId && treatId) {
+        const found = await detectVariantSelectorMarkerless({
+          cfg,
+          route: exp.route,
+          controlId: ctrlId,
+          treatmentId: treatId,
+          queryExtra: opts.queryExtra,
+        }).catch(() => null);
+        if (found) markerlessSelectors[exp.feature] = found;
       }
     }
 

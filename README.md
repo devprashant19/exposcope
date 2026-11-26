@@ -2,17 +2,48 @@
 
 > **Exposure is a claim. Exposcope checks it.**
 
-![Works on Flagsmith Cloud and self-hosted](https://img.shields.io/badge/Flagsmith-Cloud%20%2B%20self--hosted-2563eb) **Works on Flagsmith Cloud and self-hosted.** Measured on self-hosted Flagsmith `2.295.2` and on Flagsmith Cloud (`api.flagsmith.com`, also `2.295.2`): [Cloud evidence](docs/evidence/cloud/README.md).
+![Flagsmith Cloud + self-hosted](https://img.shields.io/badge/Flagsmith-Cloud%20%2B%20self--hosted-2563eb) ![Bug-lab recall 10/10](https://img.shields.io/badge/bug--lab%20recall-10%2F10-16a34a) ![Precision 100%](https://img.shields.io/badge/precision-100%25-16a34a) ![Runs with no LLM](https://img.shields.io/badge/--no--llm-supported-64748b) ![License MIT](https://img.shields.io/badge/license-MIT-64748b)
 
-Exposcope is a Playwright + Flagsmith agent that crawls your web app as real Flagsmith identities, checks whether every `$flag_exposure` event matches what was actually rendered on screen (`XS-01`–`XS-14`), estimates how much broken instrumentation distorts Flagsmith's results, patches the code deterministically with human approval, gates experiment starts before bad code ships, and installs an informational `Seen: <feature>` metric so Flagsmith's own results API tracks real-traffic visibility rates.
+Flagsmith's experiment results count everyone who sent a `$flag_exposure` event. Most tools check the events Flagsmith **received**. Exposcope checks them against what a real browser **actually showed**. It crawls your app as real Flagsmith identities, finds every place where "exposed" and "seen" disagree (`XS-01`–`XS-14`), estimates how much that distorts your result, and opens a fix PR after a human approves.
 
----
+![Exposcope console hero: Flagsmith counted 12,480 exposed, only 5,229 actually saw the banner](docs/evidence/ui/hero-demo.gif)
 
-## Why Exposcope Exists
+## Try it in 60 seconds (no Docker, no Flagsmith)
 
-Flagsmith records whatever `$flag_exposure` events arrive at `/api/v1/events`. When front-end instrumentation goes wrong — evaluating below-the-fold banners at mount (`XS-01`), reading `getValue()` instead of `getExperimentFlag()` (`XS-02`), rendering cached flags silently (`XS-03`), losing unload batches before the 10-second flush timer (`XS-07`), or mis-casing a conversion event name (`XS-12`) — Flagsmith computes results on diluted or missing exposure counts.
+```bash
+pnpm install
+pnpm demo:replay        # builds once, then serves the console over bundled real runs
+# open http://127.0.0.1:4791  →  /audits/buglab-b1, /lab, /live → "Replay last run"
+```
 
-Exposcope verifies claims in real Chromium sessions, quantifies the distortion, repairs the code, and protects future experiment launches.
+With the self-hosted Flagsmith running (see [Quick Start](#quick-start)), `pnpm demo` audits planted bug B1 live and streams every session to `/live`.
+
+## Why this matters
+
+A banner below the fold that records its exposure at page load counts every visitor as exposed, including the ones who never scrolled to it. Both arms are diluted **equally**, so:
+
+- the sample ratio check passes (equal dilution keeps the split 50/50),
+- the aggregate counts look healthy,
+- and the measured lift shrinks toward zero. In the hero's illustrative (demo) data, about +7.4% among people who saw the banner shows up as an inconclusive +3.1%.
+
+| Check | Catches equal dilution? | Catches lost-on-exit? | Says *where* in the code? |
+|---|---|---|---|
+| Flagsmith's SRM check | No: the split is still even | No | No |
+| Auditing the event stream / aggregates | No: the counts are internally consistent | Only indirectly | No |
+| Static lint of SDK calls | Sometimes: it can't know what's below the fold | Partly | Yes |
+| **Exposcope** (browser vs events, per session) | **Yes** (`XS-01`) | **Yes** (`XS-07`) | **Yes**: file and line, plus a codemod |
+
+## Measured, not claimed
+
+| What | Result | Evidence |
+|---|---|---|
+| Planted-bug lab (10 bugs + clean build, real Flagsmith 2.295.2) | **10/10 recall, 100% precision, 0 false positives on clean** | [`bug-lab/RESULTS.md`](bug-lab/RESULTS.md) |
+| Flagsmith Cloud (`api.flagsmith.com`) | B1 → `XS-01` (60/100); clean → **100/100**; Flagsmith's `/exposures/` matched the planned identities exactly (190 per arm: 40 crawled + 150 seeded) | [`docs/evidence/cloud/`](docs/evidence/cloud/README.md) |
+| Flagsmith's own PayPal tutorial, rebuilt verbatim | **60/100**: placement is sound, but with SDK defaults anyone who leaves within 10 s is never counted (`XS-07`) | [`docs/validation.md`](docs/validation.md) |
+| Fix agent safety | A correct fix passed (control 33.3% vs treatment 33.3%); a naive fix that still scored 70 was **blocked** (0% vs 33.3%, SRM risk) | [`docs/findings.md`](docs/findings.md#cm-1-rule-the-exposure-anchor-must-render-in-every-arm) |
+| Runtime | 48 browser sessions in 43.9 s (914 ms/session) | [`docs/benchmark.md`](docs/benchmark.md) |
+
+Every number above was produced by a run you can reproduce. Where a first run was wrong, the docs keep it and say why (for example the Cloud clean run's first 96/100, and the superseded PayPal reproduction).
 
 ---
 
@@ -20,16 +51,16 @@ Exposcope verifies claims in real Chromium sessions, quantifies the distortion, 
 
 ```mermaid
 flowchart LR
-  Config["exposcope.yml + Flagsmith API/CLI"] --> Plan["1. Plan: flagsmith evaluate --identity xs-run-n"]
-  Plan --> Crawl["2. Crawl: Playwright profiles + visibilityScript + X-ray"]
+  Config["exposcope.yml + Flagsmith API/CLI"] --> Plan["1. Plan: enrolled identities per variant"]
+  Plan --> Crawl["2. Crawl: Playwright profiles + visibility script + SDK call tracer + X-ray"]
   Crawl --> Capture["Intercept POST /v1/events + /identities/ + CDP frames"]
   Capture --> Diagnose["3. Diagnose: XS-01..XS-14 + Delta/(1-d) + SRM + Score (0-100)"]
-  Warehouse["Postgres experimentation_sdkexperimentationevent"] --> Diagnose
-  Diagnose --> Reports["4. Reports: Offline HTML + Terminal + SARIF + Markdown + JSON"]
-  Diagnose --> Agent["5. Fix Agent: ts-morph CM-1..CM-8 + Optional LLM -> verify re-crawl"]
-  Agent --> Gate{"approve() Gate (Default: No, Forbidden in CI)"}
-  Gate -->|Approved locally| PR["Git branch + Draft PR (gh pr create --draft)"]
-  Diagnose --> LC["6. Lifecycle: Gated Start / Safe Restart v1->v2 / Seen Metric"]
+  Warehouse["Postgres warehouse, or Cloud /exposures/ API"] --> Diagnose
+  Diagnose --> Reports["4. Console + offline HTML + Terminal + SARIF + Markdown + JSON"]
+  Diagnose --> Agent["5. Fix agent: CM-1..CM-8 -> re-crawl -> per-arm parity check"]
+  Agent --> Gate{"approve() gate (default No, refused in CI)"}
+  Gate -->|Approved locally| PR["Branch + draft PR"]
+  Diagnose --> LC["6. Lifecycle: Gated Start / Safe Restart / Seen metric"]
   LC --> Gate
 ```
 
@@ -37,46 +68,48 @@ flowchart LR
 
 ## Quick Start
 
-### 1. Boot self-hosted Flagsmith + Brewbox demo
+### 1. Boot self-hosted Flagsmith + the Brewbox demo store
 ```bash
 docker compose -f infra/docker-compose.yml up -d
-./infra/bootstrap.sh
+./infra/bootstrap.sh                       # PowerShell: infra/bootstrap.ps1
 ./apps/brewbox/scripts/setup-experiments.sh
 ```
+Ports already taken? `BREWBOX_PORT=5183 pnpm bug-lab` (also `BREWBOX_CLOUD_PORT`, `PAYPAL_PORT`).
 
 ### 2. Run an exposure audit
 ```bash
-# Audit all experiments in exposcope.yml with X-ray overlays & live SSE stream (--no-llm works offline)
+# All experiments, with X-ray overlays and a live stream (--no-llm works fully offline)
 npx exposcope run --all --xray --watch --no-llm
+npx exposcope ui                           # the console at http://127.0.0.1:4791
 ```
 
-### 3. Fix bugs & gate lifecycle changes (human-approved)
+### 3. Fix bugs and gate lifecycle changes (human-approved)
 ```bash
-# Generate deterministic AST patches and verify score recovery via re-crawl
+# Deterministic codemods, verified by re-crawl and a per-arm exposure parity check
 npx exposcope fix free_shipping_banner --run <runId> --with-seen
 
-# Preview Safe Restart (dry-run by default; execution requires 2x type-name approvals)
+# Preview Safe Restart (dry run by default; executing needs two typed approvals)
 npx exposcope restart free_shipping_banner --after-score 100
 
 # Gate a new experiment before starting it in Flagsmith
 npx exposcope start <feature>
 
-# Install informational Seen: <feature> metric in Flagsmith
+# Install the informational Seen: <feature> metric in Flagsmith
 npx exposcope metrics install <feature>
 ```
 
-### Flagsmith Cloud quick start
+### Flagsmith Cloud
 ```bash
 # 1. Fill infra/flagsmith.cloud.env (gitignored): Development client-side key + personal API token
-# 2. Create E1 on Cloud (idempotent, refuses Production, logs calls to docs/evidence/cloud/calls.log)
+# 2. Create the experiment on Cloud (idempotent, refuses Production, logs calls to docs/evidence/cloud/calls.log)
 ./apps/brewbox/scripts/setup-cloud.sh        # PowerShell: apps/brewbox/scripts/setup-cloud.ps1
-# 3. Serve Brewbox against Cloud on :5175 and audit it (no Postgres: cross-check uses the API)
+# 3. Serve Brewbox against Cloud on :5175 and audit it (no Postgres: the cross-check uses the API)
 pnpm --filter brewbox exec vite --mode cloud --port 5175 --strictPort &
 EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env npx exposcope run -c exposcope.cloud.yml --query-extra lab=B1 --xray --no-llm
 # 4. Cloud computes results asynchronously: read /exposures/ + /results/ later
 node scripts/check-cloud-results.mjs --refresh
 ```
-Endpoints, auth and differences: [docs/flagsmith.md](docs/flagsmith.md#flagsmith-cloud). Measured Cloud runs: [docs/evidence/cloud/](docs/evidence/cloud/README.md).
+Endpoints, auth and differences: [docs/flagsmith.md](docs/flagsmith.md#flagsmith-cloud).
 
 ---
 
@@ -84,15 +117,15 @@ Endpoints, auth and differences: [docs/flagsmith.md](docs/flagsmith.md#flagsmith
 
 | Exposcope Stage | Flagsmith Integration Used | Purpose |
 |---|---|---|
-| Identity Bucketing | `flagsmith evaluate <feature> --identity xs-<runId>-<n> -e <key> --json` (CLI v2 + REST SDK fallback) | Bucket balanced synthetic identities per variant before launching Chromium |
-| Browser Capture | `@flagsmith/flagsmith` `12.6.0` (`POST /api/v1/events`, `/api/v1/identities/`, `flushEvents()`) | Capture natural vs exit-flush exposure batches and `loadingState.source` transitions |
-| Cross-Check & Stats | `GET .../experiments/{id}/`, `/results/`, `/exposures/`, `experiment-metrics/` + `Stats` math port | Compare crawl vs Flagsmith counts, pull Bayesian lift/CI, check case-sensitive metric names |
-| Warehouse Check | PostgreSQL `flagsmith_database` (`experimentation_sdkexperimentationevent`) | Row-level verification bypassing Flagsmith's 5-minute `/exposures/` refresh throttle |
-| Exposcope Seen (`U1`) | `POST .../experiment-metrics/` + `trackEvent("seen_<feature>")` via `@exposcope/seen` | Track real viewport visibility rates directly inside Flagsmith experiment metrics |
-| Lifecycle Safety | `flagsmith api ...` (`complete`, `mv-options/`, `experiments/`, `start/`, `pause/`) behind `approve()` | Freeze diluted v1 as `control`, patch unkeyed MV options, launch v2 with readout date |
+| Identity planning | `flagsmith evaluate <feature> --identity xs-<runId>-<n> -e <key> --json` (CLI v2) for the variant; SDK flags endpoint `metadata.experiment.in_experiment` for enrolment | Plan balanced, **enrolled** synthetic identities per variant (partial rollouts included) |
+| Browser capture | `@flagsmith/flagsmith` `12.6.0` (`POST /api/v1/events`, `/api/v1/identities/`, `flushEvents()`, `eventProcessor.flushInterval`) | Capture natural vs exit-flush batches, `loadingState.source` per SDK call, the real flush interval |
+| Cross-check & stats | `GET .../experiments/{id}/`, `/results/`, `/exposures/`, `experiment-metrics/` | Compare crawl vs Flagsmith counts, pull lift/CI, check case-sensitive metric names |
+| Warehouse check | PostgreSQL `experimentation_sdkexperimentationevent` (self-hosted) or `/exposures/` (Cloud) | Row-level verification; API-only fallback on Cloud |
+| Exposcope Seen (`U1`) | `POST .../experiment-metrics/` + `trackEvent("seen_<feature>")` via `@exposcope/seen` | Track real viewport visibility inside Flagsmith's own results |
+| Lifecycle safety | `complete`, `mv-options/`, `experiments/`, `start/`, `pause/` behind `approve()` | Freeze a diluted v1 as `control`, key unkeyed variations, launch v2 with a readout date |
 
-### Verified Real Flagsmith CLI Call Log Excerpts
-From [docs/evidence/phase-02/cli-calls-sample.log](docs/evidence/phase-02/cli-calls-sample.log) and [docs/evidence/phase-06/lifecycle-cli-calls.log](docs/evidence/phase-06/lifecycle-cli-calls.log) (`X-Environment-Key` automatically scrubbed):
+### Verified Flagsmith CLI call log excerpts
+From [docs/evidence/phase-02/cli-calls-sample.log](docs/evidence/phase-02/cli-calls-sample.log) and [docs/evidence/phase-06/lifecycle-cli-calls.log](docs/evidence/phase-06/lifecycle-cli-calls.log) (`X-Environment-Key` scrubbed automatically):
 ```json
 {"t":"2026-11-26T08:23:56.070Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-benchmark-auto-2 -e [REDACTED] --json","ok":true,"durationMs":209}
 {"t":"2026-11-26T08:37:50.154Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/6/complete/ -X POST --input -","ok":true,"durationMs":576}
@@ -102,71 +135,64 @@ From [docs/evidence/phase-02/cli-calls-sample.log](docs/evidence/phase-02/cli-ca
 
 ---
 
-## Brewbox Bug-Lab Evaluation (Measured)
+## Brewbox Bug-Lab (Measured)
 
-Tested live across all 10 planted exposure bugs (`B1`–`B10`) and clean baseline (`?lab=none`) across 6 behaviour profiles (`no-scroll`, `half`, `full`, `bounce-3s`, `mobile`, `repeat-visit`) against real Flagsmith `2.295.2` ([`bug-lab/RESULTS.md`](bug-lab/RESULTS.md)):
+All 10 planted exposure bugs (`B1`–`B10`) plus a clean build (`?lab=none`), across 6 behaviour profiles (`no-scroll`, `half`, `full`, `bounce-3s`, `mobile`, `repeat-visit`), against real Flagsmith `2.295.2` ([`bug-lab/RESULTS.md`](bug-lab/RESULTS.md)):
 
-- **Recall (`B1`–`B10`):** **10 / 10 (100.0%)**
-- **Precision (all cases):** **10 / 10 (100.0%)**: every planted bug produced exactly its own finding and nothing else.
-- **Clean (`?lab=none`) False Positives:** **0** (`free_shipping_banner: 100/100`, `checkout_cta_copy: 100/100`)
+- **Recall (`B1`–`B10`):** **10 / 10 (100%)**
+- **Precision (all cases):** **10 / 10 (100%)**: every planted bug produced exactly its own finding and nothing else.
+- **Clean build false positives:** **0** (`free_shipping_banner` 100/100, `checkout_cta_copy` 100/100)
 
-**How precision went from 71.4% to 100% (honestly).** An earlier run measured 10/14. The four extras were audited one by one:
-- **B3 extra XS-07 was a real false positive.** "Lost on exit" was counted when no exposure had ever been queued. Fixed by a generation guard.
-- **B3 extra XS-02 came from imprecise lab code.** The planted bug only fired on cached loads, so fresh visits were "visible, never asked", which is genuinely XS-02. B3 now models the real-world pattern (evaluate once on mount, before server flags).
-- **B4 and B9 extra XS-03 came from a loose rule.** XS-03 flagged late-but-recorded exposures, which are not a bias. While fixing this, B4's lab code was also found to render from cache before server flags (a second, unplanted bug), and it is now isolated.
-
-The fix that makes this exact rather than heuristic is the **SDK call tracer**. It records every `getExperimentFlag`/`trackExposureEvent`/`getValue`/`hasFeature` call with the SDK's `loadingState.source`, so "asked too early" (XS-03) and "never asked" (XS-02) are told apart from evidence (`docs/how-it-works.md`). Regression tests for every one of these shapes are in `packages/core/test/detect-trace.test.ts`.
-
-| Case | Planted Defect | Expected Finding | Detected | Score | Status |
+| Case | Planted Defect | Expected | Detected | Score | Status |
 |---|---|---|---|---:|---|
-| `B1` | Eager exposure for a banner 1,400 px down, below the fold | `XS-01` | `XS-01` | 57 | PASS |
-| `B2` | Plain `getValue()` on mobile layout | `XS-02` | `XS-02` | 70 | PASS |
+| `B1` | Eager exposure for a banner 1,400 px down, below the fold | `XS-01` | `XS-01` | 55 | PASS |
+| `B2` | Plain `getValue()` on the mobile layout | `XS-02` | `XS-02` | 70 | PASS |
 | `B3` | `getExperimentFlag` on mount, before server flags (silently skipped) | `XS-03` | `XS-03` | 60 | PASS |
 | `B4` | 250 ms control flicker before settling on the server variant | `XS-04` | `XS-04` | 85 | PASS |
-| `B5` | Email identity passed to conversion event | `XS-05` | `XS-05` | 40 | PASS |
+| `B5` | Email identity passed to the conversion event | `XS-05` | `XS-05` | 40 | PASS |
 | `B6` | Empty/unkeyed variation `value` | `XS-06` | `XS-06` | 20 | PASS |
-| `B7` | No `keepalive` exit flush (`bounce-3s` drop) | `XS-07` | `XS-07` | 60 | PASS |
+| `B7` | No exit flush (SDK default 10 s buffer) | `XS-07` | `XS-07` | 60 | PASS |
 | `B8` | Event name case mismatch (`Checkout_Completed`) | `XS-12` | `XS-12` | 20 | PASS |
-| `B9` | Conversion tracked before exposure timestamp | `XS-09` | `XS-09` | 70 | PASS |
+| `B9` | Conversion tracked before the exposure | `XS-09` | `XS-09` | 70 | PASS |
 | `B10` | Mid-session exposure flip (quarantined identity) | `XS-11` | `XS-11` | 60 | PASS |
-| `none` | Clean `useExposureOnView` + `keepalive` flush | _(none)_ | _(none)_ | 100 / 100 | PASS |
+| `none` | Clean `useExposureOnView` + exit flush | _(none)_ | _(none)_ | 100 / 100 | PASS |
+
+**How precision got to 100%, honestly.** An earlier run measured 10/14. Each extra finding was audited:
+- **B3's extra XS-07 was a real false positive:** "lost on exit" was counted when no exposure had ever been queued. Fixed with a generation guard.
+- **B3's extra XS-02 came from imprecise lab code**, now modelling the real pattern (evaluate once on mount, before server flags).
+- **B4 and B9's extra XS-03 came from a loose rule** that flagged late-but-recorded exposures, which are not a bias.
+
+What makes this exact rather than heuristic is the **SDK call tracer**. It records every `getExperimentFlag` / `trackExposureEvent` / `getValue` / `hasFeature` call with the SDK's `loadingState.source`, plus the SDK's real flush interval. So "asked too early" (XS-03), "never asked" (XS-02) and "asked but lost on exit" (XS-07) are told apart from evidence ([how it works](docs/how-it-works.md)). Regression tests: `packages/core/test/detect-trace.test.ts`.
 
 ---
 
-## Performance & Third-Party Validation (Measured)
+## Human Approval Gate & Safety
 
-- **Runtime Benchmark ([`docs/benchmark.md`](docs/benchmark.md)):** Auditing `48` live browser sessions (`2` experiments × `4` identities × `6` profiles) with `16` Flagsmith CLI/REST calls completed in **43.87 s** (**914 ms/session**) and produced a **65.3 KB** offline HTML report + X-ray PNGs. Running even a 4-check single-tab sequential stopwatch took **8.85 s** (**2,212 ms/check**, ~106.2 s for 48 checks before human DevTools switching/copy-paste latency).
-- **Unmodified Third-Party Flagsmith PayPal Tutorial ([`docs/validation.md`](docs/validation.md)):** Running `exposcope run` against an unmodified reproduction of Flagsmith's PayPal Button docs example ([`apps/paypal-example`](apps/paypal-example)) scored **0/100** cleanly, surfacing `XS-02` (`100%` — `getValue('paypal_button')` emits zero `$flag_exposure` events) and `XS-07` (`100%` — no `keepalive` unload handler).
-
----
-
-## Human Approval Gate & Safety Guarantees
-
-- **Strict Read/Write Separation:** `plan`, `crawl`, `diagnose`, `run`, `@exposcope/mcp`, and GitHub Action `--ci` mode are strictly read-only on Flagsmith and git remotes.
-- **Explicit Confirmation:** Every `git push`, `gh pr create`, and Flagsmith mutation (`complete`, `create`, `start`, `pause`, `experiment-metrics`, `annotate`) passes through `approve()` in [`packages/agent/src/approve.ts`](packages/agent/src/approve.ts) with a full payload preview, default **No**, typed confirmation (`type-yes` / `type-name`), SHA-256 preview hashing into `.exposcope/audit.log`, and hard refusal in CI (`--ci` / `EXPOSCOPE_CI=1`).
-- **Offline / `--no-llm` First:** Every detector, codemod (`CM-1`–`CM-8`), report, and lifecycle workflow runs with zero LLM calls (`--no-llm`). Optional Claude prose/patch helpers verify numeric fidelity and tests.
-- **Privacy & Secret Hygiene:** Synthetic identities (`xs-<runId>-<n>`) only; email-like IDs are refused. Environment/API keys are masked via `redactKnownSecrets()` across JSON, SARIF, HTML, logs, and MCP output; `gitleaks` pre-commit hook protects git history.
-- **Honest Statistics:** Corrected dilution lift `Δ_corrected = Δ_measured / (1 - d)` is explicitly labeled as an un-tested algebraic estimate rather than a statistically significant effect. Seeded demo data is explicitly tagged `SEEDED`.
+- **Read/write separation:** `plan`, `crawl`, `diagnose`, `run`, `@exposcope/mcp` and the GitHub Action (`--ci`) never write to Flagsmith or git remotes.
+- **Explicit confirmation:** every `git push`, `gh pr create` and Flagsmith mutation goes through `approve()` ([`packages/agent/src/approve.ts`](packages/agent/src/approve.ts)): full payload preview, default **No**, typed confirmation, a SHA-256 preview hash in `.exposcope/audit.log`, and hard refusal in CI.
+- **SRM-safe fixes:** after patching, the fix agent re-crawls and compares each arm's exposure rate. If the fix would make arms differ by more than 10 points, it refuses to open the PR.
+- **Offline first:** every detector, codemod, report and lifecycle workflow runs with `--no-llm`. Optional Claude helpers are checked for numeric fidelity.
+- **Privacy & secrets:** synthetic identities only (`xs-<runId>-<n>`); email-like IDs are refused. Keys are masked across JSON, SARIF, HTML, logs and MCP output. CI runs `gitleaks` over the full history.
+- **Honest statistics:** the corrected lift `Δ / (1 − d)` is labelled an estimate, not a significance-tested effect. Seeded demo data is tagged `SEEDED` / "demo data".
 
 ---
 
-## Monorepo Packages & Documentation
+## Packages & Docs
 
-- `exposcope` (`packages/cli`): CLI binary + subpath exports `./seen`, `./react`, `./test`, `--watch` live SSE viewer, `ui` history dashboard, `trend`, `record-server` (SSR batch capture), `drift` parity check, and `mcp`.
-- `@exposcope/core`, `@exposcope/report`, `@exposcope/agent`, `@exposcope/lifecycle`
-- `@exposcope/seen`, `@exposcope/react`, `@exposcope/test`, `@exposcope/mcp`, `@exposcope/action`
-- Reference Docs: [How It Works](docs/how-it-works.md) · [Findings Catalogue](docs/findings.md) · [Decisions Log](DECISIONS.md) · [Flagsmith Integration Reference](docs/flagsmith.md) · [FAQ](docs/faq.md) · [Demo Script](docs/demo-script.md) · [Ownership](OWNERSHIP.md)
-
----
+- `exposcope` (`packages/cli`): the CLI, plus `./seen`, `./react` and `./test` subpath exports, the `ui` console, `--watch` live stream, `trend`, `record-server` (SSR batches), `drift` and `mcp`.
+- `apps/console`: the interactive console (hero demo, audits, live, bug-lab, "how it breaks").
+- `@exposcope/core`, `@exposcope/report`, `@exposcope/agent`, `@exposcope/lifecycle`, `@exposcope/seen`, `@exposcope/react`, `@exposcope/test`, `@exposcope/mcp`, `@exposcope/action`
+- Docs: [How It Works](docs/how-it-works.md) · [Findings Catalogue](docs/findings.md) · [Validation](docs/validation.md) · [Decisions Log](DECISIONS.md) · [Flagsmith Integration](docs/flagsmith.md) · [FAQ](docs/faq.md) · [Demo Script](docs/demo-script.md) · [Ownership](OWNERSHIP.md)
 
 ## Known Limitations
 
-- Flagsmith `2.295.2` `/results/` currently returns `srm_p_value: null` when expected variant shares fall back to environment defaults; Exposcope computes a client-side chi-squared SRM preview alongside Flagsmith's field.
-- Single-experiment metrics attached after `start/` appear in `/results/` once the background refresh cooldown clears (~5 minutes in Flagsmith self-hosted default config).
-- Cross-domain third-party auth walls or CAPTCHAs cannot be bypassed without configured storage/cookie/query identity adapters.
+- Flagsmith `2.295.2` `/results/` returns `srm_p_value: null` when expected shares fall back to environment defaults; Exposcope computes its own chi-squared SRM preview alongside.
+- Flagsmith refreshes `/exposures/` and `/results/` at most every ~5 minutes; Cloud computes them asynchronously.
+- With an empty control slot, the fix agent's parity check is positional only; the PR lists a `minHeight` manual step for that case.
+- Third-party auth walls or CAPTCHAs need a configured storage, cookie or query identity adapter.
 
 ## Credits & License
 
 - Built for **Toggle Wars: The Flagsmith Experimentation Hackathon** (WeMakeDevs × Flagsmith, Track 02).
-- Uses and integrates **Flagsmith** (`BSD-3-Clause`, Flagsmith CLI v2, `@flagsmith/flagsmith` JS SDK, Python SDK).
+- Uses **Flagsmith** (`BSD-3-Clause`): Flagsmith CLI v2, the `@flagsmith/flagsmith` JS SDK and the Python SDK.
 - Released under the [MIT License](LICENSE).

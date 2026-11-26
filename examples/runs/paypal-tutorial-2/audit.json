@@ -1,0 +1,223 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "paypal-tutorial-2",
+  "generatedAt": "2026-11-26T18:13:08.236Z",
+  "flagsmithApiUrl": "http://localhost:8000/api/v1/",
+  "appBaseUrl": "http://localhost:5184",
+  "experiments": [
+    {
+      "schemaVersion": "1.0.0",
+      "runId": "paypal-tutorial-2",
+      "timestamp": "2026-11-26T18:13:08.235Z",
+      "experimentId": 8,
+      "experimentName": "PayPal Button (Flagsmith tutorial)",
+      "feature": "paypal_button",
+      "sdkVersion": "12.6.0",
+      "score": 60,
+      "scoreBreakdown": [
+        {
+          "code": "XS-07",
+          "weight": 0.4,
+          "rate": 1,
+          "penalty": 40
+        }
+      ],
+      "findings": [
+        {
+          "code": "XS-07",
+          "title": "Lost on exit",
+          "severity": "high",
+          "feature": "paypal_button",
+          "affectedSessions": [
+            "xs-paypal-tutorial-2-12-paypal_button-bounce-3s-3",
+            "xs-paypal-tutorial-2-28-paypal_button-bounce-3s-7",
+            "xs-paypal-tutorial-2-50-paypal_button-bounce-3s-11",
+            "xs-paypal-tutorial-2-78-paypal_button-bounce-3s-15",
+            "xs-paypal-tutorial-2-149-paypal_button-bounce-3s-19",
+            "xs-paypal-tutorial-2-33-paypal_button-bounce-3s-23",
+            "xs-paypal-tutorial-2-38-paypal_button-bounce-3s-27",
+            "xs-paypal-tutorial-2-94-paypal_button-bounce-3s-31",
+            "xs-paypal-tutorial-2-106-paypal_button-bounce-3s-35",
+            "xs-paypal-tutorial-2-169-paypal_button-bounce-3s-39",
+            "xs-paypal-tutorial-2-12-paypal_button-no-scroll-1",
+            "xs-paypal-tutorial-2-12-paypal_button-full-2",
+            "xs-paypal-tutorial-2-12-paypal_button-mobile-4",
+            "xs-paypal-tutorial-2-28-paypal_button-no-scroll-5",
+            "xs-paypal-tutorial-2-28-paypal_button-full-6",
+            "xs-paypal-tutorial-2-28-paypal_button-mobile-8",
+            "xs-paypal-tutorial-2-50-paypal_button-no-scroll-9",
+            "xs-paypal-tutorial-2-50-paypal_button-full-10",
+            "xs-paypal-tutorial-2-50-paypal_button-mobile-12",
+            "xs-paypal-tutorial-2-78-paypal_button-no-scroll-13",
+            "xs-paypal-tutorial-2-78-paypal_button-full-14",
+            "xs-paypal-tutorial-2-78-paypal_button-mobile-16",
+            "xs-paypal-tutorial-2-149-paypal_button-no-scroll-17",
+            "xs-paypal-tutorial-2-149-paypal_button-full-18",
+            "xs-paypal-tutorial-2-149-paypal_button-mobile-20",
+            "xs-paypal-tutorial-2-33-paypal_button-no-scroll-21",
+            "xs-paypal-tutorial-2-33-paypal_button-full-22",
+            "xs-paypal-tutorial-2-33-paypal_button-mobile-24",
+            "xs-paypal-tutorial-2-38-paypal_button-no-scroll-25",
+            "xs-paypal-tutorial-2-38-paypal_button-full-26",
+            "xs-paypal-tutorial-2-38-paypal_button-mobile-28",
+            "xs-paypal-tutorial-2-94-paypal_button-no-scroll-29",
+            "xs-paypal-tutorial-2-94-paypal_button-full-30",
+            "xs-paypal-tutorial-2-94-paypal_button-mobile-32",
+            "xs-paypal-tutorial-2-106-paypal_button-no-scroll-33",
+            "xs-paypal-tutorial-2-106-paypal_button-full-34",
+            "xs-paypal-tutorial-2-106-paypal_button-mobile-36",
+            "xs-paypal-tutorial-2-169-paypal_button-no-scroll-37",
+            "xs-paypal-tutorial-2-169-paypal_button-full-38",
+            "xs-paypal-tutorial-2-169-paypal_button-mobile-40"
+          ],
+          "applicableSessions": 40,
+          "rate": 1,
+          "ratesByVariant": {
+            "control": 1,
+            "show-paypal": 1
+          },
+          "ratesByProfile": {
+            "bounce-3s": 1,
+            "no-scroll": 1,
+            "full": 1,
+            "mobile": 1
+          },
+          "evidence": {
+            "sessions": [
+              "xs-paypal-tutorial-2-12-paypal_button-bounce-3s-3",
+              "xs-paypal-tutorial-2-28-paypal_button-bounce-3s-7",
+              "xs-paypal-tutorial-2-50-paypal_button-bounce-3s-11",
+              "xs-paypal-tutorial-2-78-paypal_button-bounce-3s-15",
+              "xs-paypal-tutorial-2-149-paypal_button-bounce-3s-19",
+              "xs-paypal-tutorial-2-33-paypal_button-bounce-3s-23",
+              "xs-paypal-tutorial-2-38-paypal_button-bounce-3s-27",
+              "xs-paypal-tutorial-2-94-paypal_button-bounce-3s-31",
+              "xs-paypal-tutorial-2-106-paypal_button-bounce-3s-35",
+              "xs-paypal-tutorial-2-169-paypal_button-bounce-3s-39",
+              "xs-paypal-tutorial-2-12-paypal_button-no-scroll-1",
+              "xs-paypal-tutorial-2-12-paypal_button-full-2",
+              "xs-paypal-tutorial-2-12-paypal_button-mobile-4",
+              "xs-paypal-tutorial-2-28-paypal_button-no-scroll-5",
+              "xs-paypal-tutorial-2-28-paypal_button-full-6",
+              "xs-paypal-tutorial-2-28-paypal_button-mobile-8",
+              "xs-paypal-tutorial-2-50-paypal_button-no-scroll-9",
+              "xs-paypal-tutorial-2-50-paypal_button-full-10",
+              "xs-paypal-tutorial-2-50-paypal_button-mobile-12",
+              "xs-paypal-tutorial-2-78-paypal_button-no-scroll-13",
+              "xs-paypal-tutorial-2-78-paypal_button-full-14",
+              "xs-paypal-tutorial-2-78-paypal_button-mobile-16",
+              "xs-paypal-tutorial-2-149-paypal_button-no-scroll-17",
+              "xs-paypal-tutorial-2-149-paypal_button-full-18",
+              "xs-paypal-tutorial-2-149-paypal_button-mobile-20",
+              "xs-paypal-tutorial-2-33-paypal_button-no-scroll-21",
+              "xs-paypal-tutorial-2-33-paypal_button-full-22",
+              "xs-paypal-tutorial-2-33-paypal_button-mobile-24",
+              "xs-paypal-tutorial-2-38-paypal_button-no-scroll-25",
+              "xs-paypal-tutorial-2-38-paypal_button-full-26",
+              "xs-paypal-tutorial-2-38-paypal_button-mobile-28",
+              "xs-paypal-tutorial-2-94-paypal_button-no-scroll-29",
+              "xs-paypal-tutorial-2-94-paypal_button-full-30",
+              "xs-paypal-tutorial-2-94-paypal_button-mobile-32",
+              "xs-paypal-tutorial-2-106-paypal_button-no-scroll-33",
+              "xs-paypal-tutorial-2-106-paypal_button-full-34",
+              "xs-paypal-tutorial-2-106-paypal_button-mobile-36",
+              "xs-paypal-tutorial-2-169-paypal_button-no-scroll-37",
+              "xs-paypal-tutorial-2-169-paypal_button-full-38",
+              "xs-paypal-tutorial-2-169-paypal_button-mobile-40"
+            ],
+            "details": {
+              "bounceLostCount": 40,
+              "flushOnlyCount": 30,
+              "sdkFlushIntervalMs": 10000,
+              "hasExitFlushHandler": false
+            }
+          },
+          "explanation": "100% of short exit sessions lost their `$flag_exposure` before the SDK's 10s flush timer fired (no `pagehide`/`visibilitychange` `flushEvents()` wiring).",
+          "fixHint": "CM-6",
+          "locations": [
+            {
+              "feature": "*",
+              "kind": "identify",
+              "file": "apps/brewbox/src/App.tsx",
+              "line": 28,
+              "column": 13,
+              "enclosingComponent": "toggleLogin"
+            },
+            {
+              "feature": "*",
+              "kind": "exitFlush",
+              "file": "apps/brewbox/src/flagsmithClient.ts",
+              "line": 76,
+              "column": 12,
+              "enclosingComponent": "handleFlush"
+            },
+            {
+              "feature": "*",
+              "kind": "init",
+              "file": "apps/brewbox/src/flagsmithClient.ts",
+              "line": 84,
+              "column": 17,
+              "enclosingComponent": "ensureFlagsmithInit"
+            }
+          ]
+        }
+      ],
+      "dilution": {
+        "control": 0.5,
+        "show-paypal": 0
+      },
+      "bounceLoss": {
+        "lostCount": 10,
+        "totalBounceSessions": 10,
+        "lossRate": 1,
+        "directionNote": "100% of short (<3s) sessions lost their $flag_exposure before the 10s flush timer fired. Flagsmith over-represents engaged visitors, inflating absolute conversion rates in both arms and risking non-generalizable lifts."
+      },
+      "srm": {
+        "observed": {
+          "control": 15,
+          "show-paypal": 15
+        },
+        "expectedShares": {
+          "control": 0.5,
+          "show-paypal": 0.5
+        },
+        "pValue": 1,
+        "flagsmithSrmPValue": null,
+        "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
+      },
+      "crossCheck": {
+        "crawlSentByVariant": {
+          "control": 15,
+          "show-paypal": 15
+        },
+        "flagsmithCountedByVariant": null,
+        "flagsmithAsOf": null,
+        "warehouseSource": "api-only",
+        "warehouseNote": "No direct warehouse connection configured (e.g. Flagsmith Cloud, whose managed warehouse has no SQL access); cross-check uses Flagsmith's /exposures/ and /results/ API only.",
+        "pendingNote": "Flagsmith exposures refresh pending or throttled (5-minute refresh interval)."
+      },
+      "metricSemantics": [
+        {
+          "metricName": "Checkout Completion",
+          "eventName": "checkout_completed",
+          "aggregation": "occurrence",
+          "direction": "up",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        }
+      ],
+      "thresholdsUsed": {
+        "visibleRatio": 0.5,
+        "visibleMs": 500,
+        "flickerMs": 100,
+        "failBelowScore": 80,
+        "profileWeights": {
+          "no-scroll": 0.5,
+          "full": 0.5
+        }
+      }
+    }
+  ],
+  "overallScore": 60,
+  "coExposureFindings": [],
+  "cliCallsCount": 0
+}

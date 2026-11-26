@@ -1,0 +1,185 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "buglab-b2",
+  "generatedAt": "2026-11-26T18:18:28.655Z",
+  "flagsmithApiUrl": "http://localhost:8000/api/v1/",
+  "appBaseUrl": "http://localhost:5183",
+  "experiments": [
+    {
+      "schemaVersion": "1.0.0",
+      "runId": "buglab-b2",
+      "timestamp": "2026-11-26T18:18:28.655Z",
+      "experimentId": 2,
+      "experimentName": "Free shipping banner",
+      "feature": "free_shipping_banner",
+      "sdkVersion": "12.6.0",
+      "score": 70,
+      "scoreBreakdown": [
+        {
+          "code": "XS-02",
+          "weight": 0.6,
+          "rate": 0.5,
+          "penalty": 30
+        }
+      ],
+      "findings": [
+        {
+          "code": "XS-02",
+          "title": "Missing exposure",
+          "severity": "high",
+          "feature": "free_shipping_banner",
+          "affectedSessions": [
+            "xs-buglab-b2-2-free_shipping_banner-mobile-5",
+            "xs-buglab-b2-3-free_shipping_banner-mobile-11",
+            "xs-buglab-b2-1-free_shipping_banner-mobile-17",
+            "xs-buglab-b2-5-free_shipping_banner-mobile-23"
+          ],
+          "applicableSessions": 8,
+          "rate": 0.5,
+          "ratesByVariant": {
+            "control": 0.5,
+            "banner": 0.5
+          },
+          "ratesByProfile": {
+            "full": 0,
+            "mobile": 1
+          },
+          "evidence": {
+            "sessions": [
+              "xs-buglab-b2-2-free_shipping_banner-mobile-5",
+              "xs-buglab-b2-3-free_shipping_banner-mobile-11",
+              "xs-buglab-b2-1-free_shipping_banner-mobile-17",
+              "xs-buglab-b2-5-free_shipping_banner-mobile-23"
+            ],
+            "console": [],
+            "screenshots": [],
+            "details": {
+              "readOnlyCalls": [
+                "getValue"
+              ]
+            }
+          },
+          "explanation": "50% of enrolled sessions with visible `free_shipping_banner` (>=500ms) emitted zero `$flag_exposure` events (even after forced flush). SDK call trace: the flag was read with `getValue()`, which never records an exposure.",
+          "fixHint": "CM-2",
+          "locations": [
+            {
+              "feature": "*",
+              "kind": "identify",
+              "file": "apps/brewbox/src/App.tsx",
+              "line": 28,
+              "column": 13,
+              "enclosingComponent": "toggleLogin"
+            },
+            {
+              "feature": "*",
+              "kind": "exitFlush",
+              "file": "apps/brewbox/src/flagsmithClient.ts",
+              "line": 76,
+              "column": 12,
+              "enclosingComponent": "handleFlush"
+            },
+            {
+              "feature": "*",
+              "kind": "init",
+              "file": "apps/brewbox/src/flagsmithClient.ts",
+              "line": 84,
+              "column": 17,
+              "enclosingComponent": "ensureFlagsmithInit"
+            }
+          ]
+        }
+      ],
+      "dilution": {
+        "control": 0,
+        "banner": 0
+      },
+      "bounceLoss": {
+        "lostCount": 4,
+        "totalBounceSessions": 4,
+        "lossRate": 1,
+        "directionNote": "100% of short (<3s) sessions lost their $flag_exposure before the 10s flush timer fired. Flagsmith over-represents engaged visitors, inflating absolute conversion rates in both arms and risking non-generalizable lifts."
+      },
+      "srm": {
+        "observed": {
+          "control": 1781,
+          "banner": 1793
+        },
+        "expectedShares": {
+          "control": 0.5,
+          "banner": 0.5
+        },
+        "pValue": 0.8409127556026466,
+        "flagsmithSrmPValue": null,
+        "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
+      },
+      "crossCheck": {
+        "crawlSentByVariant": {
+          "control": 2,
+          "banner": 2
+        },
+        "flagsmithCountedByVariant": {
+          "banner": 1793,
+          "control": 1781
+        },
+        "flagsmithAsOf": "2026-11-26T07:43:47.161312Z",
+        "warehouseRowsByVariant": {
+          "banner": 2,
+          "control": 2
+        },
+        "warehouseDetails": [
+          {
+            "identifier": "xs-buglab-b2-1",
+            "value": "banner",
+            "count": 7
+          },
+          {
+            "identifier": "xs-buglab-b2-2",
+            "value": "control",
+            "count": 7
+          },
+          {
+            "identifier": "xs-buglab-b2-3",
+            "value": "control",
+            "count": 7
+          },
+          {
+            "identifier": "xs-buglab-b2-5",
+            "value": "banner",
+            "count": 7
+          }
+        ],
+        "warehouseSource": "postgres"
+      },
+      "metricSemantics": [
+        {
+          "metricName": "Checkout Completed",
+          "eventName": "checkout_completed",
+          "aggregation": "occurrence",
+          "direction": "up",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        },
+        {
+          "metricName": "Seen: free_shipping_banner",
+          "eventName": "seen_free_shipping_banner",
+          "aggregation": "occurrence",
+          "direction": "informational",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        }
+      ],
+      "thresholdsUsed": {
+        "visibleRatio": 0.5,
+        "visibleMs": 500,
+        "flickerMs": 100,
+        "failBelowScore": 80,
+        "profileWeights": {
+          "no-scroll": 0.4,
+          "half": 0.4,
+          "full": 0.2
+        }
+      }
+    }
+  ],
+  "overallScore": 70,
+  "coExposureFindings": [],
+  "cliCallsCount": 0
+}

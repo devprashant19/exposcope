@@ -1,0 +1,242 @@
+[
+  {
+    "id": "xs-cloud-clean-v2-1",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-3",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-5",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-7",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-8",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-10",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-11",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-14",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-15",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-16",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-18",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-21",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-22",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-26",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-29",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-30",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-34",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-35",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-42",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-45",
+    "feature": "free_shipping_banner",
+    "expected": "control",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-2",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-4",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-6",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-9",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-12",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-13",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-17",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-19",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-20",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-23",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-24",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-25",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-27",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-28",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-31",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-32",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-33",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-36",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-37",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  },
+  {
+    "id": "xs-cloud-clean-v2-38",
+    "feature": "free_shipping_banner",
+    "expected": "banner",
+    "enrolled": true
+  }
+]

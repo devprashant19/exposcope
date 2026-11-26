@@ -5,7 +5,8 @@
 ## Pre-Flight Checklist
 1. Ensure Flagsmith self-hosted stack is healthy: `docker compose -f infra/docker-compose.yml up -d`
 2. Ensure environment keys are loaded (`infra/flagsmith.env`).
-3. Keep Brewbox running on `http://localhost:5173` (or let `exposcope run` auto-start it).
+3. Keep Brewbox running on `http://localhost:5173` (or let `exposcope run` auto-start it). If 5173 is taken, set `BREWBOX_PORT`.
+4. One-command options: `pnpm demo` (audits B1 live and streams it to `/live`) or `pnpm demo:replay` (bundled runs, no Flagsmith needed).
 
 ---
 

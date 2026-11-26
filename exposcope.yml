@@ -6,9 +6,10 @@ flagsmith:
   databaseUrl: ${FLAGSMITH_DATABASE_URL:-postgresql://postgres:password@localhost:5432/flagsmith}
 
 app:
-  baseUrl: http://localhost:5173
-  start: pnpm --filter brewbox dev
-  readyUrl: http://localhost:5173
+  # Override the port when 5173 is taken: BREWBOX_PORT=5183 pnpm bug-lab
+  baseUrl: http://localhost:${BREWBOX_PORT:-5173}
+  start: pnpm --filter brewbox exec vite --port ${BREWBOX_PORT:-5173} --strictPort
+  readyUrl: http://localhost:${BREWBOX_PORT:-5173}
   identity:
     adapter: query
     param: fs_identity

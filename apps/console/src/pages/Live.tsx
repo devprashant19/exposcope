@@ -43,8 +43,16 @@ function Tile({ t }: { t: LiveTile }) {
       style={{ boxShadow: `inset 0 1px 0 rgba(255,255,255,0.05), inset 3px 0 0 ${tone}` }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-        <span className="mono" style={{ fontSize: 12, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {t.identity.replace(/^xs-/, '')}
+        <span
+          className="mono"
+          title={t.identity}
+          style={{ fontSize: 12, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+        >
+          {/* Identities are xs-<runId>-<n>; the run id is already in the header, so show only the identity number */}
+          {(() => {
+            const n = /-(\d+)$/.exec(t.identity)?.[1];
+            return n ? `identity #${n}` : t.identity.replace(/^xs-/, '');
+          })()}
         </span>
         <span className="mono faint" style={{ fontSize: 12 }}>{t.source}</span>
       </div>

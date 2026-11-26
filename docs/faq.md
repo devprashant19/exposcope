@@ -35,3 +35,9 @@ Yes. Exposcope runs against Flagsmith Cloud (`api.flagsmith.com`) as well as sel
 - Flagsmith CLI v2 doesn't accept a personal token, so admin calls go through Exposcope's REST client (`Authorization: Token …`); the CLI is still used for `flagsmith evaluate`.
 
 Measured Cloud runs and the call log are in [`docs/evidence/cloud/`](evidence/cloud/README.md); details are in [`docs/flagsmith.md`](flagsmith.md#flagsmith-cloud).
+
+## Can I try it without Docker or a Flagsmith account?
+Yes. `pnpm demo:replay` serves the console over real runs bundled in `examples/runs/` (bug-lab, Flagsmith Cloud and the PayPal tutorial). `/live` can replay any of them session by session. To audit live, start the self-hosted stack in `infra/` and run `pnpm demo`.
+
+## What if my app doesn't have `data-flag` attributes?
+Set `selector:` for the experiment in `exposcope.yml` (for example `'.paypal-button'`). Exposcope tracks the element even if your framework renders it only after flags load, and re-attaches it when it re-renders. Flagsmith's PayPal tutorial is audited this way, with no Exposcope code in the app ([validation](validation.md)).

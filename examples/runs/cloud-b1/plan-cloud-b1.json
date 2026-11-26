@@ -1,0 +1,245 @@
+{
+  "runId": "cloud-b1",
+  "planned": [
+    {
+      "id": "xs-cloud-b1-2",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-4",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-5",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-12",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-13",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-15",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-16",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-18",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-19",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-20",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-21",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-24",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-25",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-28",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-37",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-38",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-39",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-40",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-43",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-45",
+      "feature": "free_shipping_banner",
+      "expected": "control",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-1",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-3",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-6",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-7",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-8",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-9",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-10",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-11",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-14",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-17",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-22",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-23",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-26",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-27",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-29",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-30",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-31",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-32",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-33",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    },
+    {
+      "id": "xs-cloud-b1-34",
+      "feature": "free_shipping_banner",
+      "expected": "banner",
+      "enrolled": true
+    }
+  ]
+}

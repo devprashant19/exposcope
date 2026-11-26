@@ -171,6 +171,7 @@ export function buildVisibilityInitScript(options: {
     const feature = forcedFeature || el.getAttribute('data-flag');
     if (!feature) return;
     const rec = ensureRecord(feature, el);
+    if (forcedFeature && MARKERLESS[feature]) rec.selector = MARKERLESS[feature];
     const newLaidOut = isLaidOut(el);
     const prevLaidOut = rec._el ? isLaidOut(rec._el) : false;
     if (rec._el && rec._el !== el && prevLaidOut && !newLaidOut) {
@@ -223,14 +224,27 @@ export function buildVisibilityInitScript(options: {
     rec._observer = io;
   }
 
+  // Elements found by an exposcope.yml \`selector\` (apps without data-flag markers). Picked up whenever the DOM
+  // changes, because frameworks render the variant only after flags load, and re-attached if re-rendered.
+  const HAS_MARKERLESS = Object.keys(MARKERLESS).length > 0;
+  function scanMarkerless() {
+    for (const [feature, selector] of Object.entries(MARKERLESS)) {
+      if (!selector) continue;
+      const rec = stateByFeature.get(feature);
+      if (rec && rec._el && rec._el.isConnected) continue;
+      let el = null;
+      try {
+        el = document.querySelector(selector);
+      } catch (_e) {
+        el = null;
+      }
+      if (el) attachElement(el, feature);
+    }
+  }
+
   function scanDom() {
     document.querySelectorAll('[data-flag]').forEach((el) => attachElement(el));
-    for (const [feature, selector] of Object.entries(MARKERLESS)) {
-      if (!stateByFeature.has(feature) && selector) {
-        const el = document.querySelector(selector);
-        if (el) attachElement(el, feature);
-      }
-    }
+    scanMarkerless();
   }
 
   function ensureXrayRoot() {
@@ -287,7 +301,7 @@ export function buildVisibilityInitScript(options: {
       }
     }
     if (xrayBanner) {
-      xrayBanner.textContent = summaryParts.length ? 'Exposcope X-ray · ' + summaryParts.join(' | ') : 'Exposcope X-ray · scanning [data-flag]';
+      xrayBanner.textContent = summaryParts.length ? 'Exposcope X-ray · ' + summaryParts.join(' | ') : 'Exposcope X-ray · scanning for experiment elements';
     }
   }
 
@@ -308,6 +322,7 @@ export function buildVisibilityInitScript(options: {
         });
       }
     }
+    if (HAS_MARKERLESS) scanMarkerless();
   });
 
   const observeTarget = document.documentElement || document;

@@ -1,0 +1,166 @@
+{
+  "summary": {
+    "checkedAt": "2026-11-26T17:07:34.169Z",
+    "experimentId": 694,
+    "feature": "free_shipping_banner",
+    "warehouse": {
+      "type": "flagsmith",
+      "status": "created",
+      "totalEventsReceived": 620,
+      "uniqueEventsCount": 2,
+      "lastEventReceivedAt": "2026-11-26T17:04:27.989000+00:00"
+    },
+    "exposures": {
+      "asOf": "2026-11-26T17:07:04.292280Z",
+      "isFinal": false,
+      "identitiesByVariant": {
+        "banner": 190,
+        "control": 190
+      },
+      "excludedIdentities": 0
+    },
+    "results": {
+      "asOf": "2026-11-26T17:07:04.808490Z",
+      "srmPValue": null,
+      "metrics": [
+        {
+          "metricId": 692,
+          "variants": {
+            "banner": {
+              "n": 190,
+              "sum": 22,
+              "sum_squares": 22
+            },
+            "control": {
+              "n": 190,
+              "sum": 17,
+              "sum_squares": 17
+            }
+          },
+          "inference": {
+            "banner": {
+              "lift": 0.2941176470588235,
+              "ci_low": -0.48455955814049867,
+              "ci_high": 1.0727948522581456,
+              "chance_to_win": 0.7704430586380704
+            }
+          }
+        }
+      ]
+    },
+    "refreshRequested": []
+  },
+  "raw": {
+    "warehouse": [
+      {
+        "id": 13162,
+        "warehouse_type": "flagsmith",
+        "status": "created",
+        "status_detail": null,
+        "name": "Flagsmith",
+        "config": null,
+        "created_at": "2026-11-26T16:46:17.914615Z",
+        "total_events_received": 620,
+        "unique_events_count": 2,
+        "last_event_received_at": "2026-11-26T17:04:27.989000+00:00"
+      }
+    ],
+    "exposures": {
+      "exposures": {
+        "as_of": "2026-11-26T17:07:04.292280Z",
+        "last_error_at": null,
+        "refresh_requested_at": "2026-11-26T17:07:04.245195Z",
+        "payload": {
+          "timeseries": {
+            "points": [
+              {
+                "bucket": "2026-11-26T16:00:00+00:00",
+                "new_identities": {
+                  "banner": 20,
+                  "control": 20
+                }
+              },
+              {
+                "bucket": "2026-11-26T17:00:00+00:00",
+                "new_identities": {
+                  "banner": 170,
+                  "control": 170
+                }
+              }
+            ],
+            "granularity": "hour"
+          },
+          "excluded_identities": 0
+        },
+        "is_final": false
+      }
+    },
+    "results": {
+      "results": {
+        "as_of": "2026-11-26T17:07:04.808490Z",
+        "last_error_at": null,
+        "refresh_requested_at": "2026-11-26T17:07:04.725688Z",
+        "payload": {
+          "metrics": [
+            {
+              "variants": {
+                "banner": {
+                  "n": 190,
+                  "sum": 22,
+                  "sum_squares": 22
+                },
+                "control": {
+                  "n": 190,
+                  "sum": 17,
+                  "sum_squares": 17
+                }
+              },
+              "inference": {
+                "banner": {
+                  "lift": 0.2941176470588235,
+                  "ci_low": -0.48455955814049867,
+                  "ci_high": 1.0727948522581456,
+                  "chance_to_win": 0.7704430586380704
+                }
+              },
+              "metric_id": 692,
+              "conversions_timeseries": {
+                "points": [
+                  {
+                    "bucket": "2026-11-26T17:00:00+00:00",
+                    "converted_identities": {
+                      "banner": 22,
+                      "control": 17
+                    }
+                  }
+                ],
+                "granularity": "hour"
+              }
+            }
+          ],
+          "srm_p_value": null,
+          "exposures_timeseries": {
+            "points": [
+              {
+                "bucket": "2026-11-26T16:00:00+00:00",
+                "new_identities": {
+                  "banner": 20,
+                  "control": 20
+                }
+              },
+              {
+                "bucket": "2026-11-26T17:00:00+00:00",
+                "new_identities": {
+                  "banner": 170,
+                  "control": 170
+                }
+              }
+            ],
+            "granularity": "hour"
+          }
+        },
+        "is_final": false
+      }
+    }
+  }
+}

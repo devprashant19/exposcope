@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Exposcope Audit Report · buglab-b1</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #475569;
+    --border: #e2e8f0; --accent: #2563eb; --code-bg: #f1f5f9;
+    --crit: #b91c1c; --high: #c2410c; --med: #b45309; --ok: #15803d; --info: #0369a1;
+  }
+  html[data-theme="dark"] {
+    --bg: #0b1120; --surface: #111827; --ink: #f1f5f9; --muted: #94a3b8;
+    --border: #1e293b; --accent: #60a5fa; --code-bg: #1e293b;
+    --crit: #f87171; --high: #fb923c; --med: #fbbf24; --ok: #4ade80; --info: #38bdf8;
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) {
+      --bg: #0b1120; --surface: #111827; --ink: #f1f5f9; --muted: #94a3b8;
+      --border: #1e293b; --accent: #60a5fa; --code-bg: #1e293b;
+      --crit: #f87171; --high: #fb923c; --med: #fbbf24; --ok: #4ade80; --info: #38bdf8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .score-big { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+  .score-ok { color: var(--ok); } .score-warn { color: var(--med); } .score-bad { color: var(--crit); }
+  .meta-grid { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+  .pill { background: var(--code-bg); padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; }
+  .summary-box { border-left: 4px solid var(--accent); padding: 12px 16px; background: var(--code-bg); border-radius: 0 8px 8px 0; font-size: 1.02rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .sev-critical { color: var(--crit); font-weight: 700; }
+  .sev-high { color: var(--high); font-weight: 700; }
+  .sev-medium { color: var(--med); font-weight: 700; }
+  .sev-info { color: var(--info); font-weight: 600; }
+  .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
+  .shot-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
+  .shot-card img { width: 100%; display: block; max-height: 360px; object-fit: contain; background: #000; }
+  .shot-cap { padding: 6px 10px; font-size: 0.8rem; color: var(--muted); }
+  .frame-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; }
+  .frame-strip img { height: 110px; border-radius: 6px; border: 1px solid var(--border); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  .summary-box code { background: var(--surface); }
+  pre { background: var(--code-bg); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
+  .tl-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  select, button { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .tl-row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+  .tl-track { position: relative; height: 22px; background: var(--code-bg); border-radius: 6px; }
+  .tl-tick { position: absolute; top: 3px; width: 10px; height: 16px; border-radius: 3px; }
+  .tick-fetch { background: #64748b; } .tick-paint { background: #0ea5e9; } .tick-vis { background: #16a34a; }
+  .tick-exp-nat { background: #f59e0b; } .tick-exp-flush { background: #a855f7; } .tick-conv { background: #ec4899; }
+  .contrast { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .contrast-cell { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .contrast-cell .k { font-size: 0.82rem; color: var(--muted); }
+  .contrast-cell .big { font-size: 1.4rem; font-weight: 700; margin: 4px 0; }
+  .contrast-cap { grid-column: 1 / -1; margin: 0; font-weight: 600; }
+  .status { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-right: 4px; vertical-align: 1px; }
+  .status-fail { background: var(--crit); color: #fff; } .status-warn { background: var(--med); color: #000; } .status-pass { background: var(--ok); color: #fff; }
+  .measured { font-family: ui-monospace, monospace; font-size: 0.8rem; margin-top: 4px; }
+  .funnel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .f-row { display: grid; grid-template-columns: 150px 1fr 32px 32px; gap: 8px; align-items: center; font-size: 0.82rem; height: 24px; }
+  .f-track { height: 10px; background: var(--code-bg); border-radius: 4px; display: block; }
+  .f-fill { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+  .f-fill.seen { background: var(--ok); }
+  .f-row .n { text-align: right; font-family: ui-monospace, monospace; }
+  .f-row .drop { text-align: right; color: var(--med); font-size: 0.75rem; }
+  .f-fs { display: flex; justify-content: space-between; border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px; font-size: 0.82rem; color: var(--muted); }
+  figure.film { margin: 0; flex: none; text-align: center; font-size: 0.72rem; color: var(--muted); }
+  figure.film img { height: 110px; border-radius: 6px; border: 1px solid var(--border); display: block; }
+  @media (max-width: 700px) {
+    table { display: block; overflow-x: auto; }
+    .tl-row { grid-template-columns: 110px 1fr; }
+    .shots-grid { grid-template-columns: 1fr; }
+    .wrap { padding-left: 12px; padding-right: 12px; }
+    .card { padding: 14px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    code { overflow-wrap: anywhere; word-break: break-word; }
+  }
+  @media (max-width: 700px) { .contrast { grid-template-columns: 1fr; } .f-row { grid-template-columns: 110px 1fr 28px 30px; } }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header-row" style="margin-bottom:16px">
+    <div>
+      <div style="font-size:0.85rem;color:var(--muted);font-weight:600">EXPOSCOPE AUDIT REPORT</div>
+      <h1 style="margin:4px 0">Exposure is a claim. Exposcope checks it.</h1>
+      <div class="meta-grid">
+        <span class="pill">Run: buglab-b1</span>
+        <span class="pill">Overall Score: 57/100</span>
+        <span class="pill">Flagsmith: http://localhost:8000/api/v1/</span>
+        <span class="pill">App: http://localhost:5173</span>
+        <span class="pill">CLI calls: 8</span>
+      </div>
+    </div>
+    <button type="button" id="themeBtn" onclick="toggleTheme()">Toggle Light/Dark</button>
+  </div>
+
+    <section class="card" id="exp-free_shipping_banner">
+    <!-- 1. Header -->
+    <div class="header-row">
+      <div>
+        <h2 style="margin:0">Free shipping banner (<code>free_shipping_banner</code>)</h2>
+        <div class="meta-grid">
+          <span>Experiment #2</span>
+          <span>Identities: 4</span>
+          <span>Profiles: 6</span>
+          <span>SDK: flagsmith-js-sdk/12.6.0</span>        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="score-big score-warn" title="100 − XS-01 0.6×71%=42.8 → 57" tabindex="0">
+          57/100
+        </div>
+        <div><svg xmlns="http://www.w3.org/2000/svg" width="191" height="20" role="img" aria-label="exposure integrity: 57/100">
+  <linearGradient id="s" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="r"><rect width="191" height="20" rx="3" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="133" height="20" fill="#334155"/>
+    <rect x="133" width="58" height="20" fill="#d97706"/>
+    <rect width="191" height="20" fill="url(#s)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+    <text x="67" y="14">exposure integrity</text>
+    <text x="162" y="14" font-weight="bold">57/100</text>
+  </g>
+</svg></div>
+      </div>
+    </div>
+
+    <!-- 1b. Split check vs exposure integrity -->
+    <div class="contrast">
+      <div class="contrast-cell">
+        <div class="k">Traffic split (SRM)</div>
+        <div class="big">✔ Balanced</div>
+        <div class="k">χ² p = 0.841 (alarm below 0.01) · Flagsmith <code>srm_p_value</code>: null / not computed</div>
+      </div>
+      <div class="contrast-cell">
+        <div class="k">Exposure Integrity Score</div>
+        <div class="big score-warn">✘ 57/100</div>
+        <div class="k">100 − XS-01 0.6×71%=42.8 → 57</div>
+      </div>
+      <p class="contrast-cap">Both arms are diluted equally, so the split looks healthy. Only checking what was on screen reveals it.</p>
+    </div>
+
+    <!-- 2. What this means -->
+    <h3>What this means</h3>
+    <div class="summary-box">About 80% of <code>banner</code> users Flagsmith counted as exposed to <code>free_shipping_banner</code> never saw it on screen (weighted to a typical traffic mix of 40% no-scroll, 40% half, 20% full). In this crawl, 10 of 14 audited sessions (71%, raw crawl count) were exposed without seeing it. Flagsmith reports +21.1% (interval −1% to +43%). If users who never saw it behave like control, the effect among users who did see it is roughly +105%, anywhere from −4% to +214% on the same scaling: a rough estimate, not tested for significance. Fix: apply codemod CM-1 (<code>exposcope fix</code>) to repair exposure tracking with your approval.</div>
+
+    <!-- 3. Findings table + 4. Evidence -->
+    <h3>Findings (1)</h3>
+        <table>
+      <thead>
+        <tr>
+          <th>Code</th><th>Finding</th><th>Severity</th><th>Rate</th><th>Fix</th>
+        </tr>
+      </thead>
+      <tbody>
+                <tr>
+          <td><code>XS-01</code></td>
+          <td>
+            <span class="status status-fail">FAIL</span> <strong>Diluted exposure</strong>
+            <div class="measured">Measured 71% (10/14) of exposed sessions never visible ≥50% for ≥500 ms · fails above 0%</div>
+            <div style="font-size:0.84rem;margin-top:4px"><strong>Why Flagsmith miscounts it:</strong> <code>getExperimentFlag</code> records <code>$flag_exposure</code> at evaluation time, so users who never scroll to the element still count as exposed.</div>
+            <div style="color:var(--muted);font-size:0.84rem;margin-top:2px">71% of exposed sessions recorded <code>$flag_exposure</code> without the <code>free_shipping_banner</code> element reaching &gt;=50% viewport visibility for &gt;=500ms.</div>
+            <details style="margin-top:6px">
+              <summary style="cursor:pointer;color:var(--accent);font-size:0.82rem">Evidence &amp; Breakdown</summary>
+              <div style="margin-top:8px">
+                                  <div><strong>By variant:</strong> control: 67%, banner: 75%</div>
+                                                  <div><strong>By profile:</strong> no-scroll: 100%, mobile: 0%, repeat-visit: 100%, half: 100%</div>
+                                                                  <div class="shots-grid">
+                                          <div class="shot-card">
+                        <img src="assets/screenshots/xs-buglab-b1-1-free_shipping_banner-no-scroll-1-at-exposure.png" alt="xs-buglab-b1-1 (no-scroll) at exposure" />
+                        <div class="shot-cap">xs-buglab-b1-1 (no-scroll) at exposure</div>
+                      </div>
+                                          <div class="shot-card">
+                        <img src="assets/screenshots/xs-buglab-b1-1-free_shipping_banner-no-scroll-1-full.png" alt="xs-buglab-b1-1 (no-scroll) full page X-ray" />
+                        <div class="shot-cap">xs-buglab-b1-1 (no-scroll) full page X-ray</div>
+                      </div>
+                                          <div class="shot-card">
+                        <img src="assets/screenshots/xs-buglab-b1-1-free_shipping_banner-repeat-visit-6-at-exposure.png" alt="xs-buglab-b1-1 (repeat-visit) at exposure" />
+                        <div class="shot-cap">xs-buglab-b1-1 (repeat-visit) at exposure</div>
+                      </div>
+                                          <div class="shot-card">
+                        <img src="assets/screenshots/xs-buglab-b1-1-free_shipping_banner-repeat-visit-6-full.png" alt="xs-buglab-b1-1 (repeat-visit) full page X-ray" />
+                        <div class="shot-cap">xs-buglab-b1-1 (repeat-visit) full page X-ray</div>
+                      </div>
+                                      </div>
+                                                                  <div style="font-size:0.8rem;color:var(--muted);margin-top:8px">Screencast · xs-buglab-b1-1 · no-scroll</div>
+                  <div class="frame-strip">
+                                          <figure class="film"><img src="assets/frames/xs-buglab-b1-1-free_shipping_banner-no-scroll-1/1405.png" alt="Frame at 1.4 s" /><figcaption>1.4 s</figcaption></figure>
+                                          <figure class="film"><img src="assets/frames/xs-buglab-b1-1-free_shipping_banner-no-scroll-1/2286.png" alt="Frame at 2.3 s" /><figcaption>2.3 s</figcaption></figure>
+                                      </div>
+                  <div style="font-size:0.8rem;font-family:ui-monospace,monospace">t=1.2 s $flag_exposure sent · free_shipping_banner never visible</div>
+                                                  <pre>{
+  &quot;headers&quot;: {
+    &quot;X-Environment-Key&quot;: &quot;[REDACTED]&quot;
+  },
+  &quot;event&quot;: {
+    &quot;event&quot;: &quot;$flag_exposure&quot;,
+    &quot;feature_name&quot;: &quot;free_shipping_banner&quot;,
+    &quot;identifier&quot;: &quot;xs-buglab-b1-1&quot;,
+    &quot;value&quot;: &quot;control&quot;,
+    &quot;traits&quot;: null,
+    &quot;metadata&quot;: {
+      &quot;experiment_id&quot;: 2,
+      &quot;sdk_version&quot;: &quot;12.6.0&quot;
+    },
+    &quot;timestamp&quot;: 1795708690119,
+    &quot;sentAt&quot;: 1795708691010,
+    &quot;phase&quot;: &quot;natural&quot;,
+    &quot;delivered&quot;: true,
+    &quot;status&quot;: 202
+  }
+}</pre>
+                              </div>
+            </details>
+          </td>
+          <td class="sev-high">⚠️ high</td>
+          <td>71% <span style="color:var(--muted);font-size:0.8rem">raw (10/14 sessions)</span></td>
+          <td><code>CM-1</code></td>
+        </tr>
+              </tbody>
+    </table>
+    
+    <!-- 5. Identity timeline -->
+    <h3>Identity Timelines</h3>
+    <div class="legend">
+      <span><span class="dot tick-fetch"></span>Flags fetch</span>
+      <span><span class="dot tick-paint"></span>First paint</span>
+      <span><span class="dot tick-vis"></span>Visible (&ge;50% 500ms)</span>
+      <span><span class="dot tick-exp-nat"></span>$flag_exposure (natural)</span>
+      <span><span class="dot tick-exp-flush"></span>$flag_exposure (flush)</span>
+      <span><span class="dot tick-conv"></span>Conversion metric</span>
+    </div>
+    <div class="tl-controls">
+      <select class="tl-filter-variant" data-feat="free_shipping_banner" onchange="filterTimeline('free_shipping_banner')">
+        <option value="">All variants</option>
+        <option value="control">control</option><option value="banner">banner</option>      </select>
+      <select class="tl-filter-profile" data-feat="free_shipping_banner" onchange="filterTimeline('free_shipping_banner')">
+        <option value="">All profiles</option>
+        <option value="no-scroll">no-scroll</option><option value="half">half</option><option value="full">full</option><option value="bounce-3s">bounce-3s</option><option value="mobile">mobile</option><option value="repeat-visit">repeat-visit</option>      </select>
+    </div>
+    <div id="tl-free_shipping_banner">
+            <div class="tl-row" data-variant="control" data-profile="no-scroll">
+        <div>
+          <strong>xs-buglab-b1-1</strong><br/>
+          <span style="color:var(--muted)">control · no-scroll · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (1197ms) -&gt; First paint (1216ms) -&gt; $flag_exposure (natural, 1170ms)">
+                      <div class="tl-tick tick-fetch" style="left:26%" title="Flags fetch (1197ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:27%" title="First paint (1216ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:26%" title="$flag_exposure (natural, 1170ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="half">
+        <div>
+          <strong>xs-buglab-b1-1</strong><br/>
+          <span style="color:var(--muted)">control · half · unknown</span>
+        </div>
+        <div class="tl-track" title="">
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="full">
+        <div>
+          <strong>xs-buglab-b1-1</strong><br/>
+          <span style="color:var(--muted)">control · full · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (1393ms) -&gt; First paint (1221ms) -&gt; Visible &gt;=50% (2172ms) -&gt; $flag_exposure (natural, 1290ms)">
+                      <div class="tl-tick tick-fetch" style="left:28%" title="Flags fetch (1393ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:25%" title="First paint (1221ms)"></div>
+                      <div class="tl-tick tick-vis" style="left:44%" title="Visible &gt;=50% (2172ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:26%" title="$flag_exposure (natural, 1290ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+        <div>
+          <strong>xs-buglab-b1-1</strong><br/>
+          <span style="color:var(--muted)">control · bounce-3s · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (1598ms) -&gt; First paint (1569ms) -&gt; $flag_exposure (natural, 1593ms)">
+                      <div class="tl-tick tick-fetch" style="left:26%" title="Flags fetch (1598ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:26%" title="First paint (1569ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:26%" title="$flag_exposure (natural, 1593ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="mobile">
+        <div>
+          <strong>xs-buglab-b1-1</strong><br/>
+          <span style="color:var(--muted)">control · mobile · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (1515ms) -&gt; First paint (1472ms) -&gt; Visible &gt;=50% (2405ms) -&gt; $flag_exposure (natural, 1491ms)">
+                      <div class="tl-tick tick-fetch" style="left:26%" title="Flags fetch (1515ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:25%" title="First paint (1472ms)"></div>
+                      <div class="tl-tick tick-vis" style="left:42%" title="Visible &gt;=50% (2405ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:26%" title="$flag_exposure (natural, 1491ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="repeat-visit">
+        <div>
+          <strong>xs-buglab-b1-1</strong><br/>
+          <span style="color:var(--muted)">control · repeat-visit · cache</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (4874ms) -&gt; First paint (461ms) -&gt; $flag_exposure (natural, 4873ms)">
+                      <div class="tl-tick tick-fetch" style="left:83%" title="Flags fetch (4874ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:8%" title="First paint (461ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:83%" title="$flag_exposure (natural, 4873ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="no-scroll">
+        <div>
+          <strong>xs-buglab-b1-5</strong><br/>
+          <span style="color:var(--muted)">control · no-scroll · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (1732ms) -&gt; First paint (1713ms) -&gt; $flag_exposure (natural, 1732ms)">
+                      <div class="tl-tick tick-fetch" style="left:34%" title="Flags fetch (1732ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:33%" title="First paint (1713ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:34%" title="$flag_exposure (natural, 1732ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="half">
+        <div>
+          <strong>xs-buglab-b1-5</strong><br/>
+          <span style="color:var(--muted)">control · half · unknown</span>
+        </div>
+        <div class="tl-track" title="First paint (8126ms)">
+                      <div class="tl-tick tick-paint" style="left:94%" title="First paint (8126ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="full">
+        <div>
+          <strong>xs-buglab-b1-5</strong><br/>
+          <span style="color:var(--muted)">control · full · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (1297ms) -&gt; First paint (1280ms) -&gt; Visible &gt;=50% (2209ms) -&gt; $flag_exposure (natural, 1288ms)">
+                      <div class="tl-tick tick-fetch" style="left:28%" title="Flags fetch (1297ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:28%" title="First paint (1280ms)"></div>
+                      <div class="tl-tick tick-vis" style="left:48%" title="Visible &gt;=50% (2209ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:28%" title="$flag_exposure (natural, 1288ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+        <div>
+          <strong>xs-buglab-b1-5</strong><br/>
+          <span style="color:var(--muted)">control · bounce-3s · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (1197ms) -&gt; First paint (1179ms) -&gt; $flag_exposure (natural, 1191ms)">
+                      <div class="tl-tick tick-fetch" style="left:29%" title="Flags fetch (1197ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:29%" title="First paint (1179ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:29%" title="$flag_exposure (natural, 1191ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="mobile">
+        <div>
+          <strong>xs-buglab-b1-5</strong><br/>
+          <span style="color:var(--muted)">control · mobile · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (923ms) -&gt; First paint (889ms) -&gt; Visible &gt;=50% (1803ms) -&gt; $flag_exposure (natural, 900ms)">
+                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (923ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:21%" title="First paint (889ms)"></div>
+                      <div class="tl-tick tick-vis" style="left:43%" title="Visible &gt;=50% (1803ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:21%" title="$flag_exposure (natural, 900ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="control" data-profile="repeat-visit">
+        <div>
+          <strong>xs-buglab-b1-5</strong><br/>
+          <span style="color:var(--muted)">control · repeat-visit · cache</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (2929ms) -&gt; First paint (377ms) -&gt; $flag_exposure (natural, 2926ms)">
+                      <div class="tl-tick tick-fetch" style="left:51%" title="Flags fetch (2929ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:7%" title="First paint (377ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:51%" title="$flag_exposure (natural, 2926ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="no-scroll">
+        <div>
+          <strong>xs-buglab-b1-2</strong><br/>
+          <span style="color:var(--muted)">banner · no-scroll · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (663ms) -&gt; First paint (647ms) -&gt; $flag_exposure (natural, 662ms)">
+                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (663ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (647ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:16%" title="$flag_exposure (natural, 662ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="half">
+        <div>
+          <strong>xs-buglab-b1-2</strong><br/>
+          <span style="color:var(--muted)">banner · half · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (443ms) -&gt; First paint (439ms) -&gt; $flag_exposure (natural, 447ms)">
+                      <div class="tl-tick tick-fetch" style="left:10%" title="Flags fetch (443ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:10%" title="First paint (439ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:11%" title="$flag_exposure (natural, 447ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="full">
+        <div>
+          <strong>xs-buglab-b1-2</strong><br/>
+          <span style="color:var(--muted)">banner · full · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (445ms) -&gt; First paint (440ms) -&gt; Visible &gt;=50% (1374ms) -&gt; $flag_exposure (natural, 447ms)">
+                      <div class="tl-tick tick-fetch" style="left:11%" title="Flags fetch (445ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:11%" title="First paint (440ms)"></div>
+                      <div class="tl-tick tick-vis" style="left:35%" title="Visible &gt;=50% (1374ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:11%" title="$flag_exposure (natural, 447ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="bounce-3s">
+        <div>
+          <strong>xs-buglab-b1-2</strong><br/>
+          <span style="color:var(--muted)">banner · bounce-3s · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (699ms) -&gt; First paint (689ms) -&gt; $flag_exposure (natural, 699ms)">
+                      <div class="tl-tick tick-fetch" style="left:14%" title="Flags fetch (699ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:14%" title="First paint (689ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:14%" title="$flag_exposure (natural, 699ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="mobile">
+        <div>
+          <strong>xs-buglab-b1-2</strong><br/>
+          <span style="color:var(--muted)">banner · mobile · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (678ms) -&gt; First paint (669ms) -&gt; Visible &gt;=50% (1614ms) -&gt; $flag_exposure (natural, 678ms)">
+                      <div class="tl-tick tick-fetch" style="left:14%" title="Flags fetch (678ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:14%" title="First paint (669ms)"></div>
+                      <div class="tl-tick tick-vis" style="left:34%" title="Visible &gt;=50% (1614ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:14%" title="$flag_exposure (natural, 678ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="repeat-visit">
+        <div>
+          <strong>xs-buglab-b1-2</strong><br/>
+          <span style="color:var(--muted)">banner · repeat-visit · cache</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (3045ms) -&gt; First paint (347ms) -&gt; $flag_exposure (natural, 3045ms)">
+                      <div class="tl-tick tick-fetch" style="left:52%" title="Flags fetch (3045ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:6%" title="First paint (347ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:52%" title="$flag_exposure (natural, 3045ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="no-scroll">
+        <div>
+          <strong>xs-buglab-b1-3</strong><br/>
+          <span style="color:var(--muted)">banner · no-scroll · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (459ms) -&gt; First paint (362ms) -&gt; $flag_exposure (natural, 366ms)">
+                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (459ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:9%" title="First paint (362ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:10%" title="$flag_exposure (natural, 366ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="half">
+        <div>
+          <strong>xs-buglab-b1-3</strong><br/>
+          <span style="color:var(--muted)">banner · half · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (331ms) -&gt; First paint (325ms) -&gt; $flag_exposure (natural, 331ms)">
+                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (331ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:8%" title="First paint (325ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:9%" title="$flag_exposure (natural, 331ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="full">
+        <div>
+          <strong>xs-buglab-b1-3</strong><br/>
+          <span style="color:var(--muted)">banner · full · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (338ms) -&gt; First paint (335ms) -&gt; Visible &gt;=50% (1285ms) -&gt; $flag_exposure (natural, 340ms)">
+                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (338ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:9%" title="First paint (335ms)"></div>
+                      <div class="tl-tick tick-vis" style="left:35%" title="Visible &gt;=50% (1285ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:9%" title="$flag_exposure (natural, 340ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="bounce-3s">
+        <div>
+          <strong>xs-buglab-b1-3</strong><br/>
+          <span style="color:var(--muted)">banner · bounce-3s · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (326ms) -&gt; First paint (321ms) -&gt; $flag_exposure (natural, 326ms)">
+                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (326ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:8%" title="First paint (321ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:8%" title="$flag_exposure (natural, 326ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="mobile">
+        <div>
+          <strong>xs-buglab-b1-3</strong><br/>
+          <span style="color:var(--muted)">banner · mobile · server</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (500ms) -&gt; First paint (496ms) -&gt; Visible &gt;=50% (1444ms) -&gt; $flag_exposure (natural, 501ms)">
+                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (500ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (496ms)"></div>
+                      <div class="tl-tick tick-vis" style="left:38%" title="Visible &gt;=50% (1444ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 501ms)"></div>
+                  </div>
+      </div>
+            <div class="tl-row" data-variant="banner" data-profile="repeat-visit">
+        <div>
+          <strong>xs-buglab-b1-3</strong><br/>
+          <span style="color:var(--muted)">banner · repeat-visit · cache</span>
+        </div>
+        <div class="tl-track" title="Flags fetch (2781ms) -&gt; First paint (260ms) -&gt; $flag_exposure (natural, 2780ms)">
+                      <div class="tl-tick tick-fetch" style="left:51%" title="Flags fetch (2781ms)"></div>
+                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (260ms)"></div>
+                      <div class="tl-tick tick-exp-nat" style="left:51%" title="$flag_exposure (natural, 2780ms)"></div>
+                  </div>
+      </div>
+          </div>
+
+    <!-- 6. Flagsmith cross-check & Metric semantics -->
+    <h3>Flagsmith Cross-Check &amp; Metric Semantics</h3>
+    <table>
+      <thead><tr><th>Source</th><th>Counts / Status</th></tr></thead>
+      <tbody>
+        <tr><td>Crawl sent ($flag_exposure)</td><td>{&quot;control&quot;:10,&quot;banner&quot;:12}</td></tr>
+        <tr><td>Flagsmith API /exposures/</td><td>{&quot;banner&quot;:1793,&quot;control&quot;:1781}</td></tr>
+                <tr><td>Warehouse SQL (<code>experimentation_sdkexperimentationevent</code>)</td><td>{&quot;control&quot;:2,&quot;banner&quot;:2}</td></tr>
+                        <tr><td>SRM Preview</td><td>Flagsmith&#39;s SRM check may return null when expected shares fall back to environment defaults (known open PR #8798). (crawl/API p=0.8409127556026466, Flagsmith p=null)</td></tr>
+      </tbody>
+    </table>
+        <ul style="font-size:0.86rem;color:var(--muted)">
+              <li><strong>Checkout Completed</strong> (<code>checkout_completed</code>, occurrence): Occurrence: share of exposed identities with &gt;= 1 metric event at or after first_exposure (0 or 1 per identity).</li>
+              <li><strong>Seen: free_shipping_banner</strong> (<code>seen_free_shipping_banner</code>, occurrence): Occurrence: share of exposed identities with &gt;= 1 metric event at or after first_exposure (0 or 1 per identity).</li>
+          </ul>
+    
+    <!-- 6b. Exposure funnel per variant -->
+    <h3>Exposure Funnel per Variant</h3>
+    <div class="funnel-grid">
+            <div class="funnel-col">
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem"><strong><code>control</code></strong><span style="color:var(--muted)">2 identities · seen rate 40%</span></div>
+                  <div class="f-row">
+            <span>Evaluated</span>
+            <span class="f-track"><span class="f-fill" style="width:100%"></span></span>
+            <span class="n">12</span>
+            <span class="drop"></span>
+          </div>
+                  <div class="f-row">
+            <span>Exposure sent</span>
+            <span class="f-track"><span class="f-fill" style="width:83%"></span></span>
+            <span class="n">10</span>
+            <span class="drop">−2</span>
+          </div>
+                  <div class="f-row">
+            <span>Received by Flagsmith</span>
+            <span class="f-track"><span class="f-fill" style="width:83%"></span></span>
+            <span class="n">10</span>
+            <span class="drop"></span>
+          </div>
+                  <div class="f-row">
+            <span>Actually seen</span>
+            <span class="f-track"><span class="f-fill seen" style="width:33%"></span></span>
+            <span class="n">4</span>
+            <span class="drop">−6</span>
+          </div>
+                  <div class="f-row">
+            <span>Converted</span>
+            <span class="f-track"><span class="f-fill" style="width:0%"></span></span>
+            <span class="n">0</span>
+            <span class="drop">−4</span>
+          </div>
+                <div class="f-fs"><span>Flagsmith /exposures/ (environment-wide)</span><strong>1,781</strong></div>
+      </div>
+            <div class="funnel-col">
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem"><strong><code>banner</code></strong><span style="color:var(--muted)">2 identities · seen rate 33%</span></div>
+                  <div class="f-row">
+            <span>Evaluated</span>
+            <span class="f-track"><span class="f-fill" style="width:100%"></span></span>
+            <span class="n">12</span>
+            <span class="drop"></span>
+          </div>
+                  <div class="f-row">
+            <span>Exposure sent</span>
+            <span class="f-track"><span class="f-fill" style="width:100%"></span></span>
+            <span class="n">12</span>
+            <span class="drop"></span>
+          </div>
+                  <div class="f-row">
+            <span>Received by Flagsmith</span>
+            <span class="f-track"><span class="f-fill" style="width:100%"></span></span>
+            <span class="n">12</span>
+            <span class="drop"></span>
+          </div>
+                  <div class="f-row">
+            <span>Actually seen</span>
+            <span class="f-track"><span class="f-fill seen" style="width:33%"></span></span>
+            <span class="n">4</span>
+            <span class="drop">−8</span>
+          </div>
+                  <div class="f-row">
+            <span>Converted</span>
+            <span class="f-track"><span class="f-fill" style="width:0%"></span></span>
+            <span class="n">0</span>
+            <span class="drop">−4</span>
+          </div>
+                <div class="f-fs"><span>Flagsmith /exposures/ (environment-wide)</span><strong>1,793</strong></div>
+      </div>
+          </div>
+    <p style="font-size:0.86rem"><strong>Seen-rate gap between arms:</strong> 7 pp      <span style="color:var(--muted)">(from this crawl; install the Seen metric for real traffic). Raw crawl counts across all profiles; "Received" = HTTP 2xx from Flagsmith's events endpoint.</span></p>
+
+    <!-- 7. Bias arithmetic -->
+    <h3>Bias &amp; Dilution Arithmetic</h3>
+    <p style="font-size:0.9rem">Dilution by variant, <strong>weighted</strong> to a typical traffic mix (40% no-scroll, 40% half, 20% full):
+      control 67% · banner 80%.
+      <span style="color:var(--muted)">The findings table above shows <strong>raw</strong> crawl rates (affected / applicable sessions), so the two numbers differ.</span></p>
+          <p style="font-size:0.9rem"><span class="pill" style="border:1px solid var(--med);color:var(--med)">Estimate · not significance-tested</span></p>
+      <pre>Δ_measured = 21.1%   (Flagsmith, interval -0.8% to 42.9%)
+d          = 80%   (weighted dilution)
+Δ_seen     ≈ Δ_measured / (1 - d) ≈ 105%
+Same scaling of Flagsmith&#39;s interval: -4% to 214%
+If d were ±10 pp off: 70% … 211%</pre>
+      <p style="font-size:0.86rem;color:var(--muted)"><strong>Assumptions:</strong></p>
+      <ul style="font-size:0.86rem;color:var(--muted);margin-top:0">
+        <li>Unexposed-but-counted users (who never saw the variant) behave identically to control.</li><li>Dilution rate is estimated using the configured realistic scroll mix (default 40% no-scroll, 40% half, 20% full).</li><li>Linear scaling Δ_corrected = Δ_measured / (1 - d) applies to occurrence/proportion metrics.</li>      </ul>
+      <p style="font-size:0.86rem;color:var(--muted)">Approximation only — corrected lift is NOT tested for statistical significance. Fix the exposure code and run a clean v2 experiment.</p>
+              <p style="font-size:0.88rem;color:var(--muted)"><strong>Bounce-loss bias (ℓ):</strong> 0% (0/4). All short bounce-3s sessions delivered their $flag_exposure before page exit.</p>
+      </section>
+  
+  
+  <!-- 8. Fix section -->
+  <section class="card">
+    <h3>Fix &amp; Verification</h3>
+          <p style="color:var(--muted)">Run <code>exposcope fix --run buglab-b1</code> to apply deterministic codemods on a branch, re-crawl to verify, and open a draft PR with your approval.</p>
+      </section>
+
+  <!-- 9. Appendix -->
+  <section class="card">
+    <h3>Appendix</h3>
+    <p style="font-size:0.85rem;color:var(--muted)">Thresholds: <code>{&quot;visibleRatio&quot;:0.5,&quot;visibleMs&quot;:500,&quot;flickerMs&quot;:100,&quot;failBelowScore&quot;:80,&quot;profileWeights&quot;:{&quot;no-scroll&quot;:0.4,&quot;half&quot;:0.4,&quot;full&quot;:0.2}}</code></p>
+    <details>
+      <summary style="cursor:pointer;font-size:0.85rem">Flagsmith CLI Calls Log (<code>.exposcope/flagsmith-calls.log</code>)</summary>
+      <pre>{&quot;t&quot;:&quot;2026-11-26T08:29:22.084Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-2 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:169}
+{&quot;t&quot;:&quot;2026-11-26T08:29:22.114Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-1 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:213}
+{&quot;t&quot;:&quot;2026-11-26T08:29:22.146Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-4 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:174}
+{&quot;t&quot;:&quot;2026-11-26T08:29:22.173Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-5 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:184}
+{&quot;t&quot;:&quot;2026-11-26T08:29:22.180Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-6 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:173}
+{&quot;t&quot;:&quot;2026-11-26T08:29:22.192Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-3 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:263}
+{&quot;t&quot;:&quot;2026-11-26T08:29:22.194Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-7 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:168}
+{&quot;t&quot;:&quot;2026-11-26T08:29:22.209Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-8 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:164}
+{&quot;t&quot;:&quot;2026-11-26T15:39:47.940Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-4 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:3615}
+{&quot;t&quot;:&quot;2026-11-26T15:39:47.943Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-8 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:3542}
+{&quot;t&quot;:&quot;2026-11-26T15:39:47.979Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-3 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:3672}
+{&quot;t&quot;:&quot;2026-11-26T15:39:47.982Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-1 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:3707}
+{&quot;t&quot;:&quot;2026-11-26T15:39:47.992Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-2 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:3702}
+{&quot;t&quot;:&quot;2026-11-26T15:39:47.994Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-5 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:3650}
+{&quot;t&quot;:&quot;2026-11-26T15:39:48.031Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-6 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:3670}
+{&quot;t&quot;:&quot;2026-11-26T15:39:48.035Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-7 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:3654}
+{&quot;t&quot;:&quot;2026-11-26T15:40:22.228Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-1 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:173}
+{&quot;t&quot;:&quot;2026-11-26T15:40:22.246Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-2 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:177}
+{&quot;t&quot;:&quot;2026-11-26T15:40:22.252Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-3 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:167}
+{&quot;t&quot;:&quot;2026-11-26T15:40:22.297Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-6 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:159}
+{&quot;t&quot;:&quot;2026-11-26T15:40:22.300Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-5 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:179}
+{&quot;t&quot;:&quot;2026-11-26T15:40:22.301Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-4 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:200}
+{&quot;t&quot;:&quot;2026-11-26T15:40:22.307Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-7 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:151}
+{&quot;t&quot;:&quot;2026-11-26T15:40:22.358Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-8 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:182}
+{&quot;t&quot;:&quot;2026-11-26T15:49:49.663Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-3 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:4150}
+{&quot;t&quot;:&quot;2026-11-26T15:49:49.701Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-1 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:4220}
+{&quot;t&quot;:&quot;2026-11-26T15:49:49.724Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-5 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:4174}
+{&quot;t&quot;:&quot;2026-11-26T15:49:49.727Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-2 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:4229}
+{&quot;t&quot;:&quot;2026-11-26T15:49:49.754Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-6 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:4187}
+{&quot;t&quot;:&quot;2026-11-26T15:49:49.776Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-7 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:4191}
+{&quot;t&quot;:&quot;2026-11-26T15:49:49.789Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-4 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:4258}
+{&quot;t&quot;:&quot;2026-11-26T15:49:49.808Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-8 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:4200}
+{&quot;t&quot;:&quot;2026-11-26T15:58:07.544Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-8 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:5118}
+{&quot;t&quot;:&quot;2026-11-26T15:58:07.587Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-2 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:5316}
+{&quot;t&quot;:&quot;2026-11-26T15:58:07.605Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-7 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:5209}
+{&quot;t&quot;:&quot;2026-11-26T15:58:07.618Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-5 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:5287}
+{&quot;t&quot;:&quot;2026-11-26T15:58:07.631Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-4 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:5321}
+{&quot;t&quot;:&quot;2026-11-26T15:58:07.682Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-6 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:5331}
+{&quot;t&quot;:&quot;2026-11-26T15:58:07.703Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-1 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:5461}
+{&quot;t&quot;:&quot;2026-11-26T15:58:07.739Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-buglab-b1-3 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:5448}</pre>
+    </details>
+  </section>
+</div>
+<script>
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+}
+function filterTimeline(feat) {
+  const v = document.querySelector('.tl-filter-variant[data-feat="' + feat + '"]').value;
+  const p = document.querySelector('.tl-filter-profile[data-feat="' + feat + '"]').value;
+  document.querySelectorAll('#tl-' + feat + ' .tl-row').forEach((row) => {
+    const mv = !v || row.getAttribute('data-variant') === v;
+    const mp = !p || row.getAttribute('data-profile') === p;
+    row.style.display = (mv && mp) ? 'grid' : 'none';
+  });
+}
+</script>
+</body>
+</html>

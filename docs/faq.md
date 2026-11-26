@@ -26,3 +26,12 @@ No. `Δ_corrected = Δ_measured / (1 - d)` is an algebraic approximation showing
 ## Does Exposcope touch real user identities or secrets?
 
 No. Automated audits generate synthetic identities `xs-<runId>-<n>` only and refuse email-like identifiers by default. Known keys (`FLAGSMITH_ENVIRONMENT_KEY`, `FLAGSMITH_API_KEY`, `EXPOSCOPE_USER_TOKEN`, etc.) are automatically scrubbed via `redactKnownSecrets` before saving logs, HTML reports, SARIF files, or MCP responses.
+
+## Does it work on Flagsmith Cloud?
+
+Yes. Exposcope runs against Flagsmith Cloud (`api.flagsmith.com`) as well as self-hosted Flagsmith. Put the Development client key and a personal API token in `infra/flagsmith.cloud.env` (gitignored), run `apps/brewbox/scripts/setup-cloud.sh`, then `EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env npx exposcope run -c exposcope.cloud.yml`. The differences:
+- Cloud has no direct Postgres, so the warehouse SQL cross-check is skipped and the audit compares against Flagsmith's `/exposures/` and `/results/` API (`crossCheck.warehouseSource: "api-only"`).
+- Cloud computes results asynchronously; `node scripts/check-cloud-results.mjs --refresh` reads them later.
+- Flagsmith CLI v2 doesn't accept a personal token, so admin calls go through Exposcope's REST client (`Authorization: Token …`); the CLI is still used for `flagsmith evaluate`.
+
+Measured Cloud runs and the call log are in [`docs/evidence/cloud/`](evidence/cloud/README.md); details are in [`docs/flagsmith.md`](flagsmith.md#flagsmith-cloud).

@@ -1,13 +1,21 @@
 /**
  * @module @exposcope/core/detect/xs03-cache
- * What: Detector XS-03 (Cache/default-sourced render): Variant painted before server flags arrived
- *       or while `flagsSource` was `cache`/`default`, causing Flagsmith SDK to silently skip `$flag_exposure`.
- * Why: Users see the variant immediately from `FLAGSMITH_DB_*` cache, yet no exposure is recorded unless re-evaluated after server fetch.
- * Guards: Requires timing evidence (paint before first server flags fetch or cached source) AND either no exposure or >1000ms lag after paint.
- * Flagsmith source: `flagsmith-core.ts` (`getExperimentFlag` step 5: `this.loadingState.source === FlagSource.SERVER`).
+ * What: Detector XS-03 (Cache/default-sourced render): the app asked for the exposure (or painted the
+ *       variant) while the SDK's flags came from cache/defaults, and the SDK therefore never recorded one.
+ * Why: `getExperimentFlag` only records when `loadingState.source === SERVER`; earlier calls return the flag
+ *      silently with no exposure and no log line, so these users are invisible to Flagsmith's results.
+ * Evidence (in order of strength):
+ *   1. SDK call tracer: `getExperimentFlag(feature)` called with source !== SERVER and no `$flag_exposure`
+ *      for the feature in the whole session (after the forced flush).
+ *   2. Fallback when the tracer is unavailable: the element painted from cached/default flags before the
+ *      first successful server flags response, and no `$flag_exposure` for the feature was ever sent.
+ * Guards: A late-but-recorded exposure is NOT a finding here: same identity, same variant, no bias
+ *      (flicker is XS-04, a wrong cached variant is XS-08, a lost exposure on exit is XS-07).
+ * Flagsmith source: `flagsmith-core.ts` (`getExperimentFlag` gate 5: `this.loadingState.source === FlagSource.SERVER`).
  */
 
 import { computeRates, type Detector } from './types.js';
+import { earlyExperimentFlagCalls, exposureEvents, tracerAttached } from './sdk-trace.js';
 import type { ExperimentContext, Finding, Session, Thresholds } from '../model.js';
 
 export const xs03Cache: Detector = {
@@ -19,8 +27,8 @@ export const xs03Cache: Detector = {
     const vis = session.visibility.find((v) => v.feature === exp.feature);
     return Boolean(
       vis?.existsInDom &&
-        vis.firstPaint !== undefined &&
-        (vis.inViewMs > 0 || vis.firstQualifyingVisMs !== undefined),
+      vis.firstPaint !== undefined &&
+      (vis.inViewMs > 0 || vis.firstQualifyingVisMs !== undefined),
     );
   },
 
@@ -34,39 +42,48 @@ export const xs03Cache: Detector = {
     for (const s of applicable) {
       const vis = s.visibility.find((v) => v.feature === exp.feature);
       if (!vis || vis.firstPaint === undefined) continue;
+      if (exposureEvents(s, exp.feature).length > 0) continue; // recorded (possibly late): not XS-03
 
+      if (tracerAttached(s)) {
+        const [firstEarly] = earlyExperimentFlagCalls(s, exp.feature);
+        if (firstEarly) {
+          affected.add(s.sessionId);
+          details.push({
+            sessionId: s.sessionId,
+            evidence: 'sdk-trace',
+            sourceAtCall: firstEarly.source,
+            callMs: firstEarly.t,
+            firstPaintMs: vis.firstPaint,
+          });
+          continue;
+        }
+        // No early call traced: still XS-03 if the variant painted from cache/defaults and no exposure
+        // was ever recorded (timing evidence below); otherwise "never asked" is XS-02's territory.
+      }
+
+      // Timing evidence (also the fallback when the tracer is unavailable)
       const firstServerFetch = s.flagsFetches.find((f) => f.source === 'server' && f.status < 400);
-      const paintedBeforeServer =
-        Boolean(s.hadCachedFlagsAtLoad || s.flagsSource === 'cache' || s.flagsSource === 'default') &&
+      const paintedFromCacheOrDefault =
+        Boolean(
+          s.hadCachedFlagsAtLoad || s.flagsSource === 'cache' || s.flagsSource === 'default',
+        ) &&
         (!firstServerFetch || vis.firstPaint + 50 < firstServerFetch.t);
+      if (!paintedFromCacheOrDefault) continue;
 
-      if (!paintedBeforeServer && s.flagsSource !== 'cache' && s.flagsSource !== 'default') {
-        continue;
-      }
-
-      const exposures = s.events.filter(
-        (e) => e.event === '$flag_exposure' && e.feature_name === exp.feature,
-      );
-      const firstExpRelMs =
-        exposures.length > 0 ? Math.min(...exposures.map((e) => e.timestamp - s.navigationStartMs)) : undefined;
-
-      const skippedOrDelayed =
-        exposures.length === 0 || (firstExpRelMs !== undefined && firstExpRelMs - vis.firstPaint > 1000);
-
-      if (skippedOrDelayed) {
-        affected.add(s.sessionId);
-        details.push({
-          sessionId: s.sessionId,
-          flagsSource: s.flagsSource,
-          firstPaintMs: vis.firstPaint,
-          firstServerFetchMs: firstServerFetch?.t ?? null,
-          firstExposureMs: firstExpRelMs ?? null,
-        });
-      }
+      affected.add(s.sessionId);
+      details.push({
+        sessionId: s.sessionId,
+        evidence: 'timing',
+        flagsSource: s.flagsSource,
+        firstPaintMs: vis.firstPaint,
+        firstServerFetchMs: firstServerFetch?.t ?? null,
+      });
     }
 
     if (affected.size === 0) return null;
     const { rate, ratesByVariant, ratesByProfile } = computeRates(applicable, affected);
+    const traced = details.filter((d) => d.evidence === 'sdk-trace');
+    const sources = [...new Set(traced.map((d) => String(d.sourceAtCall)))];
 
     return {
       code: this.code,
@@ -80,9 +97,16 @@ export const xs03Cache: Detector = {
       ratesByProfile,
       evidence: {
         sessions: [...affected],
-        details: { samples: details.slice(0, 5) },
+        details: {
+          samples: details.slice(0, 5),
+          tracedSessions: traced.length,
+          sourcesAtCall: sources,
+        },
       },
-      explanation: `${Math.round(rate * 100)}% of renders painted \`${exp.feature}\` from cached/default flags before server response; Flagsmith SDK silently skips \`$flag_exposure\` unless \`loadingState.source === 'SERVER'\`.`,
+      explanation:
+        traced.length > 0
+          ? `${Math.round(rate * 100)}% of renders called \`getExperimentFlag('${exp.feature}')\` while the SDK source was ${sources.join('/')} (not SERVER), so the SDK silently recorded no \`$flag_exposure\` (SDK call trace).`
+          : `${Math.round(rate * 100)}% of renders painted \`${exp.feature}\` from cached/default flags before the server response and never recorded \`$flag_exposure\` (the SDK only records when \`loadingState.source === 'SERVER'\`).`,
       fixHint: 'CM-3',
     };
   },

@@ -1,0 +1,52 @@
+# Exposcope contract for Flagsmith CLOUD (api.flagsmith.com) + a second Brewbox on :5175.
+# Placeholders only: values come from infra/flagsmith.cloud.env (gitignored). Run with:
+#   EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env pnpm exposcope run -c exposcope.cloud.yml --no-llm
+# EXPOSCOPE_ENV_FILE stops the self-hosted infra/flagsmith.env (Api-Key, Postgres URL) from loading.
+# Admin calls authenticate with EXPOSCOPE_USER_TOKEN as `Authorization: Token <token>`.
+flagsmith:
+  apiUrl: ${FLAGSMITH_REST_URL:-https://api.flagsmith.com/api/v1/}
+  environment: ${FLAGSMITH_ENVIRONMENT_KEY}
+  eventsApiUrl: ${FLAGSMITH_EVENTS_URL:-https://events.api.flagsmith.com/}
+  # No databaseUrl: Cloud's managed warehouse has no direct SQL access, so the cross-check
+  # uses /exposures/ and /results/ only (crossCheck.warehouseSource = "api-only").
+
+app:
+  baseUrl: http://localhost:5175
+  # Reads apps/brewbox/.env.cloud.local, written by apps/brewbox/scripts/setup-cloud.sh.
+  start: pnpm --filter brewbox exec vite --mode cloud --port 5175 --strictPort
+  readyUrl: http://localhost:5175
+  identity:
+    adapter: query
+    param: fs_identity
+
+experiments:
+  - feature: free_shipping_banner
+    route: /
+    selector: '[data-flag="free_shipping_banner"]'
+    visualDiff: false
+    metrics: [checkout_completed]
+    expectedSplit:
+      control: 50
+      banner: 50
+
+plan:
+  identitiesPerVariant: 20
+  maxAttemptsMultiplier: 5
+  concurrency: 4
+
+profiles:
+  - no-scroll
+  - half
+  - full
+  - bounce-3s
+  - mobile
+
+thresholds:
+  visibleRatio: 0.5
+  visibleMs: 500
+  flickerMs: 100
+  failBelowScore: 80
+  profileWeights:
+    no-scroll: 0.4
+    half: 0.4
+    full: 0.2

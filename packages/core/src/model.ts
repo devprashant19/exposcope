@@ -130,6 +130,24 @@ export interface ConsoleRecord {
   text: string;
 }
 
+/** One traced call into the app's Flagsmith JS SDK instance (see crawl/inject/visibilityScript.ts). */
+export interface SdkCallRecord {
+  /** ms since navigation start (same clock as visibility samples) */
+  t: number;
+  method: 'getExperimentFlag' | 'trackExposureEvent' | 'getValue' | 'hasFeature';
+  feature: string;
+  /** SDK `loadingState.source` at call time: NONE | DEFAULT_FLAGS | CACHE | SERVER | UNKNOWN */
+  source: string;
+}
+
+export interface SdkTrace {
+  /** false when the app never assigned `window.flagsmith` (detectors then fall back to timing) */
+  attached: boolean;
+  calls: SdkCallRecord[];
+  /** The SDK event processor's flush interval (ms) read at session end; undefined if not readable */
+  flushIntervalMs?: number;
+}
+
 export interface Session {
   sessionId: string;
   runId: string;
@@ -153,6 +171,8 @@ export interface Session {
   endedAt: number;
   navigationStartMs: number;
   userActions?: { t: number; type: string; selector?: string }[];
+  /** SDK call tracer output; undefined for sessions recorded before the tracer existed */
+  sdkTrace?: SdkTrace;
   staticHints?: {
     hasExitFlushHandler?: boolean;
     hasUnusedTrackEvents?: string[];
@@ -255,6 +275,9 @@ export interface CrossCheckSummary {
   flagsmithAsOf?: string | null;
   warehouseRowsByVariant?: Record<string, number>;
   warehouseDetails?: { identifier: string; value: string | null; count: number }[];
+  /** `postgres` when row-level SQL ran; `api-only` when no warehouse is reachable (e.g. Flagsmith Cloud). */
+  warehouseSource?: 'postgres' | 'api-only';
+  warehouseNote?: string;
   pendingNote?: string;
 }
 

@@ -1,0 +1,87 @@
+{
+  "label": "Exposcope audit summary on Flagsmith Cloud (secrets redacted; synthetic xs- identities only)",
+  "runId": "cloud-clean",
+  "generatedAt": "2026-11-26T17:04:32.082Z",
+  "lab": "none",
+  "flagsmithApiUrl": "https://api.flagsmith.com/api/v1/",
+  "appBaseUrl": "http://localhost:5175",
+  "command": "EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env tsx packages/cli/src/index.ts run -c exposcope.cloud.yml --run-id cloud-clean --query-extra lab=none --xray --no-llm --no-start",
+  "overallScore": 96,
+  "plannedIdentitiesByVariant": {
+    "control": 20,
+    "banner": 20
+  },
+  "sessions": 200,
+  "sessionsByProfile": {
+    "no-scroll": 40,
+    "half": 40,
+    "full": 40,
+    "bounce-3s": 40,
+    "mobile": 40
+  },
+  "capturedEvents": {
+    "$flag_exposure phase=natural status=202": 72,
+    "$flag_exposure phase=flush status=202": 8
+  },
+  "flagsmithCliCalls": {
+    "total": 40,
+    "failedFellBackToRest": 2
+  },
+  "experiments": [
+    {
+      "experimentId": 694,
+      "feature": "free_shipping_banner",
+      "score": 96,
+      "findings": [
+        {
+          "code": "XS-07",
+          "title": "Lost on exit",
+          "severity": "high",
+          "rate": 0.1,
+          "applicableSessions": 80,
+          "ratesByVariant": {
+            "control": 0.15,
+            "banner": 0.05
+          },
+          "ratesByProfile": {
+            "full": 0.075,
+            "mobile": 0.125
+          },
+          "fixHint": "CM-6",
+          "affectedSessions": 8,
+          "evidenceDetails": {
+            "bounceLostCount": 0,
+            "flushOnlyCount": 8,
+            "hasExitFlushHandler": false
+          }
+        }
+      ],
+      "crossCheck": {
+        "crawlSentByVariant": {
+          "control": 40,
+          "banner": 40
+        },
+        "flagsmithCountedByVariant": {
+          "banner": 20,
+          "control": 30
+        },
+        "flagsmithAsOf": "2026-11-26T17:01:58.879500Z",
+        "warehouseSource": "api-only",
+        "warehouseNote": "No direct warehouse connection configured (e.g. Flagsmith Cloud, whose managed warehouse has no SQL access); cross-check uses Flagsmith's /exposures/ and /results/ API only."
+      },
+      "srm": {
+        "observed": {
+          "control": 30,
+          "banner": 20
+        },
+        "expectedShares": {
+          "control": 0.5,
+          "banner": 0.5
+        },
+        "pValue": 0.15729931025241006,
+        "flagsmithSrmPValue": null,
+        "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
+      }
+    }
+  ]
+}

@@ -116,7 +116,8 @@ describe('exposcope CLI and Phase 8 utilities', () => {
     expect(await watchHtmlRes.text()).toContain('Exposcope Live Audit');
     await watch.close();
 
-    const ui = await startUiServer({ runsDir: tmp, port: 0 });
+    // consoleDir: false = console not built -> the legacy table (now with an SVG sparkline) serves `/`
+    const ui = await startUiServer({ runsDir: tmp, port: 0, consoleDir: false });
     const uiRes = await fetch(ui.url);
     expect(uiRes.status).toBe(200);
     expect(await uiRes.text()).toContain('Exposcope Dashboard');

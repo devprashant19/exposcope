@@ -39,3 +39,35 @@ This document summarizes the exact **Flagsmith** contracts, quirks, and verified
 5. **Safe Lifecycle Rules**
    - Completing an experiment (`POST .../complete/`) with `{ rollout_decision: "control" }` permanently freezes historical results and resets to control before launching a clean v2 experiment.
    - Exposcope never performs any Flagsmith write without explicit human confirmation via `approve()` (default: No; CI mode always refuses).
+
+## Flagsmith Cloud
+
+Exposcope also runs against Flagsmith Cloud. Everything below was verified on 2026-11-26 against `api.flagsmith.com` (`GET /version/` reports `image_tag: 2.295.2`, `is_saas: true`, the same version as the self-hosted pin). Evidence: [`docs/evidence/cloud/`](evidence/cloud/README.md).
+
+### Endpoints
+
+| Purpose | Cloud URL | Notes |
+|---|---|---|
+| Admin REST (experiments, metrics, `/exposures/`, `/results/`) | `https://api.flagsmith.com/api/v1/` | `flagsmith.apiUrl` in `exposcope.cloud.yml` |
+| Browser SDK flags (`/identities/`) | `https://edge.api.flagsmith.com/api/v1/` | Edge API; `api.flagsmith.com/api/v1/` also works |
+| Events (`$flag_exposure`, `trackEvent`) | `https://events.api.flagsmith.com/` | JS and Python SDKs append `v1/events`; returned `202` for every crawl batch |
+| CLI (`flagsmith evaluate`) | `FLAGSMITH_API_URL=https://api.flagsmith.com` | Host root, as on self-hosted (the CLI default) |
+
+### Authentication: personal token vs Api-Key
+
+- **Personal token** (Account settings → Keys) is sent as `Authorization: Token <token>`. Exposcope reads it from `EXPOSCOPE_USER_TOKEN`; it worked for every admin call Exposcope makes (features, `mv-options/`, `experiment-metrics/`, experiments, `start/`, `/exposures/`, `/results/`, `refresh/`).
+- **Organisation Api-Key** (Master API key) is sent as `Authorization: Api-Key <key>` (`FLAGSMITH_API_KEY`). When both are set, `FlagsmithRestClient` prefers the Api-Key. Leave `FLAGSMITH_API_KEY` empty when you only have a personal token.
+- **Flagsmith CLI v2.0.0 does not accept a personal token.** With it in `FLAGSMITH_API_KEY`, the CLI refuses locally ("holds a legacy user authtoken, which is not supported"). In `FLAGSMITH_ACCESS_TOKEN` it is sent as a Bearer token and Cloud answers `401`. With a personal token, Exposcope therefore uses the CLI only for `flagsmith evaluate` (SDK API, `-e <client key>`, no admin credential) and makes admin calls through its REST client. `flagsmith api` against Cloud needs a Master API key or `flagsmith login`; we did not exercise that path.
+
+### Managed warehouse
+
+- Cloud stores experiment events in a managed warehouse: `GET /api/v1/environments/<key>/warehouse-connections/` returns one connection of type `flagsmith` with `total_events_received` and `last_event_received_at`. Its `status` stayed `created` throughout our run, while `/exposures/` and `/results/` already returned data.
+- There is no SQL access, so `exposcope.cloud.yml` has no `databaseUrl`. The Postgres cross-check (`experimentation_sdkexperimentationevent`) is skipped and the audit records `crossCheck.warehouseSource: "api-only"` with a note; the comparison uses `/exposures/` and `/results/` only.
+- Cloud computes `/exposures/` and `/results/` asynchronously, on `POST …/refresh/` (throttled to once per 5 minutes). In our run the B1 audit read `null` (no refresh yet); after a refresh at 17:01:58Z they held the crawl identities, and after a second refresh at 17:07:04Z they held all 380 identities (190 per arm) with inference. `scripts/check-cloud-results.mjs` reads them, and with `--refresh` respects the throttle from `refresh_requested_at`.
+
+### What differs from self-hosted
+
+- **No direct Postgres.** See above.
+- **Feature versioning v2.** New Cloud environments have `use_v2_feature_versioning: true`, so the self-hosted script's `PUT …/featurestates/<id>/` toggle doesn't apply. `apps/brewbox/scripts/setup-cloud.sh` creates the feature disabled (so other environments, such as Production, never serve it) and relies on the experiment rollout: enrolled identities resolve with `reason: "TARGETING_MATCH; segment=experiment-<id>-rollout"` and `enabled: true`.
+- **Edge identities.** The project uses Edge identities (`use_edge_identities: true`); every `flagsmith evaluate --identity` call creates one. Keep `plan.identitiesPerVariant` small on the Free plan.
+- **Same experiment contract.** The experiment, metric and `mv-options/` payloads are byte-for-byte the ones used on self-hosted. The Cloud script always adds variant keys through `mv-options/`, so it never depends on nested `multivariate_options[].key`.

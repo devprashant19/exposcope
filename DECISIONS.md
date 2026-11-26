@@ -6,7 +6,7 @@ This log records every architectural, tooling, scoping, and verification decisio
 
 ## D-001: Repository Location & Storage Isolation on `G:\` SSD
 - **Context:** My `C:` drive initially had only ~7.58 GB free (under the 15 GB safety threshold needed for Flagsmith Docker images, Postgres data, Playwright Chromium, and `node_modules`), whereas my `G:` SSD had >75 GB free.
-- **Decision:** Put the `exposcope` monorepo on `G:\exposcope`, moved Docker Desktop's WSL2 virtual disk to `G:\DockerDesktopWSL`, configured `PLAYWRIGHT_BROWSERS_PATH=G:\ms-playwright`, set pnpm's global store to `G:\.pnpm-store`, and placed CLI binaries (`flagsmith`, `gitleaks`, `rg`) in `G:\tools\bin`.
+- **Decision:** Put the `exposcope` monorepo on `G:\exposcope`, moved Docker Desktop's WSL2 virtual disk to `G:\DockerDesktopWSL`, configured `PLAYWRIGHT_BROWSERS_PATH=G:\ms-playwright`, set pnpm's global store to `G:\.pnpm-store`, and placed the Flagsmith CLI (`flagsmith.exe`) in `G:\tools\bin`. *(Correction, 26 Nov verification pass: `gitleaks` and `rg` were never actually installed there, so the pre-commit hook skipped silently. The full history was then scanned with the official `zricethezav/gitleaks:v8.21.2` Docker image (12 commits, no leaks), and CI now runs the same scan on every push and PR: `.github/workflows/ci.yml`.)*
 - **Why:** Prevents `C:` disk exhaustion during image pulls and browser installs while keeping the repo cleanly decoupled from OneDrive desktop sync overhead.
 - **Alternatives rejected:** Building inside `OneDrive\Desktop` (risks file locking during `pnpm` installs and bloats `C:`/OneDrive sync).
 
@@ -84,3 +84,25 @@ This log records every architectural, tooling, scoping, and verification decisio
 - **Context:** Live end-to-end execution of `safeRestartExperiment` on self-hosted Flagsmith `2.295.2` failed step 3 (`POST /experiments/`) with `{"experiment_rollout":{"audience":{"segment_ids":["This field is required."]}}}` because `GET /experiments/{id}/` returns `audience.segments: []` while `POST /experiments/` expects `segment_ids` (or omits empty `audience`).
 - **Decision:** Normalized `experiment_rollout.audience` inside `packages/lifecycle/src/actions.ts` to extract `segment_ids` from `segment_ids` or `segments` objects and omit `audience` completely when no segment IDs exist.
 - **Why:** Verified live Gated Start block (`score=45`), Gated Start pass (`score=100`), and Safe Restart (`v1` completed as control -> `v2` created and started with readout date) end-to-end against real Flagsmith `2.295.2`.
+
+## D-017: Flagsmith Cloud Support (API-Only Cross-Check, Personal Token via REST, Separate Env File)
+- **Context:** Exposcope was proven only on self-hosted Flagsmith `2.295.2`, where its cross-check reads Postgres `experimentation_sdkexperimentationevent`. Flagsmith Cloud (also `2.295.2`) has a managed warehouse with no SQL access. Flagsmith CLI `v2.0.0` refuses a personal token ("legacy user authtoken") or sends it as Bearer (`401`). The self-hosted `infra/flagsmith.env` would also leak its Api-Key and database URL into a Cloud run.
+- **Decision:**
+  - Added `crossCheckWarehouse()`, which never throws and returns `api-only` with a note when `databaseUrl` is absent or unreachable; the result is recorded as `crossCheck.warehouseSource` / `warehouseNote`.
+  - Added `EXPOSCOPE_ENV_FILE`, which loads `infra/flagsmith.cloud.env` *instead of* the self-hosted file, plus a separate `exposcope.cloud.yml`.
+  - On Cloud, admin calls go through the REST client with `Authorization: Token`, and the CLI is used only for `flagsmith evaluate -e <client key>`.
+  - `setup-cloud.sh` creates the feature disabled and lets the experiment rollout enable it (v2 feature versioning), refuses Production, and logs every call.
+- **Why:** The Cloud run (`docs/evidence/cloud/`) reproduced B1 → `XS-01` (60/100) with no crash and no warehouse. Cloud's `/exposures/` matched the planned crawl identities exactly (190/190 with `SEEDED` traffic), so the API path is a sound fallback. The clean run's 96/100 (`XS-07` timing false positive) is published as measured. The fix (D-018) reads the SDK's real `flushInterval` instead of tuning a threshold, and the re-run scored 100.
+
+## D-018: XS-07 Uses the SDK's Real Flush Interval; XS-02 Defers Queued Exposures
+- **What:** The SDK call tracer reads `flagsmith.eventProcessor.flushInterval` (a plain runtime property in `@flagsmith/flagsmith` 12.6) into `sdkTrace.flushIntervalMs`.
+  - **XS-07:** ignores forced-flush-only long sessions when the interval is ≤ the 3 s bounce window, unless an exposure's first send attempt came later than the interval.
+  - **XS-02:** no longer flags a session whose trace shows `trackExposureEvent`. The exposure was requested; non-delivery is XS-07/XS-10. The session stays in the denominator.
+- **Why:**
+  - The Cloud clean run scored 96 because Cloud's slower flag fetch moved exposures just past the crawl window.
+  - A fresh B7 crawl across both experiments reported an extra XS-02 (20%) on `checkout_cta_copy` for bounce sessions whose exposure was queued but never flushed.
+  - A fixed millisecond cutoff would have been tuned to Brewbox (clean 1.34–1.48 s vs B7 1.85 s buffering). Reading the configured interval is the SDK's own truth.
+- **Verified:**
+  - `cloud-clean-v2` scores 100; `buglab-b7-v2` reads 10000 and keeps XS-07 at 100%.
+  - Re-scoring every stored bug-lab run changes no expected finding or rate. A first attempt that moved the XS-02 check into `appliesTo` inflated B2 from 50% to 100% and was reverted.
+  - 6 new unit tests.

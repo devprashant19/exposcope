@@ -94,6 +94,8 @@ export async function startWatchServer(preferredPort = 4790): Promise<WatchServe
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache, no-transform',
         Connection: 'keep-alive',
+        // Lets the Exposcope Console (`exposcope ui`, or `pnpm --filter console dev`) subscribe cross-origin.
+        'Access-Control-Allow-Origin': '*',
       });
       res.write(': connected\n\n');
       clients.add(res);
@@ -106,7 +108,17 @@ export async function startWatchServer(preferredPort = 4790): Promise<WatchServe
       return;
     }
 
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, OPTIONS',
+        'Access-Control-Allow-Headers': 'Cache-Control, Last-Event-ID',
+      });
+      res.end();
+      return;
+    }
+
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
     res.end(WATCH_HTML);
   });
 
@@ -146,9 +158,10 @@ export async function startWatchServer(preferredPort = 4790): Promise<WatchServe
     emitEvent,
     emitSession(session: Session, completed: number, total: number) {
       const vis = session.visibility.find((v) => v.feature === session.identity.feature);
-      const exposed = session.events.some(
+      const exposures = session.events.filter(
         (ev) => ev.event === '$flag_exposure' && ev.feature_name === session.identity.feature && ev.delivered,
       );
+      const exposed = exposures.length > 0;
       emitEvent({
         type: 'session',
         data: {
@@ -161,6 +174,13 @@ export async function startWatchServer(preferredPort = 4790): Promise<WatchServe
           source: session.flagsSource,
           exposed,
           maxRatio: vis?.maxRatio ?? 0,
+          // Fields below feed the console's live X-ray tiles (/live); the built-in page ignores them.
+          runId: session.runId,
+          sessionId: session.sessionId,
+          inViewMs: vis?.inViewMs ?? 0,
+          seen: vis?.firstQualifyingVisMs !== undefined,
+          exposurePhase: exposures[0]?.phase ?? null,
+          durationMs: Math.max(0, session.endedAt - session.startedAt),
         },
       });
     },

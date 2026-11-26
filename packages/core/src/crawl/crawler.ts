@@ -22,6 +22,7 @@ import type {
   Frame,
   PlannedIdentity,
   ProfileName,
+  SdkTrace,
   Session,
   VisibilitySample,
 } from '../model.js';
@@ -318,7 +319,13 @@ async function crawlSingleSession(params: {
       // Visit 1: warm cache in localStorage (`FLAGSMITH_DB_*`)
       await attachListeners(page, 0);
       const url1 = await applyIdentityAdapter(context, page, cfg, exp.route, identity.id, queryExtra);
-      await page.goto(url1, { waitUntil: 'networkidle' });
+      // Warm-up only needs flags cached; don't let a never-idle page (polling, retries, HMR socket) fail the run
+      try {
+        await page.goto(url1, { waitUntil: 'networkidle', timeout: 15000 });
+      } catch (err) {
+        if ((err as Error)?.name !== 'TimeoutError') throw err;
+        await page.waitForLoadState('load').catch(() => {});
+      }
       await runPostLoadIdentityHook(page, cfg, identity.id);
       await page.waitForTimeout(700);
       await page.close();
@@ -428,6 +435,13 @@ async function crawlSingleSession(params: {
       })
       .catch(() => [])) as VisibilitySample[];
 
+    // SDK call tracer (installed by the init script when the app assigns window.flagsmith)
+    const sdkTrace = (await page
+      .evaluate(() => {
+        return (window as unknown as { __exposcope?: { sdkTrace?: () => SdkTrace } }).__exposcope?.sdkTrace?.() ?? null;
+      })
+      .catch(() => null)) as SdkTrace | null;
+
     const endedAt = Date.now();
     const flagsSource: FlagsSource =
       flagsFetches.some((f) => f.source === 'server' && f.status < 400) && !hadCachedFlagsAtLoad
@@ -459,6 +473,7 @@ async function crawlSingleSession(params: {
       endedAt,
       navigationStartMs: navStart,
       userActions,
+      ...(sdkTrace ? { sdkTrace } : {}),
     };
   } finally {
     await context.close();

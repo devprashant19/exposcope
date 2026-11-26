@@ -11,6 +11,7 @@ import path from 'node:path';
 import { execa, type ResultPromise } from 'execa';
 import {
   crawlSessions,
+  crossCheckWarehouse,
   detectVariantSelectorMarkerless,
   diagnoseRun,
   FlagsmithCli,
@@ -18,7 +19,6 @@ import {
   loadConfig,
   normalizeThresholds,
   planIdentities,
-  queryWarehouseExposures,
   redactKnownSecrets,
   toExperimentContext,
   toProfileList,
@@ -310,6 +310,16 @@ export async function runAuditPipeline(opts: RunPipelineOptions = {}): Promise<R
   if (opts.watch) {
     watchServer = await startWatchServer(opts.watchPort ?? 4790);
     console.log(`Live audit stream ready at ${watchServer.url}`);
+    // Tells live viewers (built-in page and the console's /live) what this run will crawl.
+    watchServer.emitEvent({
+      type: 'start',
+      data: {
+        runId,
+        features: experiments.map((e) => e.feature),
+        profiles,
+        plannedSessions: planned.length * profiles.length,
+      },
+    });
   }
 
   let sessions: Session[] = [];
@@ -374,17 +384,18 @@ export async function runAuditPipeline(opts: RunPipelineOptions = {}): Promise<R
   const snapshotsByFeature: Record<string, FlagsmithMetricsSnapshot> = {};
   for (const exp of experiments) {
     const snap = await rest.buildSnapshot(exp.experimentId).catch(() => ({} as FlagsmithMetricsSnapshot));
-    if (cfg.flagsmith.databaseUrl) {
-      const wh = await queryWarehouseExposures({
-        databaseUrl: cfg.flagsmith.databaseUrl,
-        environmentKey: cfg.flagsmith.environment,
-        feature: exp.feature,
-        runId,
-      }).catch(() => null);
-      if (wh) {
-        snap.warehouseRowsByVariant = wh.rowsByVariant;
-        snap.warehouseDetails = wh.details;
-      }
+    // Optional SQL cross-check; Flagsmith Cloud has no direct Postgres, so this degrades to the API.
+    const wh = await crossCheckWarehouse({
+      databaseUrl: cfg.flagsmith.databaseUrl,
+      environmentKey: cfg.flagsmith.environment,
+      feature: exp.feature,
+      runId,
+    });
+    snap.warehouseSource = wh.source;
+    snap.warehouseNote = wh.note;
+    if (wh.rowsByVariant) {
+      snap.warehouseRowsByVariant = wh.rowsByVariant;
+      snap.warehouseDetails = wh.details;
     }
     snapshotsByFeature[exp.feature] = snap;
   }

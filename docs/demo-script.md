@@ -44,3 +44,14 @@ npx exposcope start <feature>
 
 ## Scene 5 — CI, Playwright Matchers & Read-Only MCP (~20s)
 - Briefly show `@exposcope/test` Playwright custom matchers (`toRecordExposureWhenVisible`, `.not.toRecordExposureBeforeVisible`), GitHub Action SARIF + PR summary, and the 4 read-only `@exposcope/mcp` tools (`exposcope_list_runs`, `exposcope_get_audit`, `exposcope_explain_finding`, `exposcope_run_audit`).
+
+## Optional Scene 6 — Same Audit on Flagsmith Cloud (~30s)
+Pre-flight: `infra/flagsmith.cloud.env` filled, `./apps/brewbox/scripts/setup-cloud.sh` already run, and the Cloud Brewbox running (`pnpm --filter brewbox exec vite --mode cloud --port 5175 --strictPort`).
+```powershell
+$env:EXPOSCOPE_ENV_FILE = "infra/flagsmith.cloud.env"
+npx exposcope run -c exposcope.cloud.yml --query-extra "lab=B1" --xray --no-llm
+node scripts/check-cloud-results.mjs
+```
+- Point at the report header: `Flagsmith: https://api.flagsmith.com/api/v1/`, with the same `XS-01` finding as on self-hosted (measured run: 60/100).
+- Show the cross-check row: Flagsmith Cloud's `/exposures/` counts per arm. There is no warehouse SQL on Cloud, so the audit says `api-only` instead of failing.
+- Open app.flagsmith.com → *Free shipping banner (Cloud)* to show Cloud's own results page (traffic labelled `SEEDED`).

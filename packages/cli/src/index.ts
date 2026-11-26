@@ -365,6 +365,8 @@ export function buildProgram(): Command {
     .option('--yes', 'Non-interactive test approval bypass (forbidden in --ci)')
     .option('--skip-branch', 'Apply edits in current working tree instead of checkout -B')
     .option('--skip-verify', 'Skip typecheck/test verification step')
+    .option('--query-extra <qs>', 'Extra query string for the verification re-crawl (e.g. lab=B1)')
+    .option('--max-exposure-gap <pts>', 'Max per-arm exposure-rate gap after the fix, in points (default 10)')
     .action(async (feature, cmd) => {
       loadLocalEnvFiles();
       const auditFile = path.resolve('.exposcope', 'runs', String(cmd.run), 'audit.json');
@@ -385,23 +387,34 @@ export function buildProgram(): Command {
         nonInteractiveYes: Boolean(cmd.yes),
         skipBranch: Boolean(cmd.skipBranch),
         skipVerifyCmds: Boolean(cmd.skipVerify),
+        maxExposureGap: cmd.maxExposureGap !== undefined ? Number(cmd.maxExposureGap) / 100 : undefined,
         verifyRecrawlFn: async () => {
           const check = await runAuditPipeline({
             configPath: cmd.config,
             feature: feature ? String(feature) : undefined,
             noLlm: true,
             identitiesPerVariant: 4,
+            queryExtra: cmd.queryExtra,
           });
           const remainingFindings = check.audit.experiments.reduce(
             (n, e) => n + e.findings.filter((f) => f.severity !== 'info').length,
             0,
           );
-          return { afterScore: check.audit.overallScore, remainingFindings };
+          // sessions enable the per-arm exposure parity (SRM-safety) check in runFixWorkflow
+          return { afterScore: check.audit.overallScore, remainingFindings, sessions: check.sessions };
         },
       });
 
       console.log(chalk.green(`✔ Applied ${result.appliedFixes.length} fix(es) on branch ${result.branchName}`));
       console.log(`Score: ${result.beforeScore} -> ${result.afterScore ?? 'not re-crawled'}`);
+      for (const step of result.manualSteps) console.log(chalk.yellow(`Manual step: ${step}`));
+      for (const msg of result.verification?.messages ?? []) {
+        console.log(result.verification?.status === 'pass' ? chalk.green(`✔ ${msg}`) : chalk.red(`✖ ${msg}`));
+      }
+      if (result.verification?.status === 'fail') {
+        console.log(chalk.red('Fix verification failed: no branch was pushed and no PR was opened.'));
+        process.exitCode = 1;
+      }
       if (result.prUrl) {
         console.log(chalk.cyan(`Draft PR opened: ${result.prUrl}`));
       }
@@ -573,15 +586,20 @@ export function buildProgram(): Command {
 
   program
     .command('ui')
-    .description('Launch local web dashboard browsing all audit runs and HTML reports (F-67)')
+    .description('Launch the Exposcope Console: audits, live stream, bug-lab and explainer (F-67)')
     .option('-p, --port <port>', 'Port to listen on', '4791')
     .option('--runs-dir <dir>', 'Runs directory', '.exposcope/runs')
+    .option('--watch-url <url>', 'Live `run --watch` SSE server relayed at /live', 'http://127.0.0.1:4790')
     .action(async (cmd) => {
       const srv = await startUiServer({
         port: Number.parseInt(String(cmd.port), 10) || 4791,
         runsDir: cmd.runsDir,
+        watchUrl: cmd.watchUrl,
       });
-      console.log(chalk.cyan(`Exposcope UI running at ${srv.url} (Ctrl+C to stop)`));
+      console.log(chalk.cyan(`Exposcope Console running at ${srv.url} (Ctrl+C to stop)`));
+      if (!srv.consoleDir) {
+        console.log(chalk.yellow('Console build not found (apps/console/dist); serving the legacy table. Run `pnpm build` first.'));
+      }
       await new Promise(() => undefined);
     });
 

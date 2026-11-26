@@ -141,15 +141,26 @@ describe('detectors XS-01..XS-04 (positive and negative fixtures)', () => {
       flagsFetches: [],
       visibility: [{ feature: 'free_shipping_banner', variant: 'banner', firstPaint: 15, inViewMs: 1000, maxRatio: 1, existsInDom: true }],
     });
-    const posDelayedExp = baseSession({
+    // Tracer evidence: getExperimentFlag called while the SDK source was NONE → silently skipped
+    const posTracedEarlyCall = baseSession({
       sessionId: 'c3',
+      flagsSource: 'server',
+      flagsFetches: [{ t: 300, url: '', status: 200, source: 'server', flags: {} }],
+      sdkTrace: { attached: true, calls: [{ t: 40, method: 'getExperimentFlag', feature: 'free_shipping_banner', source: 'NONE' }] },
+      visibility: [{ feature: 'free_shipping_banner', variant: 'banner', firstPaint: 350, inViewMs: 1000, maxRatio: 1, existsInDom: true }],
+    });
+    expect(xs03Cache.evaluate([posCacheNoExp, posDefaultNoExp, posTracedEarlyCall], EXP, THRESHOLDS)?.affectedSessions).toEqual(['c1', 'c2', 'c3']);
+
+    // A late-but-recorded exposure is not XS-03 (same identity, same variant, no bias)
+    const negDelayedButRecorded = baseSession({
+      sessionId: 'n4',
       flagsSource: 'cache',
       hadCachedFlagsAtLoad: true,
       flagsFetches: [{ t: 2500, url: '', status: 200, source: 'server', flags: {} }],
       events: [{ event: '$flag_exposure', feature_name: 'free_shipping_banner', identifier: 'xs-r1-1', value: 'banner', traits: null, metadata: null, timestamp: 3600, sentAt: 3700, phase: 'natural', delivered: true }],
       visibility: [{ feature: 'free_shipping_banner', variant: 'banner', firstPaint: 20, inViewMs: 1000, maxRatio: 1, existsInDom: true }],
     });
-    expect(xs03Cache.evaluate([posCacheNoExp, posDefaultNoExp, posDelayedExp], EXP, THRESHOLDS)?.affectedSessions).toEqual(['c1', 'c2', 'c3']);
+    expect(xs03Cache.evaluate([negDelayedButRecorded], EXP, THRESHOLDS)).toBeNull();
 
     const negServerImmediate = baseSession({
       sessionId: 's1',

@@ -24,11 +24,19 @@ describe('Phase 5 deterministic codemods (CM-1..CM-8, >=3 fixtures + no-ops)', (
     expect(r1.changed).toBe(true);
     expect(r1.code).toContain('useExposureOnView');
     expect(r1.code).not.toContain('getExperimentFlag');
+    // Changed expectation: CM-1 now declares the ref it passes (previously `exposureRef` was undeclared and the
+    // file did not compile) and anchors on an <ExposureSlot> rendered in every arm (SRM-safe).
+    expect(r1.code).toContain('const exposureRef = useRef<HTMLElement | null>(null);');
+    expect(r1.code).toContain('<ExposureSlot feature="free_shipping_banner" anchorRef={exposureRef}>');
 
     const in2 = `function Hero() {\n  const f = useExperiment('free_shipping_banner');\n  return <div />;\n}`;
     const r2 = applyCm1ExposureOnView({ code: in2, feature: 'free_shipping_banner' });
     expect(r2.changed).toBe(true);
     expect(r2.code).toContain('useExposureOnView');
+    // Changed expectation: nothing in this JSX carries the variant, so instead of guessing an anchor CM-1 leaves the
+    // exact manual-step marker (and flags that `flagsmith` is not in scope in this file).
+    expect(r2.code).toContain('// EXPOSCOPE: attach exposureRef to an element rendered in every arm (control included)');
+    expect(r2.manualSteps?.length).toBe(2);
 
     const noop = `import { useExposureOnView } from '../exposcope/useExposureOnView';\nfunction Banner() {\n  useExposureOnView(flagsmith, 'free_shipping_banner', ref);\n}`;
     expect(applyCm1ExposureOnView({ code: noop, feature: 'free_shipping_banner' }).changed).toBe(false);
@@ -39,6 +47,9 @@ describe('Phase 5 deterministic codemods (CM-1..CM-8, >=3 fixtures + no-ops)', (
     const r1 = applyCm2ReadWithExposure({ code: in1, feature: 'free_shipping_banner' });
     expect(r1.changed).toBe(true);
     expect(r1.code).toContain('getAllFlags');
+    // Changed expectation: a module-level read has no component to host the hook, so CM-2 now marks it as a manual
+    // step instead of importing useExposureOnView without ever calling it.
+    expect(r1.manualSteps?.[0]).toMatch(/move this flag read into the React component/);
 
     const in2 = `const ok = flagsmith.hasFeature('free_shipping_banner');`;
     const r2 = applyCm2ReadWithExposure({ code: in2, feature: 'free_shipping_banner' });
@@ -127,6 +138,10 @@ describe('Phase 5 deterministic codemods (CM-1..CM-8, >=3 fixtures + no-ops)', (
     const r1 = applyCm8AddSeenTracking({ code: in1 });
     expect(r1.changed).toBe(true);
     expect(r1.code).toContain('withSeen: true');
+    // Changed expectation: CM-8 now imports the hook it augments and marks the undeclared `ref` (module level, so it
+    // cannot declare a useRef there) instead of emitting code that does not compile.
+    expect(r1.code).toContain("import { useExposureOnView } from '../exposcope/useExposureOnView';");
+    expect(r1.manualSteps).toHaveLength(1);
     expect(applyCm8AddSeenTracking({ code: r1.code }).changed).toBe(false);
   });
 });

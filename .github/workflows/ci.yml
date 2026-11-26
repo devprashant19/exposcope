@@ -1,0 +1,39 @@
+# CI: typecheck, build, lint, unit tests and a secret scan on every push and pull request.
+# Needs no secrets and no Flagsmith server (the live integration test skips itself without one).
+# The real bug-lab (Playwright + self-hosted Flagsmith) is run locally; see bug-lab/RESULTS.md.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # uses "packageManager" from package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build # stricter than typecheck (indexed-access checks)
+      - run: pnpm lint
+      - run: pnpm test
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks (full history)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 \
+            detect --source /repo --config /repo/.gitleaks.toml --redact --verbose

@@ -9,6 +9,7 @@
 import { computeDilutionByVariant, estimateBounceLoss, estimateCorrectedEffect, buildMetricSemanticsNotes } from '../estimate/bias.js';
 import { computeExposureScore } from '../estimate/score.js';
 import { srmPValue } from '../estimate/stats.js';
+import { rateGap } from '../estimate/parity.js';
 import type {
   AuditRunOutput,
   CrossCheckSummary,
@@ -61,6 +62,8 @@ export interface FlagsmithMetricsSnapshot {
   asOf?: string | null;
   warehouseRowsByVariant?: Record<string, number>;
   warehouseDetails?: { identifier: string; value: string | null; count: number }[];
+  warehouseSource?: 'postgres' | 'api-only';
+  warehouseNote?: string;
   seenRatesByVariant?: Record<string, number>;
   seenMetricName?: string;
   seenEventName?: string;
@@ -123,6 +126,8 @@ export function diagnoseExperiment(params: {
     flagsmithAsOf: flagsmithSnapshot?.asOf ?? null,
     warehouseRowsByVariant: flagsmithSnapshot?.warehouseRowsByVariant,
     warehouseDetails: flagsmithSnapshot?.warehouseDetails,
+    warehouseSource: flagsmithSnapshot?.warehouseSource,
+    warehouseNote: flagsmithSnapshot?.warehouseNote,
     pendingNote:
       flagsmithSnapshot?.exposureCountsByVariant == null
         ? 'Flagsmith exposures refresh pending or throttled (5-minute refresh interval).'
@@ -160,7 +165,7 @@ export function diagnoseExperiment(params: {
       predictedSeen[variant] = Math.round((1 - d) * 1000) / 1000;
     }
     const vals = Object.values(flagsmithSnapshot.seenRatesByVariant);
-    const gap = vals.length >= 2 ? Math.round((Math.max(...vals) - Math.min(...vals)) * 1000) / 1000 : undefined;
+    const gap = vals.length >= 2 ? rateGap(vals) : undefined;
     seenComparison = {
       metricName: flagsmithSnapshot.seenMetricName ?? `Seen: ${exp.feature}`,
       eventName: flagsmithSnapshot.seenEventName ?? `seen_${exp.feature}`,

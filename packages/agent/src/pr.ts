@@ -1,8 +1,9 @@
 /**
  * @module @exposcope/agent/pr
  * What: End-to-end fix orchestrator: branches locally, applies deterministic codemods (with optional
- *       LLM fallback), runs typecheck/tests + re-crawl verification (F-36), gates behind `approve()`,
- *       and opens a draft PR via `gh pr create --draft` (F-35).
+ *       LLM fallback), runs typecheck/tests + re-crawl verification (F-36) including the per-arm exposure
+ *       parity (SRM-safety) check, gates behind `approve()`, and opens a draft PR via `gh pr create --draft` (F-35).
+ *       A fix whose re-crawl shows differential exposure between arms is never pushed or opened as a PR.
  * Why: Keeps local autonomous repair separate from human-approved remote writes (Track 02 T2-3).
  * Flagsmith source: Reminds reviewers that v1 data remains diluted and `exposcope restart` creates clean v2.
  */
@@ -10,8 +11,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execa } from 'execa';
-import type { AuditRunOutput, FixPattern } from '@exposcope/core';
-import { approve, type ApprovalDecision } from './approve.js';
+import {
+  computeExposureParity,
+  DEFAULT_MAX_EXPOSURE_GAP,
+  type AuditRunOutput,
+  type ExposureParityResult,
+  type FixPattern,
+  type Session,
+} from '@exposcope/core';
+import { appendAuditLog, approve, type ApprovalDecision } from './approve.js';
 import {
   applyCm1ExposureOnView,
   applyCm2ReadWithExposure,
@@ -23,7 +31,8 @@ import {
   applyCm8AddSeenTracking,
   type CodemodOutput,
 } from './codemods/transforms.js';
-import { generateEventsModule, USE_EXPOSURE_ON_VIEW_TEMPLATE } from './codemods/templates.js';
+import { exposcopeDirFor } from './codemods/exposure-anchor.js';
+import { EXPOSCOPE_TEMPLATE_FILES, generateEventsModule, templateFor } from './codemods/templates.js';
 import { locateFlagsmithSites } from './locator.js';
 
 export interface FixPlanItem {
@@ -42,10 +51,31 @@ export interface RunFixOptions {
   withSeen?: boolean;
   skipBranch?: boolean;
   skipVerifyCmds?: boolean;
-  /** Optional hook to run re-crawl verification against the patched build (F-36). */
-  verifyRecrawlFn?: () => Promise<{ afterScore: number; remainingFindings: number }>;
+  /**
+   * Optional hook to run re-crawl verification against the patched build (F-36). Return the re-crawl `sessions`
+   * to enable the per-arm exposure parity (SRM-safety) check.
+   */
+  verifyRecrawlFn?: () => Promise<RecrawlVerification>;
+  /** Max allowed absolute gap between arms' exposure rates after the fix (default 0.10 = 10 pts). */
+  maxExposureGap?: number;
+  /** Where verification and approval decisions are recorded (default `<rootDir>/.exposcope/audit.log`). */
+  auditLogPath?: string;
   execGhFn?: (args: string[]) => Promise<{ stdout: string }>;
   promptFn?: (msg: string) => Promise<string | symbol>;
+}
+
+export interface RecrawlVerification {
+  afterScore: number;
+  remainingFindings: number;
+  sessions?: Session[];
+}
+
+/** Outcome of the post-fix safety check on the re-crawl of the patched app. */
+export interface FixVerification {
+  /** pass: SRM-safe; fail: blocked (no push / PR); skipped: no re-crawl sessions to compare */
+  status: 'pass' | 'fail' | 'skipped';
+  parity: ExposureParityResult[];
+  messages: string[];
 }
 
 export interface RunFixResult {
@@ -54,6 +84,9 @@ export interface RunFixResult {
   diff: string;
   beforeScore: number;
   afterScore?: number;
+  verification?: FixVerification;
+  /** Steps the codemods could not complete safely (listed in the PR body). */
+  manualSteps: string[];
   pushDecision?: ApprovalDecision;
   prDecision?: ApprovalDecision;
   prUrl?: string;
@@ -86,6 +119,79 @@ export function applyCodemodByPattern(
     default:
       return { changed: false, code, description: 'No deterministic codemod for pattern' };
   }
+}
+
+/**
+ * Post-fix safety check: per-arm exposure parity for every feature a fix touched, computed on the re-crawl of the
+ * patched app. Anything but `pass` (differential exposure, or no exposure at all) fails verification.
+ */
+export function verifyExposureParity(params: {
+  audit: AuditRunOutput;
+  features: string[];
+  sessions: Session[];
+  maxGap?: number;
+}): FixVerification {
+  const parity = params.features.map((feature) => {
+    const exp = params.audit.experiments.find((e) => e.feature === feature);
+    const arms = exp?.srm ? Object.keys(exp.srm.expectedShares) : undefined;
+    return computeExposureParity({ sessions: params.sessions, feature, arms, maxGap: params.maxGap });
+  });
+  return {
+    status: parity.length > 0 && parity.every((p) => p.status === 'pass') ? 'pass' : 'fail',
+    parity,
+    messages: parity.map((p) => p.message),
+  };
+}
+
+function paritySection(verification: FixVerification | undefined): string[] {
+  const lines = [`### Exposure parity (SRM safety)`];
+  if (!verification || verification.status === 'skipped') {
+    lines.push(`Not verified: ${verification?.messages[0] ?? 'no re-crawl was run'}. Re-crawl before merging.`);
+    return lines;
+  }
+  for (const p of verification.parity) {
+    lines.push(`- **${p.feature}**: ${p.message}`, ``, `  | Arm | Planned sessions | Exposed | Exposure rate |`, `  |---|---|---|---|`);
+    for (const a of p.arms) lines.push(`  | ${a.arm} | ${a.planned} | ${a.exposed} | ${Math.round(a.rate * 1000) / 10}% |`);
+    const threshold = Math.round((p.maxGap ?? DEFAULT_MAX_EXPOSURE_GAP) * 1000) / 10;
+    lines.push(``, `  Profiles compared: ${p.profiles.join(', ') || '(none)'}; threshold ${threshold} pts.`);
+  }
+  return lines;
+}
+
+/** Draft PR body: fixes, SRM parity result, manual steps from `// EXPOSCOPE:` markers, restart guidance. */
+export function buildPrBody(params: {
+  audit: AuditRunOutput;
+  appliedFixes: FixPlanItem[];
+  afterScore?: number;
+  verification?: FixVerification;
+  manualSteps: string[];
+}): string {
+  const { audit, appliedFixes, afterScore, verification, manualSteps } = params;
+  return [
+    `## Exposcope Automated Exposure Fix`,
+    ``,
+    `- **Score:** ${audit.overallScore} -> ${afterScore ?? 'verified'}/100`,
+    `- **Fixes applied:**`,
+    ...appliedFixes.map((f) => `  - \`${f.codemod}\` in \`${f.file}\`: ${f.result.description}`),
+    ``,
+    ...paritySection(verification),
+    ``,
+    `### Manual steps`,
+    ...(manualSteps.length > 0
+      ? manualSteps.map((m) => `- [ ] ${m}`)
+      : ['None: every exposure anchor was placed on an element rendered in every arm.']),
+    ``,
+    `### Flagsmith Implications`,
+    `The running v1 experiment's historical data remains diluted/contaminated. After merging, run:`,
+    `\`exposcope restart ${audit.experiments[0]?.feature ?? '<feature>'}\``,
+    `to complete v1 as control and start a clean v2 experiment.`,
+    ``,
+    `### Reviewer Checklist`,
+    `- [ ] Verified exposure fires only when variant is visible (>= 50% for >= 500ms)`,
+    `- [ ] Verified the exposure anchor renders in every arm (control included), e.g. \`<ExposureSlot>\``,
+    `- [ ] Verified \`loadingState.source === 'SERVER'\` gate and unload flush`,
+    `- [ ] Ready to restart v2 experiment via \`exposcope restart\``,
+  ].join('\n');
 }
 
 export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult> {
@@ -124,14 +230,14 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
 
         if (res.changed) {
           fs.writeFileSync(absFile, res.code, 'utf8');
-          // Ensure helper module exists alongside src/exposcope/
-          const srcIdx = relFile.indexOf('src/');
-          if (srcIdx !== -1) {
-            const appSrcRoot = path.resolve(rootDir, relFile.slice(0, srcIdx + 4));
-            const exposcopeDir = path.join(appSrcRoot, 'exposcope');
-            if (res.code.includes('useExposureOnView')) {
+          // Ensure generated helpers exist alongside the app's src/exposcope/
+          const helperDir = exposcopeDirFor(relFile);
+          if (helperDir) {
+            const exposcopeDir = path.resolve(rootDir, helperDir);
+            for (const name of Object.keys(EXPOSCOPE_TEMPLATE_FILES) as (keyof typeof EXPOSCOPE_TEMPLATE_FILES)[]) {
+              if (!res.code.includes(name)) continue;
               fs.mkdirSync(exposcopeDir, { recursive: true });
-              fs.writeFileSync(path.join(exposcopeDir, 'useExposureOnView.ts'), USE_EXPOSURE_ON_VIEW_TEMPLATE, 'utf8');
+              fs.writeFileSync(path.join(exposcopeDir, EXPOSCOPE_TEMPLATE_FILES[name]), templateFor(name), 'utf8');
             }
             if (res.code.includes('EXPOSCOPE_EVENTS')) {
               fs.mkdirSync(exposcopeDir, { recursive: true });
@@ -156,10 +262,44 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
     await execa('pnpm', ['typecheck'], { cwd: rootDir });
   }
 
+  const auditLogPath = opts.auditLogPath ?? path.join(rootDir, '.exposcope', 'audit.log');
+  const manualSteps = [...new Set(appliedFixes.flatMap((f) => f.result.manualSteps ?? []))];
+
   let afterScore: number | undefined;
+  let verification: FixVerification | undefined;
   if (opts.verifyRecrawlFn) {
     const recrawl = await opts.verifyRecrawlFn();
     afterScore = recrawl.afterScore;
+    if (appliedFixes.length > 0) {
+      verification = recrawl.sessions
+        ? verifyExposureParity({
+            audit,
+            features: [...new Set(appliedFixes.map((f) => f.feature))],
+            sessions: recrawl.sessions,
+            maxGap: opts.maxExposureGap,
+          })
+        : { status: 'skipped', parity: [], messages: ['Exposure parity not checked: re-crawl returned no sessions'] };
+      appendAuditLog(
+        {
+          kind: 'fix-verification',
+          timestamp: new Date().toISOString(),
+          runId: audit.runId,
+          branchName,
+          status: verification.status,
+          afterScore,
+          messages: verification.messages,
+          parity: verification.parity.map((p) => ({
+            feature: p.feature,
+            status: p.status,
+            gap: p.gap,
+            maxGap: p.maxGap,
+            arms: p.arms,
+            profiles: p.profiles,
+          })),
+        },
+        auditLogPath,
+      );
+    }
   }
 
   if (appliedFixes.length === 0) {
@@ -169,18 +309,33 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
       diff,
       beforeScore: audit.overallScore,
       afterScore,
+      manualSteps,
+    };
+  }
+
+  // Safety gate: a fix that makes exposure differential between arms (SRM risk) is never pushed or opened as a PR.
+  if (verification?.status === 'fail') {
+    return {
+      branchName,
+      appliedFixes,
+      diff,
+      beforeScore: audit.overallScore,
+      afterScore,
+      verification,
+      manualSteps,
     };
   }
 
   const pushDecision = await approve({
     kind: 'push-branch',
     title: `Push local fix branch ${branchName}`,
-    preview: diff || '(new generated helper files)',
+    preview: [diff || '(new generated helper files)', '', ...(verification?.messages ?? [])].join('\n'),
     risk: `Modifies ${appliedFixes.length} file(s); before score ${audit.overallScore}${afterScore !== undefined ? ` -> after score ${afterScore}` : ''}`,
     confirm: 'type-yes',
     ciMode: opts.ciMode,
     nonInteractiveYes: opts.nonInteractiveYes,
     promptFn: opts.promptFn,
+    auditLogPath,
   });
 
   if (!pushDecision.approved) {
@@ -190,27 +345,13 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
       diff,
       beforeScore: audit.overallScore,
       afterScore,
+      verification,
+      manualSteps,
       pushDecision,
     };
   }
 
-  const prBodyLines = [
-    `## Exposcope Automated Exposure Fix`,
-    ``,
-    `- **Score:** ${audit.overallScore} -> ${afterScore ?? 'verified'}/100`,
-    `- **Fixes applied:**`,
-    ...appliedFixes.map((f) => `  - \`${f.codemod}\` in \`${f.file}\`: ${f.result.description}`),
-    ``,
-    `### Flagsmith Implications`,
-    `The running v1 experiment's historical data remains diluted/contaminated. After merging, run:`,
-    `\`exposcope restart ${audit.experiments[0]?.feature ?? '<feature>'}\``,
-    `to complete v1 as control and start a clean v2 experiment.`,
-    ``,
-    `### Reviewer Checklist`,
-    `- [ ] Verified exposure fires only when variant is visible (>= 50% for >= 500ms)`,
-    `- [ ] Verified \`loadingState.source === 'SERVER'\` gate and unload flush`,
-    `- [ ] Ready to restart v2 experiment via \`exposcope restart\``,
-  ].join('\n');
+  const prBodyLines = buildPrBody({ audit, appliedFixes, afterScore, verification, manualSteps });
 
   const prDecision = await approve({
     kind: 'open-pr',
@@ -221,6 +362,7 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
     ciMode: opts.ciMode,
     nonInteractiveYes: opts.nonInteractiveYes,
     promptFn: opts.promptFn,
+    auditLogPath,
   });
 
   let prUrl: string | undefined;
@@ -253,6 +395,8 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
     diff,
     beforeScore: audit.overallScore,
     afterScore,
+    verification,
+    manualSteps,
     pushDecision,
     prDecision,
     prUrl,

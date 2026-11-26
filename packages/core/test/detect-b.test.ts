@@ -113,7 +113,16 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
         events: [],
       }),
     );
-    expect(xs07LostExit.evaluate(bounceLost, EXP, THRESHOLDS)?.affectedSessions).toHaveLength(3);
+    // Proof the variant normally produces exposures (a non-bounce session of the same variant delivered one)
+    const capable = makeSession({
+      sessionId: 'cap1',
+      profile: 'half',
+      events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'xs-c', value: 'urgent', traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true }],
+    });
+    expect(xs07LostExit.evaluate([...bounceLost, capable], EXP, THRESHOLDS)?.affectedSessions).toHaveLength(3);
+
+    // Same bounce sessions, but the app never generates exposures for this variant → XS-02/XS-03 territory, not exit loss
+    expect(xs07LostExit.evaluate(bounceLost, EXP, THRESHOLDS)).toBeNull();
 
     const bounceOk = [1, 2, 3].map((i) =>
       makeSession({

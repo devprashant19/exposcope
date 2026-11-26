@@ -31,6 +31,34 @@ export function buildSparklineAscii(values: number[]): string {
     .join('');
 }
 
+/**
+ * Inline SVG sparkline (replaces the ASCII block sparkline in HTML surfaces). Fixed 0–100 y-domain so
+ * two sparklines are comparable; 2px line, round caps, end dot with a surface ring, recessive 80-line.
+ * The `<title>` carries every value so the chart is never color- or hover-only.
+ */
+export function renderSparklineSvg(
+  values: number[],
+  opts: { width?: number; height?: number; stroke?: string; surface?: string; label?: string } = {},
+): string {
+  const width = opts.width ?? 160;
+  const height = opts.height ?? 36;
+  const stroke = opts.stroke ?? '#7c8cff';
+  const surface = opts.surface ?? '#0b0f17';
+  if (values.length === 0) return '';
+  const pad = 4;
+  const innerW = width - pad * 2;
+  const innerH = height - pad * 2;
+  const pts = values.map((v, i) => {
+    const x = values.length === 1 ? pad + innerW / 2 : pad + (i / (values.length - 1)) * innerW;
+    const y = pad + (1 - Math.max(0, Math.min(100, v)) / 100) * innerH;
+    return [Number(x.toFixed(1)), Number(y.toFixed(1))] as const;
+  });
+  const last = pts[pts.length - 1]!;
+  const guideY = (pad + innerH * 0.2).toFixed(1);
+  const title = `${opts.label ?? 'Score trend'}: ${values.join(', ')}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}"><title>${title}</title><line x1="${pad}" y1="${guideY}" x2="${width - pad}" y2="${guideY}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/><polyline fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts.map((p) => p.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="${stroke}" stroke="${surface}" stroke-width="2"/></svg>`;
+}
+
 export function buildTrendPoints(
   runsDir = path.join('.exposcope', 'runs'),
   feature?: string,

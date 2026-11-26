@@ -1,0 +1,83 @@
+{
+  "label": "Exposcope audit summary on Flagsmith Cloud (secrets redacted; synthetic xs- identities only)",
+  "runId": "cloud-b1",
+  "generatedAt": "2026-11-26T16:59:59.456Z",
+  "lab": "B1",
+  "flagsmithApiUrl": "https://api.flagsmith.com/api/v1/",
+  "appBaseUrl": "http://localhost:5175",
+  "command": "EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env tsx packages/cli/src/index.ts run -c exposcope.cloud.yml --run-id cloud-b1 --query-extra lab=B1 --xray --no-llm --no-start",
+  "overallScore": 60,
+  "plannedIdentitiesByVariant": {
+    "control": 20,
+    "banner": 20
+  },
+  "sessions": 200,
+  "sessionsByProfile": {
+    "no-scroll": 40,
+    "half": 40,
+    "full": 40,
+    "bounce-3s": 40,
+    "mobile": 40
+  },
+  "capturedEvents": {
+    "$flag_exposure phase=natural status=202": 197,
+    "$flag_exposure phase=flush status=None": 2,
+    "$flag_exposure phase=flush status=202": 3
+  },
+  "flagsmithCliCalls": {
+    "total": 48,
+    "failedFellBackToRest": 0
+  },
+  "experiments": [
+    {
+      "experimentId": 694,
+      "feature": "free_shipping_banner",
+      "score": 60,
+      "findings": [
+        {
+          "code": "XS-01",
+          "title": "Diluted exposure",
+          "severity": "high",
+          "rate": 0.667,
+          "applicableSessions": 120,
+          "ratesByVariant": {
+            "control": 0.667,
+            "banner": 0.667
+          },
+          "ratesByProfile": {
+            "no-scroll": 1,
+            "half": 1,
+            "mobile": 0
+          },
+          "fixHint": "CM-1",
+          "affectedSessions": 80,
+          "evidenceDetails": null
+        }
+      ],
+      "crossCheck": {
+        "crawlSentByVariant": {
+          "control": 101,
+          "banner": 100
+        },
+        "flagsmithCountedByVariant": null,
+        "flagsmithAsOf": null,
+        "warehouseSource": "api-only",
+        "warehouseNote": "No direct warehouse connection configured (e.g. Flagsmith Cloud, whose managed warehouse has no SQL access); cross-check uses Flagsmith's /exposures/ and /results/ API only.",
+        "pendingNote": "Flagsmith exposures refresh pending or throttled (5-minute refresh interval)."
+      },
+      "srm": {
+        "observed": {
+          "control": 101,
+          "banner": 100
+        },
+        "expectedShares": {
+          "control": 0.5,
+          "banner": 0.5
+        },
+        "pValue": 0.9437680545244236,
+        "flagsmithSrmPValue": null,
+        "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
+      }
+    }
+  ]
+}

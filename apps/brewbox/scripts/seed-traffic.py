@@ -7,6 +7,10 @@ diluted by 58% non-scrolling visitors, so Flagsmith's results page displays the
 noisy/inconclusive '+3.1% diluted' demo story.
 
 All output clearly labels this traffic as SEEDED (never presented as real production lift).
+
+Flagsmith Cloud: set EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env (and e.g. SEED_VISITORS=300).
+FLAGSMITH_REST_URL / FLAGSMITH_EVENTS_URL from that file point the SDK at api.flagsmith.com and
+events.api.flagsmith.com; SEED_CALLS_LOG=<path> appends "method path -> status" lines (no secrets).
 """
 
 import os
@@ -15,6 +19,7 @@ import sys
 import time
 import urllib.request
 import json
+import datetime
 from pathlib import Path
 from flagsmith import Flagsmith
 from flagsmith.analytics import EventProcessorConfig
@@ -22,7 +27,10 @@ from flagsmith.analytics import EventProcessorConfig
 
 def load_env_file() -> dict[str, str]:
     repo_root = Path(__file__).resolve().parents[3]
-    env_file = repo_root / "infra" / "flagsmith.env"
+    override = os.environ.get("EXPOSCOPE_ENV_FILE", "").strip()
+    env_file = (repo_root / override) if override else (repo_root / "infra" / "flagsmith.env")
+    if override and not env_file.exists():
+        raise SystemExit(f"EXPOSCOPE_ENV_FILE points at {env_file}, which does not exist.")
     values: dict[str, str] = {}
     if env_file.exists():
         for line in env_file.read_text(encoding="utf-8").splitlines():
@@ -45,16 +53,28 @@ def main() -> None:
     api_host = os.environ.get("FLAGSMITH_API_URL", "http://localhost:8000").rstrip("/")
     user_token = os.environ.get("EXPOSCOPE_USER_TOKEN", "")
 
+    rest_url = os.environ.get("FLAGSMITH_REST_URL", f"{api_host}/api/v1/").rstrip("/") + "/"
+    events_url = os.environ.get("FLAGSMITH_EVENTS_URL", f"{api_host}/api/").rstrip("/") + "/"
+    calls_log = os.environ.get("SEED_CALLS_LOG", "")
+
+    def log_call(method: str, path: str, status: object) -> None:
+        if not calls_log:
+            return
+        ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        safe = path.replace(env_key, "[REDACTED]")
+        with open(calls_log, "a", encoding="utf-8", newline="\n") as f:
+            f.write(f"{ts} seed-traffic {method} {safe} -> {status}\n")
+
     total_visitors = int(os.environ.get("SEED_VISITORS", "4000"))
     mode = os.environ.get("SEED_MODE", "diluted")  # "diluted" (v1) or "fixed" (v2 with seen_)
     rng = random.Random(20261126)
 
     fs = Flagsmith(
         environment_key=env_key,
-        api_url=f"{api_host}/api/v1/",
+        api_url=rest_url,
         enable_events=True,
         event_processor_config=EventProcessorConfig(
-            events_api_url=f"{api_host}/api/",
+            events_api_url=events_url,
             max_buffer_items=1000,
             flush_interval_seconds=2.0,
         ),
@@ -65,8 +85,9 @@ def main() -> None:
 
     # Fetch experiment IDs for fast deterministic exposure seeding via official SDK
     headers = {"Authorization": f"Token {user_token}", "Content-Type": "application/json"}
-    req = urllib.request.Request(f"{api_host}/api/v1/environments/{env_key}/experiments/", headers=headers)
+    req = urllib.request.Request(f"{rest_url}environments/{env_key}/experiments/", headers=headers)
     with urllib.request.urlopen(req, timeout=15) as resp:
+        log_call("GET", f"/api/v1/environments/{env_key}/experiments/", resp.status)
         exps = json.loads(resp.read().decode("utf-8")).get("results", [])
 
     e1 = next((e for e in exps if e["feature"]["name"] == "free_shipping_banner" and e["status"] == "running"), None)
@@ -126,10 +147,12 @@ def main() -> None:
 
         if (i + 1) % 200 == 0:
             fs.flush_events()
+            log_call("POST", f"{events_url}v1/events (SDK flush, {i + 1} visitors so far)", "sent")
             if (i + 1) % 1000 == 0:
                 print(f"[SEEDED] Flushed {i + 1}/{total_visitors} identities...")
 
     fs.flush_events()
+    log_call("POST", f"{events_url}v1/events (SDK final flush)", "sent")
     fs.close()
     elapsed = time.time() - t0
     print(f"[SEEDED] Complete in {elapsed:.1f}s. Summary: {json.dumps(counts)}")
@@ -139,14 +162,17 @@ def main() -> None:
         for ep in ("exposures/refresh/", "results/refresh/"):
             try:
                 r = urllib.request.Request(
-                    f"{api_host}/api/v1/environments/{env_key}/experiments/{e1['id']}/{ep}",
+                    f"{rest_url}environments/{env_key}/experiments/{e1['id']}/{ep}",
                     data=b"{}",
                     headers=headers,
                     method="POST",
                 )
-                urllib.request.urlopen(r, timeout=15).read()
+                with urllib.request.urlopen(r, timeout=15) as resp:
+                    resp.read()
+                    log_call("POST", f"/api/v1/environments/{env_key}/experiments/{e1['id']}/{ep}", resp.status)
                 print(f"Triggered {ep} on experiment {e1['id']}")
             except Exception as exc:
+                log_call("POST", f"/api/v1/environments/{env_key}/experiments/{e1['id']}/{ep}", getattr(exc, "code", type(exc).__name__))
                 print(f"Refresh note ({ep}): {exc}")
 
 

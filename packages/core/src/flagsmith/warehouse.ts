@@ -82,3 +82,46 @@ export async function queryWarehouseExposures(params: {
     await pool.end().catch(() => {});
   }
 }
+
+export interface WarehouseCrossCheck {
+  source: 'postgres' | 'api-only';
+  note?: string;
+  rowsByVariant?: Record<string, number>;
+  details?: { identifier: string; value: string | null; count: number }[];
+}
+
+export const WAREHOUSE_NOT_CONFIGURED_NOTE =
+  'No direct warehouse connection configured (e.g. Flagsmith Cloud, whose managed warehouse has no SQL access); ' +
+  "cross-check uses Flagsmith's /exposures/ and /results/ API only.";
+
+export const WAREHOUSE_UNREACHABLE_NOTE =
+  "Warehouse SQL query failed or the database was unreachable; cross-check fell back to Flagsmith's /exposures/ and /results/ API.";
+
+/**
+ * Runs the optional row-level warehouse cross-check and degrades to the REST API when it can't.
+ * Flagsmith Cloud exposes no Postgres, so `databaseUrl` is normally absent there; a self-hosted
+ * database that is down must not fail the audit either. Never throws.
+ */
+export async function crossCheckWarehouse(params: {
+  databaseUrl?: string | null;
+  environmentKey: string;
+  feature: string;
+  runId: string;
+  query?: typeof queryWarehouseExposures;
+}): Promise<WarehouseCrossCheck> {
+  const databaseUrl = params.databaseUrl?.trim();
+  if (!databaseUrl) {
+    return { source: 'api-only', note: WAREHOUSE_NOT_CONFIGURED_NOTE };
+  }
+  const query = params.query ?? queryWarehouseExposures;
+  const summary = await query({
+    databaseUrl,
+    environmentKey: params.environmentKey,
+    feature: params.feature,
+    runId: params.runId,
+  }).catch(() => null);
+  if (!summary) {
+    return { source: 'api-only', note: WAREHOUSE_UNREACHABLE_NOTE };
+  }
+  return { source: 'postgres', rowsByVariant: summary.rowsByVariant, details: summary.details };
+}

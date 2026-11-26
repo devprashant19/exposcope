@@ -1,0 +1,152 @@
+# Flagsmith Cloud call log (method path -> status). Secrets redacted. Times UTC.
+2026-11-26T16:50:43Z CLI flagsmith auth status (FLAGSMITH_ACCESS_TOKEN=<personal token>) GET /api/v1/organisations/ -> 401 CLI sends Bearer; personal token rejected
+2026-11-26T16:50:43Z CLI flagsmith auth status (FLAGSMITH_API_KEY=<personal token>) -> refused-locally CLI v2: legacy user authtoken not supported (no request sent)
+2026-11-26T16:50:56Z CLI flagsmith api api/v1/auth/users/me/ -H 'Authorization: Token <redacted>' (FLAGSMITH_ACCESS_TOKEN=dummy) -> 500 header override not usable; abandoned
+2026-11-26T16:50:57Z CLI flagsmith evaluate free_shipping_banner --identity xs-cloudprobe-1 -e [REDACTED_ENV_KEY] --json (SDK API) -> exit 1 (no flag resolved; feature not created yet)
+2026-11-26T16:50:57Z GET /api/v1/environments/[REDACTED_ENV_KEY]/ -> 200 exploration
+2026-11-26T16:50:58Z GET /api/v1/projects/56655/ -> 200 exploration
+2026-11-26T16:50:59Z GET /api/v1/projects/56655/features/ -> 200 exploration
+2026-11-26T16:51:00Z GET /api/v1/environments/[REDACTED_ENV_KEY]/experiments/ -> 200 exploration
+2026-11-26T16:51:01Z GET /api/v1/environments/[REDACTED_ENV_KEY]/experiment-metrics/ -> 200 exploration
+2026-11-26T16:51:02Z GET /api/v1/environments/[REDACTED_ENV_KEY]/warehouse-connections/ -> 200 exploration
+2026-11-26T16:52:26Z setup-cloud GET /api/v1/environments/[REDACTED]/ -> 200
+2026-11-26T16:52:27Z setup-cloud GET /api/v1/projects/56655/features/?search=free_shipping_banner -> 200
+2026-11-26T16:52:27Z setup-cloud POST /api/v1/projects/56655/features/ -> 201
+2026-11-26T16:52:28Z setup-cloud GET /api/v1/projects/56655/features/306062/mv-options/ -> 200
+2026-11-26T16:52:28Z setup-cloud POST /api/v1/projects/56655/features/306062/mv-options/ -> 201
+2026-11-26T16:52:29Z setup-cloud GET /api/v1/environments/[REDACTED]/experiment-metrics/ -> 200
+2026-11-26T16:52:29Z setup-cloud POST /api/v1/environments/[REDACTED]/experiment-metrics/ -> 201
+2026-11-26T16:52:29Z setup-cloud GET /api/v1/environments/[REDACTED]/experiments/ -> 200
+2026-11-26T16:52:30Z setup-cloud POST /api/v1/environments/[REDACTED]/experiments/ -> 201
+2026-11-26T16:52:31Z setup-cloud POST /api/v1/environments/[REDACTED]/experiments/694/start/ -> 200
+2026-11-26T16:52:38Z CLI flagsmith evaluate free_shipping_banner --identity xs-cloudprobe-1 -e [REDACTED_ENV_KEY] --json -> ok (exit 0)
+2026-11-26T16:52:39Z CLI flagsmith evaluate free_shipping_banner --identity xs-cloudprobe-2 -e [REDACTED_ENV_KEY] --json -> ok (exit 0)
+2026-11-26T16:52:40Z CLI flagsmith evaluate free_shipping_banner --identity xs-cloudprobe-3 -e [REDACTED_ENV_KEY] --json -> ok (exit 0)
+2026-11-26T16:52:40Z GET edge.api.flagsmith.com/api/v1/identities/?identifier=xs-cloudprobe-1 (SDK) -> 200 
+2026-11-26T17:01:56Z seed-traffic GET /api/v1/environments/[REDACTED]/experiments/ -> 200
+2026-11-26T17:01:58Z seed-traffic POST https://events.api.flagsmith.com/v1/events (SDK flush, 200 visitors so far) -> sent
+2026-11-26T17:01:58Z seed-traffic POST https://events.api.flagsmith.com/v1/events (SDK final flush) -> sent
+2026-11-26T17:01:58Z seed-traffic POST /api/v1/environments/[REDACTED]/experiments/694/exposures/refresh/ -> 202
+2026-11-26T17:01:59Z seed-traffic POST /api/v1/environments/[REDACTED]/experiments/694/results/refresh/ -> 202
+2026-11-26T17:02:12Z GET /api/v1/environments/[REDACTED_ENV_KEY]/warehouse-connections/ -> 200 status check
+2026-11-26T17:02:13Z GET /api/v1/environments/[REDACTED_ENV_KEY]/experiments/694/exposures/ -> 200 status check
+2026-11-26T17:02:14Z GET /api/v1/environments/[REDACTED_ENV_KEY]/experiments/694/results/ -> 200 status check
+2026-11-26T17:03:12Z GET /version/ (public) -> 200 
+2026-11-26T17:05:55Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/ -> 200
+2026-11-26T17:05:55Z check-cloud-results GET /api/v1/environments/[REDACTED]/warehouse-connections/ -> 200
+2026-11-26T17:05:56Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/694/exposures/ -> 200
+2026-11-26T17:05:56Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/694/results/ -> 200
+2026-11-26T17:06:40Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/ -> 200
+2026-11-26T17:06:41Z check-cloud-results GET /api/v1/environments/[REDACTED]/warehouse-connections/ -> 200
+2026-11-26T17:06:41Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/694/exposures/ -> 200
+2026-11-26T17:06:41Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/694/results/ -> 200
+2026-11-26T17:07:03Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/ -> 200
+2026-11-26T17:07:03Z check-cloud-results GET /api/v1/environments/[REDACTED]/warehouse-connections/ -> 200
+2026-11-26T17:07:03Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/694/exposures/ -> 200
+2026-11-26T17:07:04Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/694/results/ -> 200
+2026-11-26T17:07:04Z check-cloud-results POST /api/v1/environments/[REDACTED]/experiments/694/exposures/refresh/ -> 202
+2026-11-26T17:07:04Z check-cloud-results POST /api/v1/environments/[REDACTED]/experiments/694/results/refresh/ -> 202
+2026-11-26T17:07:27Z setup-cloud GET /api/v1/environments/[REDACTED]/ -> 200
+2026-11-26T17:07:28Z setup-cloud GET /api/v1/projects/56655/features/?search=free_shipping_banner -> 200
+2026-11-26T17:07:28Z setup-cloud GET /api/v1/projects/56655/features/306062/mv-options/ -> 200
+2026-11-26T17:07:29Z setup-cloud GET /api/v1/environments/[REDACTED]/experiment-metrics/ -> 200
+2026-11-26T17:07:29Z setup-cloud GET /api/v1/environments/[REDACTED]/experiments/ -> 200
+2026-11-26T17:07:34Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/ -> 200
+2026-11-26T17:07:34Z check-cloud-results GET /api/v1/environments/[REDACTED]/warehouse-connections/ -> 200
+2026-11-26T17:07:35Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/694/exposures/ -> 200
+2026-11-26T17:07:35Z check-cloud-results GET /api/v1/environments/[REDACTED]/experiments/694/results/ -> 200
+
+# --- exposcope run audits: Flagsmith CLI calls (from .exposcope/runs/<run>/cli-calls.log, already redacted by FlagsmithCli) ---
+# run cloud-b1
+{"t":"2026-11-26T16:56:23.199Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-2 -e [REDACTED] --json","ok":true,"durationMs":521}
+{"t":"2026-11-26T16:56:23.213Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-1 -e [REDACTED] --json","ok":true,"durationMs":548}
+{"t":"2026-11-26T16:56:23.412Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-3 -e [REDACTED] --json","ok":true,"durationMs":719}
+{"t":"2026-11-26T16:56:23.441Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-4 -e [REDACTED] --json","ok":true,"durationMs":733}
+{"t":"2026-11-26T16:56:23.926Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-5 -e [REDACTED] --json","ok":true,"durationMs":483}
+{"t":"2026-11-26T16:56:23.969Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-6 -e [REDACTED] --json","ok":true,"durationMs":511}
+{"t":"2026-11-26T16:56:23.998Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-8 -e [REDACTED] --json","ok":true,"durationMs":514}
+{"t":"2026-11-26T16:56:24.187Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-7 -e [REDACTED] --json","ok":true,"durationMs":717}
+{"t":"2026-11-26T16:56:24.724Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-9 -e [REDACTED] --json","ok":true,"durationMs":535}
+{"t":"2026-11-26T16:56:24.744Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-11 -e [REDACTED] --json","ok":true,"durationMs":534}
+{"t":"2026-11-26T16:56:24.830Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-12 -e [REDACTED] --json","ok":true,"durationMs":605}
+{"t":"2026-11-26T16:56:26.044Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-10 -e [REDACTED] --json","ok":true,"durationMs":1845}
+{"t":"2026-11-26T16:56:26.567Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-16 -e [REDACTED] --json","ok":true,"durationMs":462}
+{"t":"2026-11-26T16:56:26.569Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-15 -e [REDACTED] --json","ok":true,"durationMs":477}
+{"t":"2026-11-26T16:56:26.582Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-13 -e [REDACTED] --json","ok":true,"durationMs":537}
+{"t":"2026-11-26T16:56:26.603Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-14 -e [REDACTED] --json","ok":true,"durationMs":523}
+{"t":"2026-11-26T16:56:27.091Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-17 -e [REDACTED] --json","ok":true,"durationMs":487}
+{"t":"2026-11-26T16:56:27.117Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-18 -e [REDACTED] --json","ok":true,"durationMs":501}
+{"t":"2026-11-26T16:56:27.385Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-20 -e [REDACTED] --json","ok":true,"durationMs":741}
+{"t":"2026-11-26T16:56:27.387Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-19 -e [REDACTED] --json","ok":true,"durationMs":758}
+{"t":"2026-11-26T16:56:27.839Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-21 -e [REDACTED] --json","ok":true,"durationMs":451}
+{"t":"2026-11-26T16:56:27.916Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-24 -e [REDACTED] --json","ok":true,"durationMs":486}
+{"t":"2026-11-26T16:56:27.918Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-22 -e [REDACTED] --json","ok":true,"durationMs":515}
+{"t":"2026-11-26T16:56:27.950Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-23 -e [REDACTED] --json","ok":true,"durationMs":533}
+{"t":"2026-11-26T16:56:28.574Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-28 -e [REDACTED] --json","ok":true,"durationMs":581}
+{"t":"2026-11-26T16:56:28.576Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-26 -e [REDACTED] --json","ok":true,"durationMs":612}
+{"t":"2026-11-26T16:56:28.611Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-25 -e [REDACTED] --json","ok":true,"durationMs":660}
+{"t":"2026-11-26T16:56:28.638Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-27 -e [REDACTED] --json","ok":true,"durationMs":660}
+{"t":"2026-11-26T16:56:29.093Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-29 -e [REDACTED] --json","ok":true,"durationMs":453}
+{"t":"2026-11-26T16:56:29.108Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-30 -e [REDACTED] --json","ok":true,"durationMs":456}
+{"t":"2026-11-26T16:56:29.141Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-32 -e [REDACTED] --json","ok":true,"durationMs":464}
+{"t":"2026-11-26T16:56:29.192Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-31 -e [REDACTED] --json","ok":true,"durationMs":527}
+{"t":"2026-11-26T16:56:29.693Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-33 -e [REDACTED] --json","ok":true,"durationMs":500}
+{"t":"2026-11-26T16:56:29.696Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-34 -e [REDACTED] --json","ok":true,"durationMs":488}
+{"t":"2026-11-26T16:56:29.713Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-36 -e [REDACTED] --json","ok":true,"durationMs":479}
+{"t":"2026-11-26T16:56:29.729Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-35 -e [REDACTED] --json","ok":true,"durationMs":507}
+{"t":"2026-11-26T16:56:30.239Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-38 -e [REDACTED] --json","ok":true,"durationMs":496}
+{"t":"2026-11-26T16:56:30.246Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-37 -e [REDACTED] --json","ok":true,"durationMs":516}
+{"t":"2026-11-26T16:56:30.260Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-39 -e [REDACTED] --json","ok":true,"durationMs":506}
+{"t":"2026-11-26T16:56:30.284Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-40 -e [REDACTED] --json","ok":true,"durationMs":515}
+{"t":"2026-11-26T16:56:30.766Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-41 -e [REDACTED] --json","ok":true,"durationMs":481}
+{"t":"2026-11-26T16:56:30.778Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-43 -e [REDACTED] --json","ok":true,"durationMs":472}
+{"t":"2026-11-26T16:56:30.786Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-44 -e [REDACTED] --json","ok":true,"durationMs":468}
+{"t":"2026-11-26T16:56:30.789Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-42 -e [REDACTED] --json","ok":true,"durationMs":494}
+{"t":"2026-11-26T16:56:31.319Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-45 -e [REDACTED] --json","ok":true,"durationMs":529}
+{"t":"2026-11-26T16:56:31.336Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-48 -e [REDACTED] --json","ok":true,"durationMs":510}
+{"t":"2026-11-26T16:56:31.339Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-47 -e [REDACTED] --json","ok":true,"durationMs":526}
+{"t":"2026-11-26T16:56:31.355Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-46 -e [REDACTED] --json","ok":true,"durationMs":555}
+# run cloud-clean
+{"t":"2026-11-26T17:00:51.820Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-2 -e [REDACTED] --json","ok":true,"durationMs":499}
+{"t":"2026-11-26T17:00:51.855Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-1 -e [REDACTED] --json","ok":true,"durationMs":549}
+{"t":"2026-11-26T17:00:51.886Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-3 -e [REDACTED] --json","ok":true,"durationMs":550}
+{"t":"2026-11-26T17:00:52.043Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-4 -e [REDACTED] --json","ok":true,"durationMs":692}
+{"t":"2026-11-26T17:00:52.267Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-7 -e [REDACTED] --json","ok":false,"durationMs":196,"note":"Command failed with exit code 1: flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-7 -e [REDACTED] --json\n\nError: evaluating flags on https://api.flagsmith.com: Post \"https://api.flagsmith.com/api/v1/identities/\": read tcp [local]->99.86.30.41:443: wsarecv: An existing connection was forcibly closed by the remote host."}
+{"t":"2026-11-26T17:00:52.306Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-8 -e [REDACTED] --json","ok":false,"durationMs":220,"note":"Command failed with exit code 1: flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-8 -e [REDACTED] --json\n\nError: evaluating flags on https://api.flagsmith.com: Post \"https://api.flagsmith.com/api/v1/identities/\": read tcp [local]->99.86.30.41:443: wsarecv: An existing connection was forcibly closed by the remote host."}
+{"t":"2026-11-26T17:00:52.587Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-5 -e [REDACTED] --json","ok":true,"durationMs":542}
+{"t":"2026-11-26T17:00:52.601Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-6 -e [REDACTED] --json","ok":true,"durationMs":544}
+{"t":"2026-11-26T17:00:53.709Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-12 -e [REDACTED] --json","ok":true,"durationMs":473}
+{"t":"2026-11-26T17:00:53.726Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-11 -e [REDACTED] --json","ok":true,"durationMs":504}
+{"t":"2026-11-26T17:00:53.759Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-10 -e [REDACTED] --json","ok":true,"durationMs":551}
+{"t":"2026-11-26T17:00:53.769Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-9 -e [REDACTED] --json","ok":true,"durationMs":573}
+{"t":"2026-11-26T17:00:54.435Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-15 -e [REDACTED] --json","ok":true,"durationMs":637}
+{"t":"2026-11-26T17:00:54.437Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-13 -e [REDACTED] --json","ok":true,"durationMs":667}
+{"t":"2026-11-26T17:00:54.467Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-14 -e [REDACTED] --json","ok":true,"durationMs":683}
+{"t":"2026-11-26T17:00:54.643Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-16 -e [REDACTED] --json","ok":true,"durationMs":830}
+{"t":"2026-11-26T17:00:55.477Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-18 -e [REDACTED] --json","ok":true,"durationMs":818}
+{"t":"2026-11-26T17:00:55.603Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-20 -e [REDACTED] --json","ok":true,"durationMs":915}
+{"t":"2026-11-26T17:00:55.605Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-19 -e [REDACTED] --json","ok":true,"durationMs":931}
+{"t":"2026-11-26T17:00:55.628Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-17 -e [REDACTED] --json","ok":true,"durationMs":984}
+{"t":"2026-11-26T17:00:56.125Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-21 -e [REDACTED] --json","ok":true,"durationMs":495}
+{"t":"2026-11-26T17:00:56.155Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-22 -e [REDACTED] --json","ok":true,"durationMs":510}
+{"t":"2026-11-26T17:00:56.165Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-24 -e [REDACTED] --json","ok":true,"durationMs":491}
+{"t":"2026-11-26T17:00:56.323Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-23 -e [REDACTED] --json","ok":true,"durationMs":663}
+{"t":"2026-11-26T17:00:56.802Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-25 -e [REDACTED] --json","ok":true,"durationMs":477}
+{"t":"2026-11-26T17:00:56.845Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-28 -e [REDACTED] --json","ok":true,"durationMs":477}
+{"t":"2026-11-26T17:00:56.850Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-27 -e [REDACTED] --json","ok":true,"durationMs":495}
+{"t":"2026-11-26T17:00:56.927Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-26 -e [REDACTED] --json","ok":true,"durationMs":587}
+{"t":"2026-11-26T17:00:57.518Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-29 -e [REDACTED] --json","ok":true,"durationMs":590}
+{"t":"2026-11-26T17:00:57.526Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-32 -e [REDACTED] --json","ok":true,"durationMs":551}
+{"t":"2026-11-26T17:00:57.555Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-31 -e [REDACTED] --json","ok":true,"durationMs":596}
+{"t":"2026-11-26T17:00:57.748Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-30 -e [REDACTED] --json","ok":true,"durationMs":806}
+{"t":"2026-11-26T17:00:58.232Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-34 -e [REDACTED] --json","ok":true,"durationMs":471}
+{"t":"2026-11-26T17:00:58.252Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-36 -e [REDACTED] --json","ok":true,"durationMs":460}
+{"t":"2026-11-26T17:00:58.255Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-33 -e [REDACTED] --json","ok":true,"durationMs":506}
+{"t":"2026-11-26T17:00:58.258Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-35 -e [REDACTED] --json","ok":true,"durationMs":481}
+{"t":"2026-11-26T17:00:58.729Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-37 -e [REDACTED] --json","ok":true,"durationMs":470}
+{"t":"2026-11-26T17:00:58.791Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-40 -e [REDACTED] --json","ok":true,"durationMs":464}
+{"t":"2026-11-26T17:00:58.798Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-38 -e [REDACTED] --json","ok":true,"durationMs":526}
+{"t":"2026-11-26T17:00:58.818Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-cloud-clean-39 -e [REDACTED] --json","ok":true,"durationMs":507}
+# Not logged per call by the pipeline (read-only REST via FlagsmithRestClient, Authorization: Token): per run GET experiments/, experiment-metrics/, experiments/694/, experiments/694/exposures/, experiments/694/results/ (all 200).
+# Browser SDK traffic per run (captured in sessions.ndjson): 200 x GET edge.api.flagsmith.com/api/v1/identities/ (200), POST events.api.flagsmith.com/v1/events (202 for every captured batch).
+# 2 cloud-clean evaluate calls failed (ok:false) and the planner fell back to the REST SDK endpoint GET api.flagsmith.com/api/v1/identities/.

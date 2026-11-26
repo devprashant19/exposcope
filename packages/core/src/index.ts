@@ -12,3 +12,4 @@ export * from './detect/index.js';
 export * from './estimate/score.js';
 export * from './estimate/bias.js';
 export * from './estimate/stats.js';
+export * from './estimate/parity.js';

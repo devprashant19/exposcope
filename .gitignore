@@ -8,6 +8,8 @@ coverage/
 .env.*
 !.env.example
 infra/flagsmith.env
+infra/flagsmith.cloud.env
+infra/*.env
 playwright-report/
 test-results/
 .playwright/

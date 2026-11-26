@@ -33,23 +33,29 @@ export function CheckoutPage({ lab }: CheckoutPageProps) {
   const serverVariant = flag?.variant ?? (flag?.value ? String(flag.value) : 'control');
   const inExperiment = Boolean(flag?.experiment?.inExperiment);
 
-  // B4: Simulate 250ms initial control paint before settling to server variant (XS-04 Flicker)
+  // B4: Flicker, isolated. Once SERVER flags arrive, paint the control copy for 250ms, then swap to the
+  // server variant (XS-04). Rendering waits for SERVER like the clean build, so B4 has no second,
+  // unplanted bug (rendering from cache before server would also lose the exposure on repeat visits: XS-03).
   useEffect(() => {
     if (!lab.isActive('B4')) {
       setFlickerSettled(true);
       return;
     }
+    if (source !== 'SERVER') return;
     const timer = setTimeout(() => {
       setFlickerSettled(true);
     }, 250);
     return () => clearTimeout(timer);
-  }, [lab]);
+  }, [lab, source]);
 
-  // B3: Cache-sourced render — calls getExperimentFlag once while source === 'CACHE' and ignores SERVER update
+  // B3: Cache/default-sourced render (the real-world pattern): "evaluate the experiment flag once on mount".
+  // On mount the SDK source is NONE (fresh visit) or CACHE (repeat visit), never SERVER yet, so the SDK's
+  // getExperimentFlag gate 5 (`loadingState.source === SERVER`) silently skips the exposure, and the app never
+  // re-evaluates when server flags arrive. Expected finding: XS-03 only (the SDK call tracer proves the early call).
   useEffect(() => {
     if (!lab.isActive('B3')) return;
     if (cachedEvalDoneRef.current) return;
-    if (source === 'CACHE' || source === 'DEFAULT_FLAGS') {
+    if (source !== 'SERVER') {
       cachedEvalDoneRef.current = true;
       flagsmith.getExperimentFlag('checkout_cta_copy');
     }
@@ -100,13 +106,10 @@ export function CheckoutPage({ lab }: CheckoutPageProps) {
     identity: flagsmith.identity,
   });
 
-  // In B3, allow rendering directly from CACHE; in clean/fixed mode, wait for SERVER (unless B4 intentionally flickers)
-  const readyToRenderCta =
-    lab.isActive('B3')
-      ? source === 'CACHE' || source === 'SERVER'
-      : lab.isActive('B4')
-        ? true
-        : source === 'SERVER';
+  // In B3, allow rendering directly from CACHE; every other mode (incl. B4) waits for SERVER
+  const readyToRenderCta = lab.isActive('B3')
+    ? source === 'CACHE' || source === 'SERVER'
+    : source === 'SERVER';
 
   const displayedVariant = lab.isActive('B4') && !flickerSettled ? 'control' : serverVariant;
   const ctaLabel = displayedVariant === 'urgent' ? 'Get it tomorrow' : 'Place order';
@@ -139,12 +142,7 @@ export function CheckoutPage({ lab }: CheckoutPageProps) {
       <div className="checkout-box">
         <div className="field">
           <label htmlFor="email">Email for roast tracking</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div className="field">
           <label htmlFor="address">Shipping address</label>

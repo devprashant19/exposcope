@@ -1,19 +1,26 @@
 /**
  * @module exposcope/env
  * What: Loads local environment variables from `.env`, `.env.local`, and `infra/flagsmith.env`
+ *       (or the file named by `EXPOSCOPE_ENV_FILE`, e.g. `infra/flagsmith.cloud.env`)
  *       without overwriting already-set shell variables, and gathers secrets for log redaction.
- * Why: Lets `exposcope` work seamlessly out of the box against local self-hosted Flagsmith.
+ * Why: Lets `exposcope` work out of the box against local self-hosted Flagsmith, and lets a Cloud run
+ *      opt out of the self-hosted file so its Api-Key / database URL never leak into Cloud calls.
  * Flagsmith source: Maps `FLAGSMITH_ENVIRONMENT_KEY`, `FLAGSMITH_API_KEY`, `EXPOSCOPE_USER_TOKEN`, and `FLAGSMITH_DATABASE_URL`.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
-export function loadLocalEnvFiles(cwd = process.cwd()): void {
+export function loadLocalEnvFiles(cwd = process.cwd(), envFile = process.env.EXPOSCOPE_ENV_FILE): void {
+  const explicit = envFile?.trim() ? path.resolve(cwd, envFile.trim()) : null;
+  if (explicit && !fs.existsSync(explicit)) {
+    throw new Error(`EXPOSCOPE_ENV_FILE points at "${explicit}", which does not exist.`);
+  }
   const candidates = [
     path.join(cwd, '.env'),
     path.join(cwd, '.env.local'),
-    path.join(cwd, 'infra', 'flagsmith.env'),
+    // An explicit env file replaces the self-hosted default instead of adding to it.
+    explicit ?? path.join(cwd, 'infra', 'flagsmith.env'),
   ];
 
   for (const file of candidates) {
@@ -33,7 +40,7 @@ export function loadLocalEnvFiles(cwd = process.cwd()): void {
     }
   }
 
-  if (!process.env.FLAGSMITH_API_KEY && process.env.FLAGSMITH_API_KEY_localhost_8000) {
+  if (!explicit && !process.env.FLAGSMITH_API_KEY && process.env.FLAGSMITH_API_KEY_localhost_8000) {
     process.env.FLAGSMITH_API_KEY = process.env.FLAGSMITH_API_KEY_localhost_8000;
   }
 }

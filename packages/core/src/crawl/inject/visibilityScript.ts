@@ -3,7 +3,13 @@
  * What: Self-contained browser init script injected before app code via `context.addInitScript`.
  * Why: Tracks first paint, IntersectionObserver in-viewport dwell time, `elementFromPoint` occlusion (R-05),
  *      `data-variant` flicker history (XS-04), and renders Exposure X-ray overlay chips (v2 U2, F-72).
- * Flagsmith source: Matches Flagsmith's "exposure at point of display" (`>= 50%` viewport for `>= 500ms`).
+ *      Also installs the **SDK call tracer**: when the app assigns `window.flagsmith`, the tracer wraps
+ *      `getExperimentFlag`, `trackExposureEvent`, `getValue` and `hasFeature` and records each call with the
+ *      SDK's `loadingState.source` at call time. That makes XS-02 ("never asked for an exposure") and XS-03
+ *      ("asked while source !== SERVER", which the SDK silently skips) exact, not timing-based.
+ * Flagsmith source: Matches Flagsmith's "exposure at point of display" (`>= 50%` viewport for `>= 500ms`);
+ *      tracer semantics follow `flagsmith-core.ts` (`getExperimentFlag` gate 5: `loadingState.source === SERVER`;
+ *      methods are instance arrow properties, so wrapping the instance intercepts internal calls too).
  */
 
 export function buildVisibilityInitScript(options: {
@@ -28,6 +34,41 @@ export function buildVisibilityInitScript(options: {
   function nowRel() {
     return Math.round(performance.now());
   }
+
+  // ---- SDK call tracer (XS-02 / XS-03 exact evidence) ----
+  const sdkCalls = [];
+  const TRACED_METHODS = ['getExperimentFlag', 'trackExposureEvent', 'getValue', 'hasFeature'];
+  let tracedInstance = null;
+  function wrapFlagsmith(fs) {
+    if (!fs || typeof fs !== 'object' || fs.__exposcopeTraced) return fs;
+    try {
+      TRACED_METHODS.forEach((method) => {
+        const original = fs[method];
+        if (typeof original !== 'function') return;
+        fs[method] = function (feature) {
+          try {
+            const src = fs.loadingState && fs.loadingState.source ? String(fs.loadingState.source) : 'UNKNOWN';
+            sdkCalls.push({ t: nowRel(), method: method, feature: String(feature == null ? '' : feature), source: src });
+            if (sdkCalls.length > 5000) sdkCalls.shift();
+          } catch (e) { /* never break the app */ }
+          return original.apply(this, arguments);
+        };
+      });
+      Object.defineProperty(fs, '__exposcopeTraced', { value: true, enumerable: false });
+      tracedInstance = fs;
+    } catch (e) { /* frozen or exotic instance: tracer stays off, detectors fall back to timing */ }
+    return fs;
+  }
+  try {
+    let currentFs = window.flagsmith;
+    if (currentFs) wrapFlagsmith(currentFs);
+    Object.defineProperty(window, 'flagsmith', {
+      configurable: true,
+      enumerable: true,
+      get() { return currentFs; },
+      set(value) { currentFs = wrapFlagsmith(value); },
+    });
+  } catch (e) { /* property not redefinable: fall back to timing heuristics */ }
 
   function ensureRecord(feature, el) {
     let rec = stateByFeature.get(feature);
@@ -296,6 +337,18 @@ export function buildVisibilityInitScript(options: {
     setExposureState(feature, exposed, variant, sentAt) {
       exposureState.set(feature, { exposed, variant, sentAt });
       renderXray();
+    },
+    sdkTrace() {
+      // The SDK's event processor keeps its flush interval as a plain runtime property
+      // (flagsmith-js-client event-processor.ts: \`flushInterval ?? DEFAULT_FLUSH_INTERVAL\`).
+      let flushIntervalMs;
+      try {
+        const fi = tracedInstance && tracedInstance.eventProcessor && tracedInstance.eventProcessor.flushInterval;
+        if (typeof fi === 'number' && isFinite(fi)) flushIntervalMs = fi;
+      } catch (_e) {
+        /* ignore */
+      }
+      return { attached: Boolean(tracedInstance), calls: sdkCalls.slice(), flushIntervalMs };
     },
     samples() {
       scanDom();

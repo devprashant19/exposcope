@@ -2,6 +2,8 @@
 
 > **Exposure is a claim. Exposcope checks it.**
 
+![Works on Flagsmith Cloud and self-hosted](https://img.shields.io/badge/Flagsmith-Cloud%20%2B%20self--hosted-2563eb) **Works on Flagsmith Cloud and self-hosted.** Measured on self-hosted Flagsmith `2.295.2` and on Flagsmith Cloud (`api.flagsmith.com`, also `2.295.2`): [Cloud evidence](docs/evidence/cloud/README.md).
+
 Exposcope is a Playwright + Flagsmith agent that crawls your web app as real Flagsmith identities, checks whether every `$flag_exposure` event matches what was actually rendered on screen (`XS-01`–`XS-14`), estimates how much broken instrumentation distorts Flagsmith's results, patches the code deterministically with human approval, gates experiment starts before bad code ships, and installs an informational `Seen: <feature>` metric so Flagsmith's own results API tracks real-traffic visibility rates.
 
 ---
@@ -63,6 +65,19 @@ npx exposcope start <feature>
 npx exposcope metrics install <feature>
 ```
 
+### Flagsmith Cloud quick start
+```bash
+# 1. Fill infra/flagsmith.cloud.env (gitignored): Development client-side key + personal API token
+# 2. Create E1 on Cloud (idempotent, refuses Production, logs calls to docs/evidence/cloud/calls.log)
+./apps/brewbox/scripts/setup-cloud.sh        # PowerShell: apps/brewbox/scripts/setup-cloud.ps1
+# 3. Serve Brewbox against Cloud on :5175 and audit it (no Postgres: cross-check uses the API)
+pnpm --filter brewbox exec vite --mode cloud --port 5175 --strictPort &
+EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env npx exposcope run -c exposcope.cloud.yml --query-extra lab=B1 --xray --no-llm
+# 4. Cloud computes results asynchronously: read /exposures/ + /results/ later
+node scripts/check-cloud-results.mjs --refresh
+```
+Endpoints, auth and differences: [docs/flagsmith.md](docs/flagsmith.md#flagsmith-cloud). Measured Cloud runs: [docs/evidence/cloud/](docs/evidence/cloud/README.md).
+
 ---
 
 ## How We Use Flagsmith
@@ -92,20 +107,27 @@ From [docs/evidence/phase-02/cli-calls-sample.log](docs/evidence/phase-02/cli-ca
 Tested live across all 10 planted exposure bugs (`B1`–`B10`) and clean baseline (`?lab=none`) across 6 behaviour profiles (`no-scroll`, `half`, `full`, `bounce-3s`, `mobile`, `repeat-visit`) against real Flagsmith `2.295.2` ([`bug-lab/RESULTS.md`](bug-lab/RESULTS.md)):
 
 - **Recall (`B1`–`B10`):** **10 / 10 (100.0%)**
-- **Precision (all cases):** **10 / 14 (71.4%)** — secondary detections occurred genuinely on compound failure modes (`B3` cached render also skipped non-cache exposures `XS-02` & `XS-07`; `B4` bypasses loading skeleton triggering `XS-03` on repeat visit; `B9` delayed exposure on repeat-visit tripped `XS-03` timer)
+- **Precision (all cases):** **10 / 10 (100.0%)**: every planted bug produced exactly its own finding and nothing else.
 - **Clean (`?lab=none`) False Positives:** **0** (`free_shipping_banner: 100/100`, `checkout_cta_copy: 100/100`)
+
+**How precision went from 71.4% to 100% (honestly).** An earlier run measured 10/14. The four extras were audited one by one:
+- **B3 extra XS-07 was a real false positive.** "Lost on exit" was counted when no exposure had ever been queued. Fixed by a generation guard.
+- **B3 extra XS-02 came from imprecise lab code.** The planted bug only fired on cached loads, so fresh visits were "visible, never asked", which is genuinely XS-02. B3 now models the real-world pattern (evaluate once on mount, before server flags).
+- **B4 and B9 extra XS-03 came from a loose rule.** XS-03 flagged late-but-recorded exposures, which are not a bias. While fixing this, B4's lab code was also found to render from cache before server flags (a second, unplanted bug), and it is now isolated.
+
+The fix that makes this exact rather than heuristic is the **SDK call tracer**. It records every `getExperimentFlag`/`trackExposureEvent`/`getValue`/`hasFeature` call with the SDK's `loadingState.source`, so "asked too early" (XS-03) and "never asked" (XS-02) are told apart from evidence (`docs/how-it-works.md`). Regression tests for every one of these shapes are in `packages/core/test/detect-trace.test.ts`.
 
 | Case | Planted Defect | Expected Finding | Detected | Score | Status |
 |---|---|---|---|---:|---|
-| `B1` | Eager exposure above fold (`y=1400px` banner) | `XS-01` | `XS-01` | 55 | PASS |
+| `B1` | Eager exposure for a banner 1,400 px down, below the fold | `XS-01` | `XS-01` | 57 | PASS |
 | `B2` | Plain `getValue()` on mobile layout | `XS-02` | `XS-02` | 70 | PASS |
-| `B3` | Cache-sourced render skipping server wait | `XS-03` | `XS-02, XS-03, XS-07` | 0 | PASS |
-| `B4` | 250 ms variant flicker before settling | `XS-04` | `XS-03, XS-04` | 78 | PASS |
+| `B3` | `getExperimentFlag` on mount, before server flags (silently skipped) | `XS-03` | `XS-03` | 60 | PASS |
+| `B4` | 250 ms control flicker before settling on the server variant | `XS-04` | `XS-04` | 85 | PASS |
 | `B5` | Email identity passed to conversion event | `XS-05` | `XS-05` | 40 | PASS |
 | `B6` | Empty/unkeyed variation `value` | `XS-06` | `XS-06` | 20 | PASS |
 | `B7` | No `keepalive` exit flush (`bounce-3s` drop) | `XS-07` | `XS-07` | 60 | PASS |
 | `B8` | Event name case mismatch (`Checkout_Completed`) | `XS-12` | `XS-12` | 20 | PASS |
-| `B9` | Conversion tracked before exposure timestamp | `XS-09` | `XS-03, XS-09` | 65 | PASS |
+| `B9` | Conversion tracked before exposure timestamp | `XS-09` | `XS-09` | 70 | PASS |
 | `B10` | Mid-session exposure flip (quarantined identity) | `XS-11` | `XS-11` | 60 | PASS |
 | `none` | Clean `useExposureOnView` + `keepalive` flush | _(none)_ | _(none)_ | 100 / 100 | PASS |
 

@@ -1,0 +1,15 @@
+# Keep LF everywhere (every tracked file is already LF in the index).
+# Stops Windows core.autocrlf=true from flagging files as "modified" with no real change.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.zip binary

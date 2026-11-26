@@ -1,0 +1,320 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "benchmark-auto",
+  "generatedAt": "2026-11-26T08:24:34.708Z",
+  "flagsmithApiUrl": "http://localhost:8000/api/v1/",
+  "appBaseUrl": "http://localhost:5173",
+  "experiments": [
+    {
+      "schemaVersion": "1.0.0",
+      "runId": "benchmark-auto",
+      "timestamp": "2026-11-26T08:24:34.707Z",
+      "experimentId": 2,
+      "experimentName": "Free shipping banner",
+      "feature": "free_shipping_banner",
+      "sdkVersion": "12.6.0",
+      "score": 55,
+      "scoreBreakdown": [
+        {
+          "code": "XS-01",
+          "weight": 0.6,
+          "rate": 0.75,
+          "penalty": 45
+        }
+      ],
+      "findings": [
+        {
+          "code": "XS-01",
+          "title": "Diluted exposure",
+          "severity": "high",
+          "feature": "free_shipping_banner",
+          "affectedSessions": [
+            "xs-benchmark-auto-1-free_shipping_banner-no-scroll-1",
+            "xs-benchmark-auto-1-free_shipping_banner-half-2",
+            "xs-benchmark-auto-1-free_shipping_banner-repeat-visit-6",
+            "xs-benchmark-auto-3-free_shipping_banner-no-scroll-7",
+            "xs-benchmark-auto-3-free_shipping_banner-half-8",
+            "xs-benchmark-auto-3-free_shipping_banner-repeat-visit-12",
+            "xs-benchmark-auto-2-free_shipping_banner-no-scroll-13",
+            "xs-benchmark-auto-2-free_shipping_banner-half-14",
+            "xs-benchmark-auto-2-free_shipping_banner-repeat-visit-18",
+            "xs-benchmark-auto-5-free_shipping_banner-no-scroll-19",
+            "xs-benchmark-auto-5-free_shipping_banner-half-20",
+            "xs-benchmark-auto-5-free_shipping_banner-repeat-visit-24"
+          ],
+          "applicableSessions": 16,
+          "rate": 0.75,
+          "ratesByVariant": {
+            "control": 0.75,
+            "banner": 0.75
+          },
+          "ratesByProfile": {
+            "no-scroll": 1,
+            "half": 1,
+            "mobile": 0,
+            "repeat-visit": 1
+          },
+          "evidence": {
+            "sessions": [
+              "xs-benchmark-auto-1-free_shipping_banner-no-scroll-1",
+              "xs-benchmark-auto-1-free_shipping_banner-half-2",
+              "xs-benchmark-auto-1-free_shipping_banner-repeat-visit-6",
+              "xs-benchmark-auto-3-free_shipping_banner-no-scroll-7",
+              "xs-benchmark-auto-3-free_shipping_banner-half-8",
+              "xs-benchmark-auto-3-free_shipping_banner-repeat-visit-12",
+              "xs-benchmark-auto-2-free_shipping_banner-no-scroll-13",
+              "xs-benchmark-auto-2-free_shipping_banner-half-14",
+              "xs-benchmark-auto-2-free_shipping_banner-repeat-visit-18",
+              "xs-benchmark-auto-5-free_shipping_banner-no-scroll-19",
+              "xs-benchmark-auto-5-free_shipping_banner-half-20",
+              "xs-benchmark-auto-5-free_shipping_banner-repeat-visit-24"
+            ],
+            "events": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "screenshots": [
+              "screenshots/xs-benchmark-auto-1-free_shipping_banner-no-scroll-1-at-exposure.png",
+              "screenshots/xs-benchmark-auto-1-free_shipping_banner-half-2-at-exposure.png",
+              "screenshots/xs-benchmark-auto-1-free_shipping_banner-repeat-visit-6-at-exposure.png",
+              "screenshots/xs-benchmark-auto-2-free_shipping_banner-no-scroll-13-at-exposure.png",
+              "screenshots/xs-benchmark-auto-2-free_shipping_banner-half-14-at-exposure.png",
+              "screenshots/xs-benchmark-auto-2-free_shipping_banner-repeat-visit-18-at-exposure.png"
+            ]
+          },
+          "explanation": "75% of exposed sessions recorded `$flag_exposure` without the `free_shipping_banner` element reaching >=50% viewport visibility for >=500ms.",
+          "fixHint": "CM-1",
+          "locations": [
+            {
+              "feature": "*",
+              "kind": "identify",
+              "file": "apps/brewbox/src/App.tsx",
+              "line": 28,
+              "column": 13,
+              "enclosingComponent": "toggleLogin"
+            },
+            {
+              "feature": "*",
+              "kind": "exitFlush",
+              "file": "apps/brewbox/src/flagsmithClient.ts",
+              "line": 76,
+              "column": 12,
+              "enclosingComponent": "handleFlush"
+            },
+            {
+              "feature": "*",
+              "kind": "init",
+              "file": "apps/brewbox/src/flagsmithClient.ts",
+              "line": 84,
+              "column": 17,
+              "enclosingComponent": "ensureFlagsmithInit"
+            }
+          ]
+        }
+      ],
+      "dilution": {
+        "control": 0.8,
+        "banner": 0.8
+      },
+      "correctedEffect": {
+        "metricName": "Metric 2",
+        "measuredLift": 0.2105932794199665,
+        "ciLow": -0.0064465340397680815,
+        "ciHigh": 0.4276330928797011,
+        "chanceToWin": 0.9713980101596429,
+        "dilutionRate": 0.8,
+        "correctedLift": 1.0529663970998326,
+        "assumptions": [
+          "Unexposed-but-counted users (who never saw the variant) behave identically to control.",
+          "Dilution rate is estimated using the configured realistic scroll mix (default 40% no-scroll, 40% half, 20% full).",
+          "Linear scaling Δ_corrected = Δ_measured / (1 - d) applies to occurrence/proportion metrics."
+        ],
+        "disclaimer": "Approximation only — corrected lift is NOT tested for statistical significance. Fix the exposure code and run a clean v2 experiment."
+      },
+      "bounceLoss": {
+        "lostCount": 0,
+        "totalBounceSessions": 4,
+        "lossRate": 0,
+        "directionNote": "All short bounce-3s sessions delivered their $flag_exposure before page exit."
+      },
+      "srm": {
+        "observed": {
+          "control": 1781,
+          "banner": 1793
+        },
+        "expectedShares": {
+          "control": 0.5,
+          "banner": 0.5
+        },
+        "pValue": 0.8409127556026466,
+        "flagsmithSrmPValue": null,
+        "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
+      },
+      "crossCheck": {
+        "crawlSentByVariant": {
+          "control": 12,
+          "banner": 12
+        },
+        "flagsmithCountedByVariant": {
+          "banner": 1793,
+          "control": 1781
+        },
+        "flagsmithAsOf": "2026-11-26T07:43:47.161312Z",
+        "warehouseRowsByVariant": {
+          "control": 2,
+          "banner": 2
+        },
+        "warehouseDetails": [
+          {
+            "identifier": "xs-benchmark-auto-1",
+            "value": "control",
+            "count": 7
+          },
+          {
+            "identifier": "xs-benchmark-auto-2",
+            "value": "banner",
+            "count": 7
+          },
+          {
+            "identifier": "xs-benchmark-auto-3",
+            "value": "control",
+            "count": 7
+          },
+          {
+            "identifier": "xs-benchmark-auto-5",
+            "value": "banner",
+            "count": 7
+          }
+        ]
+      },
+      "metricSemantics": [
+        {
+          "metricName": "Checkout Completed",
+          "eventName": "checkout_completed",
+          "aggregation": "occurrence",
+          "direction": "up",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        }
+      ],
+      "thresholdsUsed": {
+        "visibleRatio": 0.5,
+        "visibleMs": 500,
+        "flickerMs": 100,
+        "failBelowScore": 80,
+        "profileWeights": {
+          "no-scroll": 0.4,
+          "half": 0.4,
+          "full": 0.2
+        }
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "runId": "benchmark-auto",
+      "timestamp": "2026-11-26T08:24:34.708Z",
+      "experimentId": 3,
+      "experimentName": "Checkout CTA copy",
+      "feature": "checkout_cta_copy",
+      "sdkVersion": "12.6.0",
+      "score": 100,
+      "scoreBreakdown": [],
+      "findings": [],
+      "dilution": {
+        "control": 0,
+        "urgent": 0
+      },
+      "bounceLoss": {
+        "lostCount": 0,
+        "totalBounceSessions": 4,
+        "lossRate": 0,
+        "directionNote": "All short bounce-3s sessions delivered their $flag_exposure before page exit."
+      },
+      "srm": {
+        "observed": {
+          "control": 12,
+          "urgent": 12
+        },
+        "expectedShares": {
+          "control": 0.5,
+          "urgent": 0.5
+        },
+        "pValue": 1,
+        "flagsmithSrmPValue": null,
+        "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
+      },
+      "crossCheck": {
+        "crawlSentByVariant": {
+          "control": 12,
+          "urgent": 12
+        },
+        "flagsmithCountedByVariant": null,
+        "flagsmithAsOf": null,
+        "warehouseRowsByVariant": {
+          "urgent": 2,
+          "control": 2
+        },
+        "warehouseDetails": [
+          {
+            "identifier": "xs-benchmark-auto-10",
+            "value": "urgent",
+            "count": 7
+          },
+          {
+            "identifier": "xs-benchmark-auto-11",
+            "value": "control",
+            "count": 7
+          },
+          {
+            "identifier": "xs-benchmark-auto-12",
+            "value": "control",
+            "count": 7
+          },
+          {
+            "identifier": "xs-benchmark-auto-9",
+            "value": "urgent",
+            "count": 7
+          }
+        ],
+        "pendingNote": "Flagsmith exposures refresh pending or throttled (5-minute refresh interval)."
+      },
+      "metricSemantics": [
+        {
+          "metricName": "Checkout Completed",
+          "eventName": "checkout_completed",
+          "aggregation": "occurrence",
+          "direction": "up",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        },
+        {
+          "metricName": "Checkout Error",
+          "eventName": "checkout_error",
+          "aggregation": "occurrence",
+          "direction": "down",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        }
+      ],
+      "thresholdsUsed": {
+        "visibleRatio": 0.5,
+        "visibleMs": 500,
+        "flickerMs": 100,
+        "failBelowScore": 80,
+        "profileWeights": {
+          "no-scroll": 0.4,
+          "half": 0.4,
+          "full": 0.2
+        }
+      }
+    }
+  ],
+  "overallScore": 78,
+  "coExposureFindings": [],
+  "cliCallsCount": 16
+}

@@ -1,0 +1,10 @@
+{"t":"2026-11-26T08:36:11.370Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiment-metrics/ -X POST --input -","ok":true,"durationMs":512}
+{"t":"2026-11-26T08:36:11.839Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/5/metrics/ -X POST --input -","ok":true,"durationMs":466}
+{"t":"2026-11-26T08:36:13.298Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/5/start/ -X POST --input -","ok":true,"durationMs":553}
+{"t":"2026-11-26T08:36:15.967Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/5/complete/ -X POST --input -","ok":true,"durationMs":645}
+{"t":"2026-11-26T08:36:16.527Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/ -X POST --input -","ok":false,"durationMs":492,"note":"Command failed with exit code 1: flagsmith api api/v1/environments/[REDACTED]/experiments/ -X POST --input -\n\n{\"experiment_rollout\":{\"audience\":{\"segment_ids\":[\"This field is required.\"]}}}\nError: POST http://localhost:8000/api/v1/environments/[REDACTED]/experiments/ returned 400 Bad Request\nThink this shouldn't happen? Tell us: https://github.com/Flagsmith/flagsmith-cli/issues/new"}
+{"t":"2026-11-26T08:37:46.228Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/6/metrics/ -X POST --input -","ok":true,"durationMs":525}
+{"t":"2026-11-26T08:37:47.750Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/6/start/ -X POST --input -","ok":true,"durationMs":570}
+{"t":"2026-11-26T08:37:50.154Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/6/complete/ -X POST --input -","ok":true,"durationMs":576}
+{"t":"2026-11-26T08:37:50.824Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/ -X POST --input -","ok":true,"durationMs":591}
+{"t":"2026-11-26T08:37:51.521Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/7/start/ -X POST --input -","ok":true,"durationMs":695}

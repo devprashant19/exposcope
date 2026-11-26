@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayPal Button Experiment Example (Flagsmith Docs)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 48px 24px; background: #f8fafc; color: #0f172a; }
+    .checkout-card { max-width: 460px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 4px 16px rgba(15,23,42,0.08); }
+    .pp-btn { width: 100%; border: none; border-radius: 8px; padding: 14px 20px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 16px; }
+    .pp-gold { background: #ffc439; color: #003087; }
+    .pp-blue { background: #0070ba; color: #ffffff; }
+    .status { margin-top: 12px; font-size: 13px; color: #475569; }
+  </style>
+</head>
+<body>
+  <div class="checkout-card">
+    <h1>Order Summary · $49.00</h1>
+    <p>Flagsmith Docs PayPal Button Experiment Reference (`paypal_button`)</p>
+    <div id="paypal-slot">Loading payment options...</div>
+    <div class="status" id="status-line">Initializing Flagsmith...</div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

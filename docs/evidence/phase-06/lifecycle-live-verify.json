@@ -1,0 +1,74 @@
+{
+  "createdExperimentId": 6,
+  "blocked": {
+    "started": false,
+    "experimentId": 6,
+    "score": 45,
+    "reason": "Blocked start: score 45/100 < threshold 80. Run `exposcope fix` first.\nSimulated broken preview (XS-01)"
+  },
+  "started": {
+    "started": true,
+    "experimentId": 6,
+    "score": 100,
+    "readoutDateIso": "2027-02-08",
+    "reason": "Started experiment #6 after passing gated preview audit (100/100)."
+  },
+  "restarted": {
+    "oldExperimentId": 6,
+    "oldExperimentName": "Exposcope Lifecycle Verify 1795682263380",
+    "readoutDateIso": "2027-02-24",
+    "requiredPerArm": 14751,
+    "calls": [
+      {
+        "step": 1,
+        "method": "POST",
+        "path": "api/v1/environments/[REDACTED]/experiments/6/complete/",
+        "body": {
+          "rollout_decision": "control"
+        }
+      },
+      {
+        "step": 3,
+        "method": "POST",
+        "path": "api/v1/environments/[REDACTED]/experiments/",
+        "body": {
+          "name": "Exposcope Lifecycle Verify 1795682263380 v2",
+          "feature": 1,
+          "hypothesis": "Live verification of gated start + safe restart against Flagsmith 2.295.2.\n\n[Exposcope restart 2026-11-26: v1 Exposure Integrity Score 45 -> 100. Readout: 2027-02-24 (pre-registered; do not stop early)]",
+          "metrics": [
+            {
+              "metric": 1,
+              "expected_direction": "increase"
+            },
+            {
+              "metric": 6,
+              "expected_direction": "increase"
+            }
+          ],
+          "experiment_rollout": {
+            "enabled": true,
+            "rollout_percentage": 100,
+            "feature_state_value": {
+              "type": "string",
+              "value": "control"
+            },
+            "multivariate_feature_state_values": [
+              {
+                "multivariate_feature_option": 1,
+                "percentage_allocation": 50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "step": 4,
+        "method": "POST",
+        "path": "api/v1/environments/[REDACTED]/experiments/<new_id>/start/",
+        "body": {}
+      }
+    ],
+    "executed": true,
+    "newExperimentId": 7
+  }
+}

@@ -1,0 +1,44 @@
+flagsmith:
+  apiUrl: http://localhost:8000/api/v1/
+  environment: ${FLAGSMITH_ENVIRONMENT_KEY}
+  apiKey: ${FLAGSMITH_API_KEY}
+  eventsApiUrl: http://localhost:8000/api/
+
+app:
+  baseUrl: http://localhost:5174
+  start: pnpm --filter paypal-example dev
+  readyUrl: http://localhost:5174
+  identity:
+    adapter: query
+    param: fs_identity
+
+experiments:
+  - feature: paypal_button
+    route: /
+    selector: '[data-flag="paypal_button"]'
+    visualDiff: false
+    metrics: [paypal_purchase]
+    journey:
+      - waitFor: '[data-flag="paypal_button"]'
+      - waitMs: 650
+      - click: '[data-testid="paypal-button"]'
+
+plan:
+  identitiesPerVariant: 4
+  maxAttemptsMultiplier: 20
+  concurrency: 4
+
+profiles:
+  - no-scroll
+  - full
+  - bounce-3s
+  - mobile
+
+thresholds:
+  visibleRatio: 0.5
+  visibleMs: 500
+  flickerMs: 100
+  failBelowScore: 80
+  profileWeights:
+    no-scroll: 0.5
+    full: 0.5

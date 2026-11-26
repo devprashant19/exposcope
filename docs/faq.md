@@ -1,0 +1,28 @@
+# Frequently Asked Questions (FAQ)
+
+## Why does Exposcope exist if Flagsmith already records `$flag_exposure`?
+
+Because **exposure is a claim**. Flagsmith records whatever `$flag_exposure` POST requests arrive, but it cannot see whether:
+- a banner actually entered the user's viewport (`XS-01` diluted exposure),
+- `getValue()` rendered a treatment without sending `$flag_exposure` (`XS-02`),
+- `CACHE` flags rendered cleanly while the SDK silently skipped exposure (`XS-03`),
+- rapid exits dropped buffered events before the 10s timer fired (`XS-07`), or
+- a camelCase typo in `trackEvent('Checkout_Completed')` caused zero conversions to join (`XS-12`).
+
+Exposcope tests the real rendered browser session against Flagsmith's evaluation contract.
+
+## Does Exposcope require an Anthropic / Claude API key?
+
+No. Everything — planning, Playwright multi-profile auditing, `XS-01`..`XS-14` diagnostics, dilution/bounce bias estimation, deterministic `ts-morph` codemods (`CM-1`..`CM-8`), verification re-crawls, HTML/SARIF/Markdown reports, MCP server, GitHub Action, and Safe Restart — runs 100% deterministically with `--no-llm`. When an API key is provided (and `--no-llm` is omitted), Claude is strictly limited to drafting optional edge-case patches (gated by tests) and rewriting PM prose (gated by numeric fidelity checks).
+
+## Does Exposcope modify my running experiments or push code automatically?
+
+Never without explicit human approval. Planning, crawling, diagnostics, and local fix generation on a feature branch never mutate remote Flagsmith or git remotes. Any `git push`, `gh pr create`, or Flagsmith write (`complete`, `create`, `start`, `pause`, `annotate`, `experiment-metrics`) passes through `approve()` with a full preview and typed confirmation (`type-yes` / `type-name`). CI mode (`--ci` or `EXPOSCOPE_CI=1`) and `@exposcope/mcp` are strictly read-only.
+
+## Are corrected lift numbers statistically significant?
+
+No. `Δ_corrected = Δ_measured / (1 - d)` is an algebraic approximation showing the magnitude of dilution attenuation under stated assumptions (unseen users behave like control). Exposcope explicitly flags that corrected numbers are **not tested for statistical significance** — the proper fix is to patch the instrumentation (`exposcope fix`) and run a clean v2 experiment (`exposcope restart`).
+
+## Does Exposcope touch real user identities or secrets?
+
+No. Automated audits generate synthetic identities `xs-<runId>-<n>` only and refuse email-like identifiers by default. Known keys (`FLAGSMITH_ENVIRONMENT_KEY`, `FLAGSMITH_API_KEY`, `EXPOSCOPE_USER_TOKEN`, etc.) are automatically scrubbed via `redactKnownSecrets` before saving logs, HTML reports, SARIF files, or MCP responses.

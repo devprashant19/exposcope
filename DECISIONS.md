@@ -49,3 +49,38 @@ This log records every architectural, tooling, scoping, and verification decisio
 - **Context:** The Postgres events table name for `flagsmith_database` warehouse deep checks was initially unverified.
 - **Decision:** Verified `\d+ experimentation_sdkexperimentationevent` directly in Postgres (`environment_key`, `event`, `feature_name`, `timestamp`, `collected_at`, `identifier`, `value`, `traits`, `metadata`, `sdk_language`, `sdk_version`).
 - **Why:** Enables exact SQL row-level cross-checking in Phase 3/8 without relying solely on Flagsmith's 5-minute-throttled `/exposures/` refresh.
+
+## D-010: Browser Visibility Observer for React Attribute Mutations & Responsive Twins
+- **Context:** During initial live Brewbox crawls, `visibility` came back empty or `inViewMs: 0`. Inspecting React reconciliation revealed two causes: `document.documentElement` is `null` when Playwright's `addInitScript` executes at `document_start`, and replacing a loading skeleton `<div>` with `<div data-flag="...">` fires an `attributes` mutation rather than a `childList` insertion. Meanwhile, Brewbox's responsive mobile/desktop `[data-flag="free_shipping_banner"]` siblings caused a `display: none` (`0x0`) twin to overwrite the laid-out element's observer.
+- **Decision:** Attach the `MutationObserver` defensively to `document.documentElement || document`, trigger `attachElement()` inside `attributes` mutations for `data-flag`, and guard `attachElement()` so a `0x0` / `display: none` element never displaces an already-laid-out sibling.
+- **Why:** Brought Bug-Lab recall on `B1..B10` from partial detection to `10/10` (`100.0%`) with `0` clean false positives.
+
+## D-011: Detector Separation Guards (`XS-02` vs `XS-03`, `XS-07` Scroll Scope, `XS-09` Timing)
+- **Context:** Early bug-lab runs double-counted cached renders (`B3`) under both `XS-03` and `XS-02`/`XS-09`, and penalized below-the-fold `free_shipping_banner` under `bounce-3s` when no exposure was ever supposed to fire (`XS-07`).
+- **Decision:** Exclude `cache`/`default` sessions from `XS-02` (leaving them cleanly owned by `XS-03`), require an actual recorded `$flag_exposure` after conversion (`firstExposureTs !== null`) for `XS-09`, add a `50ms` IPC margin between browser `firstPaint` and Playwright `waitForResponse` timestamps, and limit `bounce-3s` `XS-07` blame to sessions that actually saw the element or occurred alongside flush-only non-bounce evidence.
+- **Why:** Preserves high diagnostic specificity and keeps `?lab=none` and the clean `fixed` branch at zero false positives.
+
+## D-012: Resilient Flagsmith REST Client Retries
+- **Context:** Sequential bug-lab runs occasionally hit `ECONNRESET` from Node `fetch` reusing pooled sockets closed by Flagsmith's Gunicorn server.
+- **Decision:** Send `Connection: close` and retry transient transport errors up to 3 times with short linear backoff inside `FlagsmithRestClient.request`.
+- **Why:** Eliminates flaky network resets across multi-case suites without hiding real HTTP 4xx/5xx API errors.
+
+## D-013: Zero-Dependency `@exposcope/seen` Shared with `@exposcope/react`
+- **Context:** Both `useExposureOnView` and standalone non-React apps need identical session deduplication (`seen_<feature>` once per identity/feature/variant, server-source guard, dwell `>= 50%` for `>= 500ms`).
+- **Decision:** Kept `@exposcope/seen` completely free of runtime dependencies (~2 KB built) and extracted `recordSeenEvent` so `@exposcope/react` delegates `seen_<feature>` deduplication directly to `@exposcope/seen`.
+- **Why:** Avoids divergent dedupe bugs between standalone JS and React integrations while keeping bundle footprint tiny.
+
+## D-014: Read-Only MCP & CI Boundaries Using `InMemoryTransport` Testing
+- **Context:** AI coding assistants need rich inspection of audit runs and finding math without risking unapproved Flagsmith state changes.
+- **Decision:** Registered exclusively four read-only tools in `@exposcope/mcp` (`exposcope_list_runs`, `exposcope_get_audit`, `exposcope_explain_finding`, `exposcope_run_audit`), omitted all write/restart tools from MCP and `@exposcope/action`, and verified the JSON-RPC surface directly over `@modelcontextprotocol/sdk`'s `InMemoryTransport`.
+- **Why:** Keeps autonomous agent tooling strictly read-only while reserving mutations for human-approved interactive CLI sessions.
+
+## D-015: Honest Validation on Unmodified Third-Party Flagsmith PayPal Example (`U7`)
+- **Context:** Needed non-choreographed validation outside our own Brewbox app.
+- **Decision:** Reproduced Flagsmith's published `paypal_button` docs tutorial verbatim (`flagsmith.getValue` + `trackEvent`, no Exposcope helpers) in `apps/paypal-example`, created a live experiment on self-hosted Flagsmith, and published the unaltered `0/100` (`XS-02`, `XS-07`) result in `docs/validation.md`.
+- **Why:** Shows clearly why reading experiment flags with `getValue()` silently drops Flagsmith exposures unless teams wire `getExperimentFlag`/`trackExposureEvent` or `@exposcope/react`.
+
+## D-016: Flagsmith `2.295.2` Audience Schema Normalization (`segments` -> `segment_ids`)
+- **Context:** Live end-to-end execution of `safeRestartExperiment` on self-hosted Flagsmith `2.295.2` failed step 3 (`POST /experiments/`) with `{"experiment_rollout":{"audience":{"segment_ids":["This field is required."]}}}` because `GET /experiments/{id}/` returns `audience.segments: []` while `POST /experiments/` expects `segment_ids` (or omits empty `audience`).
+- **Decision:** Normalized `experiment_rollout.audience` inside `packages/lifecycle/src/actions.ts` to extract `segment_ids` from `segment_ids` or `segments` objects and omit `audience` completely when no segment IDs exist.
+- **Why:** Verified live Gated Start block (`score=45`), Gated Start pass (`score=100`), and Safe Restart (`v1` completed as control -> `v2` created and started with readout date) end-to-end against real Flagsmith `2.295.2`.

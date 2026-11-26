@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Exposcope",
+          "informationUri": "https://github.com/devprashant19/exposcope",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "XS-01",
+              "name": "Dilutedexposure",
+              "shortDescription": {
+                "text": "Diluted exposure"
+              },
+              "helpUri": "https://github.com/devprashant19/exposcope/blob/main/docs/findings.md#xs-01",
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "XS-01",
+          "level": "error",
+          "message": {
+            "text": "[free_shipping_banner] 75% of exposed sessions recorded `$flag_exposure` without the `free_shipping_banner` element reaching >=50% viewport visibility for >=500ms."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "apps/brewbox/src/App.tsx"
+                },
+                "region": {
+                  "startLine": 28,
+                  "startColumn": 13
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

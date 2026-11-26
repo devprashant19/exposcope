@@ -1,0 +1,16 @@
+{"t":"2026-11-26T08:23:56.070Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-benchmark-auto-2 -e [REDACTED] --json","ok":true,"durationMs":209}
+{"t":"2026-11-26T08:23:56.093Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-benchmark-auto-4 -e [REDACTED] --json","ok":true,"durationMs":208}
+{"t":"2026-11-26T08:23:56.097Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-benchmark-auto-1 -e [REDACTED] --json","ok":true,"durationMs":245}
+{"t":"2026-11-26T08:23:56.117Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-benchmark-auto-3 -e [REDACTED] --json","ok":true,"durationMs":245}
+{"t":"2026-11-26T08:23:56.133Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-benchmark-auto-5 -e [REDACTED] --json","ok":true,"durationMs":231}
+{"t":"2026-11-26T08:23:56.135Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-benchmark-auto-8 -e [REDACTED] --json","ok":true,"durationMs":191}
+{"t":"2026-11-26T08:23:56.153Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-benchmark-auto-7 -e [REDACTED] --json","ok":true,"durationMs":224}
+{"t":"2026-11-26T08:23:56.155Z","cmd":"flagsmith evaluate free_shipping_banner --identity xs-benchmark-auto-6 -e [REDACTED] --json","ok":true,"durationMs":238}
+{"t":"2026-11-26T08:23:56.301Z","cmd":"flagsmith evaluate checkout_cta_copy --identity xs-benchmark-auto-9 -e [REDACTED] --json","ok":true,"durationMs":145}
+{"t":"2026-11-26T08:23:56.318Z","cmd":"flagsmith evaluate checkout_cta_copy --identity xs-benchmark-auto-10 -e [REDACTED] --json","ok":true,"durationMs":152}
+{"t":"2026-11-26T08:23:56.357Z","cmd":"flagsmith evaluate checkout_cta_copy --identity xs-benchmark-auto-11 -e [REDACTED] --json","ok":true,"durationMs":180}
+{"t":"2026-11-26T08:23:56.383Z","cmd":"flagsmith evaluate checkout_cta_copy --identity xs-benchmark-auto-14 -e [REDACTED] --json","ok":true,"durationMs":141}
+{"t":"2026-11-26T08:23:56.388Z","cmd":"flagsmith evaluate checkout_cta_copy --identity xs-benchmark-auto-12 -e [REDACTED] --json","ok":true,"durationMs":173}
+{"t":"2026-11-26T08:23:56.393Z","cmd":"flagsmith evaluate checkout_cta_copy --identity xs-benchmark-auto-13 -e [REDACTED] --json","ok":true,"durationMs":165}
+{"t":"2026-11-26T08:23:56.398Z","cmd":"flagsmith evaluate checkout_cta_copy --identity xs-benchmark-auto-15 -e [REDACTED] --json","ok":true,"durationMs":141}
+{"t":"2026-11-26T08:23:56.427Z","cmd":"flagsmith evaluate checkout_cta_copy --identity xs-benchmark-auto-16 -e [REDACTED] --json","ok":true,"durationMs":157}

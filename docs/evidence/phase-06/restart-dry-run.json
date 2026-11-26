@@ -1,0 +1,57 @@
+{
+  "oldExperimentId": 2,
+  "oldExperimentName": "Free shipping banner",
+  "readoutDateIso": "2026-12-05",
+  "requiredPerArm": 14751,
+  "calls": [
+    {
+      "step": 1,
+      "method": "POST",
+      "path": "api/v1/environments/[REDACTED]/experiments/2/complete/",
+      "body": {
+        "rollout_decision": "control"
+      }
+    },
+    {
+      "step": 3,
+      "method": "POST",
+      "path": "api/v1/environments/[REDACTED]/experiments/",
+      "body": {
+        "name": "Free shipping banner v2",
+        "feature": 2,
+        "hypothesis": "Showing a free express shipping banner increases checkout completion by >= 5%.\n\n[Exposcope restart 2026-11-26: v1 Exposure Integrity Score 55 -> 100. Readout: 2026-12-05 (pre-registered; do not stop early)]",
+        "metrics": [
+          {
+            "metric": 2,
+            "expected_direction": "increase"
+          },
+          {
+            "metric": 5,
+            "expected_direction": "increase"
+          }
+        ],
+        "experiment_rollout": {
+          "enabled": true,
+          "rollout_percentage": 100,
+          "feature_state_value": {
+            "type": "string",
+            "value": "control"
+          },
+          "multivariate_feature_state_values": [
+            {
+              "multivariate_feature_option": 2,
+              "percentage_allocation": 50
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 4,
+      "method": "POST",
+      "path": "api/v1/environments/[REDACTED]/experiments/<new_id>/start/",
+      "body": {}
+    }
+  ],
+  "executed": false
+}

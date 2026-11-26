@@ -113,6 +113,21 @@ Raw response, redacted: [`results-2026-11-26T17-07-34-169Z.json`](results-2026-1
 
 **Read the verdict with care.** Flagsmith's banner says *"77% Winner Probability Confirmed … banner is outperforming Control by +29.4%. Consider rolling out banner"*. Those numbers come from the 300 `SEEDED` synthetic visitors (17 vs 22 conversions) plus our crawl identities, so they prove the Cloud results pipeline works end to end, not that the banner works. The experiment's hypothesis says "synthetic traffic only". It also shows why Exposcope matters: Flagsmith recommends a rollout from whatever exposures it receives. If those exposures were diluted (as B1's are: `cloud-b1`, 60/100), the recommendation rests on visitors who never saw the banner.
 
+### Flagsmith's UI matches what Exposcope read from the API
+
+| Flagsmith UI (as of 17:07 UTC) | Exposcope's saved `/results/` snapshot ([`results-2026-11-26T17-07-34-169Z.json`](results-2026-11-26T17-07-34-169Z.json)) |
+|---|---|
+| Users enrolled **380**; exposures Control **190**, banner **190** | `n: 190` per arm (20 + 20 crawled per arm + 150 seeded) |
+| Occurrence rate Control **8.9%**, banner **11.6%** | `sum: 17` / 190 = 8.9%, `sum: 22` / 190 = 11.6% |
+| Lift **+29.4%**, 95% credible interval **[−48.5%, 107.3%]** | `lift 0.2941`, `ci_low −0.4846`, `ci_high 1.0728` |
+| Win probability **77%** | `chance_to_win 0.7704` |
+
+- [`flagsmith-cloud-results.png`](flagsmith-cloud-results.png): results cards, analysis chart and per-variant table.
+- [`flagsmith-cloud-conversions.png`](flagsmith-cloud-conversions.png): conversions over time.
+- [`flagsmith-cloud-exposures.png`](flagsmith-cloud-exposures.png): enrolment over time (190 / 190, 50% each).
+
+The interval spans zero by a wide margin, so despite the "Winner Probability Confirmed" banner the seeded result is statistically inconclusive, as expected for 17 vs 22 synthetic conversions.
+
 ## Optional
 
 - Re-run `node scripts/check-cloud-results.mjs --refresh --save` later to capture a later snapshot.

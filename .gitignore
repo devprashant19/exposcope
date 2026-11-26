@@ -12,6 +12,7 @@ playwright-report/
 test-results/
 .playwright/
 spikes/.tmp/
+.venv/
 __pycache__/
 *.pyc
 .DS_Store

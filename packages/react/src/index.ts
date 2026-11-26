@@ -1,9 +1,9 @@
 /**
  * @module @exposcope/react
- * What: React `<Exposure>` wrapper and `useExposureOnView` hook combining visibility-gated
- *       `$flag_exposure` recording with `trackSeen` measurement.
- * Why: Prevents XS-01 diluted exposures and XS-02 missing exposures in React applications.
- * Flagsmith source: `@flagsmith/flagsmith/react` (`useFlags`, `useFlagsmith`) and `trackExposureEvent`.
+ * What: Public entrypoint exporting `<Exposure>`, `useExposureOnView`, and `resolveFeatureContext`.
+ * Why: Single import path for React apps (also re-exported at `exposcope/react`).
+ * Flagsmith source: `@flagsmith/flagsmith` (`getAllFlags`, `trackExposureEvent`, `loadingState.source`).
  */
 
 export const EXPOSCOPE_REACT_VERSION = '0.1.0';
+export * from './Exposure.js';

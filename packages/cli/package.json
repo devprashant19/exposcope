@@ -33,6 +33,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@clack/prompts": "^0.9.1",
     "@exposcope/agent": "workspace:*",
     "@exposcope/core": "workspace:*",
     "@exposcope/lifecycle": "workspace:*",
@@ -42,7 +43,9 @@
     "@exposcope/seen": "workspace:*",
     "@exposcope/test": "workspace:*",
     "chalk": "^5.4.1",
-    "commander": "^12.1.0"
+    "commander": "^12.1.0",
+    "execa": "^9.5.2",
+    "yaml": "^2.7.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",

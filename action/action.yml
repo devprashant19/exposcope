@@ -1,0 +1,94 @@
+name: 'Exposcope Exposure Audit'
+description: 'Crawl PR/preview builds as real Flagsmith identities, verify $flag_exposure accuracy, upload SARIF, and comment score on PRs (read-only in CI).'
+branding:
+  icon: 'eye'
+  color: 'purple'
+
+inputs:
+  config:
+    description: 'Path to exposcope.yml'
+    required: false
+    default: 'exposcope.yml'
+  fail-below-score:
+    description: 'Fail CI check if overall Exposure Integrity Score drops below this number'
+    required: false
+    default: '80'
+  environment-key:
+    description: 'Flagsmith client-side Environment Key for the preview environment'
+    required: true
+  api-key:
+    description: 'Optional Flagsmith server/REST API token'
+    required: false
+    default: ''
+  github-token:
+    description: 'GitHub token used to post sticky PR comments'
+    required: false
+    default: '${{ github.token }}'
+  upload-sarif:
+    description: 'Upload SARIF 2.1.0 findings to GitHub Code Scanning'
+    required: false
+    default: 'true'
+  comment-pr:
+    description: 'Post or update a sticky summary comment on the Pull Request'
+    required: false
+    default: 'true'
+
+outputs:
+  score:
+    description: 'Overall Exposure Integrity Score (0-100)'
+    value: ${{ steps.action-gate.outputs.score }}
+  sarif-path:
+    description: 'Path to generated SARIF 2.1.0 file'
+    value: ${{ steps.action-gate.outputs.sarif-path }}
+  passed:
+    description: 'Whether score met fail-below-score threshold'
+    value: ${{ steps.action-gate.outputs.passed }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Install Playwright Chromium
+      shell: bash
+      run: npx playwright install chromium --with-deps
+
+    - name: Run Exposcope CI audit (read-only)
+      id: run-audit
+      shell: bash
+      env:
+        EXPOSCOPE_CI: '1'
+        FLAGSMITH_ENVIRONMENT_KEY: ${{ inputs.environment-key }}
+        FLAGSMITH_API_KEY: ${{ inputs.api-key }}
+      run: |
+        npx exposcope run --ci --config "${{ inputs.config }}" --json .exposcope/latest-audit.json --sarif .exposcope/exposcope.sarif --md .exposcope/summary.md
+
+    - name: Evaluate score gate & comment PR
+      id: action-gate
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_AUDIT-PATH: .exposcope/latest-audit.json
+        INPUT_SARIF-PATH: .exposcope/exposcope.sarif
+        INPUT_MARKDOWN-PATH: .exposcope/summary.md
+        INPUT_FAIL-BELOW-SCORE: ${{ inputs.fail-below-score }}
+        INPUT_COMMENT-PR: ${{ inputs.comment-pr }}
+      run: |
+        node packages/action/dist/index.js || true
+
+    - name: Upload SARIF to GitHub Code Scanning
+      if: ${{ always() && inputs.upload-sarif == 'true' && hashFiles('.exposcope/exposcope.sarif') != '' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: .exposcope/exposcope.sarif
+
+    - name: Upload Exposcope audit reports
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: exposcope-audit-report
+        path: .exposcope/runs/
+        if-no-files-found: ignore

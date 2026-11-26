@@ -1,0 +1,125 @@
+/**
+ * @module exposcope/test/cli
+ * What: Unit and Phase 8 feature tests for the unified `exposcope` CLI, subpath exports (`./seen`, `./react`,
+ *       `./test`), `--watch` SSE stream, `trend` sparklines, `record-server` intake, and `ui` server.
+ * Why: Verifies CLI help surface, subcommands, and Phase 8 local servers cleanly in Vitest.
+ * Flagsmith source: Validates SSR batch intake `{ events: [...] }` and non-mutating CI defaults.
+ */
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import * as rootPkg from '../src/index.js';
+import * as seenSubpath from '../src/seen.js';
+import * as reactSubpath from '../src/react.js';
+import * as testSubpath from '../src/test.js';
+import { buildSparklineAscii, buildTrendPoints, formatTrendTerminal, renderTrendSvg } from '../src/trend.js';
+import { loadRecordedServerEvents, startRecordServer } from '../src/record-server.js';
+import { startWatchServer } from '../src/watch.js';
+import { startUiServer } from '../src/ui.js';
+
+describe('exposcope CLI and Phase 8 utilities', () => {
+  it('exposes complete command list and ./seen, ./react, ./test subpath re-exports', () => {
+    const program = rootPkg.buildProgram();
+    const names = program.commands.map((c) => c.name());
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'init', 'plan', 'crawl', 'diagnose', 'run', 'xray',
+        'fix', 'restart', 'start', 'annotate', 'pause',
+        'metrics', 'drift', 'trend', 'ui', 'record-server', 'mcp',
+      ]),
+    );
+    expect(program.helpInformation()).toContain('Exposure is a claim. Exposcope checks it.');
+    expect(typeof seenSubpath.trackSeen).toBe('function');
+    expect(typeof reactSubpath.Exposure).toBe('function');
+    expect(typeof testSubpath.registerExposureMatchers).toBe('function');
+  });
+
+  it('generates exposcope.yml via `init --non-interactive`', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xs-cli-init-'));
+    const out = path.join(tmp, 'exposcope.yml');
+    const prog = rootPkg.buildProgram();
+    await prog.parseAsync([
+      'node', 'exposcope', 'init',
+      '--non-interactive', '--config', out,
+      '--feature', 'hero_cta', '--app-url', 'http://localhost:3000',
+    ]);
+    const yaml = fs.readFileSync(out, 'utf8');
+    expect(yaml).toContain('feature: hero_cta');
+    expect(yaml).toContain('baseUrl: http://localhost:3000');
+  });
+
+  it('builds historical trend points, ASCII sparkline, and SVG across multiple runs', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xs-trend-'));
+    const r1 = path.join(tmp, 'run-1');
+    const r2 = path.join(tmp, 'run-2');
+    fs.mkdirSync(r1, { recursive: true });
+    fs.mkdirSync(r2, { recursive: true });
+    fs.writeFileSync(
+      path.join(r1, 'audit.json'),
+      JSON.stringify({
+        runId: 'run-1',
+        generatedAt: '2026-11-25T10:00:00Z',
+        overallScore: 52,
+        experiments: [{ feature: 'free_shipping_banner', score: 52, dilution: { banner: 0.7 }, findings: [{ severity: 'high' }] }],
+      }),
+    );
+    fs.writeFileSync(
+      path.join(r2, 'audit.json'),
+      JSON.stringify({
+        runId: 'run-2',
+        generatedAt: '2026-11-26T10:00:00Z',
+        overallScore: 98,
+        experiments: [{ feature: 'free_shipping_banner', score: 98, dilution: { banner: 0.0 }, findings: [] }],
+      }),
+    );
+
+    const points = buildTrendPoints(tmp, 'free_shipping_banner');
+    expect(points).toHaveLength(2);
+    expect(points[1]?.score).toBe(98);
+    expect(buildSparklineAscii(points.map((p) => p.score))).toHaveLength(2);
+    expect(formatTrendTerminal(points)).toContain('+46 vs previous');
+    expect(renderTrendSvg(points)).toContain('<polyline');
+  });
+
+  it('records SSR Flagsmith event batches cleanly via `record-server` and serves watch + ui pages', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xs-srv-'));
+    const outPath = path.join(tmp, 'ssr.ndjson');
+    const rec = await startRecordServer({ port: 0, outPath, secrets: ['ENV_SECRET_ABC'] });
+    const postRes = await fetch(`${rec.url}/v1/events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'ssr_banner',
+            identifier: 'xs-ssr-1',
+            value: 'treat',
+            metadata: { key: 'ENV_SECRET_ABC' },
+          },
+        ],
+      }),
+    });
+    expect(postRes.status).toBe(202);
+    expect(rec.getRecordedCount()).toBe(1);
+    const loaded = loadRecordedServerEvents(outPath);
+    expect(loaded).toHaveLength(1);
+    expect(loaded[0]?.phase).toBe('server');
+    expect(JSON.stringify(loaded[0])).not.toContain('ENV_SECRET_ABC');
+    await rec.close();
+
+    const watch = await startWatchServer(0);
+    const watchHtmlRes = await fetch(watch.url);
+    expect(watchHtmlRes.status).toBe(200);
+    expect(await watchHtmlRes.text()).toContain('Exposcope Live Audit');
+    await watch.close();
+
+    const ui = await startUiServer({ runsDir: tmp, port: 0 });
+    const uiRes = await fetch(ui.url);
+    expect(uiRes.status).toBe(200);
+    expect(await uiRes.text()).toContain('Exposcope Dashboard');
+    await ui.close();
+  });
+});

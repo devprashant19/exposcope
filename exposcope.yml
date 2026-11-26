@@ -1,0 +1,60 @@
+flagsmith:
+  apiUrl: http://localhost:8000/api/v1/
+  environment: ${FLAGSMITH_ENVIRONMENT_KEY}
+  apiKey: ${FLAGSMITH_API_KEY}
+  eventsApiUrl: http://localhost:8000/api/
+  databaseUrl: ${FLAGSMITH_DATABASE_URL:-postgresql://postgres:password@localhost:5432/flagsmith}
+
+app:
+  baseUrl: http://localhost:5173
+  start: pnpm --filter brewbox dev
+  readyUrl: http://localhost:5173
+  identity:
+    adapter: query
+    param: fs_identity
+
+experiments:
+  - feature: free_shipping_banner
+    route: /
+    selector: '[data-flag="free_shipping_banner"]'
+    visualDiff: false
+    metrics: [checkout_completed]
+    expectedSplit:
+      control: 50
+      banner: 50
+
+  - feature: checkout_cta_copy
+    route: /checkout
+    selector: '[data-flag="checkout_cta_copy"]'
+    visualDiff: false
+    metrics: [checkout_completed, checkout_error]
+    journey:
+      - waitFor: '[data-flag="checkout_cta_copy"]'
+      - waitMs: 950
+      - click: '[data-testid="checkout-cta"]'
+    expectedSplit:
+      control: 50
+      urgent: 50
+
+plan:
+  identitiesPerVariant: 10
+  maxAttemptsMultiplier: 20
+  concurrency: 8
+
+profiles:
+  - no-scroll
+  - half
+  - full
+  - bounce-3s
+  - mobile
+  - repeat-visit
+
+thresholds:
+  visibleRatio: 0.5
+  visibleMs: 500
+  flickerMs: 100
+  failBelowScore: 80
+  profileWeights:
+    no-scroll: 0.4
+    half: 0.4
+    full: 0.2

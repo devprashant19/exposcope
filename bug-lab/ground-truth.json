@@ -1,0 +1,107 @@
+{
+  "app": "brewbox",
+  "version": 1,
+  "cases": [
+    {
+      "lab": "B1",
+      "expect": [
+        {
+          "code": "XS-01",
+          "feature": "free_shipping_banner",
+          "variant": "banner",
+          "minRate": 0.5,
+          "profiles": ["no-scroll", "half"]
+        }
+      ]
+    },
+    {
+      "lab": "B2",
+      "expect": [
+        {
+          "code": "XS-02",
+          "feature": "free_shipping_banner",
+          "profiles": ["mobile"]
+        }
+      ]
+    },
+    {
+      "lab": "B3",
+      "expect": [
+        {
+          "code": "XS-03",
+          "feature": "checkout_cta_copy",
+          "profiles": ["repeat-visit"]
+        }
+      ]
+    },
+    {
+      "lab": "B4",
+      "expect": [
+        {
+          "code": "XS-04",
+          "feature": "checkout_cta_copy"
+        }
+      ]
+    },
+    {
+      "lab": "B5",
+      "expect": [
+        {
+          "code": "XS-05",
+          "feature": "checkout_cta_copy"
+        }
+      ]
+    },
+    {
+      "lab": "B6",
+      "expect": [
+        {
+          "code": "XS-06",
+          "feature": "checkout_cta_copy"
+        }
+      ]
+    },
+    {
+      "lab": "B7",
+      "expect": [
+        {
+          "code": "XS-07",
+          "feature": "free_shipping_banner",
+          "profiles": ["bounce-3s"]
+        }
+      ]
+    },
+    {
+      "lab": "B8",
+      "expect": [
+        {
+          "code": "XS-12",
+          "feature": "checkout_cta_copy"
+        }
+      ]
+    },
+    {
+      "lab": "B9",
+      "expect": [
+        {
+          "code": "XS-09",
+          "feature": "checkout_cta_copy"
+        }
+      ]
+    },
+    {
+      "lab": "B10",
+      "expect": [
+        {
+          "code": "XS-11",
+          "feature": "checkout_cta_copy"
+        }
+      ]
+    },
+    {
+      "lab": "none",
+      "branch": "fixed",
+      "expect": []
+    }
+  ]
+}

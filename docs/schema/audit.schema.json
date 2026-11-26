@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://exposcope.dev/schema/audit.schema.json",
+  "title": "Exposcope AuditRunOutput v1.0.0",
+  "type": "object",
+  "required": ["schemaVersion", "runId", "generatedAt", "experiments", "overallScore"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "runId": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "flagsmithApiUrl": { "type": "string" },
+    "appBaseUrl": { "type": "string" },
+    "overallScore": { "type": "number", "minimum": 0, "maximum": 100 },
+    "cliCallsCount": { "type": "integer", "minimum": 0 },
+    "experiments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["experimentId", "feature", "score", "findings", "dilution"],
+        "properties": {
+          "experimentId": { "type": "integer" },
+          "experimentName": { "type": "string" },
+          "feature": { "type": "string" },
+          "score": { "type": "number", "minimum": 0, "maximum": 100 },
+          "findings": { "type": "array" },
+          "dilution": { "type": "object" }
+        }
+      }
+    },
+    "coExposureFindings": { "type": "array" }
+  }
+}

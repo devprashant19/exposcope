@@ -17,6 +17,7 @@ export const xs02Missing: Detector = {
   appliesTo(session: Session, exp: ExperimentContext): boolean {
     if (session.identity.feature !== exp.feature) return false;
     if (session.profile === 'blocker' || session.profile === 'consent-denied') return false;
+    if (session.flagsSource === 'cache' || session.flagsSource === 'default') return false;
     const vis = session.visibility.find((v) => v.feature === exp.feature);
     if (!vis || vis.firstQualifyingVisMs === undefined) return false;
 

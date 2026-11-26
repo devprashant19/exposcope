@@ -16,6 +16,7 @@ export const JourneyStepSchema = z.union([
   z.object({ click: z.string().min(1) }),
   z.object({ fill: z.object({ selector: z.string().min(1), value: z.string() }) }),
   z.object({ waitFor: z.string().min(1) }),
+  z.object({ waitMs: z.number().int().min(0).max(30000) }),
   z.object({ scroll: z.number().min(0).max(1) }),
 ]);
 

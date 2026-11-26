@@ -39,7 +39,7 @@ export const xs09ConversionOrder: Detector = {
 
       s.events.forEach((ev, idx) => {
         if (!metricNames.has(ev.event)) return;
-        if (firstExposureTs === null || ev.timestamp < firstExposureTs) {
+        if (firstExposureTs !== null && ev.timestamp < firstExposureTs) {
           affected.add(s.sessionId);
           eventIndices.push(idx);
           pairs.push({

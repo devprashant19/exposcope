@@ -33,21 +33,18 @@ export const xs07LostExit: Detector = {
       return exps.length > 0 && exps.every((e) => e.phase === 'flush');
     });
 
-    // Check which variants actually emit exposures under non-bounce profiles (so we don't flag control if control never exposes)
-    const variantsThatExposeNormally = new Set<string>();
+    // Only hold bounce-3s responsible if the user actually saw the variant (or no-scroll/above-fold normally exposes)
+    const aboveFoldVariants = new Set<string>();
     for (const s of featureSessions) {
-      if (s.profile === 'bounce-3s') continue;
-      if (s.events.some((e) => e.event === '$flag_exposure' && e.feature_name === exp.feature)) {
-        variantsThatExposeNormally.add(s.identity.expected);
+      if (s.profile === 'no-scroll' && s.events.some((e) => e.event === '$flag_exposure' && e.feature_name === exp.feature)) {
+        aboveFoldVariants.add(s.identity.expected);
       }
     }
 
-    const applicableBounce = bounceSessions.filter(
-      (s) =>
-        variantsThatExposeNormally.size === 0 ||
-        variantsThatExposeNormally.has(s.identity.expected) ||
-        s.visibility.some((v) => v.feature === exp.feature && v.existsInDom),
-    );
+    const applicableBounce = bounceSessions.filter((s) => {
+      const vis = s.visibility.find((v) => v.feature === exp.feature);
+      return vis?.firstQualifyingVisMs !== undefined || aboveFoldVariants.has(s.identity.expected);
+    });
 
     const affected = new Set<string>();
     for (const s of applicableBounce) {
@@ -55,21 +52,19 @@ export const xs07LostExit: Detector = {
         (e) => e.event === '$flag_exposure' && e.feature_name === exp.feature && e.phase === 'natural' && e.delivered,
       );
       if (!naturalDelivered) {
-        // Also ensure this session actually rendered/saw or triggered the feature (unless staticHint says no exit handler)
-        const sawDom = s.visibility.some((v) => v.feature === exp.feature && v.existsInDom);
-        if (sawDom || variantsThatExposeNormally.has(s.identity.expected)) {
-          affected.add(s.sessionId);
-        }
-      }
-    }
-
-    // If there were no bounce sessions, fall back to flush-only sessions (caught by two-phase termination)
-    const applicable = applicableBounce.length > 0 ? applicableBounce : featureSessions.filter((s) => this.appliesTo(s, exp));
-    if (applicableBounce.length === 0) {
-      for (const s of flushOnlySessions) {
         affected.add(s.sessionId);
       }
     }
+
+    // Also include non-bounce sessions whose exposure only arrived via forced phase-2 flush
+    for (const s of flushOnlySessions) {
+      affected.add(s.sessionId);
+    }
+
+    const applicable =
+      applicableBounce.length > 0 && affected.size === applicableBounce.length
+        ? applicableBounce
+        : [...applicableBounce, ...featureSessions.filter((s) => s.profile !== 'bounce-3s' && this.appliesTo(s, exp))];
 
     if (affected.size === 0 || applicable.length === 0) return null;
     const { rate, ratesByVariant, ratesByProfile } = computeRates(applicable, affected);

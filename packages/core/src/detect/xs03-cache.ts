@@ -17,7 +17,11 @@ export const xs03Cache: Detector = {
   appliesTo(session: Session, exp: ExperimentContext): boolean {
     if (session.identity.feature !== exp.feature) return false;
     const vis = session.visibility.find((v) => v.feature === exp.feature);
-    return Boolean(vis?.existsInDom && vis.firstPaint !== undefined);
+    return Boolean(
+      vis?.existsInDom &&
+        vis.firstPaint !== undefined &&
+        (vis.inViewMs > 0 || vis.firstQualifyingVisMs !== undefined),
+    );
   },
 
   evaluate(sessions: Session[], exp: ExperimentContext, _cfg: Thresholds): Finding | null {
@@ -34,7 +38,7 @@ export const xs03Cache: Detector = {
       const firstServerFetch = s.flagsFetches.find((f) => f.source === 'server' && f.status < 400);
       const paintedBeforeServer =
         Boolean(s.hadCachedFlagsAtLoad || s.flagsSource === 'cache' || s.flagsSource === 'default') &&
-        (!firstServerFetch || vis.firstPaint < firstServerFetch.t);
+        (!firstServerFetch || vis.firstPaint + 50 < firstServerFetch.t);
 
       if (!paintedBeforeServer && s.flagsSource !== 'cache' && s.flagsSource !== 'default') {
         continue;

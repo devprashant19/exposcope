@@ -1,0 +1,38 @@
+{
+  "name": "exposcope-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Exposure is a claim. Exposcope checks it. Automated Flagsmith experiment exposure verification, bias estimation, fix agent, and lifecycle gates.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.20.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/* build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint packages apps bug-lab",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "exposcope": "pnpm --filter exposcope dev --",
+    "bug-lab": "tsx bug-lab/score.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.16.0",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.16.0",
+    "playwright": "^1.49.1",
+    "prettier": "^3.4.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0",
+    "vitest": "^2.1.8"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

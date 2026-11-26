@@ -1,0 +1,15 @@
+title = "Exposcope gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow synthetic documentation placeholders and test fixture identifiers"
+regexes = [
+  '''xs-<runId>-<n>''',
+  '''<environment_api_key>''',
+  '''FLAGSMITH_ENVIRONMENT_KEY'''
+]
+paths = [
+  '''^pnpm-lock\.yaml$'''
+]

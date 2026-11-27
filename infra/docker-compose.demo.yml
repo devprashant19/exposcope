@@ -1,0 +1,81 @@
+# Exposcope one-command demo: self-hosted Flagsmith + Brewbox + a real Exposcope audit + the console.
+#
+#   docker compose -f infra/docker-compose.demo.yml up --build
+#
+#   Flagsmith  http://localhost:8000   (admin@exposcope.local / ExposcopeDevPassword!2026, dev-only)
+#   Brewbox    http://localhost:5183   (the demo store; ?lab=B1 shows planted bug B1)
+#   Console    http://localhost:4791   (/live streams the audit, /audits shows the report)
+#
+# Host ports: FLAGSMITH_PORT, BREWBOX_PORT, EXPOSCOPE_UI_PORT. Reset everything: `... down -v`.
+# Flagsmith itself (postgres, migrate-db, flagsmith, flagsmith-task-processor) comes unchanged from
+# infra/docker-compose.yml; only its published ports are adjusted (docker/compose.demo-overrides.yml).
+name: exposcope-demo
+
+include:
+  - path:
+      - docker-compose.yml
+      - docker/compose.demo-overrides.yml
+
+volumes:
+  demo-env:
+
+services:
+  setup:
+    build:
+      context: ..
+      dockerfile: infra/docker/Dockerfile
+      target: setup
+    image: exposcope-demo/setup:local
+    environment:
+      FLAGSMITH_HOST: http://flagsmith:8000
+    volumes:
+      - demo-env:/demo-env
+    depends_on:
+      flagsmith:
+        condition: service_healthy
+      flagsmith-task-processor:
+        condition: service_started
+    restart: 'no'
+
+  brewbox:
+    build:
+      context: ..
+      dockerfile: infra/docker/Dockerfile
+      target: brewbox
+    image: exposcope-demo/brewbox:local
+    ports:
+      - '${BREWBOX_PORT:-5183}:5183'
+    volumes:
+      - demo-env:/demo-env:ro
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  exposcope:
+    build:
+      context: ..
+      dockerfile: infra/docker/Dockerfile
+      target: exposcope
+    image: exposcope-demo/exposcope:local
+    init: true
+    shm_size: 1gb
+    environment:
+      EXPOSCOPE_ENV_FILE: /demo-env/flagsmith.env
+      EXPOSCOPE_FLAGSMITH_URL: http://flagsmith:8000
+      FLAGSMITH_DATABASE_URL: postgresql://postgres:password@postgres:5432/flagsmith
+      BREWBOX_HOST: brewbox
+      BREWBOX_PORT: '5183'
+      EXPOSCOPE_UI_PORT: '4791'
+      EXPOSCOPE_UI_HOST_PORT: '${EXPOSCOPE_UI_PORT:-4791}'
+      EXPOSCOPE_DEMO_AUDIT: '${EXPOSCOPE_DEMO_AUDIT:-1}'
+    ports:
+      - '${EXPOSCOPE_UI_PORT:-4791}:4791'
+    volumes:
+      - demo-env:/demo-env:ro
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      brewbox:
+        condition: service_healthy
+    restart: unless-stopped

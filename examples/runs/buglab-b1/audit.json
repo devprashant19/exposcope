@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.0.0",
   "runId": "buglab-b1",
-  "generatedAt": "2026-11-26T18:17:57.559Z",
+  "generatedAt": "2026-11-27T05:12:42.407Z",
   "flagsmithApiUrl": "http://localhost:8000/api/v1/",
-  "appBaseUrl": "http://localhost:5183",
+  "appBaseUrl": "http://localhost:5173",
   "experiments": [
     {
       "schemaVersion": "1.0.0",
       "runId": "buglab-b1",
-      "timestamp": "2026-11-26T18:17:57.559Z",
+      "timestamp": "2026-11-27T05:12:42.406Z",
       "experimentId": 2,
       "experimentName": "Free shipping banner",
       "feature": "free_shipping_banner",
@@ -167,34 +167,7 @@
           "banner": 1793,
           "control": 1781
         },
-        "flagsmithAsOf": "2026-11-26T07:43:47.161312Z",
-        "warehouseRowsByVariant": {
-          "control": 2,
-          "banner": 2
-        },
-        "warehouseDetails": [
-          {
-            "identifier": "xs-buglab-b1-1",
-            "value": "control",
-            "count": 55
-          },
-          {
-            "identifier": "xs-buglab-b1-2",
-            "value": "banner",
-            "count": 56
-          },
-          {
-            "identifier": "xs-buglab-b1-3",
-            "value": "banner",
-            "count": 56
-          },
-          {
-            "identifier": "xs-buglab-b1-5",
-            "value": "control",
-            "count": 55
-          }
-        ],
-        "warehouseSource": "postgres"
+        "flagsmithAsOf": "2026-11-26T07:43:47.161312Z"
       },
       "metricSemantics": [
         {

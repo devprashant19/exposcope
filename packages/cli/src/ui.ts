@@ -29,6 +29,8 @@ export interface UiServerHandle {
 export interface UiServerOptions {
   runsDir?: string;
   port?: number;
+  /** Interface to bind. Defaults to 127.0.0.1 (local only); the Docker demo passes 0.0.0.0. */
+  host?: string;
   /** Built console directory. `false` disables the console (legacy dashboard at `/`). */
   consoleDir?: string | false;
   groundTruthPath?: string;
@@ -205,6 +207,7 @@ export async function startUiServer(opts: UiServerOptions = {}): Promise<UiServe
   const preferredPort = opts.port ?? 4791;
   const consoleDir = resolveConsoleDir(opts.consoleDir);
   const watchUrl = opts.watchUrl ?? 'http://127.0.0.1:4790';
+  const host = opts.host ?? '127.0.0.1';
   const secrets = opts.secrets ?? [];
 
   const server = http.createServer((req, res) => {
@@ -311,7 +314,7 @@ export async function startUiServer(opts: UiServerOptions = {}): Promise<UiServe
   const listenOn = (port: number) =>
     new Promise<number>((resolve, reject) => {
       server.once('error', (err) => reject(err));
-      server.listen(port, '127.0.0.1', () => {
+      server.listen(port, host, () => {
         const addr = server.address();
         resolve(typeof addr === 'object' && addr ? addr.port : port);
       });
@@ -326,7 +329,7 @@ export async function startUiServer(opts: UiServerOptions = {}): Promise<UiServe
 
   return {
     port: actualPort,
-    url: `http://127.0.0.1:${actualPort}`,
+    url: `http://${host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host}:${actualPort}`,
     consoleDir,
     close: () =>
       new Promise((resolve) => {

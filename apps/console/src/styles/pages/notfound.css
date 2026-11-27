@@ -1,0 +1,41 @@
+/*
+ * 404 page ("No signal"), Scope material.
+ * What: a small scope screen with flat, faintly noisy traces, the missing path in mono, and channel links back.
+ * Why: even the error page is the instrument.
+ * Data source: none.
+ */
+
+.nf { padding-top: clamp(40px, 8vh, 96px); }
+.nf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.nf-screen { aspect-ratio: 16 / 10; max-width: 560px; width: 100%; justify-self: end; }
+.nf-read { position: absolute; z-index: 1; left: 4%; right: 4%; top: 6%; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 11px; }
+.nf-read b { margin-left: 0.4em; }
+.nf-foot { position: absolute; z-index: 1; left: 4%; right: 4%; bottom: 6%; display: flex; justify-content: space-between; font-size: 10.5px; color: #6f8e83; }
+.nf-center { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; }
+.nf-nosig {
+  font: 600 clamp(13px, 2.4cqi, 18px)/1 var(--font-mono); letter-spacing: 0.32em; text-transform: uppercase; color: #eaf7f1;
+  padding: 0.6em 0.9em 0.6em 1.2em; background: rgba(4, 7, 6, 0.82); border: 1px solid rgba(150, 210, 185, 0.22);
+}
+.nf-body h1 { margin: 10px 0 0; font: 700 clamp(28px, 3.4vw, 40px)/1.06 var(--font-display); letter-spacing: -0.01em; }
+.nf-path { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 0; min-width: 0; }
+.nf-path-k { font: 500 10.5px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); flex: none; }
+.nf-path code {
+  font-size: 14px; color: var(--trace-claim); padding: 4px 8px; background: var(--screen); border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm); overflow-wrap: anywhere; min-width: 0;
+}
+.nf-copy { margin: 16px 0 8px; color: var(--text-2); }
+.nf-links { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line-2); max-width: 420px; }
+.nf-links li { border-bottom: 1px solid var(--line-2); }
+.nf-links a { display: flex; align-items: center; gap: 14px; padding: 10px 4px; color: var(--text); text-decoration: none; font-weight: 500; }
+.nf-ch { font: 500 11px var(--font-mono); color: var(--text-3); width: 30px; }
+.nf-arrow { margin-left: auto; font-family: var(--font-mono); color: var(--text-3); transition: transform var(--t-snap) var(--ease-out-expo); }
+.nf-links a:hover .nf-arrow, .nf-links a:focus-visible .nf-arrow { transform: translateX(3px); color: var(--trace-claim); }
+.nf-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-radius: var(--radius-sm); }
+
+@media (max-width: 760px) {
+  .nf-grid { grid-template-columns: minmax(0, 1fr); }
+  .nf-screen { justify-self: stretch; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-arrow { transition: none; }
+}

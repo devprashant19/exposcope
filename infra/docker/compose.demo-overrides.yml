@@ -1,0 +1,12 @@
+# Applied on top of infra/docker-compose.yml by infra/docker-compose.demo.yml (via `include`).
+# The demo publishes only Flagsmith (default :8000), drops the fixed container name and the host ports for
+# Postgres (5432) and the task processor (8001), so it can run next to a local Postgres or the dev stack.
+services:
+  postgres:
+    container_name: !reset null
+    ports: !reset []
+  flagsmith:
+    ports: !override
+      - '${FLAGSMITH_PORT:-8000}:8000'
+  flagsmith-task-processor:
+    ports: !reset []

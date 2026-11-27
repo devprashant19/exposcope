@@ -26,7 +26,7 @@ const MARK: Record<MarkKind, { color: string; label: string; shape?: 'round' | '
   'exposure-natural': { color: 'var(--warn)', label: '$flag_exposure', shape: 'diamond' },
   'exposure-flush': { color: 'var(--flush)', label: '$flag_exposure (exit flush)', shape: 'diamond' },
   conversion: { color: 'var(--crit)', label: 'Conversion event', shape: 'round' },
-  sdk: { color: 'rgba(255,255,255,0.55)', label: 'SDK call', shape: 'round' },
+  sdk: { color: 'var(--mark-sdk, rgba(255,255,255,0.55))', label: 'SDK call', shape: 'round' },
   action: { color: 'var(--mark-action)', label: 'User action', shape: 'round' },
 };
 /** paint order: exposures on top so a $flag_exposure is never hidden under a fetch/paint mark */
@@ -135,12 +135,13 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
   );
 
   return (
-    <section className="panel panel-pad" aria-labelledby="tl-title">
+    <section className="ds-panel ds-timeline" aria-labelledby="tl-title">
       <div className="section-head" style={{ marginBottom: 10 }}>
         <div>
-          <h3 className="panel-title" id="tl-title">
+          <span className="label">Per-session record · ms since navigation</span>
+          <h2 className="ds-h2" id="tl-title">
             Identity timeline
-          </h3>
+          </h2>
           <p className="panel-sub">
             {rows.length} of {all.length} sessions · drag to scrub when zoomed · hover or focus a mark for details
           </p>
@@ -187,7 +188,7 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
           </span>
         ))}
         <span>
-          <i style={{ width: 18, height: 6, background: 'var(--seen-soft)', border: '1px solid rgba(61,220,151,0.35)' }} />
+          <i style={{ width: 18, height: 6, background: 'var(--seen-soft)', border: '1px solid rgba(59, 227, 143,0.35)' }} />
           On screen
         </span>
       </div>

@@ -1,15 +1,16 @@
 flagsmith:
-  apiUrl: http://localhost:8000/api/v1/
+  # EXPOSCOPE_FLAGSMITH_URL / BREWBOX_HOST are only set by the Docker demo (infra/docker-compose.demo.yml)
+  apiUrl: ${EXPOSCOPE_FLAGSMITH_URL:-http://localhost:8000}/api/v1/
   environment: ${FLAGSMITH_ENVIRONMENT_KEY}
   apiKey: ${FLAGSMITH_API_KEY}
-  eventsApiUrl: http://localhost:8000/api/
+  eventsApiUrl: ${EXPOSCOPE_FLAGSMITH_URL:-http://localhost:8000}/api/
   databaseUrl: ${FLAGSMITH_DATABASE_URL:-postgresql://postgres:password@localhost:5432/flagsmith}
 
 app:
   # Override the port when 5173 is taken: BREWBOX_PORT=5183 pnpm bug-lab
-  baseUrl: http://localhost:${BREWBOX_PORT:-5173}
+  baseUrl: http://${BREWBOX_HOST:-localhost}:${BREWBOX_PORT:-5173}
   start: pnpm --filter brewbox exec vite --port ${BREWBOX_PORT:-5173} --strictPort
-  readyUrl: http://localhost:${BREWBOX_PORT:-5173}
+  readyUrl: http://${BREWBOX_HOST:-localhost}:${BREWBOX_PORT:-5173}
   identity:
     adapter: query
     param: fs_identity

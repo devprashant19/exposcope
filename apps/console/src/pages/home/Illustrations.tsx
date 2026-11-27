@@ -1,227 +1,166 @@
 /**
  * @module console/pages/home/Illustrations
- * What: Tiny looping SVG scenes, one per headline finding (XS-01, 02, 03, 04, 05, 07, 11, 12), used on
- *       the "What it catches" cards.
- * Why: Each failure mode is a timing story; a two-second loop explains it faster than prose. With
- *      prefers-reduced-motion each scene renders its single most explanatory frame, static.
+ * What: One small instrument glyph per headline finding (XS-01, 02, 03, 04, 05, 07, 11, 12) for the "What it catches"
+ *       cards: a scope screen with a graticule and the failure drawn as traces in the console's channel language
+ *       (CH1 amber = the exposure Flagsmith was told about, CH2 green = what was on screen, red = the gap/failure,
+ *       blue = cache). Static: the card's PowerOn scan is the entrance, and hovering brightens the traces.
+ * Why: Each failure mode is a timing story; a trace explains it faster than prose, and matches the hero's scope
+ *      rather than being a separate illustration style. Every glyph carries text labels (colour is never the only
+ *      signal).
  * Data source: none (illustrative).
  */
-import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
-import { useDraw } from '../../components/useDraw';
 
 const W = 160;
-const H = 84;
-const loop = (duration: number, delay = 0) => ({ duration, repeat: Infinity, ease: 'easeInOut' as const, delay, repeatDelay: 0.6 });
+const H = 74;
+const L = 10; // plot left
+const R = 152; // plot right
+const TOP = 12;
+const BOT = 64;
 
-function Frame({ children, label }: { children: ReactNode; label: string }) {
+const C = {
+  claim: 'var(--trace-claim)',
+  seen: 'var(--trace-seen)',
+  gap: 'var(--trace-gap)',
+  info: 'var(--info)',
+  dim: 'rgba(150,210,185,0.38)',
+  label: 'rgba(190,225,210,0.62)',
+};
+
+function Screen({ children, label }: { children: ReactNode; label: string }) {
+  const vx = Array.from({ length: 9 }, (_, i) => L + (i * (R - L)) / 8);
+  const hy = Array.from({ length: 5 }, (_, j) => TOP + (j * (BOT - TOP)) / 4);
   return (
-    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ display: 'block', maxHeight: 96 }}>
-      <rect x="0.5" y="0.5" width={W - 1} height={H - 1} rx="10" fill="#090c12" stroke="rgba(255,255,255,0.07)" />
-      {children}
+    <svg className="xs-glyph" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+      <rect x="0" y="0" width={W} height={H} fill="#040706" />
+      <g stroke="rgba(150,210,185,0.09)" strokeWidth="0.6">
+        {vx.map((x) => (
+          <line key={`v${x}`} x1={x} x2={x} y1={TOP} y2={BOT} />
+        ))}
+        {hy.map((y) => (
+          <line key={`h${y}`} x1={L} x2={R} y1={y} y2={y} />
+        ))}
+      </g>
+      <g fill="none" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" fontFamily="var(--font-mono)">
+        {children}
+      </g>
     </svg>
   );
 }
 
-const amber = 'var(--warn)';
-const green = 'var(--seen)';
-const red = 'var(--crit)';
-const ink = 'rgba(255,255,255,0.14)';
-const ink2 = 'rgba(255,255,255,0.32)';
-
-function Pulse({ cx, cy, color, reduce, delay = 0 }: { cx: number; cy: number; color: string; reduce: boolean; delay?: number }) {
+function Txt({ x, y, c = C.label, anchor = 'start', children }: { x: number; y: number; c?: string; anchor?: 'start' | 'middle' | 'end'; children: ReactNode }) {
   return (
-    <>
-      <circle cx={cx} cy={cy} r={4} fill={color} />
-      {!reduce && (
-        <motion.circle
-          cx={cx}
-          cy={cy}
-          r={4}
-          fill="none"
-          stroke={color}
-          strokeWidth={1.5}
-          initial={{ scale: 1, opacity: 0.9 }}
-          animate={{ scale: 3, opacity: 0 }}
-          transition={loop(1.6, delay)}
-          style={{ transformOrigin: `${cx}px ${cy}px` }}
-        />
-      )}
-    </>
+    <text x={x} y={y} fill={c} stroke="none" fontSize="6.6" textAnchor={anchor} letterSpacing="0.2">
+      {children}
+    </text>
   );
 }
 
-function Connector() {
-  const draw = useDraw(1, { repeat: true, duration: 2 });
-  return <motion.path d="M74 27 C 96 27, 70 57, 86 57" fill="none" stroke={ink2} strokeWidth={1.2} style={{ pathLength: draw }} />;
+function Cross({ x, y }: { x: number; y: number }) {
+  return <path d={`M${x - 3} ${y - 3} L${x + 3} ${y + 3} M${x + 3} ${y - 3} L${x - 3} ${y + 3}`} stroke={C.gap} strokeWidth="1.6" />;
 }
 
 export function Illustration({ code }: { code: string }) {
-  const reduce = Boolean(useReducedMotion());
   switch (code) {
     case 'XS-01':
       return (
-        <Frame label="Exposure fires at load while the banner stays below the fold">
-          <rect x="44" y="10" width="72" height="64" rx="5" fill="none" stroke={ink2} />
-          <text x="48" y="20" fontSize="6" fill="rgba(255,255,255,0.4)" fontFamily="var(--font-mono)">viewport</text>
-          <rect x="50" y="26" width="60" height="8" rx="2" fill={ink} />
-          <rect x="50" y="38" width="44" height="8" rx="2" fill={ink} />
-          <motion.rect
-            x="50"
-            width="60"
-            height="10"
-            rx="3"
-            fill="none"
-            stroke={amber}
-            strokeDasharray="3 2"
-            initial={{ y: 92 }}
-            animate={reduce ? { y: 92 } : { y: [92, 78, 92] }}
-            transition={loop(3)}
-          />
-          <Pulse cx={134} cy={22} color={amber} reduce={reduce} />
-          <text x="124" y="40" fontSize="6.5" fill={amber} fontFamily="var(--font-mono)">sent</text>
-        </Frame>
+        <Screen label="CH1 exposure steps up at load; CH2 seen stays low; a red bracket marks the gap">
+          <path d={`M${L} 60 H18 V20 H${R}`} stroke={C.claim} />
+          <path d={`M${L} 61 H84 C 98 61, 104 46, 122 45 H${R}`} stroke={C.seen} />
+          <path d="M140 21 V44" stroke={C.gap} strokeDasharray="2 2" strokeWidth="1.1" />
+          <path d="M136 21 H144 M136 44 H144" stroke={C.gap} strokeWidth="1.1" />
+          <Txt x={22} y={17} c={C.claim}>CH1 sent at load</Txt>
+          <Txt x={130} y={35} c={C.gap} anchor="end">never saw it</Txt>
+          <Txt x={22} y={71} c={C.seen}>CH2 seen</Txt>
+        </Screen>
       );
     case 'XS-02':
       return (
-        <Frame label="Variant is visible but getValue sends no exposure">
-          <rect x="18" y="22" width="64" height="40" rx="5" fill="rgba(61,220,151,0.10)" stroke={green} />
-          <text x="26" y="45" fontSize="8" fill={green} fontFamily="var(--font-mono)">visible</text>
-          <motion.circle
-            cx={0}
-            cy={42}
-            r={4}
-            fill={ink2}
-            initial={{ x: 90, opacity: 0 }}
-            animate={reduce ? { x: 112, opacity: 0.5 } : { x: [90, 120, 120], opacity: [0, 0.8, 0] }}
-            transition={loop(2)}
-          />
-          <line x1="128" y1="34" x2="144" y2="50" stroke={red} strokeWidth="2" strokeLinecap="round" />
-          <line x1="144" y1="34" x2="128" y2="50" stroke={red} strokeWidth="2" strokeLinecap="round" />
-          <text x="98" y="70" fontSize="6.5" fill="rgba(255,255,255,0.5)" fontFamily="var(--font-mono)">getValue()</text>
-        </Frame>
+        <Screen label="CH2 shows the variant on screen while CH1 stays flat: getValue sent no exposure">
+          <path d={`M${L} 60 H34 C 44 60, 46 22, 60 22 H${R}`} stroke={C.seen} />
+          <path d={`M${L} 61 H${R}`} stroke={C.claim} strokeDasharray="3 3" opacity="0.7" />
+          <Cross x={36} y={61} />
+          <Txt x={64} y={18} c={C.seen}>CH2 on screen</Txt>
+          <Txt x={44} y={56} c={C.claim}>CH1 flat · getValue()</Txt>
+        </Screen>
       );
     case 'XS-03':
       return (
-        <Frame label="Render from cache silently skips the exposure">
-          <rect x="16" y="28" width="46" height="26" rx="6" fill="rgba(90,169,255,0.12)" stroke="var(--info)" />
-          <text x="24" y="44" fontSize="8" fill="var(--info)" fontFamily="var(--font-mono)">CACHE</text>
-          <motion.g initial={{ opacity: 1 }} animate={reduce ? { opacity: 0.35 } : { opacity: [1, 1, 0.15, 1] }} transition={loop(2.6)}>
-            <circle cx="96" cy="41" r="5" fill={amber} />
-            <text x="106" y="44" fontSize="7" fill={amber} fontFamily="var(--font-mono)">exposure</text>
-          </motion.g>
-          <path d="M66 41 H86" stroke={ink2} strokeDasharray="2 3" />
-          <text x="76" y="68" fontSize="6.5" fill="rgba(255,255,255,0.5)" fontFamily="var(--font-mono)">skipped, no warning</text>
-        </Frame>
+        <Screen label="Rendered from the CACHE source: the exposure attempt is skipped silently until SERVER flags arrive">
+          <rect x={L} y="15" width="62" height="7" fill="rgba(110,198,255,0.18)" stroke="none" />
+          <rect x="72" y="15" width={R - 72} height="7" fill="rgba(59,227,143,0.14)" stroke="none" />
+          <Txt x={13} y={20.6} c={C.info}>CACHE</Txt>
+          <Txt x={75} y={20.6} c={C.seen}>SERVER</Txt>
+          <path d={`M${L} 60 H30`} stroke={C.claim} />
+          <path d="M30 60 V36 H40 V60" stroke={C.claim} strokeDasharray="2 2" opacity="0.65" />
+          <path d={`M40 60 H${R}`} stroke={C.claim} />
+          <Cross x={35} y={30} />
+          <Txt x={46} y={42} c={C.gap}>skipped, no warning</Txt>
+        </Screen>
       );
     case 'XS-04':
       return (
-        <Frame label="Control paints first, then flips to the treatment">
-          <motion.rect
-            x="40"
-            y="22"
-            width="80"
-            height="40"
-            rx="6"
-            initial={{ fill: 'rgba(255,255,255,0.12)' }}
-            animate={reduce ? {} : { fill: ['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.12)', 'rgba(139,151,255,0.35)', 'rgba(139,151,255,0.35)'] }}
-            transition={{ duration: 2.4, repeat: Infinity, times: [0, 0.35, 0.4, 1] }}
-          />
-          <motion.text
-            x="58"
-            y="46"
-            fontSize="8"
-            fontFamily="var(--font-mono)"
-            fill="#fff"
-            initial={{ opacity: 1 }}
-            animate={reduce ? {} : { opacity: [1, 1, 0, 0] }}
-            transition={{ duration: 2.4, repeat: Infinity, times: [0, 0.35, 0.4, 1] }}
-          >
-            control
-          </motion.text>
-          <motion.text
-            x="62"
-            y="46"
-            fontSize="8"
-            fontFamily="var(--font-mono)"
-            fill="#fff"
-            initial={{ opacity: 0 }}
-            animate={reduce ? { opacity: 0 } : { opacity: [0, 0, 1, 1] }}
-            transition={{ duration: 2.4, repeat: Infinity, times: [0, 0.35, 0.4, 1] }}
-          >
-            urgent
-          </motion.text>
-          <text x="54" y="74" fontSize="6.5" fill={amber} fontFamily="var(--font-mono)">250 ms flicker</text>
-        </Frame>
+        <Screen label="Control paints first, then flips to the treatment 250 ms later">
+          <path d={`M${L} 60 H22 V46 H56 V24 H${R}`} stroke={C.claim} />
+          <path d="M22 66 H56" stroke={C.gap} strokeWidth="1" />
+          <path d="M22 63 V69 M56 63 V69" stroke={C.gap} strokeWidth="1" />
+          <Txt x={25} y={43}>control</Txt>
+          <Txt x={60} y={21} c={C.claim}>urgent</Txt>
+          <Txt x={60} y={68} c={C.gap}>250 ms flicker</Txt>
+        </Screen>
       );
     case 'XS-05':
       return (
-        <Frame label="Conversion is sent under a different identity than the exposure">
-          <rect x="12" y="18" width="62" height="18" rx="9" fill={ink} />
-          <text x="22" y="30" fontSize="7.5" fill="#fff" fontFamily="var(--font-mono)">xs-run-1</text>
-          <rect x="86" y="48" width="62" height="18" rx="9" fill="rgba(255,92,122,0.16)" stroke={red} />
-          <text x="94" y="60" fontSize="7.5" fill={red} fontFamily="var(--font-mono)">ana@mail</text>
-          <Connector />
-          <text x="16" y="62" fontSize="6.5" fill="rgba(255,255,255,0.5)" fontFamily="var(--font-mono)">join fails</text>
-        </Frame>
+        <Screen label="Exposure under identity xs-run-1, conversion under ana@mail: the join fails">
+          <Txt x={L} y={22} c={C.claim}>xs-run-1</Txt>
+          <path d={`M44 30 H58 V18 H62 V30 H${R}`} stroke={C.claim} />
+          <Txt x={L} y={52} c={C.gap}>ana@mail</Txt>
+          <path d={`M44 58 H112 V46 H116 V58 H${R}`} stroke={C.gap} />
+          <path d="M60 32 C 70 44, 100 40, 112 44" stroke={C.dim} strokeDasharray="2 3" strokeWidth="1" />
+          <Cross x={88} y={41} />
+          <Txt x={118} y={42} c={C.label}>no join</Txt>
+        </Screen>
       );
     case 'XS-07':
       return (
-        <Frame label="The tab closes at 3 seconds, before the 10 second flush">
-          <rect x="14" y="30" width="132" height="6" rx="3" fill={ink} />
-          <motion.rect
-            x="14"
-            y="30"
-            height="6"
-            rx="3"
-            fill={amber}
-            initial={{ width: 0 }}
-            animate={reduce ? { width: 40 } : { width: [0, 40, 40] }}
-            transition={loop(2.4)}
-          />
-          <line x1="54" y1="22" x2="54" y2="44" stroke={red} strokeWidth="1.5" />
-          <text x="40" y="18" fontSize="6.5" fill={red} fontFamily="var(--font-mono)">tab closed</text>
-          <line x1="146" y1="24" x2="146" y2="42" stroke={ink2} />
-          <text x="118" y="54" fontSize="6.5" fill="rgba(255,255,255,0.5)" fontFamily="var(--font-mono)">flush @10s</text>
-          <motion.circle cx={30} r={3.5} fill={amber} initial={{ cy: 33, opacity: 1 }} animate={reduce ? {} : { cy: [33, 33, 74], opacity: [1, 1, 0] }} transition={loop(2.4)} />
-          <motion.circle cx={42} r={3.5} fill={amber} initial={{ cy: 33, opacity: 1 }} animate={reduce ? {} : { cy: [33, 33, 74], opacity: [1, 1, 0] }} transition={loop(2.4, 0.1)} />
-        </Frame>
+        <Screen label="The exposure is queued, the tab closes at 3 seconds, the 10 second flush never runs">
+          <path d={`M${L} 60 H16 V34 H52`} stroke={C.claim} />
+          <path d={`M52 34 V60 H${R}`} stroke={C.dim} strokeDasharray="2 3" strokeWidth="1" />
+          <path d="M52 16 V64" stroke={C.gap} strokeWidth="1.2" />
+          <path d="M146 40 V64" stroke={C.dim} strokeDasharray="2 2" strokeWidth="1" />
+          <Txt x={19} y={30} c={C.claim}>queued</Txt>
+          <Txt x={55} y={22} c={C.gap}>tab closed · 3 s</Txt>
+          <Txt x={143} y={37} anchor="end">flush @ 10 s</Txt>
+        </Screen>
       );
     case 'XS-11':
       return (
-        <Frame label="The same identity is exposed to two variants">
-          <rect x="16" y="32" width="56" height="20" rx="10" fill={ink} />
-          <text x="25" y="45" fontSize="7.5" fill="#fff" fontFamily="var(--font-mono)">xs-run-7</text>
-          <motion.g initial={{ opacity: 1 }} animate={reduce ? {} : { opacity: [1, 1, 0, 0, 1] }} transition={{ duration: 2.4, repeat: Infinity }}>
-            <rect x="90" y="32" width="54" height="20" rx="6" fill="rgba(255,255,255,0.1)" />
-            <text x="100" y="45" fontSize="7.5" fill="#fff" fontFamily="var(--font-mono)">control</text>
-          </motion.g>
-          <motion.g initial={{ opacity: 0 }} animate={reduce ? { opacity: 0 } : { opacity: [0, 0, 1, 1, 0] }} transition={{ duration: 2.4, repeat: Infinity }}>
-            <rect x="90" y="32" width="54" height="20" rx="6" fill="rgba(255,92,122,0.16)" stroke={red} />
-            <text x="102" y="45" fontSize="7.5" fill={red} fontFamily="var(--font-mono)">urgent</text>
-          </motion.g>
-          <path d="M72 42 H 88" stroke={ink2} />
-          <text x="44" y="70" fontSize="6.5" fill="rgba(255,255,255,0.5)" fontFamily="var(--font-mono)">quarantined from results</text>
-        </Frame>
+        <Screen label="The same identity is exposed to control and then urgent, and gets quarantined">
+          <path d={`M${L} 60 H18 V44 H70`} stroke={C.claim} />
+          <path d={`M70 44 V22 H${R}`} stroke={C.gap} />
+          <path d={`M70 44 H${R}`} stroke={C.claim} strokeDasharray="2 3" opacity="0.6" />
+          <Txt x={22} y={40} c={C.claim}>control</Txt>
+          <Txt x={74} y={18} c={C.gap}>urgent · same id</Txt>
+          <Txt x={74} y={56}>quarantined</Txt>
+        </Screen>
       );
     case 'XS-12':
       return (
-        <Frame label="Event name case differs from the metric definition">
-          <text x="14" y="32" fontSize="8.5" fill="rgba(255,255,255,0.75)" fontFamily="var(--font-mono)">sent:</text>
-          <text x="46" y="32" fontSize="8.5" fill="#fff" fontFamily="var(--font-mono)">
-            <motion.tspan fill={red} initial={{ opacity: 1 }} animate={reduce ? {} : { opacity: [1, 0.3, 1] }} transition={loop(1.4)}>
-              C
-            </motion.tspan>
-            heckout_completed
+        <Screen label="Sent Checkout_completed while the metric expects checkout_completed: zero conversions">
+          <Txt x={L} y={23}>sent</Txt>
+          <text x="34" y="23" fontSize="7.4" stroke="none" fill="#eaf7f1">
+            <tspan fill="var(--trace-gap)">C</tspan>heckout_completed
           </text>
-          <text x="14" y="54" fontSize="8.5" fill="rgba(255,255,255,0.75)" fontFamily="var(--font-mono)">metric:</text>
-          <text x="52" y="54" fontSize="8.5" fill="#fff" fontFamily="var(--font-mono)">
-            <tspan fill={green}>c</tspan>heckout_completed
+          <Txt x={L} y={36}>metric</Txt>
+          <text x="34" y="36" fontSize="7.4" stroke="none" fill="#eaf7f1">
+            <tspan fill="var(--trace-seen)">c</tspan>heckout_completed
           </text>
-          <text x="14" y="72" fontSize="6.5" fill="rgba(255,255,255,0.5)" fontFamily="var(--font-mono)">case-sensitive join · 0 conversions</text>
-        </Frame>
+          <path d={`M${L} 58 H${R}`} stroke={C.seen} />
+          <Txt x={L} y={53} c={C.seen}>conversions 0</Txt>
+          <Txt x={R} y={70} anchor="end">case-sensitive join</Txt>
+        </Screen>
       );
     default:
-      return <Frame label={code}>{null}</Frame>;
+      return <Screen label={code}>{null}</Screen>;
   }
 }

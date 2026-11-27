@@ -22,11 +22,11 @@ const TONE: Record<string, string> = {
 export function Story({ exp, lens }: { exp: ExperimentAudit; lens: LensRow[] }) {
   const lines = buildStory(exp, lens);
   return (
-    <section className="panel panel-pad" aria-labelledby="story-title">
-      <span className="eyebrow" id="story-title">
+    <section className="ds-story" aria-labelledby="story-title">
+      <h2 className="label" id="story-title">
         What this means
-      </span>
-      <div style={{ marginTop: 8 }}>
+      </h2>
+      <div>
         {lines.map((l, i) => (
           <div key={i} className="story-line">
             <span className="bar" style={{ background: TONE[l.tone] }} aria-hidden />

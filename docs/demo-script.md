@@ -17,7 +17,7 @@
 
 ## Scene 2 — Exposcope Live Audit, X-Ray Overlay & HTML Report (~45s)
 ```powershell
-npx exposcope run --all --xray --watch --query-extra "lab=B1"
+pnpm exposcope run --all --xray --watch --query-extra "lab=B1"
 ```
 - Point at `--watch` stream (`http://127.0.0.1:4790`) displaying live synthetic `xs-<runId>-<n>` sessions evaluated via real `flagsmith evaluate --identity ... --json`.
 - Inspect the X-ray overlay screenshot: top banner badge reads `🟠 Exposed · not seen yet [free_shipping_banner]`.
@@ -26,7 +26,7 @@ npx exposcope run --all --xray --watch --query-extra "lab=B1"
 
 ## Scene 3 — Deterministic Codemod Fix & Human Approval Gate (~45s)
 ```powershell
-npx exposcope fix free_shipping_banner --run <runId> --with-seen --skip-branch
+pnpm exposcope fix free_shipping_banner --run <runId> --with-seen --skip-branch
 ```
 - Show AST diff generated deterministically by `ts-morph` (`--no-llm` compatible): replaces eager `getExperimentFlag` with `useExposureOnView` (`>= 50%` viewport for `>= 500 ms`) + `@exposcope/seen`.
 - Show post-patch verification re-crawl recovering the score to **100/100**.
@@ -35,10 +35,10 @@ npx exposcope fix free_shipping_banner --run <runId> --with-seen --skip-branch
 ## Scene 4 — Safe Restart, Gated Start & "Exposcope Seen" Inside Flagsmith (~45s)
 ```powershell
 # Preview Safe Restart (dry-run by default; execution requires 2x type-name approvals)
-npx exposcope restart free_shipping_banner --after-score 100
+pnpm exposcope restart free_shipping_banner --after-score 100
 
 # Gated Start blocks broken builds (< 80/100) before starting a created experiment
-npx exposcope start <feature>
+pnpm exposcope start <feature>
 ```
 - Return to Flagsmith UI (`http://localhost:8000`) showing the attached **`Seen: free_shipping_banner`** informational metric next to `Checkout Completed`.
 - Point out that teams now see real-traffic visibility rates *inside Flagsmith's own results view*.
@@ -50,7 +50,7 @@ npx exposcope start <feature>
 Pre-flight: `infra/flagsmith.cloud.env` filled, `./apps/brewbox/scripts/setup-cloud.sh` already run, and the Cloud Brewbox running (`pnpm --filter brewbox exec vite --mode cloud --port 5175 --strictPort`).
 ```powershell
 $env:EXPOSCOPE_ENV_FILE = "infra/flagsmith.cloud.env"
-npx exposcope run -c exposcope.cloud.yml --query-extra "lab=B1" --xray --no-llm
+pnpm exposcope run -c exposcope.cloud.yml --query-extra "lab=B1" --xray --no-llm
 node scripts/check-cloud-results.mjs
 ```
 - Point at the report header: `Flagsmith: https://api.flagsmith.com/api/v1/`, with the same `XS-01` finding as on self-hosted (measured run: 60/100).

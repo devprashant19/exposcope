@@ -47,6 +47,22 @@ Every number above was produced by a run you can reproduce. Where a first run wa
 
 ---
 
+## Track 04: Flagsmith Agent Skill
+
+[`skills/flagsmith-verified-experiment`](skills/flagsmith-verified-experiment/SKILL.md) is an [Agent Skill](https://agentskills.io/specification) that takes a coding agent through a Flagsmith experiment end to end with the Flagsmith CLI v2:
+
+1. Inventory the flag and its call sites (`flagsmith ... --jq` + `git grep`).
+2. Set the experiment up outside Production.
+3. **Gate on Exposcope's Exposure Integrity Score before anyone reads the lift.**
+4. Read a compact verdict.
+5. Complete the experiment with the winner, open a dead-code PR with `gh` and archive the flag.
+
+Every production-affecting step stops and asks first, and each one has a rollback.
+
+The real run on the local Flagsmith took about 413 tokens of commands and output, against about 7.5k tokens of unfiltered reads. The shipped build passed the gate at 100/100; planted bug B1 was stopped at 55/100 (`XS-01`). See [EVIDENCE.md](skills/flagsmith-verified-experiment/EVIDENCE.md).
+
+---
+
 ## Architecture
 
 ```mermaid
@@ -68,6 +84,29 @@ flowchart LR
 
 ## Quick Start
 
+### One-command demo (Docker)
+Needs only Docker (no Node, pnpm or browser download on the host):
+```bash
+docker compose -f infra/docker-compose.demo.yml up --build
+```
+It boots self-hosted Flagsmith 2.295.2 (same services as `infra/docker-compose.yml`), runs a one-shot `setup` that bootstraps the org, project, environments, keys and the two experiments (idempotent; keys live in a Docker volume, never in the repo), serves Brewbox, then runs one real audit of planted bug B1 (`XS-01`) and keeps the console up.
+
+| What | URL |
+|---|---|
+| Console (`/live` streams the audit, then `/audits`) | http://localhost:4791 |
+| Brewbox demo store (`/?lab=B1` shows the bug) | http://localhost:5183 |
+| Flagsmith (`admin@exposcope.local` / `ExposcopeDevPassword!2026`, local dev-only default) | http://localhost:8000 |
+
+Ports taken? `FLAGSMITH_PORT=8100 BREWBOX_PORT=5193 EXPOSCOPE_UI_PORT=4891 docker compose -f infra/docker-compose.demo.yml up --build`. Reset with `docker compose -f infra/docker-compose.demo.yml down -v`. First run pulls about 4 GB of images (the official Playwright image brings Chromium); the audit itself takes about 80 s.
+
+### 0. Install and build
+Needs Node 22, pnpm 10 and Docker (for the self-hosted Flagsmith).
+```bash
+pnpm install
+pnpm exec playwright install chromium      # the browser Exposcope crawls with (not needed for demo:replay)
+pnpm build                                 # CLI + packages + console; then use `pnpm exposcope <command>`
+```
+
 ### 1. Boot self-hosted Flagsmith + the Brewbox demo store
 ```bash
 docker compose -f infra/docker-compose.yml up -d
@@ -79,23 +118,23 @@ Ports already taken? `BREWBOX_PORT=5183 pnpm bug-lab` (also `BREWBOX_CLOUD_PORT`
 ### 2. Run an exposure audit
 ```bash
 # All experiments, with X-ray overlays and a live stream (--no-llm works fully offline)
-npx exposcope run --all --xray --watch --no-llm
-npx exposcope ui                           # the console at http://127.0.0.1:4791
+pnpm exposcope run --all --xray --watch --no-llm
+pnpm exposcope ui                           # the console at http://127.0.0.1:4791
 ```
 
 ### 3. Fix bugs and gate lifecycle changes (human-approved)
 ```bash
 # Deterministic codemods, verified by re-crawl and a per-arm exposure parity check
-npx exposcope fix free_shipping_banner --run <runId> --with-seen
+pnpm exposcope fix free_shipping_banner --run <runId> --with-seen
 
 # Preview Safe Restart (dry run by default; executing needs two typed approvals)
-npx exposcope restart free_shipping_banner --after-score 100
+pnpm exposcope restart free_shipping_banner --after-score 100
 
 # Gate a new experiment before starting it in Flagsmith
-npx exposcope start <feature>
+pnpm exposcope start <feature>
 
 # Install the informational Seen: <feature> metric in Flagsmith
-npx exposcope metrics install <feature>
+pnpm exposcope metrics install <feature>
 ```
 
 ### Flagsmith Cloud
@@ -105,7 +144,7 @@ npx exposcope metrics install <feature>
 ./apps/brewbox/scripts/setup-cloud.sh        # PowerShell: apps/brewbox/scripts/setup-cloud.ps1
 # 3. Serve Brewbox against Cloud on :5175 and audit it (no Postgres: the cross-check uses the API)
 pnpm --filter brewbox exec vite --mode cloud --port 5175 --strictPort &
-EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env npx exposcope run -c exposcope.cloud.yml --query-extra lab=B1 --xray --no-llm
+EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env pnpm exposcope run -c exposcope.cloud.yml --query-extra lab=B1 --xray --no-llm
 # 4. Cloud computes results asynchronously: read /exposures/ + /results/ later
 node scripts/check-cloud-results.mjs --refresh
 ```

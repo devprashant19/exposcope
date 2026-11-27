@@ -344,7 +344,7 @@ export function HowPage() {
         .h-axis .lane-track span:last-child { transform: translateX(-100%); }
         .h-head-wrap { position: absolute; top: 6px; bottom: 22px; left: 150px; right: 14px; pointer-events: none; }
         .h-lanes .lane-label { width: 150px; overflow-wrap: anywhere; padding-right: 8px; }
-        .h-head { position: absolute; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, transparent, rgba(139,151,255,0.9), transparent); }
+        .h-head { position: absolute; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, transparent, rgba(255, 176, 32,0.9), transparent); }
         .verdict-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
         @media (max-width: 560px) { .h-lanes .lane-label { width: 86px; font-size: 12px; } .h-head-wrap { left: 86px; } .h-label { font-size: 12px; } }
       `}</style>

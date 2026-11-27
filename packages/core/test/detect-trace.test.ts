@@ -8,6 +8,7 @@ import { xs02Missing } from '../src/detect/xs02-missing.js';
 import { xs03Cache } from '../src/detect/xs03-cache.js';
 import { xs07LostExit } from '../src/detect/xs07-lost-exit.js';
 import { xs10Blocked } from '../src/detect/xs10-blocked.js';
+import { diagnoseRun } from '../src/detect/index.js';
 import type {
   CapturedEvent,
   ExperimentContext,
@@ -367,5 +368,20 @@ describe('B7 regression: queued-but-undelivered exposure is XS-07, not XS-02', (
   it('still XS-02 when only getValue was traced', () => {
     const s = session('g1', { sdkTrace: { attached: true, calls: [call('getValue', 'SERVER')] } });
     expect(xs02Missing.evaluate([s], EXP, T)?.affectedSessions).toEqual(['g1']);
+  });
+});
+
+describe('diagnoseRun only scores experiments the run crawled', () => {
+  it('does not give an uncrawled experiment a perfect 100', () => {
+    const other: ExperimentContext = { ...EXP, experimentId: 9, feature: 'other_flag', route: '/' };
+    const out = diagnoseRun({
+      runId: 'r1',
+      flagsmithApiUrl: 'http://localhost:8000/api/v1/',
+      appBaseUrl: 'http://localhost:5173',
+      experiments: [EXP, other],
+      sessions: [session('a', { events: [exposure('natural', true)] })],
+      thresholds: T,
+    });
+    expect(out.experiments.map((e) => e.feature)).toEqual([F]);
   });
 });

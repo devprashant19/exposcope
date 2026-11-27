@@ -218,7 +218,12 @@ export function diagnoseRun(params: {
   snapshotsByFeature?: Record<string, FlagsmithMetricsSnapshot>;
   cliCallsCount?: number;
 }): AuditRunOutput {
-  const audits = params.experiments.map((exp) =>
+  // Only score experiments this run actually crawled. An experiment with zero sessions would otherwise get a perfect
+  // 100 ("claims hold") from having no findings, e.g. when a saved single-feature run is re-diagnosed with a config
+  // that lists more experiments. (A run with no sessions at all keeps every experiment, as before.)
+  const crawled = params.experiments.filter((exp) => params.sessions.some((s) => s.identity.feature === exp.feature));
+  const experiments = params.sessions.length > 0 ? crawled : params.experiments;
+  const audits = experiments.map((exp) =>
     diagnoseExperiment({
       runId: params.runId,
       exp,
@@ -228,7 +233,7 @@ export function diagnoseRun(params: {
     }),
   );
 
-  const coExposureFindings = detectCoExposureSharedMetric(params.sessions, params.experiments);
+  const coExposureFindings = detectCoExposureSharedMetric(params.sessions, experiments);
   const overallScore =
     audits.length > 0
       ? Math.round(audits.reduce((sum, a) => sum + a.score, 0) / audits.length)

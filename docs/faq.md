@@ -29,7 +29,7 @@ No. Automated audits generate synthetic identities `xs-<runId>-<n>` only and ref
 
 ## Does it work on Flagsmith Cloud?
 
-Yes. Exposcope runs against Flagsmith Cloud (`api.flagsmith.com`) as well as self-hosted Flagsmith. Put the Development client key and a personal API token in `infra/flagsmith.cloud.env` (gitignored), run `apps/brewbox/scripts/setup-cloud.sh`, then `EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env npx exposcope run -c exposcope.cloud.yml`. The differences:
+Yes. Exposcope runs against Flagsmith Cloud (`api.flagsmith.com`) as well as self-hosted Flagsmith. Put the Development client key and a personal API token in `infra/flagsmith.cloud.env` (gitignored), run `apps/brewbox/scripts/setup-cloud.sh`, then `EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env pnpm exposcope run -c exposcope.cloud.yml`. The differences:
 - Cloud has no direct Postgres, so the warehouse SQL cross-check is skipped and the audit compares against Flagsmith's `/exposures/` and `/results/` API (`crossCheck.warehouseSource: "api-only"`).
 - Cloud computes results asynchronously; `node scripts/check-cloud-results.mjs --refresh` reads them later.
 - Flagsmith CLI v2 doesn't accept a personal token, so admin calls go through Exposcope's REST client (`Authorization: Token …`); the CLI is still used for `flagsmith evaluate`.

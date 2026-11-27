@@ -25,7 +25,7 @@ import type { LensRow } from '../../lib/xray';
 const grow = (delay: number, reduce: boolean | null) => ({
   initial: reduce ? false : { scaleX: 0 },
   whileInView: { scaleX: 1 },
-  viewport: { once: true, margin: '-40px' },
+  viewport: { once: true, margin: '0px 0px -40px 0px' }, // bottom only: a scaleX(0) bar at the left edge must still count as in view
   transition: { duration: 0.8, ease: EASE_OUT_EXPO, delay },
 });
 
@@ -36,7 +36,7 @@ export function DilutionLens({ exp, lens }: { exp: ExperimentAudit; lens: LensRo
   const xs01 = exp.findings.find((f) => f.code === 'XS-01');
   const [table, setTable] = useState(false);
   return (
-    <section className="panel panel-pad" aria-labelledby="lens-title">
+    <section className="ds-panel" aria-labelledby="lens-title">
       <div className="panel-head-row">
         <h3 className="panel-title" id="lens-title">
           Dilution lens
@@ -46,7 +46,7 @@ export function DilutionLens({ exp, lens }: { exp: ExperimentAudit; lens: LensRo
       <p className="panel-sub">Exposed sessions per variant, split by whether the element was ever on screen. Raw crawl counts, all profiles.</p>
       <div className="lens-legend" aria-hidden>
         <span><i style={{ background: 'var(--seen)' }} /> Seen · exposed</span>
-        <span><i style={{ background: 'var(--warn)' }} /> Exposed · never seen</span>
+        <span><i className="seg-ens" style={{ background: 'var(--warn)' }} /> Exposed · never seen</span>
         <span><i style={{ background: 'var(--crit)' }} /> Seen · no exposure</span>
       </div>
       {table ? (
@@ -105,7 +105,7 @@ export function DilutionLens({ exp, lens }: { exp: ExperimentAudit; lens: LensRo
                 {segs.map((s, j) => (
                   <motion.div
                     key={s.key}
-                    className="lens-seg"
+                    className={`lens-seg seg-${s.key}`}
                     style={{ width: `calc(${(s.n / max) * 100}% - 2px)`, background: s.color, opacity: hover && hover !== `${r.variant}-${s.key}` ? 0.45 : 1 }}
                     {...grow(0.1 + i * 0.12 + j * 0.08, reduce)}
                     onPointerEnter={() => setHover(`${r.variant}-${s.key}`)}
@@ -155,7 +155,7 @@ export function Funnel({ exp, funnel }: { exp: ExperimentAudit; funnel: FunnelRo
   const gap = seenRateGap(exp, funnel);
   const [table, setTable] = useState(false);
   return (
-    <section className="panel panel-pad" aria-labelledby="funnel-title">
+    <section className="ds-panel" aria-labelledby="funnel-title">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div>
           <h3 className="panel-title" id="funnel-title">
@@ -308,7 +308,7 @@ export function EffectExplainer({ exp }: { exp: ExperimentAudit }) {
   if (!ce) {
     const anyDil = Object.values(exp.dilution).some((d) => d > 0);
     return (
-      <section className="panel panel-pad" aria-labelledby="effect-title">
+      <section className="ds-panel" aria-labelledby="effect-title">
         <h3 className="panel-title" id="effect-title">
           Effect among people who saw it
         </h3>
@@ -327,7 +327,7 @@ export function EffectExplainer({ exp }: { exp: ExperimentAudit }) {
   const min = Math.min(...vals) - 0.1;
   const max = Math.max(...vals) + 0.1;
   return (
-    <section className="panel panel-pad" aria-labelledby="effect-title">
+    <section className="ds-panel" aria-labelledby="effect-title">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <h3 className="panel-title" id="effect-title">
           Effect among people who saw it

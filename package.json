@@ -16,7 +16,7 @@
     "lint": "eslint packages apps bug-lab",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "exposcope": "pnpm --filter exposcope dev --",
+    "exposcope": "node packages/cli/dist/index.js",
     "bug-lab": "tsx bug-lab/score.ts",
     "demo": "node scripts/demo.mjs live",
     "demo:replay": "node scripts/demo.mjs replay",

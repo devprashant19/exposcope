@@ -1,189 +1,420 @@
 /**
  * @module console/pages/Lab
- * What: `/lab` — the Brewbox bug-lab matrix: cases B1–B10 + clean (rows) against finding codes
- *       (columns). Each cell says expected/detected (true positive, missed, extra), with precision and
- *       recall meters above. Clicking a case opens its audit.
- * Why: Shows, from real runs, that each planted bug produces exactly its own finding and the clean
- *      build produces none.
- * Data source: `GET /api/lab` = bug-lab/ground-truth.json scored against `.exposcope/runs/buglab-*`
- *              with the same rule as bug-lab/score.ts.
+ * What: `/lab`, drawn in the Scope material: the Brewbox bug-lab as a calibration run. When the page loads a scan
+ *       line passes down the B1–B10 + clean rows in order; as it crosses a row, that row flips from "measuring" to
+ *       its result (PASS / missed / extra), with the expected (ground truth) and detected (measured) finding codes
+ *       shown as instrument labels. The recall and precision meters fill step by step to their real values as each
+ *       planted bug is confirmed, with odometer numbers. Every row links to the audit it was scored from.
+ * Why: Shows, from real runs, that each planted bug produces exactly its own finding and the clean build none, the
+ *      way an instrument is calibrated against known references. The sweep is this page's one big moment.
+ * Data source: `GET /api/lab` = bug-lab/ground-truth.json scored against `.exposcope/runs/buglab-*` with the same
+ *              rule as bug-lab/score.ts.
  */
-import { motion, useReducedMotion } from 'motion/react';
-import { Check, Minus, Plus, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { CountUp } from '../components/CountUp';
+import { useInView, useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
+import { Odometer } from '../components/fx/Odometer';
 import { ErrorState, LoadingBlock } from '../components/States';
 import { useApi } from '../lib/api';
 import { LAB_DEFECTS, findingMeta } from '../lib/catalog';
-import { EASE_OUT_EXPO, listItem, listParent } from '../lib/motion';
 import type { LabResponse, LabRow } from '../lib/types';
+import '../styles/pages/lab.css';
 
-function Meter({ label, value, detail }: { label: string; value: number; detail: string }) {
-  const reduce = useReducedMotion();
-  const tone = value >= 0.9 ? 'var(--seen)' : value >= 0.6 ? 'var(--warn)' : 'var(--crit)';
+type Kind = 'tp' | 'fn' | 'fp';
+
+/** Seconds per row of the sweep: the scan crosses B1..clean at a constant rate. */
+const ROW_S = 0.15;
+
+function codesOf(row: LabRow): { code: string; kind: Kind }[] {
+  const exp = new Set(row.expected.map((e) => e.code));
+  const det = new Set(row.detected.map((d) => d.code));
+  return [...new Set([...exp, ...det])].sort().map((code) => ({
+    code,
+    kind: exp.has(code) && det.has(code) ? 'tp' : exp.has(code) ? 'fn' : 'fp',
+  }));
+}
+
+function resultOf(row: LabRow): { label: string; tone: 'pass' | 'miss' | 'extra' | 'none' } {
+  if (!row.hasRun) return { label: 'no run', tone: 'none' };
+  if (row.passed) return { label: 'PASS', tone: 'pass' };
+  if (row.fn > 0) return { label: `missed ${row.fn}`, tone: 'miss' };
+  if (row.fp > 0) return { label: `extra ${row.fp}`, tone: 'extra' };
+  return { label: 'fail', tone: 'miss' };
+}
+
+/** Rolls from the previous value each time `value` changes. */
+function Readout({
+  value,
+  label,
+  delay = 0,
+  className,
+}: {
+  value: number;
+  label: string;
+  delay?: number;
+  className?: string;
+}) {
+  const [pair, setPair] = useState({ from: value, to: value });
+  if (pair.to !== value) setPair({ from: pair.to, to: value });
   return (
-    <div className="panel stat">
-      <div className="label">{label}</div>
-      <div className="value">
-        <CountUp value={value} format="pct" />
+    <Odometer
+      value={pair.to}
+      from={pair.from}
+      trigger={pair.to}
+      duration={0.3}
+      delay={delay}
+      whenInView={false}
+      className={className}
+      ariaLabel={label}
+    />
+  );
+}
+
+/**
+ * Headline counter band: a black label tab in mono caps, a caption, poster digits with a small baseline unit, and an
+ * optional meter that fills as the sweep confirms each case.
+ */
+function Band({
+  tone,
+  tab,
+  caption,
+  value,
+  unit,
+  meter,
+  finalPct,
+  detail,
+  label,
+  delay = 0,
+}: {
+  tone: 'seen' | 'gap' | 'plain';
+  tab: string;
+  caption: string;
+  value: number | null;
+  unit: string;
+  meter?: number;
+  finalPct?: number;
+  detail: string;
+  label: string;
+  delay?: number;
+}) {
+  return (
+    <div className={`lab-band lab-band-${tone}`}>
+      <div className="lab-band-top">
+        <span className="lab-tab">{tab}</span>
+        <span className="lab-caption">{caption}</span>
       </div>
-      <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)} aria-label={label}>
-        <motion.span
-          style={{ background: tone, width: `${value * 100}%` }}
-          initial={reduce ? false : { scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 1, ease: EASE_OUT_EXPO, delay: 0.15 }}
-        />
+      <div className="lab-band-n">
+        {value === null ? (
+          <span className="lab-pending">··</span>
+        ) : (
+          <Readout value={value} delay={delay} className="poster-num" label={label} />
+        )}
+        <small>{unit}</small>
       </div>
-      <div className="foot">{detail}</div>
+      {meter !== undefined && (
+        <div
+          className="lab-meter"
+          role="meter"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={finalPct}
+          aria-label={tab}
+        >
+          <i style={{ transform: `scaleX(${meter})` }} />
+        </div>
+      )}
+      <div className="lab-foot">{detail}</div>
     </div>
   );
 }
 
-type CellKind = 'tp' | 'fn' | 'fp' | 'none';
-
-function cellFor(row: LabRow, code: string): CellKind {
-  const exp = row.expected.some((e) => e.code === code);
-  const det = row.detected.some((d) => d.code === code);
-  if (exp && det) return 'tp';
-  if (exp) return 'fn';
-  if (det) return 'fp';
-  return 'none';
+function Row({ row, flipped, index }: { row: LabRow; flipped: boolean; index: number }) {
+  const codes = codesOf(row);
+  const res = resultOf(row);
+  const scores = Object.entries(row.scoreByFeature);
+  const expCodes = codes.filter((c) => c.kind !== 'fp');
+  const detCodes = codes.filter((c) => c.kind !== 'fn');
+  const name = row.lab === 'none' ? 'clean' : row.lab;
+  const body = (
+    <>
+      <span className="lab-case">{name}</span>
+      <span className="lab-defect">{LAB_DEFECTS[row.lab] ?? ''}</span>
+      <span className="lab-codes lab-exp">
+        <span className="lab-tag">EXP</span>
+        {expCodes.length ? (
+          expCodes.map((c) => (
+            <span key={c.code} className="lab-label lab-label-exp" title={findingMeta(c.code).name}>
+              {c.code}
+            </span>
+          ))
+        ) : (
+          <span className="lab-label lab-label-none">none</span>
+        )}
+      </span>
+      <span className="lab-codes lab-det">
+        <span className="lab-tag">DET</span>
+        {flipped ? (
+          detCodes.length ? (
+            detCodes.map((c) => (
+              <span
+                key={c.code}
+                className={`lab-label lab-label-${c.kind} lab-flip`}
+                title={`${c.code} · ${findingMeta(c.code).name}`}
+              >
+                {c.code}
+                {c.kind === 'fp' && <span className="sr-only"> (not expected)</span>}
+              </span>
+            ))
+          ) : (
+            <span className="lab-label lab-label-none lab-flip">none</span>
+          )
+        ) : (
+          <span className="lab-measuring">measuring</span>
+        )}
+        {flipped &&
+          codes
+            .filter((c) => c.kind === 'fn')
+            .map((c) => (
+              <span key={c.code} className="lab-label lab-label-fn lab-flip">
+                {c.code} missed
+              </span>
+            ))}
+      </span>
+      <span className="lab-score">
+        {flipped ? (
+          <span className="lab-flip">
+            {scores.length
+              ? scores.map(([f, s]) => (
+                  <span key={f} title={f}>
+                    {s}
+                  </span>
+                ))
+              : '—'}
+          </span>
+        ) : (
+          <span className="lab-dim">··</span>
+        )}
+      </span>
+      <span className={`lab-result ${flipped ? `is-${res.tone}` : ''}`}>
+        {flipped ? (
+          <span className="lab-result-t">{res.label}</span>
+        ) : (
+          <span className="lab-dim">—</span>
+        )}
+      </span>
+      <span className="lab-go" aria-hidden>
+        →
+      </span>
+    </>
+  );
+  const cls = `lab-row ${flipped ? 'is-flipped' : ''} tone-${res.tone}`;
+  const style = { '--i': index } as unknown as CSSProperties;
+  return (
+    <li className="lab-li">
+      {row.hasRun ? (
+        <Link className={cls} style={style} to={`/audits/${encodeURIComponent(row.runId)}`}>
+          {body}
+        </Link>
+      ) : (
+        <div className={cls} style={style}>
+          {body}
+        </div>
+      )}
+    </li>
+  );
 }
-
-const CELL: Record<CellKind, { bg: string; color: string; label: string }> = {
-  tp: { bg: 'var(--seen-soft)', color: 'var(--seen)', label: 'expected and detected' },
-  fn: { bg: 'var(--crit-soft)', color: 'var(--crit)', label: 'expected but missed' },
-  fp: { bg: 'var(--crit-soft)', color: 'var(--magenta)', label: 'detected but not expected' },
-  none: { bg: 'transparent', color: 'var(--text-3)', label: 'not expected, not detected' },
-};
 
 export function LabPage() {
   const { data, error, loading } = useApi<LabResponse>('/api/lab');
-  const navigate = useNavigate();
-  const codes = data
-    ? [...new Set(data.rows.flatMap((r) => [...r.expected.map((e) => e.code), ...r.detected.map((d) => d.code)]))].sort()
-    : [];
+  const reduce = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const rowsRef = useRef<HTMLOListElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rootRef, { once: true });
+  const [flipped, setFlipped] = useState(0);
+  const [sweeping, setSweeping] = useState(false);
+  const [run, setRun] = useState(0);
+  const raf = useRef(0);
+
+  const rows = data?.rows ?? [];
+  const n = rows.length;
+
+  const sweep = useCallback(() => {
+    const list = rowsRef.current;
+    const line = lineRef.current;
+    if (!list || !line || n === 0) return;
+    cancelAnimationFrame(raf.current);
+    const items = [...list.querySelectorAll<HTMLElement>('.lab-li')];
+    const H = list.offsetHeight;
+    const mids = items.map((el) => el.offsetTop + el.offsetHeight / 2);
+    const total = ROW_S * n * 1000 + 240;
+    const t0 = performance.now();
+    setFlipped(0);
+    setSweeping(true);
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / total);
+      const y = p * H;
+      line.style.transform = `translateY(${y}px)`;
+      let k = 0;
+      while (k < mids.length && mids[k]! <= y) k += 1;
+      setFlipped((f) => (k > f ? k : f));
+      if (p < 1) raf.current = requestAnimationFrame(tick);
+      else {
+        setFlipped(n);
+        setSweeping(false);
+      }
+    };
+    raf.current = requestAnimationFrame(tick);
+  }, [n]);
+
+  useEffect(() => {
+    if (!data) return;
+    if (reduce) {
+      setFlipped(n);
+      return;
+    }
+    if (inView) sweep();
+    return () => cancelAnimationFrame(raf.current);
+  }, [data, reduce, inView, run, sweep, n]);
+
+  const done = rows.slice(0, flipped);
+  const tpSoFar = done.reduce((a, r) => a + r.tp, 0);
+  const t = data?.totals;
+  const expectedTotal = t ? t.tp + t.fn : 0;
+  const detectedTotal = t ? t.tp + t.fp : 0;
+  const recallNow = expectedTotal ? tpSoFar / expectedTotal : 0;
+  const precisionNow = detectedTotal ? tpSoFar / detectedTotal : 0;
+  const passedNow = done.filter((r) => r.passed).length;
+  const cleanDone = done.some((r) => r.clean);
+  const allDone = flipped >= n && n > 0;
+
   return (
-    <div className="container page">
-      <div className="page-head">
-        <div>
-          <span className="eyebrow">Bug-lab</span>
-          <h1>Ten planted bugs, one clean build.</h1>
-          <p>
-            Brewbox ships with ten deliberate exposure bugs behind <code className="inline">?lab=B1…B10</code>. Each was crawled against a real self-hosted
-            Flagsmith. A pass means the planted bug produced exactly its own finding, and the clean build produced none.
-          </p>
-        </div>
-      </div>
+    <div ref={rootRef} className="container page lab">
+      <header className="lab-head">
+        <span className="eyebrow">Bug-lab · calibration run</span>
+        <h1>Ten planted bugs, one clean build.</h1>
+        <p>
+          Brewbox ships with ten deliberate exposure bugs behind{' '}
+          <code className="inline">?lab=B1…B10</code>. Each was crawled against a real self-hosted
+          Flagsmith. A pass means the planted bug produced exactly its own finding, and the clean
+          build produced none.
+        </p>
+      </header>
+
       {loading && <LoadingBlock rows={3} />}
       {error && <ErrorState title="Could not load the bug-lab" detail={error} />}
-      {data && (
+      {data && t && (
         <>
-          <div className="stat-row" style={{ marginBottom: 18 }}>
-            <Meter label="Recall" value={data.totals.recall} detail={`${data.totals.tp} of ${data.totals.tp + data.totals.fn} planted bugs detected`} />
-            <Meter label="Precision" value={data.totals.precision} detail={`${data.totals.fp} extra finding${data.totals.fp === 1 ? '' : 's'} across all cases`} />
-            <div className="panel stat">
-              <div className="label">Clean-build false positives</div>
-              <div className="value"><CountUp value={data.totals.cleanFp} /></div>
-              <div className="foot">?lab=none</div>
-            </div>
-            <div className="panel stat">
-              <div className="label">Cases passing</div>
-              <div className="value">
-                <CountUp value={data.totals.passed} /> <span className="faint" style={{ fontSize: 16 }}>/ {data.totals.cases}</span>
-              </div>
-              <div className="foot">{data.totals.casesWithRuns} cases have runs on disk</div>
-            </div>
-          </div>
+          <section className="lab-bands" aria-label="Calibration totals">
+            <Band
+              tone="seen"
+              tab="Recall"
+              caption="Planted bugs found"
+              value={Math.round((allDone ? t.recall : recallNow) * 100)}
+              unit="%"
+              meter={allDone ? t.recall : recallNow}
+              finalPct={Math.round(t.recall * 100)}
+              detail={`${allDone ? t.tp : tpSoFar} of ${expectedTotal} planted bugs detected`}
+              label={`Recall ${Math.round(t.recall * 100)}%`}
+            />
+            <Band
+              tone="seen"
+              tab="Precision"
+              caption="Findings planted"
+              value={Math.round((allDone ? t.precision : precisionNow) * 100)}
+              unit="%"
+              meter={allDone ? t.precision : precisionNow}
+              finalPct={Math.round(t.precision * 100)}
+              detail={`${t.fp} extra finding${t.fp === 1 ? '' : 's'} across all cases`}
+              label={`Precision ${Math.round(t.precision * 100)}%`}
+              delay={0.12}
+            />
+            <Band
+              // The colour reports the result: green when the clean build produced no findings, red only if it did.
+              tone={!cleanDone ? 'plain' : t.cleanFp === 0 ? 'seen' : 'gap'}
+              tab="False pos"
+              caption="On the clean build"
+              value={cleanDone ? t.cleanFp : null}
+              unit="?lab=none"
+              detail="the clean build must produce none"
+              label={`${t.cleanFp} clean-build false positives`}
+              delay={0.24}
+            />
+            <Band
+              tone="plain"
+              tab="Passing"
+              caption="Own finding only"
+              value={allDone ? t.passed : passedNow}
+              unit={`/${t.cases}`}
+              detail={`${t.casesWithRuns} cases have runs on disk`}
+              label={`${t.passed} of ${t.cases} cases passing`}
+            />
+          </section>
 
-          <div className="panel" style={{ overflow: 'hidden' }}>
-            <div className="mx-legend">
-              {(['tp', 'fn', 'fp', 'none'] as CellKind[]).map((k) => (
-                <span key={k}>
-                  <span className="mx-dot" style={{ width: 20, height: 20, background: CELL[k].bg, color: CELL[k].color, border: k === 'none' ? '1px solid var(--line)' : 0 }}>
-                    {k === 'tp' ? <Check size={12} /> : k === 'fn' ? <X size={12} /> : k === 'fp' ? <Plus size={12} /> : <Minus size={10} />}
-                  </span>
-                  {CELL[k].label}
+          <p className="lab-statusline">
+            <span className={`lab-run-tag ${sweeping ? '' : allDone ? 'is-stop' : 'is-armed'}`}>
+              {sweeping ? '▶ SWEEP' : allDone ? '■ DONE' : '◦ ARMED'}
+            </span>
+            <span>
+              <b>{flipped}</b>/{n} cases read
+            </span>
+            <span>
+              ground truth <b>bug-lab/ground-truth.json</b>
+            </span>
+            <span>
+              runs <b>.exposcope/runs/buglab-*</b>
+            </span>
+          </p>
+
+          <section className="screen lab-sweep" aria-labelledby="lab-sweep-h">
+            <div className="lab-sweep-head">
+              <h2 id="lab-sweep-h" className="lab-k">
+                Cases · expected vs detected
+              </h2>
+              <span className="lab-sweep-legend readout">
+                <span>
+                  <b>EXP</b> ground truth
                 </span>
-              ))}
+                <span>
+                  <b>DET</b> measured from the run
+                </span>
+              </span>
+              <button
+                type="button"
+                className="lab-btn"
+                onClick={() => setRun((r) => r + 1)}
+                disabled={sweeping || !!reduce}
+              >
+                {sweeping ? `Sweeping ${Math.min(flipped + 1, n)}/${n}` : 'Re-run sweep'}
+              </button>
             </div>
-            <div className="table-wrap">
-              <table className="matrix">
-                <caption className="sr-only">Bug-lab cases versus finding codes</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Case · planted defect</th>
-                    {codes.map((c) => (
-                      <th key={c} scope="col" title={findingMeta(c).name}>
-                        {c}
-                      </th>
-                    ))}
-                    <th scope="col" style={{ textAlign: 'right', paddingRight: 14 }}>
-                      Score · result
-                    </th>
-                  </tr>
-                </thead>
-                <motion.tbody variants={listParent} initial="hidden" animate="show">
-                  {data.rows.map((r) => (
-                    <motion.tr key={r.lab} variants={listItem} onClick={() => r.hasRun && navigate(`/audits/${r.runId}`)}>
-                      <td className="case">
-                        <a
-                          href={`/audits/${r.runId}`}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (r.hasRun) navigate(`/audits/${r.runId}`);
-                          }}
-                          style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}
-                        >
-                          <span className="mono" style={{ fontWeight: 600, color: 'var(--text)', width: 44, flex: 'none' }}>
-                            {r.lab}
-                          </span>
-                          <span className="muted" style={{ fontSize: 13 }}>{LAB_DEFECTS[r.lab] ?? ''}</span>
-                        </a>
-                      </td>
-                      {codes.map((c) => {
-                        const k = cellFor(r, c);
-                        return (
-                          <td key={c} className="cell">
-                            <span
-                              className="mx-dot"
-                              style={{ background: CELL[k].bg, color: CELL[k].color }}
-                              aria-label={`${r.lab} ${c}: ${CELL[k].label}`}
-                              title={`${c}: ${CELL[k].label}`}
-                            >
-                              {k === 'tp' ? <Check size={14} /> : k === 'fn' ? <X size={14} /> : k === 'fp' ? <Plus size={14} /> : <span style={{ width: 4, height: 4, borderRadius: 2, background: 'var(--line-2)', display: 'block' }} />}
-                            </span>
-                          </td>
-                        );
-                      })}
-                      <td style={{ textAlign: 'right', paddingRight: 14, whiteSpace: 'nowrap' }}>
-                        <span className="num faint" style={{ fontSize: 12, marginRight: 10 }}>
-                          {Object.values(r.scoreByFeature).join(' · ') || '—'}
-                        </span>
-                        <span className={`chip ${r.passed ? 'chip-seen' : 'chip-crit'}`}>
-                          <span className="dot" aria-hidden />
-                          {r.passed ? 'pass' : r.hasRun ? 'fail' : 'no run'}
-                        </span>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </motion.tbody>
-              </table>
+            <div className="lab-cols" aria-hidden>
+              <span>Case</span>
+              <span>Planted defect</span>
+              <span>Expected</span>
+              <span>Detected</span>
+              <span>Score</span>
+              <span>Result</span>
+              <span />
             </div>
-          </div>
-          <p className="faint" style={{ fontSize: 12.5, marginTop: 12 }}>
-            Scored live from each <code className="inline">buglab-*/audit.json</code> against <code className="inline">bug-lab/ground-truth.json</code>: a finding counts when its code and feature
-            match (info-level findings ignored), the same rule as <code className="inline">bug-lab/score.ts</code>. Re-run with <code className="inline">pnpm bug-lab</code>.
+            <div className="lab-rows-wrap">
+              <ol ref={rowsRef} className="lab-rows">
+                {rows.map((r, i) => (
+                  <Row key={r.lab} row={r} flipped={i < flipped} index={i} />
+                ))}
+              </ol>
+              <div ref={lineRef} className={`lab-scan ${sweeping ? 'is-on' : ''}`} aria-hidden />
+            </div>
+          </section>
+          <p className="lab-note">
+            Scored live from each <code className="inline">buglab-*/audit.json</code> against{' '}
+            <code className="inline">bug-lab/ground-truth.json</code>: a finding counts when its
+            code and feature match (info-level findings ignored), the same rule as{' '}
+            <code className="inline">bug-lab/score.ts</code>. Re-run with{' '}
+            <code className="inline">pnpm bug-lab</code>.
           </p>
         </>
       )}
-      <style>{`
-        .meter { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.06); margin-top: 10px; overflow: hidden; }
-        .meter span { display: block; height: 100%; border-radius: 3px; transform-origin: left; }
-        .mx-legend { display: flex; gap: 16px; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--text-2); }
-        .mx-legend > span { display: inline-flex; align-items: center; gap: 8px; }
-      `}</style>
     </div>
   );
 }

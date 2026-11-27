@@ -1,0 +1,101 @@
+/*
+ * Exposcope Console motion primitives (components/fx).
+ * What: styles for the Odometer, Scope screen, Dossier paper/pen/highlighter/stamp, PowerOn and the route SceneSweep.
+ * Why: the two materials live here so every page uses the same screen and the same paper.
+ * Data source: none.
+ */
+
+/* ---- Odometer (Kinetic) ---- */
+.odo { display: inline-flex; line-height: 1; height: 1em; overflow: hidden; font-variant-numeric: tabular-nums; vertical-align: top; }
+.odo-slot { display: inline-block; height: 1em; overflow: hidden; }
+.odo-col { display: block; will-change: transform; }
+.odo-col > span { display: block; height: 1em; text-align: center; }
+.odo-static { position: relative; display: inline-grid; }
+.odo-static > span { grid-area: 1 / 1; }
+.poster-num { font-family: var(--font-poster); font-weight: 900; letter-spacing: -0.01em; }
+
+/* ---- Scope screen ---- */
+.screen {
+  position: relative; overflow: hidden; border-radius: var(--radius-screen); background: var(--screen);
+  border: 1px solid var(--line-2); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.35);
+  container-type: inline-size;
+}
+.screen::after {
+  /* scanlines + vignette: the glass, not a glow */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.2) 2px 3px),
+    radial-gradient(120% 90% at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.5) 100%);
+}
+.scope-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.readout { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-transform: uppercase; letter-spacing: 0.05em; color: #9fc2b4; }
+.readout b { color: #eaf7f1; font-weight: 600; }
+.ch { font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.04em; }
+.ch-claim { color: var(--trace-claim); }
+.ch-seen { color: var(--trace-seen); }
+.ch-gap { color: var(--trace-gap); }
+
+/* ---- Dossier: desk + paper ---- */
+.desk { background: var(--desk); border-radius: var(--radius); padding: clamp(14px, 3vw, 34px); border: 1px solid var(--line); }
+.paper {
+  position: relative; background-color: var(--paper); color: var(--paper-ink); border-radius: 0;
+  background-image: linear-gradient(var(--paper-rule) 1px, transparent 1px); background-size: 100% 28px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 18px 44px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
+  padding: clamp(18px, 3vw, 34px);
+  transform-origin: 50% 0;
+}
+.paper ::selection { background: var(--highlight); }
+.paper-head {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font: 500 11.5px/1.2 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--paper-ink-2);
+  border-bottom: 1.5px solid var(--paper-ink); padding-bottom: 10px; margin-bottom: 18px;
+}
+.paper h1, .paper h2, .paper h3 { color: var(--paper-ink); }
+.paper .figure { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
+.paper .label { font: 500 11px/1.3 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper-ink-3); }
+.paper a { color: var(--evidence); text-decoration: underline; text-underline-offset: 3px; }
+.paper :focus-visible { outline-color: var(--evidence); }
+
+/* ---- pen, highlighter, stamp ---- */
+.pen { position: relative; display: inline-block; }
+.pen-svg { position: absolute; pointer-events: none; overflow: visible; }
+.pen-circle .pen-svg { inset: -22% -12%; width: 124%; height: 144%; }
+.pen-underline .pen-svg, .pen-strike .pen-svg { left: -3%; width: 106%; top: 0; height: 100%; }
+.pen-arrow .pen-svg { left: -60%; top: -70%; width: 70%; height: 90%; }
+.pen-svg path { fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pen-note { position: absolute; white-space: nowrap; font: 600 clamp(17px, 1.6vw, 22px)/1.05 var(--font-hand); transform: rotate(-3.5deg); pointer-events: none; }
+.pen-note-right { left: calc(100% + 14px); top: 10%; }
+.pen-note-left { right: calc(100% + 14px); top: 10%; }
+.pen-note-below { left: 4%; top: calc(100% + 8px); }
+.hl { background-image: linear-gradient(transparent 56%, var(--highlight) 56%); background-repeat: no-repeat; background-size: 0% 100%; padding: 0 0.08em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.stamp {
+  position: absolute; z-index: 2; padding: 8px 14px; border: 4px double currentColor; border-radius: 2px;
+  font: 700 clamp(15px, 2vw, 24px)/1 var(--font-display); letter-spacing: 0.07em; text-transform: uppercase; text-align: center;
+  mix-blend-mode: multiply; pointer-events: none; white-space: nowrap;
+}
+.stamp small { display: block; margin-top: 5px; font: 500 10.5px/1.3 var(--font-mono); letter-spacing: 0.1em; }
+.stamp-crit { color: var(--pen); }
+.stamp-ok { color: var(--paper-ok); }
+
+/* ---- PowerOn ---- */
+.power { position: relative; }
+.power-line {
+  position: absolute; left: -2%; right: -2%; height: 2px; z-index: 3; pointer-events: none;
+  background: var(--trace-claim); box-shadow: 0 0 10px 2px rgba(255, 176, 32, 0.7), 0 0 30px 8px rgba(255, 176, 32, 0.2);
+}
+
+/* ---- route sweep ---- */
+.scene-sweep { position: fixed; inset: 0; z-index: var(--z-transition); pointer-events: none; overflow: hidden; }
+.scene-sweep-line {
+  position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--trace-claim);
+  box-shadow: 0 0 12px 2px rgba(255, 176, 32, 0.75), 0 -40px 60px 10px rgba(255, 176, 32, 0.06);
+}
+.scene-sweep-line::before {
+  /* the phosphor trail left behind the beam */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 22vh;
+  background: linear-gradient(180deg, rgba(255, 176, 32, 0) 0%, rgba(255, 176, 32, 0.05) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-sweep { display: none; }
+}

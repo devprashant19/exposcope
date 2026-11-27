@@ -3,7 +3,8 @@
  * What: Exposure Integrity Score ring (0-100) whose arc draws in and whose number counts up; the `dial`
  *       variant adds tick marks and a "/ 100" caption for the audit detail header.
  * Why: The score is the single headline number per experiment, so it gets a figure, not a chart.
- *      Colour is status (>=80 green, >=50 amber, else red) and is always paired with the number.
+ *      Colour is status (>=80 green, >=50 amber, else red) and is always paired with the number. Track and tick
+ *      colours read `--ring-track` / `--ring-tick` (dark-screen defaults) so the dial also prints on Dossier paper.
  * Data source: `ExperimentAudit.score` / `AuditRunOutput.overallScore`.
  */
 import { motion, useReducedMotion } from 'motion/react';
@@ -64,7 +65,7 @@ export function ScoreRing({
             y1={t.y1}
             x2={t.x2}
             y2={t.y2}
-            stroke={t.on ? color : 'rgba(255,255,255,0.12)'}
+            stroke={t.on ? color : 'var(--ring-tick, rgba(255,255,255,0.12))'}
             strokeWidth={1.5}
             strokeLinecap="round"
             initial={reduce ? false : { opacity: 0 }}
@@ -72,7 +73,7 @@ export function ScoreRing({
             transition={{ delay: reduce ? 0 : 0.1 + t.i * 0.01, duration: 0.18 }}
           />
         ))}
-        <circle cx={c} cy={c} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} />
+        <circle cx={c} cy={c} r={r} fill="none" stroke="var(--ring-track, rgba(255,255,255,0.08))" strokeWidth={stroke} />
         <motion.circle
           cx={c}
           cy={c}

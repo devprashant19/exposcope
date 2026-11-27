@@ -52,11 +52,14 @@ export function ContrastPanel({ exp, layoutId }: { exp: ExperimentAudit; layoutI
   const failBelow = exp.thresholdsUsed?.failBelowScore ?? 80;
   const pass = exp.score >= failBelow;
   return (
-    <section className="panel contrast" aria-labelledby="contrast-title">
+    <section className="contrast" aria-labelledby="contrast-title">
       <div className="contrast-head">
-        <span className="eyebrow" id="contrast-title">
-          Split check vs. exposure integrity
-        </span>
+        <div>
+          <span className="label">Two checks, one experiment</span>
+          <h2 className="ds-h2" id="contrast-title">
+            Split check vs. exposure integrity
+          </h2>
+        </div>
         {c.hiddenByBalance && <span className="chip chip-warn">Only Exposcope catches this</span>}
       </div>
       <div className="contrast-grid">
@@ -118,7 +121,7 @@ export function ContrastPanel({ exp, layoutId }: { exp: ExperimentAudit; layoutI
               <motion.div
                 id="score-breakdown"
                 role="tooltip"
-                className="tooltip"
+                className="tooltip slip"
                 style={{ right: 12, top: 40, minWidth: 260 }}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -134,18 +137,6 @@ export function ContrastPanel({ exp, layoutId }: { exp: ExperimentAudit; layoutI
       <motion.p className="contrast-cap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ...VIEW, delay: 0.4 }}>
         {c.caption}
       </motion.p>
-      <style>{`
-        .contrast { padding: 18px 20px 16px; }
-        .contrast-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .contrast-grid { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 16px; align-items: stretch; margin-top: 14px; }
-        .contrast-cell { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: rgba(255,255,255,0.015); }
-        .contrast-cell .k { font-size: 12.5px; color: var(--text-2); }
-        .contrast-cell .verdict { display: flex; gap: 14px; align-items: center; margin-top: 10px; }
-        .contrast-cell .big { font-size: 20px; font-weight: 600; }
-        .contrast-vs { align-self: center; font-family: var(--font-mono); font-size: 12px; color: var(--text-3); }
-        .contrast-cap { margin: 14px 0 0; font-size: 14.5px; color: var(--text); }
-        @media (max-width: 760px) { .contrast-grid { grid-template-columns: minmax(0,1fr); } .contrast-vs { display: none; } }
-      `}</style>
     </section>
   );
 }

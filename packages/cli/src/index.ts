@@ -590,9 +590,11 @@ export function buildProgram(): Command {
     .option('-p, --port <port>', 'Port to listen on', '4791')
     .option('--runs-dir <dir>', 'Runs directory', '.exposcope/runs')
     .option('--watch-url <url>', 'Live `run --watch` SSE server relayed at /live', 'http://127.0.0.1:4790')
+    .option('--host <host>', 'Interface to bind (0.0.0.0 inside Docker)', process.env.EXPOSCOPE_UI_HOST || '127.0.0.1')
     .action(async (cmd) => {
       const srv = await startUiServer({
         port: Number.parseInt(String(cmd.port), 10) || 4791,
+        host: String(cmd.host),
         runsDir: cmd.runsDir,
         watchUrl: cmd.watchUrl,
       });

@@ -1,32 +1,47 @@
 /**
  * @module console/pages/AuditDetail
- * What: `/audits/:runId` — the core page. Tabs per experiment; for the selected experiment:
- *       split-check vs integrity contrast (with score dial + breakdown), "What this means", dilution
- *       lens, corrected-effect explainer, per-variant exposure funnel, check cards, identity timeline,
- *       evidence gallery, Flagsmith cross-check, and a link to the static HTML report.
- * Why: Everything needed to decide "can I trust this Flagsmith result?" and "what do I fix?".
+ * What: `/audits/:runId` in the Dossier material: case sheets on a desk. For the selected experiment:
+ *       1. Case file: freshness tag, the ink score-history trace (where the list card's trace lands), case code +
+ *          title, experiment tabs, a hard-ruled metadata grid whose VERDICT cell takes the stamp (the page's one
+ *          big moment, after the sheet's one pen mark is down), the pen-marked evidence print, the key-figure
+ *          ledger and "What this means".
+ *       2. Measurements: split check vs integrity (SRM p-value vs score), dilution lens, corrected-effect
+ *          explainer ("Estimate · not significance-tested"), per-variant exposure funnel.
+ *       3. Findings as exhibits (A, B, ...) with screencast contact sheets (frame ruler, run/session/t ids).
+ *       4. Identity timeline, printed in ink (filters, zoom and scrub in the URL).
+ *       5. Evidence contact sheet, Flagsmith cross-check, link to the static report.
+ *       Every print opens the frame viewer, which grows out of its thumbnail and shrinks back into it.
+ * Why: Everything needed to decide "can I trust this Flagsmith result?" and "what do I fix?", as a file someone
+ *      can forward.
  * Data source: `GET /api/runs/:id` (audit.json), `GET /api/runs/:id/sessions` (sessions.ndjson),
- *              `GET /api/runs` (summary: report link, cached for instant header render).
+ *              `GET /api/runs` (summary + per-feature trend; cached from the list, so the trace is ready at once).
  */
-import { motion } from 'motion/react';
 import { ArrowLeft, ChevronRight, ExternalLink } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Desk, Paper } from '../components/fx/Dossier';
 import { Lightbox, type LightboxItem } from '../components/Lightbox';
-import { ErrorState, LoadingBlock, Skeleton } from '../components/States';
+import { ErrorState, Skeleton } from '../components/States';
 import { Tabs } from '../components/Tabs';
-import { CodeChip, CleanChip } from '../components/Chips';
 import { runUrl, useApi } from '../lib/api';
 import { exposureFunnel } from '../lib/checks';
-import { shortDate } from '../lib/format';
 import type { AuditRunOutput, RunsResponse, SessionsResponse } from '../lib/types';
 import { dilutionLens } from '../lib/xray';
+import { CaseFile, verdictOf } from './audit/CaseFile';
+import type { OpenFrames } from './audit/ContactSheet';
 import { ContrastPanel } from './audit/Contrast';
-import { Story } from './audit/Story';
-import { DilutionLens, EffectExplainer, Funnel } from './audit/Lens';
-import { FindingsSection } from './audit/Findings';
-import { IdentityTimeline } from './audit/Timeline';
 import { CrossCheck, EvidenceGallery } from './audit/Evidence';
+import { FindingsSection } from './audit/Findings';
+import { DilutionLens, EffectExplainer, Funnel } from './audit/Lens';
+import { Story } from './audit/Story';
+import { IdentityTimeline } from './audit/Timeline';
+import '../styles/pages/audits.css';
+
+interface Viewer {
+  items: LightboxItem[];
+  index: number;
+  origin?: (i: number) => HTMLElement | null;
+}
 
 export function AuditDetailPage() {
   const { runId = '' } = useParams();
@@ -35,6 +50,7 @@ export function AuditDetailPage() {
   const sess = useApi<SessionsResponse>(`${runUrl(runId)}/sessions`);
   const runs = useApi<RunsResponse>('/api/runs');
   const summary = runs.data?.runs.find((r) => r.runId === runId);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   const exps = audit.data?.experiments ?? [];
   const featureParam = params.get('exp');
@@ -42,14 +58,19 @@ export function AuditDetailPage() {
   const sessions = useMemo(() => sess.data?.sessions ?? [], [sess.data]);
   const lens = useMemo(() => (exp ? dilutionLens(sessions, exp.feature) : []), [sessions, exp]);
   const funnel = useMemo(() => (exp ? exposureFunnel(exp, sessions) : []), [sessions, exp]);
+  const series = exp ? (runs.data?.trend[exp.feature] ?? []) : [];
 
-  const [lb, setLb] = useState<{ items: LightboxItem[]; index: number } | null>(null);
-  const openImage = useCallback((src: string, caption: string) => setLb({ items: [{ src, alt: caption, caption }], index: 0 }), []);
-  const closeLb = useCallback(() => setLb(null), []);
-  const pageLb = useCallback((i: number) => setLb((cur) => (cur ? { ...cur, index: i } : cur)), []);
+  const [viewer, setViewer] = useState<Viewer | null>(null);
+  const openFrames: OpenFrames = useCallback((items, index, origin) => setViewer({ items, index, origin }), []);
+  const closeViewer = useCallback(() => setViewer(null), []);
+  const pageViewer = useCallback((i: number) => setViewer((cur) => (cur ? { ...cur, index: i } : cur)), []);
+  const getSheet = useCallback(() => sheetRef.current, []);
+
+  const codes = exp ? [...new Set(exp.findings.map((f) => f.code))] : [];
+  const verdict = exp ? verdictOf(exp) : null;
 
   return (
-    <div className="container page">
+    <div className="container page dossier">
       <nav aria-label="Breadcrumb" className="crumbs">
         <ol>
           <li>
@@ -76,134 +97,125 @@ export function AuditDetailPage() {
             </>
           )}
         </ol>
+        {summary?.reportUrl && (
+          <a className="crumb-report mono" href={summary.reportUrl} target="_blank" rel="noreferrer">
+            static report <ExternalLink size={12} aria-hidden />
+          </a>
+        )}
       </nav>
-      <div className="page-head" style={{ marginTop: 10 }}>
-        <div style={{ minWidth: 0 }}>
-          <span className="eyebrow">Audit</span>
-          <h1 style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <motion.span layoutId={`title-${runId}`} className="mono" style={{ fontSize: '0.82em', fontWeight: 600, letterSpacing: '-0.02em' }}>
-              {runId}
-            </motion.span>
-          </h1>
-          <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            {audit.data ? (
-              <>
-                <span>{shortDate(audit.data.generatedAt)}</span>
-                <span className="faint">·</span>
-                <span className="mono" style={{ fontSize: 13 }}>{audit.data.appBaseUrl}</span>
-                <span className="faint">·</span>
-                <span>{sess.data ? `${sess.data.total} sessions` : '… sessions'}</span>
-                <span className="faint">·</span>
-                <span>{audit.data.cliCallsCount} Flagsmith CLI calls</span>
-              </>
-            ) : (
-              <Skeleton w={320} h={18} />
-            )}
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {summary?.reportUrl && (
-            <a className="btn btn-sm" href={summary.reportUrl} target="_blank" rel="noreferrer">
-              Static HTML report <ExternalLink size={13} aria-hidden />
-            </a>
-          )}
-        </div>
-      </div>
 
       {audit.error && <ErrorState title={`Could not load run "${runId}"`} detail={audit.error} />}
-      {audit.loading && !audit.data && <LoadingBlock rows={4} />}
 
-      {exp && audit.data && (
-        <>
-          {exps.length > 1 && (
-            <div style={{ marginBottom: 16 }}>
-              <Tabs
-                ariaLabel="Experiment"
-                value={exp.feature}
-                onChange={(f) => setParams({ exp: f }, { replace: true })}
-                items={exps.map((e) => ({
-                  id: e.feature,
-                  label: (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                      <span className="mono" style={{ fontSize: 12.5 }}>{e.feature}</span>
-                      <span className="num" style={{ fontSize: 12, color: e.score >= 80 ? 'var(--seen)' : e.score >= 50 ? 'var(--warn)' : 'var(--crit)' }}>{e.score}</span>
-                    </span>
-                  ),
-                }))}
-              />
+      <Desk className="audit-desk">
+        {!exp && !audit.error && (
+          <Paper caseNo={`Case ${runId}`} meta="opening file…" tilt={-0.2}>
+            <Skeleton h={70} />
+            <Skeleton h={34} w="60%" style={{ marginTop: 18 }} />
+            <Skeleton h={160} style={{ marginTop: 18 }} />
+          </Paper>
+        )}
+
+        {exp && audit.data && verdict && (
+          <>
+            <div ref={sheetRef} className="sheet-wrap">
+              <Paper
+                caseNo={
+                  <>
+                    Case <span className="case-id">{runId}</span> · {exp.feature}
+                  </>
+                }
+                meta={codes.length ? codes.join(' · ') : 'no findings'}
+                tilt={-0.22}
+                className="case-sheet"
+              >
+                <CaseFile
+                  exp={exp}
+                  run={audit.data}
+                  runId={runId}
+                  series={series}
+                  lens={lens}
+                  sessions={sessions}
+                  sessionsReady={!!sess.data}
+                  sessionTotal={sess.data ? sess.data.total : null}
+                  sheet={getSheet}
+                  onOpen={openFrames}
+                  tabs={
+                    exps.length > 1 ? (
+                      <div className="case-tabs">
+                        <Tabs
+                          ariaLabel="Experiment"
+                          value={exp.feature}
+                          onChange={(f) => setParams({ exp: f }, { replace: true, preventScrollReset: true })}
+                          items={exps.map((e) => {
+                            const v = verdictOf(e);
+                            return {
+                              id: e.feature,
+                              label: (
+                                <span className="case-tab">
+                                  <span className="mono">{e.feature}</span>
+                                  <span className={`num ${v.fail ? 'is-fail' : 'is-ok'}`}>{e.score}</span>
+                                </span>
+                              ),
+                            };
+                          })}
+                        />
+                      </div>
+                    ) : null
+                  }
+                  story={sess.loading && !sess.data ? <Skeleton h={120} style={{ marginTop: 22 }} /> : <Story exp={exp} lens={lens} />}
+                />
+              </Paper>
             </div>
-          )}
 
-          <div role={exps.length > 1 ? 'tabpanel' : undefined} key={exp.feature} className="grid" style={{ gap: 16 }}>
-            <div className="exp-head">
-              <div>
-                <h2 style={{ margin: 0, fontSize: 22, fontWeight: 650 }}>{exp.experimentName}</h2>
-                <div className="muted" style={{ fontSize: 13.5, marginTop: 4, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <span className="mono">{exp.feature}</span>
-                  <span className="faint">·</span>
-                  <span>Flagsmith experiment #{exp.experimentId}</span>
-                  {exp.sdkVersion && (
-                    <>
-                      <span className="faint">·</span>
-                      <span>flagsmith-js {exp.sdkVersion}</span>
-                    </>
+            <div role={exps.length > 1 ? 'tabpanel' : undefined} aria-label={`${exp.feature} details`} key={exp.feature} className="sheets">
+              <Paper caseNo={`Sheet 2 · measurements`} meta={`${runId} · ${exp.feature}`} tilt={0.14} delay={0.06}>
+                <ContrastPanel exp={exp} />
+                <div className="detail-grid ds-rule">
+                  {sess.data ? <DilutionLens exp={exp} lens={lens} /> : <Skeleton h={260} />}
+                  <EffectExplainer exp={exp} />
+                </div>
+                {sess.data && funnel.length > 0 && (
+                  <div className="ds-rule">
+                    <Funnel exp={exp} funnel={funnel} />
+                  </div>
+                )}
+              </Paper>
+
+              <Paper caseNo={`Sheet 3 · exhibits`} meta={codes.length ? `${codes.length} finding${codes.length === 1 ? '' : 's'}` : 'clean'} tilt={-0.12} delay={0.1}>
+                <FindingsSection exp={exp} sessions={sessions} runId={runId} onOpenFrames={openFrames} />
+              </Paper>
+
+              {sess.data && (
+                <Paper caseNo={`Sheet 4 · identity timeline`} meta={`${sess.data.total} sessions`} tilt={0} delay={0.12} className="sheet-flat">
+                  <IdentityTimeline sessions={sessions} feature={exp.feature} />
+                </Paper>
+              )}
+              {sess.error && <ErrorState title="Sessions unavailable" detail={sess.error} />}
+
+              <Paper caseNo={`Sheet 5 · evidence`} meta={summary ? `${summary.screenshotCount} screenshots` : runId} tilt={0.1} delay={0.14}>
+                {sess.data && <EvidenceGallery sessions={sessions} exp={exp} runId={runId} onOpen={openFrames} />}
+                <div className="ds-rule">
+                  <CrossCheck exp={exp} />
+                </div>
+                <div className="ds-rule offline">
+                  <div>
+                    <span className="label">Share this audit offline</span>
+                    <p className="ds-sub">The self-contained HTML report has the same numbers and evidence, no server needed.</p>
+                  </div>
+                  {summary?.reportUrl ? (
+                    <a className="btn btn-sm" href={summary.reportUrl} target="_blank" rel="noreferrer">
+                      Open static report <ExternalLink size={14} aria-hidden />
+                    </a>
+                  ) : (
+                    <span className="label">No report folder in this run.</span>
                   )}
                 </div>
-              </div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {exp.findings.length === 0 ? <CleanChip label="no findings" /> : exp.findings.map((f) => <CodeChip key={f.code} code={f.code} severity={f.severity} />)}
-              </div>
+              </Paper>
             </div>
-
-            <ContrastPanel exp={exp} layoutId={exps.indexOf(exp) === 0 ? `ring-${runId}` : undefined} />
-
-            {sess.loading && !sess.data ? (
-              <Skeleton h={180} />
-            ) : (
-              <Story exp={exp} lens={lens} />
-            )}
-
-            <div className="detail-grid">
-              {sess.data ? <DilutionLens exp={exp} lens={lens} /> : <Skeleton h={260} />}
-              <EffectExplainer exp={exp} />
-            </div>
-
-            {sess.data && funnel.length > 0 && <Funnel exp={exp} funnel={funnel} />}
-
-            <FindingsSection exp={exp} sessions={sessions} runId={runId} onOpenImage={openImage} />
-
-            {sess.data && <IdentityTimeline sessions={sessions} feature={exp.feature} />}
-            {sess.error && <ErrorState title="Sessions unavailable" detail={sess.error} />}
-
-            {sess.data && <EvidenceGallery sessions={sessions} exp={exp} runId={runId} onOpen={(items, index) => setLb({ items, index })} />}
-
-            <CrossCheck exp={exp} />
-
-            <div className="panel panel-pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <div>
-                <div style={{ fontWeight: 600 }}>Share this audit offline</div>
-                <div className="muted" style={{ fontSize: 13.5 }}>The self-contained HTML report has the same numbers and evidence, no server needed.</div>
-              </div>
-              {summary?.reportUrl ? (
-                <a className="btn" href={summary.reportUrl} target="_blank" rel="noreferrer">
-                  Open static report <ExternalLink size={14} aria-hidden />
-                </a>
-              ) : (
-                <span className="faint" style={{ fontSize: 13 }}>No report folder in this run.</span>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-      <Lightbox items={lb?.items ?? []} index={lb ? lb.index : null} onClose={closeLb} onIndex={pageLb} />
-      <style>{`
-        .crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px; }
-        .crumbs .sep { color: var(--text-3); display: inline-flex; }
-        .crumb-current { color: var(--text); font-size: 13px; }
-        .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--text-2); min-height: 24px; }
-        .back-link:hover { color: var(--text); }
-        .exp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-      `}</style>
+          </>
+        )}
+      </Desk>
+      <Lightbox items={viewer?.items ?? []} index={viewer ? viewer.index : null} onClose={closeViewer} onIndex={pageViewer} origin={viewer?.origin} />
     </div>
   );
 }

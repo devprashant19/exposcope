@@ -1,0 +1,37 @@
+# Build context for infra/docker/Dockerfile (Exposcope one-command demo).
+# Keep secrets, generated state and heavy media out of every image.
+.git
+.github
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/*.tsbuildinfo
+.exposcope
+**/.exposcope
+.venv
+**/__pycache__
+**/*.pyc
+spikes/.tmp
+playwright-report
+test-results
+
+# Secrets and generated env files (bootstrap writes these; the demo keeps them in a Docker volume)
+.env
+.env.*
+**/.env
+**/.env.*
+infra/*.env
+infra/**/*.env
+
+# Evidence media and recordings (large, not needed at runtime)
+docs/evidence
+**/*.mp4
+**/*.webm
+**/*.gif
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.vscode
+.idea

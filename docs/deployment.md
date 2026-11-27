@@ -6,7 +6,7 @@ Exposcope is a local tool. **Nothing here is meant to face the internet** except
 
 Versions to install are in the README ([Quick Start](../README.md#quick-start)) and [infra/VERSIONS.md](../infra/VERSIONS.md). Variables are on [environment.md](environment.md). Commands are on [cli.md](cli.md).
 
-## 1. Replay console: no Flagsmith, no Docker
+## 1. Demo
 
 ```bash
 pnpm install
@@ -90,11 +90,11 @@ Cost: no call in the measured Cloud run returned 402 or 403, the plan-limit answ
 
 Outputs: `score`, `sarif-path`, `passed`. It needs the app under test reachable from the runner, and a Flagsmith the runner can reach. **It can never write to Flagsmith or push**: `EXPOSCOPE_CI=1` makes `approve()` refuse.
 
-No workflow in this repo uses the action. `.github/workflows/ci.yml` runs build, typecheck, lint, unit tests and a gitleaks scan, with no Flagsmith. See [What does not work](#what-does-not-work) before relying on the action.
+No workflow in this repo uses the action. `.github/workflows/ci.yml` runs build, typecheck, lint, unit tests and a gitleaks scan. See [What does not work](#what-does-not-work) before relying on the action.
 
 ## 6. The static console on Vercel
 
-Live at https://exposcope.vercel.app. Built from the committed runs in `examples/runs`, so it needs no Flagsmith, no keys and no environment variables.
+Live at https://exposcope.vercel.app. Built from the committed runs in `examples/runs`.
 
 1. Import the repository in Vercel.
 2. On the import screen, set **Application Preset to "Other"**, not "Services". The repo holds several apps and a root `Dockerfile`, and Vercel's guess is wrong for this repo.

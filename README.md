@@ -10,6 +10,8 @@ Flagsmith's experiment results count everyone who sent a `$flag_exposure` event.
 
 **Live demo:** [exposcope.vercel.app](https://exposcope.vercel.app) (a static build of the bundled runs: no install, no keys).
 
+**Contents:** [Try it](#try-it-in-60-seconds-no-docker-no-flagsmith) · [Screens](#what-it-looks-like) · [Why it matters](#why-this-matters) · [Measured](#measured-not-claimed) · [Not verified](#what-is-not-verified) · [Agent Skill](#track-04-flagsmith-agent-skill) · [Architecture](#architecture) · [Quick Start](#quick-start) · [How we use Flagsmith](#how-we-use-flagsmith) · [Bug-lab](#brewbox-bug-lab-measured) · [Safety](#human-approval-gate--safety) · [Docs](#packages--docs) · [Limitations](#known-limitations)
+
 ## Try it in 60 seconds (no Docker, no Flagsmith)
 
 ```bash
@@ -252,7 +254,7 @@ What makes this exact rather than heuristic is the **SDK call tracer**. It recor
 - `exposcope` (`packages/cli`): the CLI, plus `./seen`, `./react` and `./test` subpath exports, the `ui` console, `--watch` live stream, `trend`, `record-server` (SSR batches), `drift` and `mcp`.
 - `apps/console`: the interactive console (hero demo, audits, live, bug-lab, "how it breaks").
 - `@exposcope/core`, `@exposcope/report`, `@exposcope/agent`, `@exposcope/lifecycle`, `@exposcope/seen`, `@exposcope/react`, `@exposcope/test`, `@exposcope/mcp`, `@exposcope/action`
-- Docs: [How It Works](docs/how-it-works.md) · [Findings Catalogue](docs/findings.md) · [Validation](docs/validation.md) · [Decisions Log](DECISIONS.md) · [Flagsmith Integration](docs/flagsmith.md) · [FAQ](docs/faq.md) · [Demo Script](docs/demo-script.md) · [Ownership](OWNERSHIP.md)
+- **All docs, by reader: [docs/README.md](docs/README.md).** Most used: [Testing](TESTING.md) (how to check every claim) · [Architecture](ARCHITECTURE.md) · [How It Works](docs/how-it-works.md) · [Findings Catalogue](docs/findings.md) · [CLI](docs/cli.md) · [Deployment](docs/deployment.md) · [Environment](docs/environment.md) · [Troubleshooting](docs/troubleshooting.md) · [Flagsmith Integration](docs/flagsmith.md) · [Validation](docs/validation.md) · [Decisions Log](DECISIONS.md) · [FAQ](docs/faq.md) · [Contributing](CONTRIBUTING.md) · [Ownership](OWNERSHIP.md)
 
 ## Known Limitations
 

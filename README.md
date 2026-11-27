@@ -99,6 +99,18 @@ It boots self-hosted Flagsmith 2.295.2 (same services as `infra/docker-compose.y
 
 Ports taken? `FLAGSMITH_PORT=8100 BREWBOX_PORT=5193 EXPOSCOPE_UI_PORT=4891 docker compose -f infra/docker-compose.demo.yml up --build`. Reset with `docker compose -f infra/docker-compose.demo.yml down -v`. First run pulls about 4 GB of images (the official Playwright image brings Chromium); the audit itself takes about 80 s.
 
+### Hosted demo (Vercel, static)
+The console also deploys as a static site, built from the committed example runs (`examples/runs`): the overview,
+Audits, every audit with its evidence, Bug-lab and How it breaks work as they do locally. Live replays recorded runs;
+streaming a crawl needs `exposcope run --watch` on your machine.
+
+Import the repo in Vercel and keep the defaults: `vercel.json` sets the install and build commands and the output
+directory. The build runs `pnpm build`, then `node scripts/build-static-site.mjs`, which writes every `/api/*` answer
+the console needs to `dist/data/` (through the same functions `exposcope ui` uses) and copies the run artifacts to
+`dist/runs/`; `vercel.json` rewrites the API URLs onto those files. No environment variables or Flagsmith keys are
+needed. To check a build locally: `pnpm build && node scripts/build-static-site.mjs`, then serve
+`apps/console/dist` with the same rewrites.
+
 ### 0. Install and build
 Needs Node 22, pnpm 10 and Docker (for the self-hosted Flagsmith).
 ```bash

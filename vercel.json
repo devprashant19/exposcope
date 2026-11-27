@@ -1,0 +1,72 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter exposcope... build && pnpm --filter console build && node scripts/build-static-site.mjs",
+  "outputDirectory": "apps/console/dist",
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/api/runs",
+      "destination": "/data/runs.json"
+    },
+    {
+      "source": "/api/runs/:runId/sessions",
+      "destination": "/data/runs/:runId/sessions.json"
+    },
+    {
+      "source": "/api/runs/:runId",
+      "destination": "/data/runs/:runId/audit.json"
+    },
+    {
+      "source": "/api/lab",
+      "destination": "/data/lab.json"
+    },
+    {
+      "source": "/api/live/status",
+      "destination": "/data/live-status.json"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/data/health.json"
+    },
+    {
+      "source": "/((?!api/|runs/|data/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}

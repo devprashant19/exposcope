@@ -306,6 +306,7 @@ export function LivePage() {
   const runs = useApi<RunsResponse>('/api/runs');
   const [mode, setMode] = useState<Mode>('idle');
   const [watchActive, setWatchActive] = useState<boolean | null>(null);
+  const [hosted, setHosted] = useState(false);
   const [command, setCommand] = useState('exposcope run --all --watch --xray');
   const [polls, setPolls] = useState(0);
   const [channels, setChannels] = useState<Channel[]>([]);
@@ -408,10 +409,15 @@ export function LivePage() {
     let alive = true;
     const poll = async () => {
       try {
-        const s = await fetchJson<{ active: boolean; command?: string }>('/api/live/status', {
+        const s = await fetchJson<{ active: boolean; command?: string; static?: boolean }>('/api/live/status', {
           fresh: true,
         });
         if (!alive) return;
+        // a hosted static demo has nothing to stream: say so once and stop polling
+        if (s.static) {
+          setHosted(true);
+          window.clearInterval(id);
+        }
         setWatchActive(s.active);
         if (s.command) setCommand(s.command);
         setPolls((n) => n + 1);
@@ -645,10 +651,16 @@ export function LivePage() {
         </p>
         <div className={`lv-status ${watchActive ? 'is-on' : ''}`}>
           <span key={polls} className="lv-led" aria-hidden />
-          <span>
-            Watching <span className="mono">:4790</span> ·{' '}
-            <b>{watchActive === null ? 'checking' : watchActive ? 'streaming' : 'no run streaming'}</b>
-          </span>
+          {hosted ? (
+            <span>
+              Hosted demo · <b>replay a recorded run below</b>
+            </span>
+          ) : (
+            <span>
+              Watching <span className="mono">:4790</span> ·{' '}
+              <b>{watchActive === null ? 'checking' : watchActive ? 'streaming' : 'no run streaming'}</b>
+            </span>
+          )}
         </div>
       </header>
 
@@ -674,17 +686,26 @@ export function LivePage() {
               </div>
             </div>
             <p className="lv-standby-cap">
-              Polling <code className="inline">/api/live/status</code> every 3 s. Streams to{' '}
-              <code className="inline">:4790</code>, relayed here by <code className="inline">exposcope ui</code>.
+              {hosted ? (
+                <>
+                  Live streaming needs a crawl running on your machine; this hosted demo replays recorded runs.
+                </>
+              ) : (
+                <>
+                  Polling <code className="inline">/api/live/status</code> every 3 s. Streams to{' '}
+                  <code className="inline">:4790</code>, relayed here by <code className="inline">exposcope ui</code>.
+                </>
+              )}
             </p>
           </div>
           <div className="glass lv-idle-body">
             <h2 id="lv-idle-h" className="app-h2">
-              No audit is streaming right now.
+              {hosted ? 'Live runs stream from your machine.' : 'No audit is streaming right now.'}
             </h2>
             <p>
-              Start one in another terminal. Each finished session lands here as a channel, in the
-              order the crawler finishes it.
+              {hosted
+                ? 'Clone the repo and start a crawl with the command below: each finished session lands here as a channel, in the order the crawler finishes it.'
+                : 'Start one in another terminal. Each finished session lands here as a channel, in the order the crawler finishes it.'}
             </p>
             <CopyCommand command={command} />
             <p className="lv-idle-note">Or replay a recorded run from disk on its own clock:</p>

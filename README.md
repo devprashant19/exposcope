@@ -8,11 +8,11 @@ Flagsmith's experiment results count everyone who sent a `$flag_exposure` event.
 
 [![The Exposcope overview page: "Exposure is a claim, we check it", with the bug-lab and Flagsmith Cloud results](docs/evidence/ui/overview.jpg)](https://exposcope.vercel.app)
 
-**Live demo:** [exposcope.vercel.app](https://exposcope.vercel.app) (a static build of the bundled runs: no install, no keys).
+**Live demo:** [exposcope.vercel.app](https://exposcope.vercel.app)
 
-**Contents:** [Try it](#try-it-in-60-seconds-no-docker-no-flagsmith) · [Screens](#what-it-looks-like) · [Why it matters](#why-this-matters) · [Measured](#measured-not-claimed) · [Not verified](#what-is-not-verified) · [Agent Skill](#track-04-flagsmith-agent-skill) · [Architecture](#architecture) · [Quick Start](#quick-start) · [How we use Flagsmith](#how-we-use-flagsmith) · [Bug-lab](#brewbox-bug-lab-measured) · [Safety](#human-approval-gate--safety) · [Docs](#packages--docs) · [Limitations](#known-limitations)
+**Contents:** [Demo](#demo) · [Screens](#what-it-looks-like) · [Why it matters](#why-this-matters) · [Measured](#measured-not-claimed) · [Not verified](#what-is-not-verified) · [Agent Skill](#track-04-flagsmith-agent-skill) · [Architecture](#architecture) · [Quick Start](#quick-start) · [How we use Flagsmith](#how-we-use-flagsmith) · [Bug-lab](#brewbox-bug-lab-measured) · [Safety](#human-approval-gate--safety) · [Docs](#packages--docs) · [Limitations](#known-limitations)
 
-## Try it in 60 seconds (no Docker, no Flagsmith)
+## Demo
 
 ```bash
 pnpm install
@@ -128,8 +128,7 @@ streaming a crawl needs `exposcope run --watch` on your machine.
 Import the repo in Vercel and keep the defaults: `vercel.json` sets the install and build commands and the output
 directory. The build compiles the CLI and its packages and the console, then runs `node scripts/build-static-site.mjs`, which writes every `/api/*` answer
 the console needs to `dist/data/` (through the same functions `exposcope ui` uses) and copies the run artifacts to
-`dist/runs/`; `vercel.json` rewrites the API URLs onto those files. No environment variables or Flagsmith keys are
-needed. To check a build locally: `pnpm build && node scripts/build-static-site.mjs`, then serve
+`dist/runs/`; `vercel.json` rewrites the API URLs onto those files. To check a build locally: `pnpm build && node scripts/build-static-site.mjs`, then serve
 `apps/console/dist` with the same rewrites.
 
 ### 0. Install and build

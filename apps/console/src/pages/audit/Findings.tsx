@@ -90,7 +90,7 @@ function Frames({ f, sessions, runId, onOpen }: { f: Finding; sessions: Session[
         {strip.exposureT !== null && <span className="film-mark exp" style={{ left: `${(strip.exposureT / span) * 100}%` }} title="$flag_exposure" />}
         {strip.visibleT !== null && <span className="film-mark vis" style={{ left: `${(strip.visibleT / span) * 100}%` }} title="visible" />}
       </div>
-      <div className="mono film-cap">
+      <div className="film-cap">
         <span>
           <span className="film-key exp" aria-hidden /> {strip.exposureT !== null ? `$flag_exposure t = ${sec(strip.exposureT)}` : 'no $flag_exposure'}
         </span>
@@ -150,7 +150,7 @@ export function FindingCard({
               {f.title}
             </span>
           </span>
-          <span className="exhibit-why mono">{measuredVsThreshold(f, exp)}</span>
+          <span className="exhibit-why">{measuredVsThreshold(f, exp)}</span>
         </span>
         <span className="exhibit-state">
           <span className={`chip ${S.cls}`}>
@@ -224,7 +224,7 @@ export function FindingCard({
                       {copied ? <Check size={14} aria-hidden /> : <ClipboardCopy size={14} aria-hidden />}
                       {copied ? 'Copied' : 'Copy message for engineer'}
                     </button>
-                    <span className="faint mono" style={{ fontSize: 12 }}>
+                    <span className="faint" style={{ fontSize: 14 }}>
                       {f.affectedSessions.length} affected · {f.applicableSessions} applicable sessions
                     </span>
                   </div>

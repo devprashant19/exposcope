@@ -1,9 +1,9 @@
 /**
  * @module console/pages/audit/Trace
  * What: The run's score history drawn two ways from the same geometry:
- *       - `PhosphorTrace`: on an Audits card, an amber phosphor trace on the instrument screen (CH1), the 80 pass
- *         line as a graticule level, this run as the bright point.
- *       - `InkTrace`: at the top of the audit's case sheet, the same history printed in evidence-blue ink. When the
+ *       - `PhosphorTrace`: on an Audits card, one amber line in a quiet dark well, the 80 pass line dashed, this run
+ *         as the bright point.
+ *       - `InkTrace`: at the top of the audit's case file, the same history in amber with every run as a point. When the
  *         user arrives from a card, the card's trace travels here (see `handoff.ts`) and this one is revealed as it
  *         lands; arriving directly, it draws itself once.
  *       Both map points into their box with the same fractional padding (`TRACE_PAD`), so the travelling trace keeps

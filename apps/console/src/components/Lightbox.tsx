@@ -144,7 +144,7 @@ export function Lightbox({
     }
     const r = img.getBoundingClientRect();
     const a = img.animate([{ transformOrigin: '0 0', transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' }, { transformOrigin: '0 0', ...flipFrom(t, r) }], { ...CLOSE, fill: 'forwards' });
-    dialogRef.current?.animate([{ backgroundColor: 'rgba(6, 8, 10, 0.96)' }, { backgroundColor: 'rgba(6, 8, 10, 0)' }], { ...CLOSE, fill: 'forwards' });
+    dialogRef.current?.animate([{ backgroundColor: 'rgba(7, 5, 5, 0.96)' }, { backgroundColor: 'rgba(7, 5, 5, 0)' }], { ...CLOSE, fill: 'forwards' });
     dialogRef.current?.querySelectorAll<HTMLElement>('.fv-bar, .fv-strip').forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }));
     a.onfinish = () => finish(cur);
   }, [index, origin, reduce, finish]);

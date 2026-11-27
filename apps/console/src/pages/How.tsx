@@ -4,7 +4,8 @@
  *       JS SDK fact, each with a "buggy / fixed" toggle:
  *       1. exposure fired at load vs on view; 2. `getValue` records nothing; 3. cache source -> silent
  *       skip; 4. the 10 s flush and lost-on-exit.
- *       Each scene is a set of swim lanes with a looping playhead; marks appear as the playhead passes.
+ *       Each scene is a glass card with a set of swim lanes and a looping playhead; marks appear as the playhead
+ *       passes. That playhead is the page's one signature motion (cards do not animate in); normal scrolling.
  * Why: Judges and PMs need the "why" in seconds; the toggle shows the fix changes the timeline.
  * Data source: Flagsmith JS SDK behaviour as documented in docs/findings.md (`flagsmith-core.ts`,
  *              `event-processor.ts`); scenes are illustrative timelines, not run data.
@@ -227,23 +228,16 @@ function SceneView({ scene, index }: { scene: Scene; index: number }) {
   }, [mode, reduce, progress]);
 
   return (
-    <motion.section
-      className="panel scene"
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-      aria-labelledby={`${scene.id}-title`}
-    >
-      <div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span className="mono faint" style={{ fontSize: 12 }}>0{index + 1}</span>
+    <section className="glass scene" aria-labelledby={`${scene.id}-title`}>
+      <div className="scene-copy">
+        <div className="scene-tag">
+          <span className="scene-n">Fact {index + 1}</span>
           <CodeChip code={scene.finding} />
         </div>
-        <h2 id={`${scene.id}-title`} style={{ margin: '10px 0 0', fontSize: 22, fontWeight: 650 }}>
+        <h2 id={`${scene.id}-title`} className="scene-title">
           <Prose text={scene.title} />
         </h2>
-        <p className="muted" style={{ margin: '10px 0 14px', fontSize: 14.5 }}>
+        <p className="scene-fact">
           <Prose text={scene.fact} />
         </p>
         <Tabs
@@ -256,10 +250,12 @@ function SceneView({ scene, index }: { scene: Scene; index: number }) {
             { id: 'fixed', label: 'Fixed' },
           ]}
         />
-        <pre className="code" style={{ marginTop: 12, whiteSpace: 'pre-wrap' }}>{v.code}</pre>
-        <p className="faint mono" style={{ fontSize: 12.5, margin: '8px 0 0' }}>{scene.source}</p>
+        <pre className="code scene-code">{v.code}</pre>
+        <p className="scene-src">
+          Source: <span className="mono">{scene.source}</span>
+        </p>
       </div>
-      <div>
+      <div className="scene-viz">
         <div className="stage" role="img" aria-label={`${scene.title}, ${mode}: ${v.verdict.text}`}>
           <div className="h-lanes">
             {scene.lanes.map((lane, li) => (
@@ -299,54 +295,65 @@ function SceneView({ scene, index }: { scene: Scene; index: number }) {
             <span className="dot" aria-hidden />
             User saw it: {v.verdict.saw ? 'yes' : 'no'}
           </span>
-          <span className="muted" style={{ fontSize: 13.5 }}>{v.verdict.text}</span>
+          <span className="verdict-text">{v.verdict.text}</span>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }
 
 export function HowPage() {
   return (
-    <div className="container page">
-      <div className="page-head">
-        <div>
-          <span className="eyebrow">How exposure breaks</span>
-          <h1>Four SDK facts that quietly bias results.</h1>
-          <p>
-            None of these throw an error. Each one changes who Flagsmith counts as exposed. Toggle <strong>Buggy</strong> and <strong>Fixed</strong> to see the timeline change.
-          </p>
-        </div>
-      </div>
-      <div className="grid" style={{ gap: 18 }}>
+    <div className="container page how">
+      <header className="app-head">
+        <span className="eyebrow">How it breaks</span>
+        <h1 className="app-title">Four SDK facts that quietly bias results.</h1>
+        <p className="app-lede">
+          None of these throw an error. Each one changes who Flagsmith counts as exposed. Toggle <strong>Buggy</strong> and{' '}
+          <strong>Fixed</strong> to see the timeline change.
+        </p>
+      </header>
+      <div className="scenes">
         {SCENES.map((s, i) => (
           <SceneView key={s.id} scene={s} index={i} />
         ))}
       </div>
       <style>{`
-        .h-lanes { position: relative; padding: 14px 0 6px; }
-        .h-lanes .lane { height: 52px; }
+        .scenes { display: grid; gap: var(--space-card); }
+        .scene-copy { display: grid; gap: 20px; align-content: start; min-width: 0; }
+        .scene-tag { display: flex; align-items: center; gap: 12px; }
+        .scene-n { font-size: 15px; font-weight: 500; color: var(--text-3); }
+        .scene-title { margin: 0; font: 400 clamp(24px, 2.2vw, 30px)/1.2 var(--font-ui); letter-spacing: -0.015em; color: var(--text); }
+        .scene-fact { margin: 0; font-size: 17px; line-height: 1.65; color: var(--text-2); }
+        .scene-code { white-space: pre-wrap; }
+        .scene-copy .segmented { justify-self: start; }
+        .scene-src { margin: 0; font-size: 14px; color: var(--text-3); }
+        .scene-src .mono { font-size: 13px; color: var(--text-2); }
+        .scene-viz { display: grid; gap: 20px; min-width: 0; }
+        .h-lanes { position: relative; padding: 24px 0 12px; }
+        .h-lanes .lane { height: 64px; }
         .h-lanes .lane:first-child { border-top: 0; }
         .lane-track { position: relative; }
-        .h-mark { position: absolute; top: 50%; transform: translate(-6px, -50%); display: flex; align-items: center; gap: 6px; white-space: nowrap; z-index: 2; }
+        .h-mark { position: absolute; top: 50%; transform: translate(-6px, -50%); display: flex; align-items: center; gap: 8px; white-space: nowrap; z-index: 2; }
         .h-mark.flip { flex-direction: row-reverse; transform: translate(calc(-100% + 6px), -50%); }
         .h-glyph { display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1; }
         .h-glyph.diamond { border-radius: 2px; transform: rotate(45deg); width: 11px; height: 11px; }
         .h-glyph.x { width: 14px; height: 14px; }
-        .h-label { font-family: var(--font-mono); font-size: 12px; background: var(--bg-2); padding: 1px 4px; border-radius: 4px; }
+        .h-label { font-size: 13.5px; font-weight: 500; background: rgba(13, 9, 8, 0.92); padding: 2px 8px; border-radius: 999px; }
         .h-span { position: absolute; top: 50%; height: 8px; margin-top: -4px; }
-        .h-span-fill { position: absolute; inset: 0; border-radius: 4px; transform-origin: left; opacity: 0.55; }
-        .h-span-label { position: absolute; top: -17px; left: 0; font-family: var(--font-mono); font-size: 12px; color: var(--text-2); white-space: nowrap; }
-        .h-axis { display: flex; height: 22px; }
-        .h-axis .lane-track { flex: 1; margin-right: 14px; }
-        .h-axis .lane-track span { position: absolute; top: 4px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 12px; color: var(--text-3); white-space: nowrap; }
+        .h-span-fill { position: absolute; inset: 0; border-radius: 4px; transform-origin: left; opacity: 0.6; }
+        .h-span-label { position: absolute; top: -22px; left: 0; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+        .h-axis { display: flex; height: 28px; }
+        .h-axis .lane-track { flex: 1; margin-right: 20px; }
+        .h-axis .lane-track span { position: absolute; top: 6px; transform: translateX(-50%); font-family: var(--font-mono); font-size: 12px; color: var(--text-3); white-space: nowrap; }
         .h-axis .lane-track span:first-child { transform: none; }
         .h-axis .lane-track span:last-child { transform: translateX(-100%); }
-        .h-head-wrap { position: absolute; top: 6px; bottom: 22px; left: 150px; right: 14px; pointer-events: none; }
-        .h-lanes .lane-label { width: 150px; overflow-wrap: anywhere; padding-right: 8px; }
-        .h-head { position: absolute; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, transparent, rgba(255, 176, 32,0.9), transparent); }
-        .verdict-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
-        @media (max-width: 560px) { .h-lanes .lane-label { width: 86px; font-size: 12px; } .h-head-wrap { left: 86px; } .h-label { font-size: 12px; } }
+        .h-head-wrap { position: absolute; top: 24px; bottom: 28px; left: 150px; right: 20px; pointer-events: none; }
+        .h-lanes .lane-label { width: 150px; overflow-wrap: anywhere; padding-right: 12px; }
+        .h-head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; border-radius: 2px; background: linear-gradient(180deg, transparent, rgba(255, 176, 32, 0.9), transparent); }
+        .verdict-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .verdict-text { font-size: 15px; color: var(--text-2); }
+        @media (max-width: 560px) { .h-lanes .lane-label { width: 88px; font-size: 13px; } .h-head-wrap { left: 88px; } .h-label { font-size: 12.5px; } }
       `}</style>
     </div>
   );

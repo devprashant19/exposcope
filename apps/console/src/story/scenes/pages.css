@@ -1,0 +1,37 @@
+/* Embedded real pages in the story: copy left, glass browser frame right (the actual page, scaled to fit). */
+.pg { position: absolute; inset: 0; padding: clamp(112px, 15vh, 140px) var(--s-gutter) clamp(28px, 6vh, 56px); display: grid; grid-template-columns: minmax(280px, 0.78fr) minmax(0, 1.6fr); gap: clamp(28px, 4.5vw, 84px); align-items: center; }
+.pg-copy { display: grid; gap: 22px; align-content: center; max-width: 460px; }
+.pg-copy .s-label { display: flex; align-items: center; gap: 12px; }
+.pg-n { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--s-glass-line); font: 500 12px/1 var(--s-mono); color: var(--s-claim); letter-spacing: 0; }
+.pg-copy .s-display { font-size: clamp(32px, 3.4vw, 58px); line-height: 1; }
+.pg-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pg-points li { position: relative; padding-left: 22px; font: 400 16px/1.45 var(--font-ui); color: var(--s-ink-2); }
+.pg-points li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 10px; height: 2px; border-radius: 2px; background: var(--s-claim); }
+.pg-copy .s-btn { justify-self: start; margin-top: 6px; }
+.pg-window {
+  position: relative; height: min(76vh, 720px); border-radius: 18px; overflow: hidden; display: grid; grid-template-rows: auto 1fr;
+  background: #0b0706; border: 1px solid rgba(255, 228, 200, 0.16);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 80px rgba(255, 106, 26, 0.12);
+  transform-origin: 50% 100%;
+}
+.pg-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgba(255, 228, 200, 0.1); background: rgba(255, 236, 214, 0.035); }
+.pg-bar i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255, 236, 214, 0.14); }
+.pg-bar i:nth-child(1) { background: #ff5f57; } .pg-bar i:nth-child(2) { background: #febc2e; } .pg-bar i:nth-child(3) { background: #28c840; }
+.pg-bar span { margin-left: 12px; padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); font: 500 12px/1 var(--s-mono); color: var(--s-ink-3); }
+.pg-frame { position: relative; overflow: hidden; pointer-events: none; user-select: none; }
+.pg-move { will-change: transform; }
+.pg-scale { width: 1440px; transform: scale(var(--k, 0.6)); transform-origin: 0 0; background: var(--bg, #090706); }
+.pg-scale > * { min-height: 900px; }
+.pg-loading { padding: 80px; font: 500 18px/1 var(--font-ui); color: var(--s-ink-3); }
+.pg-shade { position: absolute; inset: auto 0 0 0; height: 18%; background: linear-gradient(transparent, rgba(11, 7, 6, 0.9)); pointer-events: none; }
+@media (max-width: 960px) {
+  .pg { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 22px; padding-top: 100px; }
+  .pg-copy { gap: 14px; max-width: none; }
+  .pg-points, .pg-copy .s-body { display: none; }
+  .pg-window { height: 100%; min-height: 0; }
+}
+.story-static .pg { position: relative; inset: auto; min-height: 90vh; }
+/* The embedded page is a scaled, moving copy over a WebGL canvas: blur effects there cost a full repaint every frame
+   (measured: ~1 fps on the case file with them, ~70 fps without), so the copy drops them. The real pages keep theirs. */
+.pg-scale * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; filter: none !important; }
+.pg-frame { contain: strict; }

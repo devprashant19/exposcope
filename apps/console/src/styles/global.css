@@ -1,69 +1,77 @@
 /*
  * Exposcope Console global styles.
- * What: design tokens for the two materials (Scope: a graphite instrument screen with amber "claim" and green
- *       "seen" phosphor; Dossier: light evidence paper with pen red and evidence blue), type roles (Plex Sans,
- *       Plex Sans Condensed, Plex Mono, Newsreader, Caveat, Big Shoulders), motion tokens, and shared primitives.
- * Why: components reference roles, never raw hex. Radius is by role (screen 2px, paper 0, controls 3px, chips
- *      round). Only transform/opacity/clip-path are animated (no `transition: all`).
+ * What: design tokens and shared primitives for the console's app pages, in the same warm-dark material as the
+ *       landing story (src/story): near-black #070505, warm off-white ink, amber = counted / the claim,
+ *       green = seen, red = the gap; translucent glass cards with a 1px warm hairline; light uppercase display
+ *       headings in IBM Plex Sans 300; IBM Plex Mono only for numbers, codes and ids.
+ * Why: the app pages must read as the same product as the story. Components reference roles, never raw hex.
+ *      Spacing follows an 8 px grid (24 px between cards, 96-128 px between sections). Only transform/opacity/
+ *      clip-path are animated (no `transition: all`). The story keeps its own tokens under `.story`.
  * Data source: none.
  */
 
 :root {
   color-scheme: dark;
-  /* ---- Scope: the instrument. Graphite with a faint phosphor-green bias; amber is the claim. ---- */
-  --bg: #090c0d;
-  --bg-2: #0c1012;
-  --panel: #101517;
-  --panel-2: #151b1e;
-  --panel-3: #1b2326;
-  --line: rgba(190, 225, 210, 0.07);
-  --line-2: rgba(190, 225, 210, 0.12);
-  --line-3: rgba(190, 225, 210, 0.2);
-  --hi: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --text: #e6ebe8;
-  --text-2: #a6b1ac;
-  --text-3: #7c8883;
-  /* accent = the claim (what Flagsmith was told): amber phosphor */
+  /* ---- surfaces: warm near-black ---- */
+  --bg: #070505;
+  --bg-2: #0d0908;
+  --panel: #120d0b;
+  --panel-2: #191210;
+  --panel-3: #231a16;
+  --glass: rgba(255, 236, 214, 0.045);
+  --glass-2: rgba(255, 236, 214, 0.075);
+  --glass-line: rgba(255, 228, 200, 0.14);
+  --glass-shadow: inset 0 1px 0 rgba(255, 240, 220, 0.07), 0 20px 50px rgba(0, 0, 0, 0.35);
+  --line: rgba(255, 228, 200, 0.08);
+  --line-2: rgba(255, 228, 200, 0.14);
+  --line-3: rgba(255, 228, 200, 0.26);
+  --hi: inset 0 1px 0 rgba(255, 240, 220, 0.06);
+  /* ---- ink ---- */
+  --text: #f4eee7;
+  --text-2: #c4b8ad;
+  --text-3: #968a80;
+  /* accent = the claim (what Flagsmith was told / counted): amber */
   --accent: #ffb020;
-  --accent-ink: #140d00;
-  --accent-soft: rgba(255, 176, 32, 0.13);
+  --accent-ink: #1a0a00;
+  --accent-soft: rgba(255, 176, 32, 0.12);
   --accent-text: #ffd58a;
+  --accent-grad: linear-gradient(180deg, #ffb347, #ff7a1a);
   /* status colours: reserved for state, never decoration */
   --seen: #3be38f;
-  --seen-soft: rgba(59, 227, 143, 0.13);
+  --seen-soft: rgba(59, 227, 143, 0.12);
   --warn: #ffb020;
-  --warn-soft: rgba(255, 176, 32, 0.13);
+  --warn-soft: rgba(255, 176, 32, 0.12);
   --crit: #ff5b4f;
-  --crit-soft: rgba(255, 91, 79, 0.14);
-  --info: #6ec6ff;
-  --info-soft: rgba(110, 198, 255, 0.13);
-  --flush: #c08bff;
-  --magenta: #ff7ad9;
-  --mark-fetch: #8b968f;
-  --mark-action: #d4dbd7;
+  --crit-soft: rgba(255, 91, 79, 0.13);
+  --info: #8cc8ff;
+  --info-soft: rgba(140, 200, 255, 0.12);
+  --flush: #c9a2ff;
+  --magenta: #ff8ad8;
+  --mark-fetch: #9a8e84;
+  --mark-action: #e6ddd4;
   --dot-red: #ff5f57;
   --dot-amber: #febc2e;
   --dot-green: #28c840;
-  /* scope screen */
-  --screen: #040706;
-  --grid: rgba(150, 210, 185, 0.09);
-  --grid-2: rgba(150, 210, 185, 0.18);
+  /* plots (no graticule decoration: one faint guide colour) */
+  --screen: #0b0807;
+  --grid: rgba(255, 228, 200, 0.06);
+  --grid-2: rgba(255, 228, 200, 0.12);
   --trace-claim: #ffb020;
   --trace-seen: #3be38f;
   --trace-gap: #ff5b4f;
-  /* ---- Dossier: evidence paper (always light, inside the dark console) ---- */
-  --desk: #22262a;
-  --paper: #f4f5f2;
-  --paper-2: #eceee9;
-  --paper-ink: #18191c;
-  --paper-ink-2: #464b54;
-  --paper-ink-3: #6a707a;
-  --paper-rule: rgba(35, 70, 184, 0.075);
-  --paper-line: rgba(24, 25, 28, 0.14);
-  --pen: #d2311f;
-  --evidence: #2346b8;
-  --highlight: rgba(255, 214, 10, 0.85);
-  --paper-ok: #1d7a4c;
+  /* ---- the audit page's former "paper" roles, now printed on dark glass ---- */
+  --desk: transparent;
+  --paper: #120d0b;
+  --paper-2: #191210;
+  --paper-ink: #f4eee7;
+  --paper-ink-2: #c4b8ad;
+  --paper-ink-3: #968a80;
+  --paper-rule: transparent;
+  --paper-line: rgba(255, 228, 200, 0.1);
+  --pen: #ffb020;
+  --evidence: #ffb020;
+  --highlight: rgba(255, 176, 32, 0.22);
+  --paper-ok: #3be38f;
   /* the mock Brewbox store keeps its own (light) brand palette inside the dark frame */
   --store-bg: #f7f3ec;
   --store-card: #ffffff;
@@ -87,13 +95,13 @@
   --z-modal: 80;
   --z-transition: 90;
   --z-skip: 100;
-  /* type roles */
+  /* type roles: Plex Sans for every label and sentence, Plex Mono only for numbers, codes and ids */
   --font-ui: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'IBM Plex Sans Condensed', 'Arial Narrow', 'IBM Plex Sans', sans-serif;
+  --font-display: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-serif: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
   --font-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
-  --font-poster: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+  --font-poster: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   /* motion: one strict set, used everywhere (see lib/motion.ts) */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-travel: cubic-bezier(0.83, 0, 0.17, 1);
@@ -103,12 +111,15 @@
   --t-scene: 720ms;
   --t-hover: 120ms;
   --t-view: 240ms;
-  /* radius by role: screens 2px, paper 0, controls 3px, chips round */
-  --radius: 4px;
-  --radius-sm: 3px;
-  --radius-screen: 2px;
-  --gutter: 24px;
-  --maxw: 1200px;
+  /* radius: glass cards 18px, inner blocks 12px, controls are pills */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-screen: 14px;
+  /* spacing: 8 px grid */
+  --space-card: 24px;
+  --space-sec: clamp(96px, 10vw, 128px);
+  --gutter: 32px;
+  --maxw: 1240px;
 }
 
 * {
@@ -117,8 +128,8 @@
 
 html {
   background: var(--bg);
-  /* keep focused/anchored elements clear of the sticky nav */
-  scroll-padding-top: 76px;
+  /* keep focused/anchored elements clear of the sticky header */
+  scroll-padding-top: 96px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -127,8 +138,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 17px;
+  line-height: 1.6;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -152,8 +163,8 @@ button {
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
 code,
@@ -169,10 +180,10 @@ pre,
 
 code.inline {
   font-size: 0.86em;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--panel-3);
-  border: 1px solid var(--line);
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: rgba(255, 176, 32, 0.08);
+  border: 1px solid rgba(255, 176, 32, 0.16);
   color: var(--accent-text);
   white-space: nowrap;
 }
@@ -197,54 +208,51 @@ code.inline {
 
 .container {
   width: 100%;
-  max-width: var(--maxw);
+  max-width: calc(var(--maxw) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
 
-/* ---- dot grid canvas ------------------------------------------------------------------- */
-.dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
-  background-position: -11px -11px;
-}
-
-/* ---- panels ---------------------------------------------------------------------------- */
+/* ---- glass: the one card material ------------------------------------------------------ */
+.glass,
 .panel {
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.018), rgba(255, 255, 255, 0)) , var(--panel);
-  border: 1px solid var(--line);
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
   border-radius: var(--radius);
-  box-shadow: var(--hi);
+  box-shadow: var(--glass-shadow);
 }
 
 .panel-pad {
-  padding: 20px;
+  padding: 28px;
 }
 
 .panel-title {
   margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   color: var(--text);
 }
 
 .panel-sub {
-  margin: 2px 0 0;
-  font-size: 13px;
+  margin: 8px 0 0;
+  font-size: 15px;
   color: var(--text-2);
 }
 
+/* one small label per block at most: sentence case, Plex Sans */
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-3);
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--accent);
 }
 
-/* spotlight: a soft radial highlight that follows the pointer (set --mx/--my) */
+/* spotlight: a hairline that brightens on hover (set --spot) */
 .spotlight {
   isolation: isolate;
 }
@@ -253,9 +261,8 @@ code.inline {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* no pointer-following glow (a generic effect); the hover cue is a hairline that brightens */
   background: none;
-  box-shadow: inset 0 0 0 1px rgba(255, 176, 32, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 176, 32, 0.3);
   opacity: var(--spot, 0);
   transition: opacity 300ms var(--ease-out-expo);
   pointer-events: none;
@@ -266,13 +273,13 @@ code.inline {
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 9px;
+  gap: 7px;
+  height: 28px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line-2);
-  background: var(--panel-2);
-  font-size: 12px;
+  background: var(--glass);
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--text-2);
   white-space: nowrap;
@@ -285,26 +292,26 @@ code.inline {
   flex: none;
 }
 .chip.mono {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .chip-seen {
   color: var(--seen);
-  border-color: rgba(59, 227, 143, 0.3);
+  border-color: rgba(59, 227, 143, 0.32);
   background: var(--seen-soft);
 }
 .chip-warn {
   color: var(--warn);
-  border-color: rgba(245, 181, 68, 0.3);
+  border-color: rgba(255, 176, 32, 0.32);
   background: var(--warn-soft);
 }
 .chip-crit {
   color: var(--crit);
-  border-color: rgba(255, 92, 122, 0.32);
+  border-color: rgba(255, 91, 79, 0.36);
   background: var(--crit-soft);
 }
 .chip-info {
   color: var(--info);
-  border-color: rgba(90, 169, 255, 0.3);
+  border-color: rgba(140, 200, 255, 0.3);
   background: var(--info-soft);
 }
 .chip-accent {
@@ -316,86 +323,89 @@ code.inline {
   background: transparent;
 }
 
-/* ---- buttons --------------------------------------------------------------------------- */
+/* ---- buttons: pills; the primary one is the story's amber gradient --------------------- */
 .btn {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 9px;
-  border: 1px solid var(--line-2);
-  background: var(--panel-2);
+  gap: 10px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: var(--hi);
+  white-space: nowrap;
   transition:
-    transform var(--t-hover) var(--ease-out-expo),
-    opacity var(--t-hover) var(--ease-out-expo);
+    transform 150ms var(--ease-out-expo),
+    border-color 150ms var(--ease-out-expo);
 }
-.btn::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: rgba(255, 255, 255, 0.06);
-  opacity: 0;
-  transition: opacity var(--t-hover) var(--ease-out-expo);
-  pointer-events: none;
-}
-.btn:hover::after {
-  opacity: 1;
+.btn:hover {
+  border-color: rgba(255, 176, 32, 0.5);
 }
 .btn:active {
   transform: scale(0.98);
 }
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .btn-primary {
-  background: var(--accent);
-  border-color: transparent;
+  border: 0;
+  background: var(--accent-grad);
   color: var(--accent-ink);
   font-weight: 600;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 30px rgba(255, 122, 26, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
-.btn-primary::after {
-  background: rgba(255, 255, 255, 0.16);
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 36px rgba(255, 122, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 .btn-sm {
-  height: 30px;
-  padding: 0 11px;
-  font-size: 13px;
-  border-radius: 7px;
+  height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
 }
 .btn-ghost {
   background: transparent;
+  border-color: transparent;
   box-shadow: none;
 }
 
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--line-2);
-  background: var(--panel-2);
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
   cursor: pointer;
   color: var(--text-2);
+}
+.icon-btn:hover:not(:disabled) {
+  border-color: rgba(255, 176, 32, 0.5);
+  color: var(--text);
+}
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* ---- inputs ---------------------------------------------------------------------------- */
 .input {
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 9px;
-  border: 1px solid var(--line-2);
-  background: var(--panel);
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
   color: var(--text);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   min-width: 0;
 }
 .input::placeholder {
@@ -403,31 +413,39 @@ code.inline {
 }
 .input:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .segmented {
   display: inline-flex;
-  padding: 3px;
+  padding: 4px;
   gap: 2px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
   overflow-x: auto;
   max-width: 100%;
+  scrollbar-width: none;
+}
+.segmented::-webkit-scrollbar {
+  display: none;
 }
 .segmented button {
   position: relative;
-  height: 28px;
-  padding: 0 11px;
+  flex: none;
+  height: 38px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 999px;
   background: transparent;
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+}
+.segmented button:hover {
+  color: var(--text);
 }
 .segmented button[aria-pressed='true'],
 .segmented button[aria-selected='true'] {
@@ -436,9 +454,9 @@ code.inline {
 .segmented .seg-bg {
   position: absolute;
   inset: 0;
-  border-radius: 7px;
-  background: var(--panel-3);
-  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: rgba(255, 236, 214, 0.1);
+  border: 1px solid var(--line-3);
   z-index: 0;
 }
 .segmented .seg-label {
@@ -450,22 +468,22 @@ code.inline {
 .cmd {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   max-width: 100%;
-  padding: 8px 8px 8px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--line-2);
-  background: var(--bg-2);
+  padding: 8px 8px 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: rgba(0, 0, 0, 0.3);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text);
-  box-shadow: var(--hi);
 }
 .cmd .prompt {
   color: var(--text-3);
   user-select: none;
 }
 .cmd code {
+  min-width: 0;
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
@@ -473,13 +491,13 @@ code.inline {
 
 pre.code {
   margin: 0;
-  padding: 14px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--bg-2);
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: rgba(0, 0, 0, 0.32);
   font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.6;
+  font-size: 13.5px;
+  line-height: 1.7;
   color: var(--text);
   overflow-x: auto;
 }
@@ -488,7 +506,7 @@ pre.code {
 h1,
 h2,
 h3 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   line-height: 1.15;
 }
 
@@ -496,17 +514,17 @@ h3 {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 16px 24px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 24px;
 }
 .section-head h2 {
-  margin: 6px 0 0;
-  font-size: clamp(22px, 2.6vw, 30px);
-  font-weight: 650;
+  margin: 8px 0 0;
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 400;
 }
 .section-head p {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--text-2);
   max-width: 68ch;
 }
@@ -521,7 +539,7 @@ h3 {
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--space-card);
 }
 
 .divider {
@@ -535,15 +553,15 @@ h3 {
   position: absolute;
   z-index: var(--z-tooltip);
   pointer-events: none;
-  min-width: 140px;
-  max-width: 280px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--line-2);
-  background: rgba(14, 18, 27, 0.96);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  font-size: 12px;
+  min-width: 160px;
+  max-width: 300px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-line);
+  background: rgba(20, 14, 11, 0.96);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  font-size: 13.5px;
   color: var(--text-2);
 }
 .tooltip strong {
@@ -552,8 +570,8 @@ h3 {
 }
 
 .skeleton {
-  border-radius: 8px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(255, 236, 214, 0.03), rgba(255, 236, 214, 0.07), rgba(255, 236, 214, 0.03));
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
@@ -577,6 +595,7 @@ h3 {
 @media (max-width: 720px) {
   :root {
     --gutter: 16px;
+    --space-card: 16px;
   }
   body {
     font-size: 16px;

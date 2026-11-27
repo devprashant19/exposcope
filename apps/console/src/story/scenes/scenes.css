@@ -1,0 +1,35 @@
+/*
+ * Story scene styles: hero intro masks, words, and the starter chapter layout. Each full chapter adds its own file
+ * next to its module (sNN-name.css) imported by that module.
+ */
+.mask { display: block; overflow: hidden; padding-bottom: 0.04em; }
+.hero-root.is-pre .hero-reveal, .hero-root.is-pre .hero-fade { opacity: 0; }
+.hero-reveal { display: block; will-change: transform; }
+
+/* ---- S2 words ---- */
+.words { position: absolute; inset: 0; perspective: 900px; }
+.words-kicker { position: absolute; left: 50%; top: 18vh; transform: translateX(-50%); white-space: nowrap; }
+.words-stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(90vw, 1100px); height: 1.2em; font-size: clamp(36px, 5vw, 88px); transform-style: preserve-3d; }
+.words-stage .w { position: absolute; inset: 0; text-align: center; font-size: 1em; transform-origin: 50% 50% -0.5em; backface-visibility: hidden; }
+.words-stage .w2 { color: var(--s-claim); }
+.words-stage .w3 { color: var(--s-seen); }
+.words-aim { position: absolute; left: 50%; top: -0.55em; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--s-ink); opacity: 0.7; }
+.words-orbit { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; pointer-events: none; }
+.orb { position: absolute; transform: translate(-50%, -50%); display: grid; gap: 6px; padding: 14px 18px; border-radius: 14px; background: var(--s-glass); border: 1px solid var(--s-glass-line); backdrop-filter: blur(10px); }
+.orb b { font: 300 clamp(28px, 3vw, 46px)/1 var(--s-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.orb span { font: 500 11px/1.2 var(--s-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--s-ink-3); }
+.orb-amber b { color: var(--s-claim); }
+.orb-green b { color: var(--s-seen); }
+.orb-gap b { color: var(--s-gap); }
+.words-note { position: absolute; left: 50%; bottom: 10vh; transform: translateX(-50%); white-space: nowrap; }
+.words-glow { position: absolute; left: 0; right: 0; bottom: -20vh; height: 70vh; pointer-events: none; background: radial-gradient(60% 55% at 50% 100%, rgba(255, 122, 26, 0.32), transparent 70%); }
+@media (max-width: 720px) { .orb { padding: 10px 12px; } .orb span { display: none; } }
+
+/* ---- starter chapters ---- */
+
+/* ---- reduced motion: show every beat ---- */
+.story-static .words-stage { position: relative; left: auto; top: auto; transform: none; height: auto; display: grid; gap: 8px; margin: 18vh auto 0; }
+.story-static .words-stage .w { position: static; }
+.story-static .words-orbit { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 40px; }
+.story-static .orb { position: static; transform: none; scale: 1 !important; }
+.story-static .hero-root { position: relative !important; min-height: 90vh; }

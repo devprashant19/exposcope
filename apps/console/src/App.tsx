@@ -17,9 +17,9 @@ import { Shell } from './components/Shell';
 import { LoadingBlock } from './components/States';
 import { SceneSweep } from './components/fx/Transitions';
 import { EASE_OUT_EXPO } from './lib/motion';
-import { HomePage } from './pages/Home';
 import { loadAuditDetail, loadedAuditDetail } from './lib/routes';
 
+const HomePage = lazy(() => import('./pages/Home').then((m) => ({ default: m.HomePage })));
 const AuditsPage = lazy(() => import('./pages/Audits').then((m) => ({ default: m.AuditsPage })));
 const AuditDetailLazy = lazy(() => loadAuditDetail().then((m) => ({ default: m.AuditDetailPage })));
 /** Renders synchronously when the chunk was preloaded (card hover), so the trace handoff has a target at once. */
@@ -34,8 +34,8 @@ const HeroPlayerPage = lazy(() => import('./pages/HeroPlayer').then((m) => ({ de
 const NotFoundPage = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFoundPage })));
 
 const screenPage: Variants = {
-  initial: { opacity: 0, filter: 'brightness(1.7)' },
-  enter: { opacity: 1, filter: 'brightness(1)', transition: { opacity: { duration: 0.3, delay: 0.14 }, filter: { duration: 0.6, delay: 0.2 } } },
+  initial: { opacity: 0 },
+  enter: { opacity: 1, transition: { duration: 0.35, delay: 0.12, ease: EASE_OUT_EXPO } },
   exit: { opacity: 0, transition: { duration: 0.16, ease: EASE_OUT_EXPO } },
 };
 const paperPage: Variants = {
@@ -44,9 +44,17 @@ const paperPage: Variants = {
   exit: { opacity: 0, y: -6, transition: { duration: 0.16, ease: EASE_OUT_EXPO } },
 };
 
-function Page({ children, kind = 'screen' }: { children: ReactNode; kind?: 'screen' | 'paper' }) {
+// The story page must not inherit a filter/transform: either would break its fixed header and sticky stage.
+const storyPage: Variants = {
+  initial: { opacity: 0 },
+  enter: { opacity: 1, transition: { duration: 0.4 } },
+  exit: { opacity: 0, transition: { duration: 0.16 } },
+};
+
+function Page({ children, kind = 'screen' }: { children: ReactNode; kind?: 'screen' | 'paper' | 'story' }) {
+  const variants = kind === 'paper' ? paperPage : kind === 'story' ? storyPage : screenPage;
   return (
-    <motion.div variants={kind === 'paper' ? paperPage : screenPage} initial="initial" animate="enter" exit="exit">
+    <motion.div variants={variants} initial="initial" animate="enter" exit="exit">
       <Suspense
         fallback={
           <div className="container page">
@@ -77,11 +85,12 @@ export function App() {
     main?.focus({ preventScroll: true });
   }, [loc.pathname, navType]);
 
-  const bare = loc.pathname.startsWith('/demo/');
+  // the story brings its own header and footer; the demo player is chrome-free
+  const bare = loc.pathname.startsWith('/demo/') || loc.pathname === '/';
   const routes = (
     <AnimatePresence mode="wait" initial={false}>
       <Routes location={loc} key={loc.pathname}>
-        <Route path="/" element={<Page key="home"><HomePage /></Page>} />
+        <Route path="/" element={<Page key="home" kind="story"><HomePage /></Page>} />
         <Route path="/audits" element={<Page key="audits"><AuditsPage /></Page>} />
         <Route path="/audits/:runId" element={<Page key="audit" kind="paper"><AuditDetailPage /></Page>} />
         <Route path="/live" element={<Page key="live"><LivePage /></Page>} />
@@ -96,7 +105,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <LayoutGroup>
         {bare ? <main id="main" tabIndex={-1}>{routes}</main> : <Shell>{routes}</Shell>}
-        {!bare && sweeps > 0 && <SceneSweep key={sweeps} />}
+        {sweeps > 0 && loc.pathname !== '/' && !loc.pathname.startsWith('/demo/') && <SceneSweep key={sweeps} />}
       </LayoutGroup>
     </MotionConfig>
   );

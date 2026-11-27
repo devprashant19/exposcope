@@ -8,6 +8,7 @@
  *      Big Shoulders Display (the hero odometer only).
  * Data source: none.
  */
+import '@fontsource/ibm-plex-sans/latin-300.css';
 import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-500.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
@@ -21,6 +22,8 @@ import '@fontsource/newsreader/latin-400.css';
 import '@fontsource/newsreader/latin-600.css';
 import '@fontsource/newsreader/latin-400-italic.css';
 import '@fontsource/caveat/latin-600.css';
+import '@fontsource/outfit/latin-300.css';
+import '@fontsource/outfit/latin-400.css';
 import '@fontsource/big-shoulders-display/latin-800';
 import '@fontsource/big-shoulders-display/latin-900';
 import './styles/global.css';

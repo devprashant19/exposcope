@@ -1,16 +1,16 @@
 /**
  * @module console/components/fx/Dossier
- * What: The evidence-paper primitives (Dossier theme):
- *       - `Desk` + `Paper`: a light ruled sheet on a dark desk, with a case header (case number, run, code). The sheet
- *         slides up and settles at a slight tilt when it enters.
+ * What: The audit page's evidence primitives, printed on the story's dark glass:
+ *       - `Desk` + `Paper`: a glass card (the "sheet") with an optional header line (case number, run, code). It fades
+ *         in once (no tilt), so the verdict stamp stays the page's one signature motion.
  *       - `PenMark`: a hand-drawn pen stroke (circle, underline, strike or arrow) drawn around its children once they
  *         scroll into view, with an optional handwritten note. The path wobbles from a seed, so it is never a
  *         perfect ellipse and is stable between renders.
  *       - `Highlight`: a highlighter wipe behind a key number, once in view.
  *       - `Stamp`: the verdict stamp. Slams in with an overshoot when `show` turns true; `onLand` fires on impact so
  *         the parent sheet can `thud()`.
- * Why: An audit is evidence someone will forward. Pen, highlighter and stamp make a finding read as checked by a
- *      person, and every one of them marks something true (the banner below the fold, the measured number, the
+ * Why: An audit is evidence someone will forward. The amber pen, the highlighter and the red/green stamp make a finding
+ *      read as checked by a person, and every one of them marks something true (the banner below the fold, the measured number, the
  *      verdict), never decoration.
  * Data source: props.
  */
@@ -26,7 +26,6 @@ export function Paper({
   caseNo,
   meta,
   children,
-  tilt = -0.3,
   className,
   delay = 0,
   as = 'article',
@@ -34,7 +33,6 @@ export function Paper({
   caseNo?: ReactNode;
   meta?: ReactNode;
   children: ReactNode;
-  tilt?: number;
   className?: string;
   delay?: number;
   as?: 'article' | 'section' | 'div';
@@ -44,9 +42,9 @@ export function Paper({
   return (
     <Comp
       className={`paper ${className ?? ''}`}
-      initial={reduce ? false : { opacity: 0, y: 26, rotate: tilt - 1.1 }}
-      animate={{ opacity: 1, y: 0, rotate: tilt }}
-      transition={{ duration: 0.62, ease: EASE_OUT_EXPO, delay }}
+      initial={reduce ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5, ease: EASE_OUT_EXPO, delay }}
     >
       {(caseNo || meta) && (
         <header className="paper-head">
@@ -95,7 +93,7 @@ export function PenMark({
   delay = 0,
   note,
   noteSide = 'right',
-  color = 'var(--pen)',
+  color = 'var(--accent)',
   className,
   style,
 }: {
@@ -184,7 +182,7 @@ export function Stamp({
       role="status"
       aria-hidden={!show}
       initial={reduce ? false : { opacity: 0, scale: 2.5, rotate: rotate - 7 }}
-      animate={show ? { opacity: 0.93, scale: 1, rotate } : { opacity: 0, scale: 2.5, rotate: rotate - 7 }}
+      animate={show ? { opacity: 1, scale: 1, rotate } : { opacity: 0, scale: 2.5, rotate: rotate - 7 }}
       transition={show ? { duration: 0.42, ease: EASE_STAMP } : { duration: 0 }}
       onAnimationComplete={() => show && onLand?.()}
     >

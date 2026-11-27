@@ -1,15 +1,15 @@
 /**
  * @module console/pages/Live
- * What: `/live`, drawn in the Scope material. Follows a running `exposcope run --watch` audit: every crawled
- *       session is a channel tile (a small scope screen) that slots into the channel bank as its SSE event arrives
- *       (30 ms stagger, capped at 8 per burst). CH1 (amber) is the `$flag_exposure` claim Flagsmith received, CH2
- *       (green) is how much of the element was on screen; a phosphor blip marks the moment the exposure POST landed
- *       and the chip flips "Exposed · not seen" -> "Seen · exposed" at snap speed once the element held >= 50 %
- *       for 500 ms. Header readouts (sessions, claims that matched the screen, per-state counts) roll as odometers.
+ * What: `/live`, in the story's warm-dark glass. Follows a running `exposcope run --watch` audit: every crawled
+ *       session is a small glass channel card that slots into the bank as its SSE event arrives (30 ms stagger, capped
+ *       at 8 per burst). In each card the amber line is the `$flag_exposure` claim Flagsmith received and the green
+ *       line is how much of the element was on screen; a soft amber blip marks the moment the exposure POST landed
+ *       and the chip flips "Exposed · not seen" -> "Seen · exposed" once the element held >= 50 % for 500 ms. Three
+ *       glass stat cards (claim, seen, gap; only the number carries colour) roll as odometers.
  *       With no run active it shows the exact command and "Replay last run", which replays a recorded run's sessions
  *       on the data's own clock (each session starts, fires its exposure and becomes visible at the recorded ms).
  * Why: The live, visual moment of the demo: watch exposure claims get checked one browser at a time. Motion follows
- *      the data, so an exposure sent 1.4 s into a session blips 1.4 s into its channel.
+ *      the data (the page's one signature motion), so an exposure sent 1.4 s into a session blips 1.4 s into its card.
  * Data source: `GET /api/live/status` + `GET /api/live/events` (same-origin relay of the watch server's SSE: `start`,
  *              `session`, `audit` events, packages/cli/src/watch.ts); replay uses `GET /api/runs/:id/sessions` and
  *              `GET /api/runs/:id`.
@@ -142,7 +142,7 @@ function Readout({
 }
 
 /**
- * Headline counter: a black label tab in mono caps, a caption, and poster digits with a small baseline unit.
+ * Headline stat card: a label, a caption, and a large number (the only coloured thing) with a small unit.
  * Claim rolls first, seen 120 ms later, the gap last (in red).
  */
 function Counter({
@@ -163,12 +163,12 @@ function Counter({
   label: string;
 }) {
   return (
-    <div className={`lv-counter lv-counter-${tone}`}>
+    <div className={`glass stat-card lv-counter lv-counter-${tone}`}>
       <div className="lv-counter-top">
-        <span className="lv-tab">{tab}</span>
+        <span className="stat-k">{tab}</span>
         <span className="lv-caption">{caption}</span>
       </div>
-      <div className="lv-counter-n">
+      <div className="stat-v lv-counter-n">
         <Readout value={value} delay={delay} className="poster-num" label={label} />
         <small>{unit}</small>
       </div>
@@ -190,7 +190,7 @@ function Plot({ c }: { c: Channel }) {
     return (
       <div className="lv-plot lv-plot-sum" aria-hidden>
         <div className="lv-sum-row">
-          <span className="ch ch-claim">CH1</span>
+          <span className="ch ch-claim">Claim</span>
           <span
             className="lv-sum-bar"
             data-tone="claim"
@@ -199,7 +199,7 @@ function Plot({ c }: { c: Channel }) {
           <span className="lv-sum-v">{c.tile.exposed ? (c.phase ?? 'sent') : 'none'}</span>
         </div>
         <div className="lv-sum-row">
-          <span className="ch ch-seen">CH2</span>
+          <span className="ch ch-seen">Seen</span>
           <span
             className="lv-sum-bar"
             data-tone="seen"
@@ -244,8 +244,6 @@ function Plot({ c }: { c: Channel }) {
       </div>
       <span className="lv-beam" />
       {t.exp !== null && <span className="lv-blip" />}
-      <span className="lv-ch-lbl lv-ch-lbl-1">CH1</span>
-      <span className="lv-ch-lbl lv-ch-lbl-2">CH2</span>
     </div>
   );
 }
@@ -271,9 +269,9 @@ function Tile({ c, speed }: { c: Channel; speed: number }) {
   );
   const blips = t ? t.exp !== null : c.tile.exposed;
   return (
-    <article className={`screen lv-tile tone-${tone} ${blips ? 'has-blip' : ''}`} style={vars}>
+    <article className={`lv-tile tone-${tone} ${blips ? 'has-blip' : ''}`} style={vars}>
       <header className="lv-tile-head">
-        <span className="lv-ch-no">CH{String(c.ch).padStart(2, '0')}</span>
+        <span className="lv-ch-no">{String(c.ch).padStart(2, '0')}</span>
         <span className="lv-ident" title={c.tile.identity}>
           {identityLabel(c.tile.identity)}
         </span>
@@ -636,25 +634,20 @@ export function LivePage() {
 
   return (
     <div className="container page lv">
-      <header className="lv-head">
-        <div className="lv-head-copy">
-          <span className="eyebrow">Live · one channel per browser session</span>
-          <h1>Watch exposure claims get checked.</h1>
-          <p>
-            Each channel is one session crawled as a real Flagsmith identity.{' '}
-            <span className="ch ch-claim">CH1</span> is the{' '}
-            <code className="inline">$flag_exposure</code> claim Flagsmith received;{' '}
-            <span className="ch ch-seen">CH2</span> is how much of the element was on screen. The
-            chip flips to <b>Seen · exposed</b> once the element held 50% for 500 ms.
-          </p>
-        </div>
-        <div className={`lv-status readout ${watchActive ? 'is-on' : ''}`}>
+      <header className="app-head lv-head">
+        <span className="eyebrow">Live</span>
+        <h1 className="app-title">Watch exposure claims get checked.</h1>
+        <p className="app-lede">
+          Each card is one session crawled as a real Flagsmith identity. The <span className="ch ch-claim">amber</span> line
+          is the <code className="inline">$flag_exposure</code> claim Flagsmith received; the{' '}
+          <span className="ch ch-seen">green</span> line is how much of the element was on screen. The chip flips to{' '}
+          <b>Seen · exposed</b> once the element held 50% for 500 ms.
+        </p>
+        <div className={`lv-status ${watchActive ? 'is-on' : ''}`}>
           <span key={polls} className="lv-led" aria-hidden />
           <span>
-            watch :4790 ·{' '}
-            <b>
-              {watchActive === null ? 'checking' : watchActive ? 'streaming' : 'no run streaming'}
-            </b>
+            Watching <span className="mono">:4790</span> ·{' '}
+            <b>{watchActive === null ? 'checking' : watchActive ? 'streaming' : 'no run streaming'}</b>
           </span>
         </div>
       </header>
@@ -662,50 +655,39 @@ export function LivePage() {
       {mode === 'idle' ? (
         <section className="lv-idle" aria-labelledby="lv-idle-h">
           <div className="lv-standby-wrap">
-            <p className="lv-statusline">
-              <span className="lv-run-tag is-stop">■ STOP</span>
-              <span>
-                watch <b>:4790</b>
-              </span>
-              <span>
-                trigger <b>armed</b> on first <b>$flag_exposure</b>
-              </span>
-            </p>
-            <div className="screen lv-standby" aria-hidden>
+            <div className="glass lv-standby" aria-hidden>
               <div className="lv-standby-trace lv-st-1" />
               <div className="lv-standby-trace lv-st-2" />
-              <div className="lv-standby-trig" />
-              <div className="lv-standby-read readout">
+              <div className="lv-standby-read">
                 <span>
-                  <span className="ch ch-claim">CH1</span> claim <b>—</b>
+                  <span className="ch ch-claim">Claim</span> <b>—</b>
                 </span>
                 <span>
-                  <span className="ch ch-seen">CH2</span> seen <b>—</b>
-                </span>
-                <span>
-                  trig <b>armed</b>
+                  <span className="ch ch-seen">Seen</span> <b>—</b>
                 </span>
               </div>
-              <div className="lv-standby-foot readout">
-                <span>polling /api/live/status · 3 s</span>
+              <div className="lv-standby-foot">
+                <span>Waiting for the first $flag_exposure</span>
                 <span key={polls} className="lv-poll">
-                  poll #{String(polls).padStart(3, '0')}
+                  check #{polls}
                 </span>
               </div>
             </div>
+            <p className="lv-standby-cap">
+              Polling <code className="inline">/api/live/status</code> every 3 s. Streams to{' '}
+              <code className="inline">:4790</code>, relayed here by <code className="inline">exposcope ui</code>.
+            </p>
           </div>
-          <div className="lv-idle-body">
-            <h2 id="lv-idle-h">No audit is streaming right now.</h2>
+          <div className="glass lv-idle-body">
+            <h2 id="lv-idle-h" className="app-h2">
+              No audit is streaming right now.
+            </h2>
             <p>
               Start one in another terminal. Each finished session lands here as a channel, in the
               order the crawler finishes it.
             </p>
             <CopyCommand command={command} />
-            <p className="lv-idle-note">
-              Streams to <code className="inline">:4790</code>, relayed here by{' '}
-              <code className="inline">exposcope ui</code>. Or replay a recorded run from disk on
-              its own clock:
-            </p>
+            <p className="lv-idle-note">Or replay a recorded run from disk on its own clock:</p>
             <div className="lv-replay">
               <label className="lv-field lv-field-run">
                 <span className="lv-field-k">Run</span>
@@ -740,7 +722,7 @@ export function LivePage() {
               </fieldset>
               <button
                 type="button"
-                className="lv-btn lv-btn-primary"
+                className="btn btn-primary lv-go"
                 onClick={() => void startReplay()}
                 disabled={!chosen}
               >
@@ -783,23 +765,21 @@ export function LivePage() {
 
           <p className="lv-statusline">
             <span className={`lv-run-tag ${finished ? 'is-stop' : paused ? 'is-hold' : ''}`}>
-              {finished ? '■ DONE' : paused ? '❚❚ HOLD' : mode === 'replay' ? '▶ REPLAY' : '▶ RUN'}
+              {finished ? 'Done' : paused ? 'Paused' : mode === 'replay' ? 'Replaying' : 'Streaming'}
             </span>
             <span>
-              run <b>{runId}</b>
+              Run <b className="mono">{runId}</b>
             </span>
             <span>
-              <b>{doneTiles.length}</b>/{total || '?'} sessions
+              <b className="num">{doneTiles.length}</b> of {total || '?'} sessions
             </span>
             {mode === 'replay' && (
               <span>
-                t <b>{(clockT / 1000).toFixed(1)} s</b> / {(span / 1000).toFixed(1)} s · clock{' '}
-                <b>{speed}×</b>
+                <b className="num">{(clockT / 1000).toFixed(1)} s</b> of {(span / 1000).toFixed(1)} s at{' '}
+                <b className="num">{speed}×</b>
               </span>
             )}
-            <span>
-              triggered on <b>first $flag_exposure</b>
-            </span>
+            <span>Triggered on the first $flag_exposure</span>
           </p>
 
           <div className="lv-stage">
@@ -816,8 +796,8 @@ export function LivePage() {
                       <Tile c={c} speed={speed} />
                     ) : (
                       <div className="lv-slot" aria-hidden>
-                        <span>CH{String(i + 1).padStart(2, '0')}</span>
-                        <span>waiting</span>
+                        <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+                        <span>Waiting</span>
                       </div>
                     )}
                   </div>
@@ -825,8 +805,8 @@ export function LivePage() {
               })}
             </div>
 
-            <aside className="screen lv-meas" aria-label="Measurements">
-              <div className="lv-meas-h">Measurements</div>
+            <aside className="glass lv-meas" aria-label="Measurements">
+              <h2 className="lv-meas-h">Measurements</h2>
               <dl>
                 <div>
                   <dt>Exposed</dt>
@@ -923,37 +903,37 @@ export function LivePage() {
               <>
                 <button
                   type="button"
-                  className="lv-btn"
+                  className="btn"
                   onClick={togglePause}
                   aria-pressed={paused}
                 >
                   {paused ? 'Resume' : 'Pause'}
                 </button>
-                <button type="button" className="lv-btn" onClick={skipToEnd}>
+                <button type="button" className="btn" onClick={skipToEnd}>
                   Skip to end
                 </button>
               </>
             )}
             {mode === 'replay' && (
-              <button type="button" className="lv-btn" onClick={() => void startReplay()}>
+              <button type="button" className="btn" onClick={() => void startReplay()}>
                 Replay
               </button>
             )}
             <button
               type="button"
-              className="lv-btn"
+              className="btn"
               onClick={copyReport}
               disabled={doneTiles.length === 0}
             >
               {copied ? 'Copied' : 'Copy report'}
             </button>
             {final && (
-              <Link className="lv-btn" to={`/audits/${encodeURIComponent(final.runId)}`}>
+              <Link className="btn btn-primary" to={`/audits/${encodeURIComponent(final.runId)}`}>
                 Open audit
               </Link>
             )}
             {mode === 'replay' && (
-              <button type="button" className="lv-btn lv-btn-ghost" onClick={back}>
+              <button type="button" className="btn btn-ghost" onClick={back}>
                 Back
               </button>
             )}

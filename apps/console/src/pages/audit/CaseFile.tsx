@@ -1,14 +1,14 @@
 /**
  * @module console/pages/audit/CaseFile
- * What: The first sheet of the audit dossier, laid out like a case file:
- *       - a red freshness tag in the corner ("Crawled <date time>", from the run's generatedAt);
- *       - the ink score-history trace (where the list card's trace lands, see `handoff.ts`);
- *       - a small red case code before the title (the main finding's code, or "clean");
- *       - a hard-ruled metadata grid: RUN / URL / FLAG · VARIANT / BROWSER · VIEWPORT / CRAWLED / SESSIONS and a
- *         VERDICT cell the stamp lands in;
- *       - the one pen-marked evidence print of the sheet (the flagged element circled on its measured bounding
- *         box, with the measured rate written beside it) next to a ledger of the key figures in Newsreader, the
- *         measured number highlighted.
+ * What: The first card of the audit page (dark glass), laid out like a case file:
+ *       - a quiet freshness pill ("Crawled <date time>", from the run's generatedAt);
+ *       - the amber score-history trace (where the list card's trace lands, see `handoff.ts`);
+ *       - the case code pill above the title (the main finding's code in red, or "clean" in green);
+ *       - a metadata grid of glass cells: Run / URL / Flag · variant / Browser · viewport / Crawled / Sessions and a
+ *         Verdict cell the red or green stamp lands in;
+ *       - the one amber pen-marked evidence print of the card (the flagged element circled on its measured bounding
+ *         box, with the measured rate written beside it) next to a ledger of the key figures in light display
+ *         numerals, the measured number highlighted.
  *       The stamp is the page's one big moment: it lands once findings have loaded and, when there is a pen mark,
  *       only after the pen has finished; then the sheet takes a small thud.
  * Why: The answer to "can I trust this Flagsmith result?" in one sheet, with every figure labelled raw/weighted
@@ -145,7 +145,7 @@ export function CaseFile({
 
   return (
     <div className="case">
-      <span className="fresh-tag mono">Crawled {shortDate(run.generatedAt)}</span>
+      <span className="fresh-tag">Crawled {shortDate(run.generatedAt)}</span>
       {series.length > 0 && <InkTrace series={series} runId={runId} feature={exp.feature} />}
 
       <header className="case-head">
@@ -153,7 +153,7 @@ export function CaseFile({
           <span className={`case-code mono ${main ? '' : 'is-clean'}`}>{main ? main.code : 'clean'}</span>
           {exp.experimentName}
         </h1>
-        <p className="case-sub mono">
+        <p className="case-sub">
           Flagsmith experiment #{exp.experimentId}
           {exp.sdkVersion ? ` · flagsmith-js ${exp.sdkVersion}` : ''}
         </p>

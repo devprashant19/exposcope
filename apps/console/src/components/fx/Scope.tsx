@@ -56,6 +56,8 @@ export interface ScopeScreenProps {
   /** vertical marker lines (e.g. "fold reached"), each with a 0..1 reveal */
   markers?: { x: number; color?: string; reveal: number }[];
   divisions?: [number, number];
+  /** false = a quiet plot for the app pages: transparent background, no graticule (the story-theme look) */
+  graticule?: boolean;
   /** plot padding as fractions of width/height: [left, right, top, bottom] */
   pad?: [number, number, number, number];
   className?: string;
@@ -72,6 +74,7 @@ export function ScopeScreen({
   bracket,
   markers,
   divisions = [10, 4],
+  graticule = true,
   pad = [0.04, 0.04, 0.18, 0.16],
   className,
   ariaLabel,
@@ -115,33 +118,36 @@ export function ScopeScreen({
     const xp = (x: number) => left + (x / xMax) * pw;
     const yp = (v: number) => bot - (v / yMax) * ph;
 
-    ctx.fillStyle = SCOPE.screen;
-    ctx.fillRect(0, 0, W, H);
-    // graticule
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = SCOPE.grid;
-    ctx.beginPath();
-    for (let i = 0; i <= divisions[0]; i++) {
-      const gx = Math.round(left + (i * pw) / divisions[0]) + 0.5;
-      ctx.moveTo(gx, top);
-      ctx.lineTo(gx, bot);
+    if (!graticule) ctx.clearRect(0, 0, W, H);
+    else {
+      ctx.fillStyle = SCOPE.screen;
+      ctx.fillRect(0, 0, W, H);
+      // graticule
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = SCOPE.grid;
+      ctx.beginPath();
+      for (let i = 0; i <= divisions[0]; i++) {
+        const gx = Math.round(left + (i * pw) / divisions[0]) + 0.5;
+        ctx.moveTo(gx, top);
+        ctx.lineTo(gx, bot);
+      }
+      for (let j = 0; j <= divisions[1]; j++) {
+        const gy = Math.round(top + (j * ph) / divisions[1]) + 0.5;
+        ctx.moveTo(left, gy);
+        ctx.lineTo(right, gy);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = SCOPE.grid2;
+      ctx.beginPath();
+      const cy = Math.round(top + ph / 2) + 0.5;
+      const ticks = divisions[0] * 5;
+      for (let m = 0; m <= ticks; m++) {
+        const mx = Math.round(left + (m * pw) / ticks) + 0.5;
+        ctx.moveTo(mx, cy - 3);
+        ctx.lineTo(mx, cy + 3);
+      }
+      ctx.stroke();
     }
-    for (let j = 0; j <= divisions[1]; j++) {
-      const gy = Math.round(top + (j * ph) / divisions[1]) + 0.5;
-      ctx.moveTo(left, gy);
-      ctx.lineTo(right, gy);
-    }
-    ctx.stroke();
-    ctx.strokeStyle = SCOPE.grid2;
-    ctx.beginPath();
-    const cy = Math.round(top + ph / 2) + 0.5;
-    const ticks = divisions[0] * 5;
-    for (let m = 0; m <= ticks; m++) {
-      const mx = Math.round(left + (m * pw) / ticks) + 0.5;
-      ctx.moveTo(mx, cy - 3);
-      ctx.lineTo(mx, cy + 3);
-    }
-    ctx.stroke();
 
     for (const mk of markers ?? []) {
       if (mk.reveal <= 0) continue;

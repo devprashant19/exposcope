@@ -1,15 +1,16 @@
 /**
  * @module console/pages/AuditDetail
- * What: `/audits/:runId` in the Dossier material: case sheets on a desk. For the selected experiment:
- *       1. Case file: freshness tag, the ink score-history trace (where the list card's trace lands), case code +
- *          title, experiment tabs, a hard-ruled metadata grid whose VERDICT cell takes the stamp (the page's one
- *          big moment, after the sheet's one pen mark is down), the pen-marked evidence print, the key-figure
- *          ledger and "What this means".
+ * What: `/audits/:runId` on the story's dark glass. For the selected experiment:
+ *       1. Case file (one large glass card): crawl date, the amber score-history trace (where the list card's trace
+ *          lands), case code + title (the page's one title), experiment tabs, a metadata grid whose Verdict cell takes
+ *          the red/green stamp (the page's one signature motion, after the amber pen mark is down), the pen-marked
+ *          evidence print, the key-figure ledger and "What this means".
  *       2. Measurements: split check vs integrity (SRM p-value vs score), dilution lens, corrected-effect
- *          explainer ("Estimate · not significance-tested"), per-variant exposure funnel.
+ *          explainer ("Estimate · not significance-tested"), per-variant exposure funnel, each in its own glass card.
  *       3. Findings as exhibits (A, B, ...) with screencast contact sheets (frame ruler, run/session/t ids).
- *       4. Identity timeline, printed in ink (filters, zoom and scrub in the URL).
+ *       4. Identity timeline (filters, zoom and scrub in the URL).
  *       5. Evidence contact sheet, Flagsmith cross-check, link to the static report.
+ *       Sections sit 96-128 px apart; cards inside a section 24 px apart; normal scrolling.
  *       Every print opens the frame viewer, which grows out of its thumbnail and shrinks back into it.
  * Why: Everything needed to decide "can I trust this Flagsmith result?" and "what do I fix?", as a file someone
  *      can forward.
@@ -108,26 +109,17 @@ export function AuditDetailPage() {
 
       <Desk className="audit-desk">
         {!exp && !audit.error && (
-          <Paper caseNo={`Case ${runId}`} meta="opening file…" tilt={-0.2}>
+          <Paper meta="Opening the case file…">
             <Skeleton h={70} />
-            <Skeleton h={34} w="60%" style={{ marginTop: 18 }} />
-            <Skeleton h={160} style={{ marginTop: 18 }} />
+            <Skeleton h={34} w="60%" style={{ marginTop: 24 }} />
+            <Skeleton h={160} style={{ marginTop: 24 }} />
           </Paper>
         )}
 
         {exp && audit.data && verdict && (
           <>
             <div ref={sheetRef} className="sheet-wrap">
-              <Paper
-                caseNo={
-                  <>
-                    Case <span className="case-id">{runId}</span> · {exp.feature}
-                  </>
-                }
-                meta={codes.length ? codes.join(' · ') : 'no findings'}
-                tilt={-0.22}
-                className="case-sheet"
-              >
+              <Paper className="case-sheet">
                 <CaseFile
                   exp={exp}
                   run={audit.data}
@@ -162,55 +154,68 @@ export function AuditDetailPage() {
                       </div>
                     ) : null
                   }
-                  story={sess.loading && !sess.data ? <Skeleton h={120} style={{ marginTop: 22 }} /> : <Story exp={exp} lens={lens} />}
+                  story={sess.loading && !sess.data ? <Skeleton h={120} style={{ marginTop: 32 }} /> : <Story exp={exp} lens={lens} />}
                 />
               </Paper>
             </div>
 
             <div role={exps.length > 1 ? 'tabpanel' : undefined} aria-label={`${exp.feature} details`} key={exp.feature} className="sheets">
-              <Paper caseNo={`Sheet 2 · measurements`} meta={`${runId} · ${exp.feature}`} tilt={0.14} delay={0.06}>
-                <ContrastPanel exp={exp} />
-                <div className="detail-grid ds-rule">
-                  {sess.data ? <DilutionLens exp={exp} lens={lens} /> : <Skeleton h={260} />}
-                  <EffectExplainer exp={exp} />
+              <section className="ad-sec" aria-label="Measurements">
+                <div className="glass ad-card">
+                  <ContrastPanel exp={exp} />
+                </div>
+                <div className="ad-pair">
+                  <div className="glass ad-card">{sess.data ? <DilutionLens exp={exp} lens={lens} /> : <Skeleton h={260} />}</div>
+                  <div className="glass ad-card">
+                    <EffectExplainer exp={exp} />
+                  </div>
                 </div>
                 {sess.data && funnel.length > 0 && (
-                  <div className="ds-rule">
+                  <div className="glass ad-card">
                     <Funnel exp={exp} funnel={funnel} />
                   </div>
                 )}
-              </Paper>
+              </section>
 
-              <Paper caseNo={`Sheet 3 · exhibits`} meta={codes.length ? `${codes.length} finding${codes.length === 1 ? '' : 's'}` : 'clean'} tilt={-0.12} delay={0.1}>
+              <section className="ad-sec" aria-label={codes.length ? `Exhibits: ${codes.length} finding${codes.length === 1 ? '' : 's'}` : 'Exhibits: clean'}>
                 <FindingsSection exp={exp} sessions={sessions} runId={runId} onOpenFrames={openFrames} />
-              </Paper>
+              </section>
 
               {sess.data && (
-                <Paper caseNo={`Sheet 4 · identity timeline`} meta={`${sess.data.total} sessions`} tilt={0} delay={0.12} className="sheet-flat">
-                  <IdentityTimeline sessions={sessions} feature={exp.feature} />
-                </Paper>
+                <section className="ad-sec" aria-label={`Identity timeline: ${sess.data.total} sessions`}>
+                  <div className="glass ad-card">
+                    <IdentityTimeline sessions={sessions} feature={exp.feature} />
+                  </div>
+                </section>
               )}
               {sess.error && <ErrorState title="Sessions unavailable" detail={sess.error} />}
 
-              <Paper caseNo={`Sheet 5 · evidence`} meta={summary ? `${summary.screenshotCount} screenshots` : runId} tilt={0.1} delay={0.14}>
-                {sess.data && <EvidenceGallery sessions={sessions} exp={exp} runId={runId} onOpen={openFrames} />}
-                <div className="ds-rule">
+              <section className="ad-sec" aria-label={summary ? `Evidence: ${summary.screenshotCount} screenshots` : 'Evidence'}>
+                {sess.data && (
+                  <div className="glass ad-card">
+                    <EvidenceGallery sessions={sessions} exp={exp} runId={runId} onOpen={openFrames} />
+                  </div>
+                )}
+                <div className="glass ad-card">
                   <CrossCheck exp={exp} />
                 </div>
-                <div className="ds-rule offline">
+                <div className="glass ad-card offline">
                   <div>
-                    <span className="label">Share this audit offline</span>
-                    <p className="ds-sub">The self-contained HTML report has the same numbers and evidence, no server needed.</p>
+                    <h2 className="panel-title">Share this audit offline</h2>
+                    <p className="ds-sub">
+                      The self-contained HTML report has the same numbers and evidence
+                      {summary ? `, all ${summary.screenshotCount} screenshots,` : ''} no server needed.
+                    </p>
                   </div>
                   {summary?.reportUrl ? (
-                    <a className="btn btn-sm" href={summary.reportUrl} target="_blank" rel="noreferrer">
-                      Open static report <ExternalLink size={14} aria-hidden />
+                    <a className="btn btn-primary" href={summary.reportUrl} target="_blank" rel="noreferrer">
+                      Open static report <ExternalLink size={16} aria-hidden />
                     </a>
                   ) : (
-                    <span className="label">No report folder in this run.</span>
+                    <span className="ds-sub">No report folder in this run.</span>
                   )}
                 </div>
-              </Paper>
+              </section>
             </div>
           </>
         )}

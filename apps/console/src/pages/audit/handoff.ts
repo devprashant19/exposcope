@@ -81,7 +81,7 @@ export function startHandoff(runId: string, feature: string, plot: HTMLElement, 
   };
   const claimGlow = mk('#ffb020', 6, 'opacity:.55;filter:blur(3px)');
   const claim = mk('#ffb020', 2);
-  const ink = mk('#2346b8', 1.8);
+  const ink = mk('#ffb020', 2);
   ink.style.opacity = '0';
   document.body.appendChild(root);
   const p: Pending = { runId, feature, from, pts, root, claim, claimGlow, ink, timer: 0, raf: 0, claimed: false };

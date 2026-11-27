@@ -40,7 +40,7 @@ The header links (Story, Audits, Live, Bug-lab, How it breaks, Demo) scroll to t
 One `WebGLRenderer`, DPR ≤ 1.5, bloom at half resolution, paused when hidden.
 | Element | Build |
 |---|---|
-| **Particles** | 24k points (10k on mobile). Target sets: sphere (loader), lens surface, scatter cloud, finale vortex. Morph in the vertex shader with per-particle delay; additive; amber → white by speed |
+| **Particles** | 14k points (7k on mobile; `gl/StageGL.ts`). Target sets: sphere (loader), lens surface, a slowly turning three-arm spiral galaxy (after the hero), finale vortex. Morph in the vertex shader with per-particle delay; additive; amber → white by speed |
 | **The Exposcope lens** | A thick bevelled ring (metallic amber `MeshPhysicalMaterial`, clearcoat) around a glass disc (transmission-like, fresnel rim). Solid **dissolves in** from particles with a glowing ember edge (noise threshold shader) |
 | **Beams** | A wide amber beam ("counted") enters the lens; a narrow green beam ("seen") leaves it. Additive cones with scrolling noise; strength tweened per scene |
 | **Embers** | Short-lived sparks peeling off the ring edge every 2–3 s |
@@ -78,7 +78,7 @@ particles settle into a slowly turning three-arm spiral galaxy (about 14k points
 Same palette and type, **normal scrolling**, a strict spacing scale (8 px grid; 24 px between cards; 96–128 px between sections), larger body text (17 px), fewer micro-labels, glass cards with 16 px radius, amber pill CTAs. Each page keeps one signature motion (power-on, stamp, sweep) and nothing else.
 
 ## 6. Performance and accessibility
-60 fps target on an integrated GPU; one WebGL context; lazy-load later-scene images; total landing transfer ≤ 4 MB. All copy is DOM text in reading order; keyboard works because scroll is native; reduced motion = stacked page; no-WebGL = static lens image.
+60 fps target on an integrated GPU; one WebGL context; lazy-load later-scene images; total landing transfer ≤ 4 MB. All copy is DOM text in reading order; keyboard works because scroll is native; reduced motion = stacked page; no WebGL = the DOM text over the dark background, with no image (`chrome.tsx`).
 
 ## 7. Build order
 1. Engine (spacer, pinned stage, Lenis, master timeline, snap, pill, menu, reduced-motion fallback).

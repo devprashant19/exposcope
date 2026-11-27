@@ -429,8 +429,8 @@ export function buildProgram(): Command {
     .option('--pr <number>', 'Fix PR number (must be MERGED unless --force-unmerged)')
     .option('--force-unmerged', 'Allow Safe Restart without merged PR check')
     .option('--execute', 'Execute calls after 2x type-name human approvals (default is dry-run preview)')
-    .option('--relative-mde <mde>', 'Relative minimum detectable effect for readout date (default 0.15)')
-    .option('--daily-exposures <count>', 'Estimated daily exposures for readout date (default 400)')
+    .option('--relative-mde <mde>', 'Relative minimum detectable effect for readout date (default 0.1)')
+    .option('--daily-exposures <count>', 'Estimated daily exposures for readout date (default: observed exposures, at least 200)')
     .option('--ci', 'CI mode: refuses all Flagsmith writes')
     .option('--yes', 'Non-interactive test approval override (never works in --ci)')
     .action(async (feature, cmd) => {

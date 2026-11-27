@@ -10,7 +10,7 @@
  */
 import { AnimatePresence, motion } from 'motion/react';
 import { ZoomIn, ZoomOut } from 'lucide-react';
-import { useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ViewToggle } from '../../components/ViewToggle';
 import { XrayChip } from '../../components/Chips';
@@ -72,6 +72,46 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
   const from = clampStart(start);
   const to = from + windowMs;
   const pos = (t: number) => ((t - from) / windowMs) * 100;
+
+  // Width of one track in px (the row minus the 210 px identity column and the 14 px gap), so markers that would sit
+  // on top of each other can be spread apart: otherwise only the top one of a cluster can be hovered or clicked.
+  const [trackPx, setTrackPx] = useState(800);
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return undefined;
+    const measure = () => setTrackPx(Math.max(1, el.clientWidth - 224));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  /**
+   * px offset per mark: a left-to-right sweep keeps every pair at least MIN_GAP px apart, then each run of pushed
+   * markers is shifted back so it stays centred on its true times (never closer than MIN_GAP to the run before it).
+   */
+  const dodge = (ts: number[]): number[] => {
+    const MIN_GAP = 16;
+    const px = ts.map((t) => (pos(t) / 100) * trackPx);
+    const order = px.map((x, i) => [x, i] as const).sort((a, b) => a[0] - b[0]);
+    const placed = order.map(([x]) => x);
+    for (let k = 1; k < placed.length; k += 1) placed[k] = Math.max(placed[k]!, placed[k - 1]! + MIN_GAP);
+    let k = 0;
+    let prevEnd = -Infinity;
+    while (k < placed.length) {
+      let j = k;
+      while (j + 1 < placed.length && placed[j + 1]! - placed[j]! <= MIN_GAP + 0.01) j += 1;
+      let shift = 0;
+      for (let m = k; m <= j; m += 1) shift += placed[m]! - order[m]![0];
+      shift /= j - k + 1;
+      shift = Math.min(shift, placed[k]! - (prevEnd + MIN_GAP));
+      for (let m = k; m <= j; m += 1) placed[m] = placed[m]! - shift;
+      prevEnd = placed[j]!;
+      k = j + 1;
+    }
+    const out = ts.map(() => 0);
+    order.forEach(([x, idx], m) => (out[idx] = placed[m]! - x));
+    return out;
+  };
 
   const rows = all.filter((t) => (!variant || t.variant === variant) && (!profile || t.profile === profile) && (!state || t.state === state));
   const visibleRows = expanded ? rows : rows.slice(0, 14);
@@ -265,16 +305,17 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
                     />
                   )}
                 </div>
-                {t.marks
-                  .filter((m) => (showSdk || m.kind !== 'sdk') && m.t >= from - 1 && m.t <= to + 1)
-                  .map((m, i) => {
+                {(() => {
+                  const shown = t.marks.filter((m) => (showSdk || m.kind !== 'sdk') && m.t >= from - 1 && m.t <= to + 1);
+                  const offsets = dodge(shown.map((m) => m.t));
+                  return shown.map((m, i) => {
                     const spec = MARK[m.kind];
                     return (
                       <button
                         key={`${m.kind}-${m.t}-${i}`}
                         type="button"
                         className="tl-mark"
-                        style={{ left: `${pos(m.t)}%`, zIndex: Z[m.kind] }}
+                        style={{ left: `calc(${pos(m.t)}% + ${offsets[i]!.toFixed(1)}px)`, zIndex: Z[m.kind] }}
                         aria-label={`${t.identity} ${spec.label} at ${ms(m.t)}${m.detail ? `, ${m.detail}` : ''}`}
                         onPointerEnter={(e) => setHover({ row: t.sessionId, mark: m, x: e.currentTarget.offsetLeft, y: (e.currentTarget.closest('.tl-row') as HTMLElement).offsetTop })}
                         onPointerLeave={() => setHover(null)}
@@ -292,7 +333,8 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
                         />
                       </button>
                     );
-                  })}
+                  });
+                })()}
               </div>
             </motion.div>
           ))}

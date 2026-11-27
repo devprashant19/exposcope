@@ -2,7 +2,7 @@
 
 We rebuilt Flagsmith's [Example: Testing a PayPal Button](https://docs.flagsmith.com/experimentation/example-paypal-button) in [`apps/paypal-example/`](../apps/paypal-example/) and audited it **without adding any Exposcope code**.
 
-- **Checkout page:** [`CheckoutPage.tsx`](../apps/paypal-example/src/CheckoutPage.tsx) is the tutorial's code block copied character for character from the docs source (`flagsmith/flagsmith`, `docs/docs/experimentation/example-paypal-button.md`): `useExperiment('paypal_button')`, branch on `flag?.variant === 'show-paypal'`, `flagsmith.trackEvent('checkout_completed')`.
+- **Checkout page:** [`CheckoutPage.tsx`](../apps/paypal-example/src/CheckoutPage.tsx) is the tutorial's code block copied character for character from the docs source (`flagsmith/flagsmith`, [`docs/docs/experimentation/example-paypal-button.md`](https://github.com/Flagsmith/flagsmith/blob/main/docs/docs/experimentation/example-paypal-button.md)): `useExperiment('paypal_button')`, branch on `flag?.variant === 'show-paypal'`, `flagsmith.trackEvent('checkout_completed')`.
 - **Stand-ins:** the tutorial leaves `CardPaymentForm` and `PayPalButton` undefined, so we added minimal versions. Neither carries an Exposcope marker; Exposcope finds the PayPal button through `selector: '.paypal-button'` in the app's `exposcope.yml`, as it would on any real app.
 - **SDK setup:** `enableEvents: true` and an identified user, as the tutorial requires. Everything else uses SDK defaults (`@flagsmith/flagsmith` 12.6.0): the 10 s flush interval and no exit-flush handler, because the tutorial adds none.
 - **Flagsmith setup** (self-hosted 2.295.2, [`setup-paypal-experiment.mjs`](../apps/paypal-example/scripts/setup-paypal-experiment.mjs)):

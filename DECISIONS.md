@@ -25,9 +25,9 @@ This log records every architectural, tooling, scoping, and verification decisio
 - **Decision:** Implement deterministic `ts-morph` AST codemods (`CM-1`–`CM-8`) for every recurring exposure bug, and treat `@anthropic-ai/sdk` (`F-34` patch drafter and `F-38` explainer) purely as a constrained, test-verified optional layer that degrades cleanly when `--no-llm` is set or no API key is present.
 - **Why:** Predictable, reviewable diffs with zero hallucinated APIs; every test and bug-lab run works offline without paid LLM calls.
 
-## D-005: Submission Cut + High-Leverage v2 Upgrades (`Exposcope Seen`, X-Ray Overlay, Gated Start)
+## D-005: Submission Cut + the v2 Upgrades With the Most Effect (`Exposcope Seen`, X-Ray Overlay, Gated Start)
 - **Context:** Full scope includes core audit/fix/lifecycle plus v2 research insights and Phase 8 advanced detectors.
-- **Decision:** Build the full submission-ready core (`phases 0–7a`) alongside the highest-leverage v2 upgrades (`U1 Exposcope Seen`, `U2 X-ray overlay`, `U4 Gated start`, `U5 XS-14`, `U6 Metric semantics`, `U7 PayPal validation`, `U8 Readout date`) and the Phase 8 extensions (`F-09` marker-free diff, `F-07` journeys, `F-63` `--all`, `F-08` profiles, `F-69` Playwright matchers, `F-61` SSR mode, `F-64` React library, `F-62`/`F-67` trend & UI, `F-65`/`F-66` drift/warehouse, `F-73` live watch).
+- **Decision:** Build the full submission-ready core (`phases 0–7a`) alongside the v2 upgrades that change results the most (`U1 Exposcope Seen`, `U2 X-ray overlay`, `U4 Gated start`, `U5 XS-14`, `U6 Metric semantics`, `U7 PayPal validation`, `U8 Readout date`) and the Phase 8 extensions (`F-09` marker-free diff, `F-07` journeys, `F-63` `--all`, `F-08` profiles, `F-69` Playwright matchers, `F-61` SSR mode, `F-64` React library, `F-62`/`F-67` trend & UI, `F-65`/`F-66` drift/warehouse, `F-73` live watch).
 - **Why:** Having Flagsmith's own results page display a real-traffic `Seen: <feature>` metric (`U1`) alongside the automated X-ray visual proof (`U2`) and pre-start gate (`U4`) turns Exposcope from a diagnostic script into an end-to-end experimentation integrity loop.
 
 ## D-006: Event Pipeline Envelope `{ events: [...] }` & Keyed Multivariate Options (Spike S1)

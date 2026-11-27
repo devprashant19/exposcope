@@ -4,7 +4,7 @@ A faithful rebuild of Flagsmith's [Example: Testing a PayPal Button](https://doc
 
 - `src/CheckoutPage.tsx`: the tutorial's checkout code, verbatim.
 - `src/CardPaymentForm.tsx`, `src/PayPalButton.tsx`: minimal stand-ins for the components the tutorial leaves undefined.
-- `scripts/setup-paypal-experiment.mjs`: creates the flag (`show-paypal`), the "Checkout Completion" metric (`checkout_completed`) and the 10% / split-evenly experiment on the local self-hosted Flagsmith, and writes the gitignored `.env.local`.
+- `apps/paypal-example/scripts/setup-paypal-experiment.mjs`: creates the flag (`show-paypal`), the "Checkout Completion" metric (`checkout_completed`) and the 10% / split-evenly experiment on the local self-hosted Flagsmith, and writes the gitignored `.env.local`.
 
 ```bash
 node apps/paypal-example/scripts/setup-paypal-experiment.mjs

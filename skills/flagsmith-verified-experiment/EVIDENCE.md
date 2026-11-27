@@ -16,7 +16,7 @@ X=(-- . ':!*.md' ':!*.json' ':!*.ndjson' ':!*.html' ':!*.lock' ':!*test*')
 
 ## Transcript (exact commands and outputs)
 
-Each command is followed by its full output. The `# exit=… ms` lines were added by the harness and are not command output.
+Each command is followed by its full output. The `# exit=… ms` lines were added by the script that recorded the run and are not command output.
 
 ```text
 # step 0 context
@@ -97,7 +97,7 @@ Method: characters ÷ 4, rounded down. This is the common rule of thumb for Engl
 | `SKILL.md` frontmatter (always loaded: name + description + compatibility) | 909 | ~227 | – |
 | `SKILL.md` full (loaded when the skill activates) | 5,927 | ~1,482 | ~1,200 |
 | `references/setup.md` (loaded only when no experiment exists) | 3,060 | ~765 | ~473 |
-| `scripts/gate.sh` + `scripts/readout.sh` (run, not read) | 2,468 | ~617 | – |
+| `skills/flagsmith-verified-experiment/scripts/gate.sh` + `…/readout.sh` (run, not read) | 2,468 | ~617 | – |
 | **Demo transcript: 12 commands + their outputs** | 1,654 | **~413** | – |
 | – of which commands typed | 680 | ~170 | – |
 | – of which output read back | 973 | ~243 | – |

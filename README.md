@@ -45,6 +45,15 @@ A banner below the fold that records its exposure at page load counts every visi
 
 Every number above was produced by a run you can reproduce. Where a first run was wrong, the docs keep it and say why (for example the Cloud clean run's first 96/100, and the superseded PayPal reproduction).
 
+### What is not verified
+
+- **Real users.** Every audit here used synthetic identities (`xs-<runId>-<n>`) on our own demo apps, plus `SEEDED` visitors on Cloud. No production app with real traffic has been audited, so how often each bug occurs in the wild is not measured.
+- **Other browsers.** The crawler launches Chromium only (`packages/core/src/crawl/crawler.ts`). Firefox and Safari behaviour (for example `pagehide` timing) is not tested.
+- **Other frameworks.** The bug-lab and the PayPal reproduction are React single-page apps. Server-rendered apps are supported through `record-server`, but no server-rendered app is in the measured results.
+- **The corrected lift.** `Δ / (1 − d)` is an estimate under a stated assumption (people who never saw the change behave like control). It is not tested for significance.
+- **The skill's token count.** The figures in [EVIDENCE.md](skills/flagsmith-verified-experiment/EVIDENCE.md) are estimated as characters ÷ 4, not counted with a tokenizer.
+- **Live streaming on the hosted demo.** [exposcope.vercel.app](https://exposcope.vercel.app) is a static build: it replays recorded runs, and streaming needs `exposcope run --watch` on your machine.
+
 ---
 
 ## Track 04: Flagsmith Agent Skill

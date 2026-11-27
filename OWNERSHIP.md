@@ -19,7 +19,7 @@ Every module in Exposcope follows **Rule R8**: each file carries a top-level hea
 
 ## Validation Targets & Infrastructure
 
-- `apps/brewbox`: Reference demo storefront implementing E1 (`free_shipping_banner`), E2 (`checkout_cta_copy`), switchable `?lab=B1..B10` bugs, `?lab=none`, clean `fixed` branch, and `scripts/seed-traffic.py`.
+- `apps/brewbox`: Reference demo storefront implementing E1 (`free_shipping_banner`), E2 (`checkout_cta_copy`), switchable `?lab=B1..B10` bugs, `?lab=none`, clean `fixed` branch, and `apps/brewbox/scripts/seed-traffic.py`.
 - `apps/paypal-example`: Reference third-party validation target reproducing Flagsmith's `paypal_button` tutorial unmodified.
 - `bug-lab/`: Ground-truth suite (`ground-truth.json`) & automated scorer (`score.ts`).
 - `infra/`: Pinned Flagsmith `2.295.2` + Postgres `15.5-alpine` Docker stack, bootstrap scripts, and version lock docs.

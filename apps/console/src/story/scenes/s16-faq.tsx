@@ -204,7 +204,7 @@ function Footer() {
           © 2026 Exposcope · MIT License · Built for Toggle Wars, the Flagsmith Experimentation hackathon · Uses Flagsmith
           (BSD-3-Clause)
         </p>
-        <button type="button" className="ft-top-btn" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to top">
+        <button type="button" className="ft-top-btn" onClick={() => window.dispatchEvent(new CustomEvent('story:jump', { detail: 'hero' }))} aria-label="Back to top">
           <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden>
             <path d="M7 15V2M1.5 7.5L7 2l5.5 5.5" stroke="currentColor" strokeWidth="1.6" fill="none" />
           </svg>

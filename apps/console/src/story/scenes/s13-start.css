@@ -57,3 +57,5 @@
 
 .story-static .start { position: relative; inset: auto; padding: 0; }
 .story-static .start-bg { display: none; }
+/* readable over the particle galaxy: near-solid fill, softer edge (beats the shared .s-glass fill) */
+.s-glass.start-card { background: linear-gradient(180deg, rgba(34, 22, 15, 0.94), rgba(14, 9, 6, 0.95)); border-color: rgba(255, 228, 200, 0.075); }

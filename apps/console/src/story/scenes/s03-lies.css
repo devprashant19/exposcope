@@ -44,7 +44,10 @@
 .lies-card {
   width: clamp(268px, calc((100cqw - 58px - 2 * var(--gap)) / 3), 360px); padding: 20px 20px 18px; display: grid; gap: 12px; align-content: start;
   transform-origin: 100% 100%; will-change: transform, opacity, filter;
-  background: linear-gradient(180deg, rgba(38, 25, 16, 0.78), rgba(14, 9, 6, 0.78));
+  /* near-solid fill so the galaxy behind never shows through the text; a softer, more translucent edge */
+  background: linear-gradient(180deg, rgba(34, 22, 15, 0.95), rgba(14, 9, 6, 0.96));
+  border-color: rgba(255, 228, 200, 0.075);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 214, 0.05);
 }
 .lies-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .lies-code { font: 500 12px/1 var(--s-mono); letter-spacing: 0.08em; color: var(--s-ink-3); }
@@ -115,3 +118,8 @@
 .story-static .lies-track { -webkit-mask-image: none; mask-image: none; }
 .story-static .lies-row { padding-left: 0; transform: none; width: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
 .story-static .lies-card { width: auto; }
+.s-glass.lies-card {
+  /* beats the shared .s-glass fill (same specificity, loaded later), which left the cards see-through */
+  background: linear-gradient(180deg, rgba(34, 22, 15, 0.95), rgba(14, 9, 6, 0.96));
+  border-color: rgba(255, 228, 200, 0.075);
+}

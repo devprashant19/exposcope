@@ -266,10 +266,33 @@ What makes this exact rather than heuristic is the **SDK call tracer**. It recor
 
 ## Packages & Docs
 
-- `exposcope` (`packages/cli`): the CLI, plus `./seen`, `./react` and `./test` subpath exports, the `ui` console, `--watch` live stream, `trend`, `record-server` (SSR batches), `drift` and `mcp`.
-- `apps/console`: the interactive console (hero demo, audits, live, bug-lab, "how it breaks").
-- `@exposcope/core`, `@exposcope/report`, `@exposcope/agent`, `@exposcope/lifecycle`, `@exposcope/seen`, `@exposcope/react`, `@exposcope/test`, `@exposcope/mcp`, `@exposcope/action`
-- **All docs, by reader: [docs/README.md](docs/README.md).** Most used: [Testing](TESTING.md) (how to check every claim) · [Architecture](ARCHITECTURE.md) · [How It Works](docs/how-it-works.md) · [Findings Catalogue](docs/findings.md) · [CLI](docs/cli.md) · [Deployment](docs/deployment.md) · [Environment](docs/environment.md) · [Troubleshooting](docs/troubleshooting.md) · [Flagsmith Integration](docs/flagsmith.md) · [Validation](docs/validation.md) · [Decisions Log](DECISIONS.md) · [FAQ](docs/faq.md) · [Contributing](CONTRIBUTING.md) · [Ownership](OWNERSHIP.md)
+### Packages
+
+| Package | What it does |
+|---|---|
+| `exposcope` (`packages/cli`) | The CLI: `run`, `fix`, `restart`, `trend`, `drift`, `record-server` (SSR batches), the `ui` console, the `--watch` live stream and the `mcp` server. Subpath exports `./seen`, `./react` and `./test` |
+| `apps/console` | The interactive console: hero demo, audits, live, bug-lab and "how it breaks" |
+| `@exposcope/core` | Crawl, capture, detect and estimate, plus the Flagsmith client |
+| `@exposcope/report` | Reports as terminal, HTML, Markdown, JSON and SARIF |
+| `@exposcope/agent` | The fix agent: codemods, the approval gate and fix PRs |
+| `@exposcope/lifecycle` | Experiment lifecycle actions, including Safe Restart |
+| `@exposcope/seen` | Records an exposure when the change is actually on screen |
+| `@exposcope/react` | The `<Exposure>` component and `useExposureOnView` hook for React |
+| `@exposcope/test` | Playwright helpers and matchers for checking exposures in your own tests |
+| `@exposcope/mcp` | The read-only MCP server |
+| `@exposcope/action` | The GitHub Action: PR score, SARIF upload, failing check |
+
+### Docs
+
+All docs, grouped by reader: **[docs/README.md](docs/README.md)**
+
+| Start here | Using it | Background |
+|---|---|---|
+| [Testing](TESTING.md): how to check every claim | [CLI](docs/cli.md) | [Architecture](ARCHITECTURE.md) |
+| [How It Works](docs/how-it-works.md) | [Flagsmith Integration](docs/flagsmith.md) | [Validation](docs/validation.md) |
+| [Findings Catalogue](docs/findings.md) | [Deployment](docs/deployment.md) | [Decisions Log](DECISIONS.md) |
+| [FAQ](docs/faq.md) | [Environment](docs/environment.md) | [Contributing](CONTRIBUTING.md) |
+| | [Troubleshooting](docs/troubleshooting.md) | [Ownership](OWNERSHIP.md) |
 
 ## Known Limitations
 

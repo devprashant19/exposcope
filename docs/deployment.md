@@ -1,0 +1,154 @@
+# Deployment Guide
+
+Six ways to run Exposcope, and they are not equal. Four were run by the author: the replay console, the Docker demo, self-hosted Flagsmith with the CLI, and Flagsmith Cloud with the CLI. The static console is live at https://exposcope.vercel.app. The GitHub Action is written and has never been run, and reading it shows problems listed under [What does not work](#what-does-not-work).
+
+Exposcope is a local tool. **Nothing here is meant to face the internet** except the static console, which holds only the committed example runs.
+
+Versions to install are in the README ([Quick Start](../README.md#quick-start)) and [infra/VERSIONS.md](../infra/VERSIONS.md). Variables are on [environment.md](environment.md). Commands are on [cli.md](cli.md).
+
+## 1. Replay console: no Flagsmith, no Docker
+
+```bash
+pnpm install
+pnpm demo:replay
+```
+
+`scripts/demo.mjs` builds once if `packages/cli/dist` or `apps/console/dist` is missing, then runs `exposcope ui` over `examples/runs` on port 4791 (`EXPOSCOPE_UI_PORT` to change it). Needs Node and pnpm only: no browser download, no keys. It stops with `Port 4791 is busy` rather than picking another port.
+
+## 2. One-command Docker demo
+
+```bash
+docker compose -f infra/docker-compose.demo.yml up --build
+```
+
+Needs Docker with Compose (the file uses `include` and the `!reset` and `!override` tags). Nothing on the host but Docker. What it starts, from `infra/docker-compose.demo.yml` and `infra/docker/Dockerfile`:
+
+| Service | What it does | Host port |
+|---|---|---|
+| `postgres`, `migrate-db`, `flagsmith`, `flagsmith-task-processor` | Self-hosted Flagsmith, the same services as `infra/docker-compose.yml` | Flagsmith only, `FLAGSMITH_PORT` (8000). Postgres and the task processor are not published |
+| `setup` | One shot: runs `infra/bootstrap.sh` and `apps/brewbox/scripts/setup-experiments.sh` against the container. Keys go to the `demo-env` volume, never into the repo | none |
+| `brewbox` | The demo store as a static build behind nginx, with `/api` proxied to Flagsmith | `BREWBOX_PORT` (5183) |
+| `exposcope` | Serves the console, runs one audit of planted bug B1 with `--watch`, then keeps the console up. Playwright image with Chromium, plus Flagsmith CLI v2 checked against its release checksum | `EXPOSCOPE_UI_PORT` (4791) |
+
+Open the console's `/live` while the audit runs. The URLs, the Flagsmith login and the measured first-run time are in the README's [One-command demo](../README.md#one-command-demo-docker).
+
+- Ports taken: `FLAGSMITH_PORT=8100 BREWBOX_PORT=5193 EXPOSCOPE_UI_PORT=4891 docker compose -f infra/docker-compose.demo.yml up --build`.
+- Console only, no audit at start: `EXPOSCOPE_DEMO_AUDIT=0`.
+- Reset: `docker compose -f infra/docker-compose.demo.yml down -v`. This deletes the Flagsmith database and the generated keys.
+- **Audit runs live inside the `exposcope` container** (`/app/.exposcope/runs`), on no volume. `down` removes them.
+
+## 3. Self-hosted Flagsmith and the local CLI
+
+The development setup: Flagsmith in Docker, Exposcope and the app on the host.
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+pnpm build
+docker compose -f infra/docker-compose.yml up -d
+./infra/bootstrap.sh
+./apps/brewbox/scripts/setup-experiments.sh
+pnpm exposcope run --all --xray --watch --no-llm
+pnpm exposcope ui
+```
+
+On Windows PowerShell the two setup scripts have `.ps1` twins: `infra/bootstrap.ps1` and `apps/brewbox/scripts/setup-experiments.ps1`.
+
+- `bootstrap.sh` is idempotent. It creates the admin, organisation, project, environments and a Master API key, and writes `infra/flagsmith.env` (git-ignored, mode 600), which the CLI then reads by itself.
+- `exposcope run` starts Brewbox through `app.start` in `exposcope.yml` when nothing answers on its port, and stops it at the end.
+- For your own app, write a config with `pnpm exposcope init` and point `-c` at it.
+
+**`infra/docker-compose.yml` is for local use only.** Postgres uses Flagsmith's documented default dev password, which is why it is published on `127.0.0.1:5432` only. Flagsmith (`8000`) and the task processor (`8001`) are published on every interface, with `DJANGO_SECRET_KEY: local-dev-only-secret-change-in-prod` and `ALLOW_REGISTRATION_WITHOUT_INVITE: 'true'`: anyone who can reach the machine on port 8000 can register an account. Do not run this file on a shared network or a server.
+
+## 4. Flagsmith Cloud and the local CLI
+
+```bash
+./apps/brewbox/scripts/setup-cloud.sh
+pnpm --filter brewbox exec vite --mode cloud --port 5175 --strictPort
+EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env pnpm exposcope run -c exposcope.cloud.yml --query-extra lab=B1 --xray --no-llm
+node scripts/check-cloud-results.mjs --refresh
+```
+
+Before the first command, fill `infra/flagsmith.cloud.env` (git-ignored) with the Development environment's client-side key, a personal API token and the project ID: [environment.md](environment.md#a-minimal-file). `setup-cloud.sh` refuses an environment named Production unless `EXPOSCOPE_ALLOW_PRODUCTION=1`, and logs every call to `docs/evidence/cloud/calls.log`.
+
+Run the Vite server in its own terminal. `EXPOSCOPE_ENV_FILE` keeps the self-hosted `infra/flagsmith.env` out of the Cloud run. Cloud computes results later, so the last command is for minutes afterwards. Why each step is shaped this way, the endpoints and the measured run: [flagsmith.md](flagsmith.md#flagsmith-cloud) and [docs/evidence/cloud/](evidence/cloud/README.md).
+
+Cost: no call in the measured Cloud run returned 402 or 403, the plan-limit answers ([usage and limits](evidence/cloud/README.md#usage-and-limits)). Every `flagsmith evaluate` creates an Edge identity, so keep `plan.identitiesPerVariant` small on the Free plan.
+
+## 5. In CI with the GitHub Action
+
+`action/action.yml` is a composite action. It installs Chromium, runs `npx exposcope run --ci` with `EXPOSCOPE_CI=1`, writes JSON, SARIF and Markdown, upserts a sticky PR comment, uploads the SARIF to Code Scanning, and uploads `.exposcope/runs/` as an artifact.
+
+| Input | Default | What |
+|---|---|---|
+| `environment-key` | required | Becomes `FLAGSMITH_ENVIRONMENT_KEY` |
+| `api-key` | empty | Becomes `FLAGSMITH_API_KEY` |
+| `config` | `exposcope.yml` | Config path |
+| `fail-below-score` | 80 | Meant to fail the check below this score |
+| `github-token` | `github.token` | For the PR comment |
+| `upload-sarif`, `comment-pr` | `true` | Turn those steps off |
+
+Outputs: `score`, `sarif-path`, `passed`. It needs the app under test reachable from the runner, and a Flagsmith the runner can reach. **It can never write to Flagsmith or push**: `EXPOSCOPE_CI=1` makes `approve()` refuse.
+
+No workflow in this repo uses the action. `.github/workflows/ci.yml` runs build, typecheck, lint, unit tests and a gitleaks scan, with no Flagsmith. See [What does not work](#what-does-not-work) before relying on the action.
+
+## 6. The static console on Vercel
+
+Live at https://exposcope.vercel.app. Built from the committed runs in `examples/runs`, so it needs no Flagsmith, no keys and no environment variables.
+
+1. Import the repository in Vercel.
+2. On the import screen, set **Application Preset to "Other"**, not "Services". The repo holds several apps and a root `Dockerfile`, and Vercel's guess is wrong for this repo.
+3. Keep the other settings: `vercel.json` sets them.
+
+What `vercel.json` sets:
+
+| Setting | Value |
+|---|---|
+| Install | `pnpm install --frozen-lockfile` |
+| Build | `pnpm --filter exposcope... build && pnpm --filter console build && node scripts/build-static-site.mjs` |
+| Output | `apps/console/dist` |
+| Rewrites | each `/api/*` URL the console calls to a JSON file under `/data/`, and every other path to `index.html` |
+
+`scripts/build-static-site.mjs` imports the same functions `exposcope ui` uses (`packages/cli/dist/console-api.js`), writes each API answer into `dist/data/`, and copies the run artifacts to `dist/runs/`. It drops references to screenshots that were never packed. `STATIC_RUNS_DIR` picks another runs folder.
+
+To check a build locally:
+
+```bash
+pnpm build
+node scripts/build-static-site.mjs
+```
+
+Then serve `apps/console/dist` with the same rewrites as `vercel.json`. The script's header says any static host with rewrites works. Only Vercel has been tried.
+
+**On the static site, Live cannot stream.** There is no crawl to watch: `/api/live/status` always answers `active: false`, and Live replays recorded runs. Streaming needs `exposcope run --watch` and `exposcope ui` on your machine.
+
+## What does not work
+
+- **The GitHub Action as shipped.** Found by reading `action/action.yml`, not by running it:
+  1. The gate step is `node packages/action/dist/index.js || true` (line 80). The `|| true` swallows its failure, so `fail-below-score` never fails the job. The job still fails at the audit step, through `run --ci`, when the score is below the config's `thresholds.failBelowScore`.
+  2. That path exists only inside this repository. In any other repository the step finds no file, and the `|| true` hides it.
+  3. With the default empty `api-key`, a config that says `${FLAGSMITH_API_KEY}` with no fallback, as `exposcope.yml` does, stops with `Missing environment variable`.
+  4. `npx exposcope` needs the `exposcope` package installed in the calling repository. Whether it is published to npm was not checked.
+- **The root `Dockerfile`** builds a CLI-only image with `EXPOSCOPE_CI=1`. It uses `mcr.microsoft.com/playwright:v1.49.1-noble`, while the lockfile resolves Playwright 1.65.1, and `infra/docker/Dockerfile` says the two must match for the bundled Chromium to fit. It copies only `packages/`. It was not built for this page, and nothing in the repo uses it. Use the Docker demo instead.
+- **Flagsmith writes on Cloud with only a personal token.** Writes go through `flagsmith api`, which needs a Master API key; the Cloud run used a personal token. See [cli.md](cli.md#not-verified).
+- **A public deployment of the console with real runs.** `exposcope ui` has no authentication. Run artifacts include screenshots of your app. Bind it to `127.0.0.1`, the default.
+- **Live streaming on the static site**, as above.
+
+## Health
+
+`exposcope ui` answers `GET /api/health`. A real response, with the path shortened:
+
+```console
+$ curl -s http://127.0.0.1:4791/api/health
+{"ok":true,"runsDir":"<repo>/examples/runs","console":true}
+```
+
+`"console": false` means `apps/console/dist` was not built, and the server is showing its plain table. `GET /api/live/status` says whether a `run --watch` stream is up:
+
+```json
+{"active":false,"watchUrl":"http://127.0.0.1:4790","command":"exposcope run --all --watch --xray"}
+```
+
+On the static site, `/api/health` is the file `scripts/build-static-site.mjs` writes: `{"ok":true,"static":true}`.
+
+In the Docker demo, `docker compose -f infra/docker-compose.demo.yml ps` shows each service's healthcheck: Flagsmith's `/health/liveness/`, Brewbox's page on 5183, and the console's `/api/health`. When the start-up audit ends, the `exposcope` container writes the run ID and the audit's exit code to `/app/.exposcope/demo-audit.done` (`infra/docker/exposcope-demo.sh`). The healthchecks are read from the files, and the commands in this section other than the `curl` were not run for this page.

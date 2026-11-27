@@ -124,7 +124,7 @@ Audits, every audit with its evidence, Bug-lab and How it breaks work as they do
 streaming a crawl needs `exposcope run --watch` on your machine.
 
 Import the repo in Vercel and keep the defaults: `vercel.json` sets the install and build commands and the output
-directory. The build runs `pnpm build`, then `node scripts/build-static-site.mjs`, which writes every `/api/*` answer
+directory. The build compiles the CLI and its packages and the console, then runs `node scripts/build-static-site.mjs`, which writes every `/api/*` answer
 the console needs to `dist/data/` (through the same functions `exposcope ui` uses) and copies the run artifacts to
 `dist/runs/`; `vercel.json` rewrites the API URLs onto those files. No environment variables or Flagsmith keys are
 needed. To check a build locally: `pnpm build && node scripts/build-static-site.mjs`, then serve
@@ -238,7 +238,7 @@ What makes this exact rather than heuristic is the **SDK call tracer**. It recor
 
 ## Human Approval Gate & Safety
 
-- **Read/write separation:** `plan`, `crawl`, `diagnose`, `run`, `@exposcope/mcp` and the GitHub Action (`--ci`) never write to Flagsmith or git remotes.
+- **Read/write separation:** `plan`, `crawl`, `diagnose`, `run`, `@exposcope/mcp` and the GitHub Action (`--ci`) never write to Flagsmith or git remotes. Two opt-in flags do send data elsewhere, outside `approve()`: `run --notify <url>` POSTs the redacted summary to that webhook, and `record-server --forward <url>` relays the SDK event batches it records to the Flagsmith events URL you give it.
 - **Explicit confirmation:** every `git push`, `gh pr create` and Flagsmith mutation goes through `approve()` ([`packages/agent/src/approve.ts`](packages/agent/src/approve.ts)): full payload preview, default **No**, typed confirmation, a SHA-256 preview hash in `.exposcope/audit.log`, and hard refusal in CI.
 - **SRM-safe fixes:** after patching, the fix agent re-crawls and compares each arm's exposure rate. If the fix would make arms differ by more than 10 points, it refuses to open the PR.
 - **Offline first:** every detector, codemod, report and lifecycle workflow runs with `--no-llm`. Optional Claude helpers are checked for numeric fidelity.

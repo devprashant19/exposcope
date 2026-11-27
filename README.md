@@ -4,20 +4,20 @@
 
 ![Flagsmith Cloud + self-hosted](https://img.shields.io/badge/Flagsmith-Cloud%20%2B%20self--hosted-2563eb) ![Bug-lab recall 10/10](https://img.shields.io/badge/bug--lab%20recall-10%2F10-16a34a) ![Precision 100%](https://img.shields.io/badge/precision-100%25-16a34a) ![Runs with no LLM](https://img.shields.io/badge/--no--llm-supported-64748b) ![License MIT](https://img.shields.io/badge/license-MIT-64748b)
 
+- **Live demo:** [exposcope.vercel.app](https://exposcope.vercel.app)
+- **Demo video (3 min):** _link coming soon_
+- **Detailed demo video (6 min):** _link coming soon_
+
 Flagsmith's experiment results count everyone who sent a `$flag_exposure` event. Most tools check the events Flagsmith **received**. Exposcope checks them against what a real browser **actually showed**. It crawls your app as real Flagsmith identities, finds every place where "exposed" and "seen" disagree (`XS-01`–`XS-14`), estimates how much that distorts your result, and opens a fix PR after a human approves.
 
 [![The Exposcope overview page: "Exposure is a claim, we check it", with the bug-lab and Flagsmith Cloud results](docs/evidence/ui/overview.jpg)](https://exposcope.vercel.app)
 
-<p align="center">
-  <a href="https://exposcope.vercel.app"><b>▶ Live demo</b></a> &nbsp;·&nbsp;
-  <a href="https://exposcope.vercel.app/audits/buglab-b1">One audit</a> &nbsp;·&nbsp;
-  <a href="https://exposcope.vercel.app/lab">Bug-lab</a> &nbsp;·&nbsp;
-  <a href="https://exposcope.vercel.app/live">Live replay</a>
-</p>
+**Contents**
 
-| See it | Why it matters | Use it | Under the hood |
-|---|---|---|---|
-| [Demo](#demo)<br>[Screens](#what-it-looks-like) | [Why it matters](#why-this-matters)<br>[Measured](#measured-not-claimed)<br>[Not verified](#what-is-not-verified) | [Quick Start](#quick-start)<br>[Agent Skill](#track-04-flagsmith-agent-skill)<br>[How we use Flagsmith](#how-we-use-flagsmith) | [Architecture](#architecture)<br>[Bug-lab](#brewbox-bug-lab-measured)<br>[Safety](#human-approval-gate--safety)<br>[Docs](#packages--docs) · [Limitations](#known-limitations) |
+- **See it:** [Demo](#demo) · [Screens](#what-it-looks-like)
+- **Why it matters:** [The problem](#why-this-matters) · [Measured](#measured-not-claimed) · [Not verified](#what-is-not-verified)
+- **Use it:** [Quick Start](#quick-start) · [Agent Skill](#track-04-flagsmith-agent-skill) · [How we use Flagsmith](#how-we-use-flagsmith)
+- **Under the hood:** [Architecture](#architecture) · [Bug-lab](#brewbox-bug-lab-measured) · [Safety](#human-approval-gate--safety) · [Docs](#packages--docs) · [Limitations](#known-limitations)
 
 ## Demo
 

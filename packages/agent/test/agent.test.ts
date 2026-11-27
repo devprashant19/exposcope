@@ -191,6 +191,55 @@ describe('Phase 5 approval gate, audit log, locator, and LLM fidelity', () => {
     expect(logLines).toHaveLength(3);
   });
 
+  it('defaults to No in a non-interactive terminal without --yes', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exposcope-audit-'));
+    const wasTty = process.stdin.isTTY;
+    Object.defineProperty(process.stdin, 'isTTY', { value: false, configurable: true });
+    try {
+      const decision = await approve({
+        kind: 'open-pr',
+        title: 'Open PR',
+        preview: 'diff',
+        risk: 'low',
+        confirm: 'type-yes',
+        auditLogPath: path.join(tmp, 'audit.log'),
+      });
+      expect(decision.approved).toBe(false);
+      expect(decision.reason).toMatch(/default answer is No/);
+    } finally {
+      Object.defineProperty(process.stdin, 'isTTY', { value: wasTty, configurable: true });
+    }
+  });
+
+  it('masks secrets in the approval preview it prints and in the audit log', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exposcope-audit-'));
+    const secret = 'ser.previewSecret123';
+    const printed: string[] = [];
+    const log = console.log;
+    const wasTty = process.stdin.isTTY;
+    Object.defineProperty(process.stdin, 'isTTY', { value: false, configurable: true });
+    console.log = (...a: unknown[]) => void printed.push(a.join(' '));
+    try {
+      const decision = await approve({
+        kind: 'flagsmith-write',
+        title: 'Start experiment',
+        preview: `POST /start/ with X-Environment-Key: ${secret}`,
+        risk: 'locks flag',
+        confirm: 'type-yes',
+        nonInteractiveYes: true,
+        secrets: [secret],
+        auditLogPath: path.join(tmp, 'audit.log'),
+      });
+      expect(decision.approved).toBe(true);
+    } finally {
+      console.log = log;
+      Object.defineProperty(process.stdin, 'isTTY', { value: wasTty, configurable: true });
+    }
+    expect(printed.join('\n')).toContain('POST /start/');
+    expect(printed.join('\n')).not.toContain(secret);
+    expect(fs.readFileSync(path.join(tmp, 'audit.log'), 'utf8')).not.toContain(secret);
+  });
+
   it('locates Flagsmith SDK sites and JSX markers inside Brewbox', async () => {
     const brewboxDir = path.resolve(__dirname, '..', '..', '..', 'apps', 'brewbox', 'src');
     const hints = await locateFlagsmithSites(brewboxDir);

@@ -6,7 +6,9 @@
 
 Flagsmith's experiment results count everyone who sent a `$flag_exposure` event. Most tools check the events Flagsmith **received**. Exposcope checks them against what a real browser **actually showed**. It crawls your app as real Flagsmith identities, finds every place where "exposed" and "seen" disagree (`XS-01`–`XS-14`), estimates how much that distorts your result, and opens a fix PR after a human approves.
 
-![Exposcope console hero: Flagsmith counted 12,480 exposed, only 5,229 actually saw the banner](docs/evidence/ui/hero-demo.gif)
+[![The Exposcope overview page: "Exposure is a claim, we check it", with the bug-lab and Flagsmith Cloud results](docs/evidence/ui/overview.jpg)](https://exposcope.vercel.app)
+
+**Live demo:** [exposcope.vercel.app](https://exposcope.vercel.app) (a static build of the bundled runs: no install, no keys).
 
 ## Try it in 60 seconds (no Docker, no Flagsmith)
 
@@ -17,6 +19,14 @@ pnpm demo:replay        # builds once, then serves the console over bundled real
 ```
 
 With the self-hosted Flagsmith running (see [Quick Start](#quick-start)), `pnpm demo` audits planted bug B1 live and streams every session to `/live`.
+
+## What it looks like
+
+| | |
+|---|---|
+| [![Four ways an exposure lies: diluted, missing, cached render, lost on exit](docs/evidence/ui/story-lies.jpg)](https://exposcope.vercel.app) **Four ways an exposure lies**, each with the Flagsmith SDK call behind it | [![The audit case file for planted bug B1: score 55, XS-01, verdict "claim not supported"](docs/evidence/ui/audit-b1.jpg)](https://exposcope.vercel.app/audits/buglab-b1) **One audit**: score history, the finding, the verdict, then sessions and screenshot evidence |
+| [![Bug-lab: 100% recall, 100% precision, 0 false positives, expected vs detected per case](docs/evidence/ui/bug-lab.jpg)](https://exposcope.vercel.app/lab) **Bug-lab**: ten planted bugs and a clean build, expected vs detected | [![Live replay of run buglab-b1: 7 sessions counted as exposed, 2 seen, a gap of 5](docs/evidence/ui/live-replay.jpg)](https://exposcope.vercel.app/live) **Live**: each crawled session as it lands, claim against screen |
+| [![All runs: one card per crawl with its score, score history and findings](docs/evidence/ui/audits.jpg)](https://exposcope.vercel.app/audits) **Audits**: every crawl, its score across runs and the findings that cost points | [![How it breaks: exposure fired at load vs on view, buggy and fixed timelines](docs/evidence/ui/how-it-breaks.jpg)](https://exposcope.vercel.app/how) **How it breaks**: four SDK behaviours, buggy against fixed |
 
 ## Why this matters
 

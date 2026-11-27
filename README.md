@@ -8,17 +8,33 @@ Flagsmith's experiment results count everyone who sent a `$flag_exposure` event.
 
 [![The Exposcope overview page: "Exposure is a claim, we check it", with the bug-lab and Flagsmith Cloud results](docs/evidence/ui/overview.jpg)](https://exposcope.vercel.app)
 
-**Live demo:** [exposcope.vercel.app](https://exposcope.vercel.app)
+<p align="center">
+  <a href="https://exposcope.vercel.app"><b>▶ Live demo</b></a> &nbsp;·&nbsp;
+  <a href="https://exposcope.vercel.app/audits/buglab-b1">One audit</a> &nbsp;·&nbsp;
+  <a href="https://exposcope.vercel.app/lab">Bug-lab</a> &nbsp;·&nbsp;
+  <a href="https://exposcope.vercel.app/live">Live replay</a>
+</p>
 
-**Contents:** [Demo](#demo) · [Screens](#what-it-looks-like) · [Why it matters](#why-this-matters) · [Measured](#measured-not-claimed) · [Not verified](#what-is-not-verified) · [Agent Skill](#track-04-flagsmith-agent-skill) · [Architecture](#architecture) · [Quick Start](#quick-start) · [How we use Flagsmith](#how-we-use-flagsmith) · [Bug-lab](#brewbox-bug-lab-measured) · [Safety](#human-approval-gate--safety) · [Docs](#packages--docs) · [Limitations](#known-limitations)
+| See it | Why it matters | Use it | Under the hood |
+|---|---|---|---|
+| [Demo](#demo)<br>[Screens](#what-it-looks-like) | [Why it matters](#why-this-matters)<br>[Measured](#measured-not-claimed)<br>[Not verified](#what-is-not-verified) | [Quick Start](#quick-start)<br>[Agent Skill](#track-04-flagsmith-agent-skill)<br>[How we use Flagsmith](#how-we-use-flagsmith) | [Architecture](#architecture)<br>[Bug-lab](#brewbox-bug-lab-measured)<br>[Safety](#human-approval-gate--safety)<br>[Docs](#packages--docs) · [Limitations](#known-limitations) |
 
 ## Demo
 
+Run the console locally over bundled real runs. No Flagsmith or Docker needed:
+
 ```bash
 pnpm install
-pnpm demo:replay        # builds once, then serves the console over bundled real runs
-# open http://127.0.0.1:4791  →  /audits/buglab-b1, /lab, /live → "Replay last run"
+pnpm demo:replay    # builds once, then serves the console
 ```
+
+Then open **http://127.0.0.1:4791**:
+
+| Page | What you'll see |
+|---|---|
+| `/audits/buglab-b1` | The case file for planted bug B1: score 55, finding `XS-01`, sessions and screenshots |
+| `/lab` | Ten planted bugs and a clean build, expected against detected |
+| `/live` | Press **Replay last run** to watch each session land, claim against screen |
 
 With the self-hosted Flagsmith running (see [Quick Start](#quick-start)), `pnpm demo` audits planted bug B1 live and streams every session to `/live`.
 

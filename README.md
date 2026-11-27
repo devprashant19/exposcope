@@ -73,6 +73,14 @@ A banner below the fold that records its exposure at page load counts every visi
 
 Every number above was produced by a run you can reproduce. Where a first run was wrong, the docs keep it and say why (for example the Cloud clean run's first 96/100, and the superseded PayPal reproduction).
 
+### Check the Cloud result yourself
+
+The Flagsmith Cloud account is private, so everything from that run is in the repo:
+
+1. **Read Flagsmith's own answer.** [`results-2026-11-26T17-07-34-169Z.json`](docs/evidence/cloud/results-2026-11-26T17-07-34-169Z.json) is the unedited `/exposures/` and `/results/` response for experiment 694: `banner: 190, control: 190` (per arm: 40 crawled + 150 seeded).
+2. **See the pages.** Screenshots of the real [experiment](docs/evidence/cloud/flagsmith-cloud-experiment.png), [results](docs/evidence/cloud/flagsmith-cloud-results.png) and [exposures](docs/evidence/cloud/flagsmith-cloud-exposures.png) pages, every call the run made in [`calls.log`](docs/evidence/cloud/calls.log), and the full write-up in [docs/evidence/cloud/](docs/evidence/cloud/README.md).
+3. **Reproduce it on your own free Flagsmith Cloud account.** Run `setup-cloud.sh` to create the same feature, metric and experiment, then `exposcope run` against it: steps in [Quick Start → Flagsmith Cloud](#flagsmith-cloud). Planted bug B1 should come back as `XS-01`, and the clean build (`lab=none`) at 100/100.
+
 ### What is not verified
 
 - **Real users.** Every audit here used synthetic identities (`xs-<runId>-<n>`) on our own demo apps, plus `SEEDED` visitors on Cloud. No production app with real traffic has been audited, so how often each bug occurs in the wild is not measured.

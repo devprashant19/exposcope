@@ -155,6 +155,16 @@ export function StoryEngine({
     [spans, scenes, total, reduce],
   );
 
+  // scenes can ask for a jump without holding the API: window.dispatchEvent(new CustomEvent('story:jump', { detail: id }))
+  useEffect(() => {
+    const onJump = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (typeof id === 'string') jumpTo(id);
+    };
+    window.addEventListener('story:jump', onJump);
+    return () => window.removeEventListener('story:jump', onJump);
+  }, [jumpTo]);
+
   const api: StoryApi = { progress, scenes, active, jumpTo };
 
   if (reduce) {

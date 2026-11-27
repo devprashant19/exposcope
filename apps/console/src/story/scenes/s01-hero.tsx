@@ -71,9 +71,14 @@ function HeroLayer() {
           Flagsmith counts a visitor as exposed the moment your code says so. Exposcope crawls your app as real Flagsmith
           identities and proves every <span className="s-code">$flag_exposure</span> was actually seen.
         </p>
-        <a className="hero-start hero-fade" href="#story-words">
-          Start<sup aria-hidden>↗</sup>
-        </a>
+        <button
+          type="button"
+          className="s-btn ghost hero-start hero-fade"
+          onClick={() => window.dispatchEvent(new CustomEvent('story:jump', { detail: 'video' }))}
+        >
+          <svg width="11" height="13" viewBox="0 0 12 14" aria-hidden><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>
+          Watch the demo
+        </button>
       </div>
       <div className="hero-badge hero-out hero-fade">
         <span className="hero-badge-mark">

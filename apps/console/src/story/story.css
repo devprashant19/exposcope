@@ -141,9 +141,8 @@
 .hero-title .l3 { padding-left: 0.12em; }
 .hero-side { position: absolute; right: 4vw; top: 30vh; width: min(310px, 18vw); display: grid; gap: 22px; }
 .hero-lede { margin: 0; font: 400 16px/1.55 var(--font-ui); color: rgba(244, 238, 231, 0.86); }
-.hero-start { justify-self: start; font: 600 16px/1 var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
-.hero-start sup { margin-left: 2px; font-size: 0.75em; }
-.hero-start:hover { color: var(--s-claim); }
+.hero-start { justify-self: start; gap: 10px; background: rgba(20, 12, 8, 0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; }
+.hero-start:hover { border-color: rgba(255, 176, 32, 0.6); color: var(--s-claim); }
 .hero-badge { position: absolute; left: 3.2vw; bottom: 4.6vh; display: grid; gap: 16px; max-width: 340px; }
 .hero-badge-mark { display: inline-flex; align-items: center; gap: 12px; font: 500 14px/1.15 var(--font-ui); color: var(--s-ink-2); }
 .hero-badge-mark b { color: #fff; font-weight: 600; }

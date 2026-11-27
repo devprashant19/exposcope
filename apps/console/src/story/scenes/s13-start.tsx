@@ -18,7 +18,7 @@ const CARDS = [
     n: '01',
     title: 'Console with real runs',
     cmd: 'pnpm demo:replay',
-    body: 'Builds once, then serves the console over the bundled real runs. No Docker, no Flagsmith keys.',
+    body: 'Builds once, then serves the console over the bundled real Flagsmith runs.',
     needs: 'Node 22 · pnpm 10',
   },
   {
@@ -103,7 +103,6 @@ function StartLayer() {
               <path d="M0 5h12M8 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" fill="none" />
             </svg>
           </Link>
-          <span className="st-note">No sign-up, no keys.</span>
         </div>
       </div>
       <div className="start-cards st-block">

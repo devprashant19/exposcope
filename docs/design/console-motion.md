@@ -18,8 +18,9 @@ There is **no X-ray theme** (no blueprint scanner look, no X-ray lens). The prod
 
 - Scope: `--screen`, `--grid`, `--grid-2`, `--trace-claim` (amber), `--trace-seen` (green), `--trace-gap` (red); panels `--panel*`, lines `--line*`, text `--text*`. `--accent` is the claim amber.
 - Dossier: `--desk`, `--paper`, `--paper-2`, `--paper-ink*`, `--paper-rule`, `--paper-line`, `--pen` (red), `--evidence` (blue), `--highlight` (yellow), `--paper-ok` (green ink).
-- Type roles: `--font-ui` Plex Sans, `--font-display` Plex Sans Condensed (headings), `--font-mono` Plex Mono (**every** number, readout, code, label), `--font-serif` Newsreader (Dossier figures only), `--font-hand` Caveat (pen notes only), `--font-poster` Big Shoulders Display (odometer numerals only).
-- Radius by role: screens `--radius-screen` 2px, paper 0, controls `--radius-sm` 3px, chips fully round. No uniform `rounded-lg` on everything.
+- Type roles (after the glass restyle): `--font-ui`, `--font-display`, `--font-serif` and `--font-poster` are all IBM Plex Sans (light uppercase for titles); `--font-mono` Plex Mono only for codes, ids and number readouts; `--font-hand` Caveat for pen notes.
+- Radius: glass cards `--radius` 18px, inner blocks `--radius-sm` 12px, screens `--radius-screen` 14px, controls are pills.
+- The Dossier "paper" roles now sit on dark glass rather than a light sheet. [docs/ui.md](../ui.md) has the current tokens.
 
 ## Motion (`apps/console/src/lib/motion.ts` mirrors the CSS)
 
@@ -54,6 +55,6 @@ Styles: `apps/console/src/styles/fx.css` (`.screen`, `.readout`, `.ch-claim/.ch-
 
 ## Does not look AI-made
 
-Avoid: gradient blobs or glows behind content, glass cards, a centered hero with three feature cards, the same radius and shadow on every box, emoji/sparkle icons, every section fading up on scroll, stock illustrations, vague copy ("supercharge…"), invented logos/testimonials/round-number stats, perfect symmetry everywhere.
+Avoid: gradient blobs or glows behind content, glass cards, a centered hero with three feature cards, the same radius and shadow on every box, emoji/sparkle icons, every section fading up on scroll, stock illustrations, vague copy (a promised boost that never says what changes), invented logos/testimonials/round-number stats, perfect symmetry everywhere.
 
 Do: one material per area; the hero is a working instrument; instrument labels instead of icons (CH1/CH2, case numbers, XS codes, run IDs); real data from `.exposcope/runs` (demo numbers are labelled "demo data"); specific copy with sources; deliberate density changes (tight readout strips next to airy verdicts); small human imperfections where they are true to the material (a pen circle that overshoots, a stamp 1–2° off).

@@ -52,22 +52,33 @@ runs:
       with:
         node-version: '22'
 
-    - name: Install Playwright Chromium
+    # Exposcope is not published to npm: build it from this action's own checkout (the repo root is one level up
+    # from action/), and install the Chromium version its pinned Playwright expects.
+    - name: Build Exposcope from the action checkout
       shell: bash
-      run: npx playwright install chromium --with-deps
+      run: |
+        cd "$GITHUB_ACTION_PATH/.."
+        corepack enable
+        pnpm install --frozen-lockfile
+        pnpm --filter exposcope... --filter @exposcope/action... build
+        pnpm --filter exposcope exec playwright install chromium --with-deps
 
     - name: Run Exposcope CI audit (read-only)
       id: run-audit
       shell: bash
+      # The next step decides pass/fail against fail-below-score, so a low score must not stop the job here:
+      # the PR comment and SARIF upload matter most on exactly those runs.
+      continue-on-error: true
       env:
         EXPOSCOPE_CI: '1'
         FLAGSMITH_ENVIRONMENT_KEY: ${{ inputs.environment-key }}
         FLAGSMITH_API_KEY: ${{ inputs.api-key }}
       run: |
-        npx exposcope run --ci --config "${{ inputs.config }}" --json .exposcope/latest-audit.json --sarif .exposcope/exposcope.sarif --md .exposcope/summary.md
+        node "$GITHUB_ACTION_PATH/../packages/cli/dist/index.js" run --ci --config "${{ inputs.config }}" --json .exposcope/latest-audit.json --sarif .exposcope/exposcope.sarif --md .exposcope/summary.md
 
     - name: Evaluate score gate & comment PR
       id: action-gate
+      if: ${{ always() }}
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
@@ -76,8 +87,9 @@ runs:
         INPUT_MARKDOWN-PATH: .exposcope/summary.md
         INPUT_FAIL-BELOW-SCORE: ${{ inputs.fail-below-score }}
         INPUT_COMMENT-PR: ${{ inputs.comment-pr }}
+      # Fails the job when the score is below fail-below-score, or when the audit produced no report.
       run: |
-        node packages/action/dist/index.js || true
+        node "$GITHUB_ACTION_PATH/../packages/action/dist/index.js"
 
     - name: Upload SARIF to GitHub Code Scanning
       if: ${{ always() && inputs.upload-sarif == 'true' && hashFiles('.exposcope/exposcope.sarif') != '' }}

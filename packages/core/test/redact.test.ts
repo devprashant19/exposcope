@@ -20,4 +20,17 @@ describe('secret redaction', () => {
     expect(clean).not.toContain('mySecretToken999');
     expect(redactSecret('abcdef123456')).toBe('abcd...[REDACTED]');
   });
+
+  it('masks header values by pattern alone, with no known secrets passed', () => {
+    // Each pattern on its own: a test that also lists the value as a known secret cannot tell them apart.
+    const env = redactKnownSecrets('curl -H "X-Environment-Key: ser.liveEnvKey42" https://api', []);
+    expect(env).not.toContain('ser.liveEnvKey42');
+    expect(env).toContain('X-Environment-Key: [REDACTED]');
+    const token = redactKnownSecrets('Authorization: Token persTok_9f8e7d6c', []);
+    expect(token).not.toContain('persTok_9f8e7d6c');
+    const apiKey = redactKnownSecrets('authorization=Api-Key orgKeyAbcdef', []);
+    expect(apiKey).not.toContain('orgKeyAbcdef');
+    const bearer = redactKnownSecrets("Authorization: 'Bearer abc.def.ghi123'", []);
+    expect(bearer).not.toContain('abc.def.ghi123');
+  });
 });

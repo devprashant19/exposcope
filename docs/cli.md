@@ -15,7 +15,7 @@ Environment variables are on [environment.md](environment.md). What the findings
 
 | Command | Flagsmith | Git | Local files | Approval |
 |---|---|---|---|---|
-| `init` | none | none | writes the config file, **overwriting it without asking** | none |
+| `init` | none | none | writes the config file; refuses to overwrite an existing one unless `--force` | none |
 | `plan`, `crawl`, `diagnose`, `run`, `xray` | reads; evaluating synthetic identities creates them in Flagsmith (Edge identities on Cloud: [flagsmith.md](flagsmith.md#what-differs-from-self-hosted)) | none | `.exposcope/runs/<runId>/` | none |
 | `drift`, `trend`, `ui`, `mcp` | reads | none | `trend --svg` writes an SVG | none |
 | `record-server` | none, unless `--forward` passes batches on to a Flagsmith events URL | none | appends NDJSON | none |
@@ -43,7 +43,8 @@ Writes a starter `exposcope.yml`, asking for each value when run in a terminal.
 
 | Flag | Default | What |
 |---|---|---|
-| `-c, --config <path>` | `exposcope.yml` | Where to write. An existing file is overwritten |
+| `-c, --config <path>` | `exposcope.yml` | Where to write. If the file exists, `init` stops with exit code 1 |
+| `--force` | off | Overwrite an existing config file |
 | `--non-interactive` | off | Skip the prompts and use the flags |
 | `--api-url <url>` | `http://localhost:8000/api/v1/` | Flagsmith admin API URL |
 | `--app-url <url>` | `http://localhost:5173` | Base URL of the app to crawl |
@@ -51,7 +52,7 @@ Writes a starter `exposcope.yml`, asking for each value when run in a terminal.
 | `--route <path>` | `/` | Route where the feature renders |
 | `--selector <css>` | `[data-flag="free_shipping_banner"]` | Element that shows the variant |
 
-The written file always has `eventsApiUrl: http://localhost:8000/api/`, whatever `--api-url` says. Edit it for anything but a local Flagsmith.
+`eventsApiUrl` follows `--api-url`: `https://events.api.flagsmith.com/` for Flagsmith Cloud (`api.` or `edge.api.flagsmith.com`), otherwise the same host with `/api/` (`eventsApiUrlFor` in `packages/cli/src/index.ts`).
 
 ## `exposcope plan`
 

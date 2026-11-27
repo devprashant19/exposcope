@@ -3,9 +3,8 @@
  * What: Browser entry point for the Exposcope Console: bundles the fonts (no CDN), global styles,
  *       and mounts the router.
  * Why: Fonts are self-hosted via @fontsource (latin subset only) so the console works fully offline
- *      from `exposcope ui`. Type roles: IBM Plex Sans (UI), Plex Sans Condensed (headings), Plex Mono
- *      (every number and readout), Newsreader (Dossier figures), Caveat (pen annotations only) and
- *      Big Shoulders Display (the hero odometer only).
+ *      from `exposcope ui`. Type roles after the glass restyle: IBM Plex Sans for UI and titles (light uppercase),
+ *      Outfit for the story's display type, Plex Mono only for codes, ids and number readouts, Caveat for pen notes.
  * Data source: none.
  */
 import '@fontsource/ibm-plex-sans/latin-300.css';

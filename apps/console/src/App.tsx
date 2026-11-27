@@ -3,9 +3,10 @@
  * What: Route table for the console (`/`, `/audits`, `/audits/:runId`, `/live`, `/lab`, `/how`, and
  *       `/demo/hero`, a full-size player of the hero demo for recording) wrapped in the app Shell, a
  *       shared LayoutGroup (list -> detail score rings), and MotionConfig that honours reduced motion.
- *       Routes other than `/` are code-split with React.lazy so the landing page loads only hero code.
- * Why: Route changes are a "scene": the outgoing page dims out in 160 ms, an amber scan line crosses the viewport
- *      (SceneSweep, 720 ms) and the incoming page powers up behind it. The audit page (Dossier material) instead
+ *       Every route, `/` included, is code-split with React.lazy (lazyPage reloads once if a chunk fails to load),
+ *       so the app pages never download the WebGL story and the story only loads on `/`.
+ * Why: Route changes are a "scene": the outgoing page fades out in 160 ms, a thin amber progress line crosses the
+ *      top (SceneSweep) and the incoming page fades in. The audit page (Dossier material) instead
  *      slides up like a sheet put on the desk. On navigation the scroll resets (except Back/Forward, which restore
  *      it) and focus moves to <main> for screen-reader users. Reduced motion: plain cuts.
  * Data source: pages fetch from the `exposcope ui` JSON API.

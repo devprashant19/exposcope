@@ -5,8 +5,8 @@
 ![Flagsmith Cloud + self-hosted](https://img.shields.io/badge/Flagsmith-Cloud%20%2B%20self--hosted-2563eb) ![Bug-lab recall 10/10](https://img.shields.io/badge/bug--lab%20recall-10%2F10-16a34a) ![Precision 100%](https://img.shields.io/badge/precision-100%25-16a34a) ![Runs with no LLM](https://img.shields.io/badge/--no--llm-supported-64748b) ![License MIT](https://img.shields.io/badge/license-MIT-64748b)
 
 - **Live demo:** [exposcope.vercel.app](https://exposcope.vercel.app)
-- **Demo video (3 min):** _link coming soon_
-- **Detailed demo video (6 min):** _link coming soon_
+- **Demo video (3 min):** [youtu.be/f0SLqn3Q9No](https://youtu.be/f0SLqn3Q9No)
+- **Detailed demo video (6 min):** [youtu.be/WhsfsVSQDP4](https://youtu.be/WhsfsVSQDP4)
 
 Flagsmith's experiment results count everyone who sent a `$flag_exposure` event. Most tools check the events Flagsmith **received**. Exposcope checks them against what a real browser **actually showed**. It crawls your app as real Flagsmith identities, finds every place where "exposed" and "seen" disagree (`XS-01`–`XS-14`), estimates how much that distorts your result, and opens a fix PR after a human approves.
 

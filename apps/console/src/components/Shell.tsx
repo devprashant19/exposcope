@@ -65,7 +65,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </a>
       <header className="ah">
         <div className="ah-inner">
-          <Link to="/" className="ah-brand" aria-label="Exposcope: back to the story">
+          <Link to="/" className="ah-brand" aria-label="Exposcope: overview">
             <Logo />
             <span className="ah-word">Exposcope</span>
           </Link>
@@ -87,11 +87,11 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="ah-right">
-            <Link to="/" className="ah-story" aria-label="Back to the story">
+            <Link to="/" className="ah-story" aria-label="Back to the overview">
               <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden>
                 <path d="M14 5H2M6 1L2 5l4 4" stroke="currentColor" strokeWidth="1.6" fill="none" />
               </svg>
-              <span>Story</span>
+              <span>Overview</span>
             </Link>
             <NavLink to="/live" className={`ah-live ${live ? 'on' : ''}`} aria-label={live ? 'Live: a run is streaming' : 'Live: idle'}>
               <span className="ah-live-dot" aria-hidden />
@@ -114,7 +114,7 @@ export function Shell({ children }: { children: ReactNode }) {
             Reads <code className="inline">.exposcope/runs</code> through <code className="inline">exposcope ui</code>
           </span>
           <Link to="/" className="af-story">
-            Back to the story
+            Back to the overview
           </Link>
         </div>
       </footer>

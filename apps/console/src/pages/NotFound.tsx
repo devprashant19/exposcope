@@ -22,7 +22,7 @@ function noise(i: number, f: number): number {
 }
 
 const LINKS = [
-  { to: '/', label: 'The story', sub: 'What Exposcope checks, in two minutes' },
+  { to: '/', label: 'Overview', sub: 'What Exposcope checks, in two minutes' },
   { to: '/audits', label: 'Audits', sub: 'Every run on disk' },
   { to: '/live', label: 'Live', sub: 'Watch claims get checked' },
   { to: '/lab', label: 'Bug-lab', sub: 'Ten planted bugs, one clean build' },

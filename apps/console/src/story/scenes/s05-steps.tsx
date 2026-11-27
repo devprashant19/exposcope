@@ -38,7 +38,7 @@ function Check() {
 function MediaCrawl() {
   return (
     <div className="steps-media media-crawl">
-      <img src="/story/store-at-exposure.png" alt="The Brewbox store as a crawled Flagsmith identity sees it" loading="lazy" decoding="async" />
+      <img src="/story/store-at-exposure.png" alt="The Brewbox store as a crawled Flagsmith identity sees it" loading="eager" decoding="async" />
       <ul className="media-ids" aria-label="Identities used by the crawl">
         <li>
           <code>xs-run-1</code>
@@ -61,7 +61,7 @@ function MediaCompare() {
   return (
     <div className="steps-media media-compare">
       <div className="media-page">
-        <img src="/story/store-full.png" alt="Full page of the store: the banner sits far below the first screen" loading="lazy" decoding="async" />
+        <img src="/story/store-full.png" alt="Full page of the store: the banner sits far below the first screen" loading="eager" decoding="async" />
         <span className="media-viewport">
           <em>viewport</em>
         </span>
@@ -147,7 +147,7 @@ function StepsLayer() {
   return (
     <div className="steps">
       <header className="steps-text">
-        <p className="s-label">04 · How it works</p>
+        <p className="s-label">How it works</p>
         <h2 className="s-display steps-heading">
           <span>Crawl. Compare.</span>
           <span>Fix.</span>

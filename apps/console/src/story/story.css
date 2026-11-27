@@ -132,14 +132,15 @@
 /* ---- hero (headline upper-left, lede right, object bottom-centre, statement bottom-left, cards bottom-right) ---- */
 .scene-hero { padding: 0; }
 .hero-root { position: absolute; inset: 0; }
-.hero-title { margin: 0; font: 300 min(7.1vw, 13.4vh)/0.92 'Outfit', var(--s-display); letter-spacing: -0.02em; text-transform: uppercase; color: #f6efe8; }
+/* title width ≈ 10.6em at this size: capped so its right edge (≤ ~72vw) never reaches the side column (≥ ~77vw) */
+.hero-title { margin: 0; font: 300 min(5.6vw, 13vh)/0.92 'Outfit', var(--s-display); letter-spacing: -0.02em; text-transform: uppercase; color: #f6efe8; }
 .hero-title .mask { display: block; overflow: hidden; padding-bottom: 0.06em; }
 .hero-title .l1, .hero-title .l2, .hero-title .l3 { display: block; }
-.hero-head { position: absolute; left: 22vw; top: 13vh; }
+.hero-head { position: absolute; left: 12vw; top: 15vh; }
 .hero-title .l2 { padding-left: 1.75em; }
 .hero-title .l3 { padding-left: 0.12em; }
-.hero-side { position: absolute; left: 61vw; top: 31vh; width: min(300px, 20vw); display: grid; gap: 22px; }
-.hero-lede { margin: 0; font: 500 15px/1.45 var(--font-ui); color: #f1e9e1; }
+.hero-side { position: absolute; right: 4vw; top: 30vh; width: min(310px, 18vw); display: grid; gap: 22px; }
+.hero-lede { margin: 0; font: 400 16px/1.55 var(--font-ui); color: rgba(244, 238, 231, 0.86); }
 .hero-start { justify-self: start; font: 600 16px/1 var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
 .hero-start sup { margin-left: 2px; font-size: 0.75em; }
 .hero-start:hover { color: var(--s-claim); }
@@ -149,10 +150,10 @@
 .hero-badge p { margin: 0; font: 600 14px/1.4 var(--font-ui); letter-spacing: 0.01em; text-transform: uppercase; color: rgba(244, 238, 231, 0.42); }
 .hero-badge p b { color: #fff; font-weight: 600; }
 .hero-cards { position: absolute; right: 2.2vw; bottom: 4.6vh; display: flex; gap: 2vw; }
-.hero-card { width: clamp(220px, 14vw, 270px); min-height: clamp(180px, 20vh, 215px); padding: 20px 20px 22px; display: grid; grid-template-rows: auto auto 1fr; gap: 16px; text-decoration: none; color: inherit; }
+.hero-card { width: clamp(240px, 15vw, 280px); min-height: clamp(180px, 20vh, 215px); padding: 20px 20px 22px; display: grid; grid-template-rows: auto auto 1fr; gap: 16px; text-decoration: none; color: inherit; }
 .hero-card-k { font: 500 15px/1 var(--font-ui); letter-spacing: 0.02em; text-transform: uppercase; color: rgba(244, 238, 231, 0.75); }
-.hero-tiles { display: flex; gap: 8px; }
-.hero-tile { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 11px; font: 600 12px/1 var(--s-mono); background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 228, 200, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.hero-tiles { display: flex; gap: 6px; }
+.hero-tile { display: grid; place-items: center; min-width: 42px; height: 42px; padding: 0 8px; border-radius: 11px; font: 600 12px/1 var(--s-mono); background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 228, 200, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
 .tile-amber { color: #ffb020; } .tile-green { color: #3be38f; } .tile-red { color: #ff6a5c; } .tile-ink { color: #f4eee7; }
 .hero-card-big { align-self: end; font: 300 clamp(18px, 1.35vw, 25px)/1.08 'Outfit', var(--s-display); text-transform: uppercase; letter-spacing: 0.005em; color: #f6efe8; }
 .hero-root.is-pre .hero-fade { opacity: 0; }

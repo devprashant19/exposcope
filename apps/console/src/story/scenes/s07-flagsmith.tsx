@@ -24,7 +24,7 @@ export function Shot({ src, alt, w, h, crop, className = '' }: { src: string; al
   const [x, y, cw, ch] = crop ?? [0, 0, w, h];
   return (
     <figure className={`shot ${className}`} style={{ aspectRatio: `${cw} / ${ch}` }}>
-      <img src={src} alt={alt} loading="lazy" decoding="async" style={{ width: `${(w / cw) * 100}%`, left: `${(-x / cw) * 100}%`, top: `${(-y / ch) * 100}%` }} />
+      <img src={src} alt={alt} loading="eager" decoding="async" style={{ width: `${(w / cw) * 100}%`, left: `${(-x / cw) * 100}%`, top: `${(-y / ch) * 100}%` }} />
       <span className="shot-sweep" aria-hidden />
     </figure>
   );
@@ -194,7 +194,7 @@ function FlagsmithLayer() {
       <div className="fs-bg" aria-hidden />
       <div className="fs-top">
         <div className="fs-intro">
-          <p className="s-label">06 · Built on Flagsmith</p>
+          <p className="s-label">Built on Flagsmith</p>
           <h2 className="s-display s-m">Where Flagsmith fits</h2>
         </div>
         <div className="fs-count" aria-hidden>

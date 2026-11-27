@@ -165,7 +165,7 @@ function LiesLayer() {
   return (
     <div className="lies">
       <header className="lies-text">
-        <p className="s-label">02 · Where the count goes wrong</p>
+        <p className="s-label">Where the count goes wrong</p>
         <h2 className="s-display lies-title">
           Four ways an
           <br />

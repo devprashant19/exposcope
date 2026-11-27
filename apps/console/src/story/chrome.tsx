@@ -27,7 +27,7 @@ export function Mark({ size = 22, spin = 0 }: { size?: number; spin?: number }) 
 }
 
 const PAGES = [
-  { to: '/', label: 'Story', desc: 'Why exposures need checking' },
+  { to: '/', label: 'Overview', desc: 'Why exposures need checking' },
   { to: '/audits', label: 'Audits', desc: 'Every crawl, every finding' },
   { to: '/live', label: 'Live', desc: 'Watch a crawl stream in' },
   { to: '/lab', label: 'Bug-lab', desc: '10 planted bugs, all caught' },

@@ -6,7 +6,7 @@
  */
 /** Header links on the home page: each scrolls to its section. */
 export const HOME_NAV: { id: string; label: string }[] = [
-  { id: 'hero', label: 'Story' },
+  { id: 'hero', label: 'Overview' },
   { id: 'p-audits', label: 'Audits' },
   { id: 'p-live', label: 'Live' },
   { id: 'p-lab', label: 'Bug-lab' },

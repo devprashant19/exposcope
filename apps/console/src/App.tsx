@@ -11,7 +11,7 @@
  * Data source: pages fetch from the `exposcope ui` JSON API.
  */
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, type Variants } from 'motion/react';
-import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { Shell } from './components/Shell';
 import { LoadingBlock } from './components/States';
@@ -19,19 +19,60 @@ import { SceneSweep } from './components/fx/Transitions';
 import { EASE_OUT_EXPO } from './lib/motion';
 import { loadAuditDetail, loadedAuditDetail } from './lib/routes';
 
-const HomePage = lazy(() => import('./pages/Home').then((m) => ({ default: m.HomePage })));
-const AuditsPage = lazy(() => import('./pages/Audits').then((m) => ({ default: m.AuditsPage })));
-const AuditDetailLazy = lazy(() => loadAuditDetail().then((m) => ({ default: m.AuditDetailPage })));
+/**
+ * A lazy route whose chunk failed to load (a new deploy, or the dev server re-bundling) would leave the page blank.
+ * Reload once to pick up the fresh chunk; if it fails again, the PageBoundary below shows a message instead.
+ */
+function lazyPage(load: () => Promise<ComponentType>) {
+  return lazy(() =>
+    load()
+      .then((C) => {
+        sessionStorage.removeItem('xs-chunk-reload');
+        return { default: C };
+      })
+      .catch((err: unknown) => {
+        if (!sessionStorage.getItem('xs-chunk-reload')) {
+          sessionStorage.setItem('xs-chunk-reload', '1');
+          window.location.reload();
+          return new Promise<never>(() => {});
+        }
+        throw err;
+      }),
+  );
+}
+
+class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="container page" role="alert">
+        <h1 className="app-title">This page did not load</h1>
+        <p className="app-lede">Something went wrong while loading it. Reloading usually fixes it.</p>
+        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+          Reload
+        </button>
+      </div>
+    );
+  }
+}
+
+const HomePage = lazyPage(() => import('./pages/Home').then((m) => m.HomePage));
+const AuditsPage = lazyPage(() => import('./pages/Audits').then((m) => m.AuditsPage));
+const AuditDetailLazy = lazyPage(() => loadAuditDetail().then((m) => m.AuditDetailPage));
 /** Renders synchronously when the chunk was preloaded (card hover), so the trace handoff has a target at once. */
 function AuditDetailPage() {
   const m = loadedAuditDetail();
   return m ? <m.AuditDetailPage /> : <AuditDetailLazy />;
 }
-const LivePage = lazy(() => import('./pages/Live').then((m) => ({ default: m.LivePage })));
-const LabPage = lazy(() => import('./pages/Lab').then((m) => ({ default: m.LabPage })));
-const HowPage = lazy(() => import('./pages/How').then((m) => ({ default: m.HowPage })));
-const HeroPlayerPage = lazy(() => import('./pages/HeroPlayer').then((m) => ({ default: m.HeroPlayerPage })));
-const NotFoundPage = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFoundPage })));
+const LivePage = lazyPage(() => import('./pages/Live').then((m) => m.LivePage));
+const LabPage = lazyPage(() => import('./pages/Lab').then((m) => m.LabPage));
+const HowPage = lazyPage(() => import('./pages/How').then((m) => m.HowPage));
+const HeroPlayerPage = lazyPage(() => import('./pages/HeroPlayer').then((m) => m.HeroPlayerPage));
+const NotFoundPage = lazyPage(() => import('./pages/NotFound').then((m) => m.NotFoundPage));
 
 const screenPage: Variants = {
   initial: { opacity: 0 },
@@ -55,15 +96,17 @@ function Page({ children, kind = 'screen' }: { children: ReactNode; kind?: 'scre
   const variants = kind === 'paper' ? paperPage : kind === 'story' ? storyPage : screenPage;
   return (
     <motion.div variants={variants} initial="initial" animate="enter" exit="exit">
-      <Suspense
-        fallback={
-          <div className="container page">
-            <LoadingBlock rows={3} />
-          </div>
-        }
-      >
-        {children}
-      </Suspense>
+      <PageBoundary>
+        <Suspense
+          fallback={
+            <div className="container page">
+              <LoadingBlock rows={3} />
+            </div>
+          }
+        >
+          {children}
+        </Suspense>
+      </PageBoundary>
     </motion.div>
   );
 }

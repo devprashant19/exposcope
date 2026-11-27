@@ -244,6 +244,7 @@ What makes this exact rather than heuristic is the **SDK call tracer**. It recor
 
 ## Credits & License
 
-- Built for **Toggle Wars: The Flagsmith Experimentation Hackathon** (WeMakeDevs × Flagsmith, Track 02).
+- Built for **Toggle Wars: The Flagsmith Experimentation Hackathon** (WeMakeDevs × Flagsmith): Track 02 (AI agents and feature flags), Track 03 (built on open-source, self-hosted Flagsmith) and Track 04 (Flagsmith Agent Skill).
+- Live demo: https://exposcope.vercel.app (static build of the bundled example runs).
 - Uses **Flagsmith** (`BSD-3-Clause`): Flagsmith CLI v2, the `@flagsmith/flagsmith` JS SDK and the Python SDK.
 - Released under the [MIT License](LICENSE).

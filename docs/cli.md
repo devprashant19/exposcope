@@ -1,0 +1,332 @@
+# Command Line
+
+One binary, `exposcope`, with 17 commands. Most of them only read: they evaluate identities, crawl the app and write files under `.exposcope/`. Five can change Flagsmith, and `fix` can push a branch and open a pull request. **Every one of those remote writes goes through `approve()`**, which shows the payload, defaults to No, and always refuses in CI.
+
+The commands are registered in [`packages/cli/src/index.ts`](../packages/cli/src/index.ts) with commander. The flag tables below come from `--help` on the built CLI. After `pnpm build`, run any of them from the repo root:
+
+```bash
+pnpm exposcope --help
+pnpm exposcope <command> --help
+```
+
+Environment variables are on [environment.md](environment.md). What the findings mean is on [findings.md](findings.md).
+
+## Which commands write
+
+| Command | Flagsmith | Git | Local files | Approval |
+|---|---|---|---|---|
+| `init` | none | none | writes the config file, **overwriting it without asking** | none |
+| `plan`, `crawl`, `diagnose`, `run`, `xray` | reads; evaluating synthetic identities creates them in Flagsmith (Edge identities on Cloud: [flagsmith.md](flagsmith.md#what-differs-from-self-hosted)) | none | `.exposcope/runs/<runId>/` | none |
+| `drift`, `trend`, `ui`, `mcp` | reads | none | `trend --svg` writes an SVG | none |
+| `record-server` | none, unless `--forward` passes batches on to a Flagsmith events URL | none | appends NDJSON | none |
+| `fix` | none | a local branch and edits without approval; push and PR only after approval | edits source files | `push-branch`, then `open-pr`, both "type yes" |
+| `restart --execute` | completes v1, creates and starts v2 | none | audit log | two approvals, each "type the experiment name" |
+| `start` | starts the experiment, after installing the Seen metric if it is missing | none | audit log | "type the experiment name", plus the metric's approval |
+| `annotate` | updates the experiment hypothesis | none | audit log | "type yes" |
+| `pause` | pauses the experiment | none | audit log | "type the experiment name" |
+| `metrics install` | creates and attaches a metric | none | audit log | "type yes" |
+
+How `approve()` decides ([`packages/agent/src/approve.ts`](../packages/agent/src/approve.ts)):
+
+- With `--ci`, or `EXPOSCOPE_CI=1` in the environment, it refuses every write.
+- When stdin is not a terminal and `--yes` was not passed, it refuses: the default answer is No.
+- **`--yes` only takes effect when stdin is not a terminal.** In a terminal you are still prompted. `--yes` never works with `--ci`.
+- Each decision, approved or not, is appended to `.exposcope/audit.log` with a SHA-256 hash of the preview it showed.
+
+A declined approval is not an error. `restart`, `annotate`, `pause` and `metrics install` print their JSON result (`"executed": false`, `"paused": false` and so on) and exit 0.
+
+**Flagsmith writes need the Flagsmith CLI.** They run as `flagsmith api ...` ([`packages/core/src/flagsmith/cli.ts`](../packages/core/src/flagsmith/cli.ts)), so the `flagsmith` binary (v2, see [infra/VERSIONS.md](../infra/VERSIONS.md)) must be on `PATH`, with an Api-Key. The Flagsmith CLI refuses a personal token. Reads fall back to REST when the binary is missing. Writes do not.
+
+## `exposcope init`
+
+Writes a starter `exposcope.yml`, asking for each value when run in a terminal.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Where to write. An existing file is overwritten |
+| `--non-interactive` | off | Skip the prompts and use the flags |
+| `--api-url <url>` | `http://localhost:8000/api/v1/` | Flagsmith admin API URL |
+| `--app-url <url>` | `http://localhost:5173` | Base URL of the app to crawl |
+| `--feature <name>` | `free_shipping_banner` | First experiment's feature |
+| `--route <path>` | `/` | Route where the feature renders |
+| `--selector <css>` | `[data-flag="free_shipping_banner"]` | Element that shows the variant |
+
+The written file always has `eventsApiUrl: http://localhost:8000/api/`, whatever `--api-url` says. Edit it for anything but a local Flagsmith.
+
+## `exposcope plan`
+
+Finds balanced synthetic identities (`xs-<runId>-<n>`) for each experiment arm, with `flagsmith evaluate`, or the REST SDK endpoint when the CLI is missing. Writes `.exposcope/runs/<runId>/plan.json`.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `-f, --feature <name>` | all in the config | One feature only |
+| `-n, --identities <count>` | `plan.identitiesPerVariant` | Identities per variant |
+| `--run-id <id>` | generated | Run ID to write under |
+
+## `exposcope crawl`
+
+Plans, then crawls the app with Playwright for every identity and profile, and writes `sessions.ndjson`. No diagnosis.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `-f, --feature <name>` | all | One feature only |
+| `-p, --profile <profiles>` | the config's `profiles` | Comma-separated, for example `no-scroll,half,full` |
+| `-n, --identities <count>` | from config | Identities per variant |
+| `--run-id <id>` | generated | Run ID |
+| `--xray` | off | Save X-ray overlay frames |
+| `--watch` | off | Accepted, and `crawl` does not start a stream. Use `run --watch` |
+| `--no-start` | starts the app | Do not run `app.start` when the app is down |
+| `--query-extra <qs>` | none | Appended to every URL, for example `lab=B1` |
+
+## `exposcope diagnose`
+
+Runs the `XS-01`..`XS-14` detectors on a run that already has sessions, and writes `audit.json` and the HTML report.
+
+| Flag | Default | What |
+|---|---|---|
+| `--run-id <id>` | required | Run under `.exposcope/runs/` |
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `--sarif <path>` | none | Also write SARIF 2.1.0 |
+| `--md <path>` | none | Also write a Markdown summary |
+| `--json <path>` | none | Also write the audit JSON |
+| `--no-llm` | | Accepted. `diagnose` never calls Claude, so it changes nothing |
+
+Without `--run-id`, it exits 1:
+
+```text
+error: required option '--run-id <id>' not specified
+```
+
+## `exposcope run`
+
+The whole audit: plan, crawl, diagnose, reports. Starts the app with `app.start` if nothing answers at `app.readyUrl`, and stops it afterwards.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `-f, --feature <name>` | all | One feature only |
+| `--all` | on when no `--feature` | Every experiment in the config |
+| `-p, --profile <profiles>` | from config | Comma-separated crawl profiles |
+| `-n, --identities <count>` | from config | Identities per variant |
+| `--run-id <id>` | generated | Run ID |
+| `--xray` | off | X-ray overlay screenshots per session |
+| `--watch` | off | Live SSE stream on `127.0.0.1:4790`, which `exposcope ui` relays at `/live` |
+| `--ci` | off | Sets `EXPOSCOPE_CI=1`, skips Claude, and **exits 1 when the score is below `thresholds.failBelowScore`** |
+| `--sarif <path>`, `--md <path>`, `--json <path>` | none | Extra outputs |
+| `--no-llm` | | Do not call Claude. Without it, Claude is called only when `ANTHROPIC_API_KEY` is set, to write the findings' explanation |
+| `--no-start` | starts the app | Fail instead of starting the app |
+| `--query-extra <qs>` | none | Extra query string on every URL |
+| `--server-events <path>` | none | NDJSON from `exposcope record-server`, for server-side exposures |
+| `--check-drift` | off | After the run, compare CLI and REST evaluation for up to 10 identities of the first experiment |
+| `--notify <webhookUrl>` | none | POST a redacted summary to this URL. Not gated by `approve()` |
+
+The README shows a typical first run: [Quick Start](../README.md#quick-start).
+
+## `exposcope xray <feature>`
+
+One identity per variant, one profile, with the X-ray overlay. Prints the path of the screenshot.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `--profile <profile>` | `no-scroll` | Crawl profile |
+| `--identity <id>` | `xs-xray-<timestamp>` | Accepted, and not passed on: the identities come from the planner |
+| `--query-extra <qs>` | none | Extra query string |
+
+## `exposcope fix [feature]`
+
+Applies the deterministic codemods (`CM-1`..`CM-8`) for the findings in a run, re-crawls to check the fix, and offers to push and open a draft PR.
+
+What happens, in order ([`packages/agent/src/pr.ts`](../packages/agent/src/pr.ts)):
+
+1. `git checkout -B exposcope/fix-<runId>`, unless `--skip-branch`. `-B` resets a branch of that name if it exists. No approval.
+2. The codemods edit source files and write helpers into the app's `src/exposcope/`. No approval.
+3. `pnpm typecheck`, unless `--skip-verify`.
+4. A re-crawl with 4 identities per variant, then a per-arm exposure check. **If the arms' exposure rates differ by more than `--max-exposure-gap`, nothing is pushed**, and the command exits 1.
+5. Approval `push-branch`, then approval `open-pr`. Only when both are approved does it run `git add -A`, commit, `git push -u origin`, and `gh pr create --draft`.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config for the re-crawl |
+| `--run <runId>` | required | Run whose `audit.json` holds the findings, under `.exposcope/runs/` in the current directory |
+| `--with-seen` | off | Also add `@exposcope/seen` tracking (`CM-8`) where `CM-1` or `CM-2` applied |
+| `--no-llm` | | Accepted. `fix` never calls Claude, so it changes nothing |
+| `--ci` | off | Never push or open a PR |
+| `--yes` | off | Approve without a prompt when stdin is not a terminal. Refused with `--ci` |
+| `--skip-branch` | off | Edit the current working tree |
+| `--skip-verify` | off | Skip `pnpm typecheck` |
+| `--query-extra <qs>` | none | Extra query string for the re-crawl |
+| `--max-exposure-gap <pts>` | 10 | Largest allowed gap between the arms' exposure rates, in percentage points |
+
+## `exposcope restart <feature>`
+
+Safe Restart: complete the contaminated experiment as control, then create and start a clean v2. **Dry run by default**: it prints the planned calls and the readout date, and changes nothing.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `--after-score <score>` | required | Verified score after the fix, 0-100 |
+| `--before-score <score>` | none | Score before the fix |
+| `--pr <number>` | none | Fix PR number; must be merged unless `--force-unmerged` |
+| `--force-unmerged` | off | Skip the merged-PR check |
+| `--execute` | off | Make the calls, after two typed approvals |
+| `--relative-mde <mde>` | 0.15 | Relative minimum detectable effect, for the readout date |
+| `--daily-exposures <count>` | 400 | Expected daily exposures, for the readout date |
+| `--ci` | off | Refuse all writes |
+| `--yes` | off | As for `fix` |
+
+Step 1, completing v1, cannot be undone. If creating or starting v2 then fails, the error says v1 is already completed and prints the v2 payload.
+
+## `exposcope start <feature>`
+
+Gated Start: audits a preview with 4 identities per variant, and starts a `created` experiment only if the score is at least `--min-score`. Exits 1 when it does not start.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `--score <score>` | runs a crawl | Use this score instead of crawling |
+| `--min-score <threshold>` | 80 | Minimum score to start |
+| `--ci` | off | Refuse to start |
+| `--yes` | off | As for `fix` |
+
+## `exposcope annotate <feature>`
+
+Appends text to the experiment's hypothesis.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `--notes <text>` | required | Text to append |
+| `--ci` | off | Refuse the write |
+| `--yes` | off | As for `fix` |
+
+## `exposcope pause <feature>`
+
+Pauses a running experiment.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `--reason <text>` | `Exposure Integrity Score below threshold` | Shown in the approval preview |
+| `--ci` | off | Refuse the write |
+| `--yes` | off | As for `fix` |
+
+## `exposcope metrics install <feature>`
+
+Creates the informational `Seen: <feature>` metric (event `seen_<feature>`), or reuses it, and attaches it to the experiment.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `--experiment-id <id>` | the feature's created, running or paused experiment | Target experiment |
+| `--ci` | off | Refuse the write |
+| `--yes` | off | As for `fix` |
+
+## `exposcope drift <feature>`
+
+Evaluates `xs-drift-1`..`xs-drift-<n>` through the Flagsmith CLI and through REST, and prints any identity where they disagree. Exits 1 on a mismatch.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config file |
+| `-n, --identities <count>` | 10 | Identities to compare |
+
+## `exposcope trend`
+
+Score history across runs, read from their `audit.json` files.
+
+| Flag | Default | What |
+|---|---|---|
+| `-f, --feature <name>` | all | One feature only |
+| `--runs-dir <dir>` | `.exposcope/runs` | Where the runs are |
+| `-l, --limit <count>` | 20 | Runs to show |
+| `--svg <path>` | none | Also write a sparkline SVG |
+| `--json` | off | Print the points as JSON |
+
+Run against the bundled example runs:
+
+```console
+$ NO_COLOR=1 pnpm exposcope trend --runs-dir examples/runs -l 5
+Exposcope Score Trend: ▂▅▅█▄  latest 55/100 (-45 vs previous)
+
+Run ID                Score     Max Dilution   Findings
+----------------------------------------------------------
+buglab-b8             20/100    0%             1
+buglab-b9             70/100    0%             1
+buglab-b10            60/100    0%             1
+buglab-none           100/100   0%             0
+buglab-b1             55/100    80%            1
+```
+
+## `exposcope ui`
+
+Serves the console and a read-only JSON API over a runs directory.
+
+| Flag | Default | What |
+|---|---|---|
+| `-p, --port <port>` | 4791 | Port. **If it is taken, a random free port is used**: read the printed URL |
+| `--runs-dir <dir>` | `.exposcope/runs` | Runs to show |
+| `--watch-url <url>` | `http://127.0.0.1:4790` | The `run --watch` stream that `/live` relays |
+| `--host <host>` | `EXPOSCOPE_UI_HOST`, else `127.0.0.1` | Interface to bind. The Docker demo uses `0.0.0.0` |
+
+```console
+$ pnpm exposcope ui --port 4799 --runs-dir examples/runs
+Exposcope Console running at http://127.0.0.1:4799 (Ctrl+C to stop)
+```
+
+Without `apps/console/dist` it serves a plain table, and says to run `pnpm build`.
+
+## `exposcope record-server`
+
+An HTTP collector for server-side (SSR) Flagsmith `/v1/events` batches, so that `run --server-events` can count them.
+
+| Flag | Default | What |
+|---|---|---|
+| `-p, --port <port>` | 4792 | Port on `127.0.0.1`; a random free port if taken |
+| `-o, --out <path>` | `.exposcope/server-events.ndjson` | Where batches are appended |
+| `--forward <url>` | none | Also send each batch to this Flagsmith events URL. Not gated by `approve()` |
+
+## `exposcope mcp`
+
+An MCP server over stdio, with four tools and no write tools ([`packages/mcp/src/server.ts`](../packages/mcp/src/server.ts)). Its audit tool runs the pipeline in CI mode with no Claude calls, so it can crawl and cannot write.
+
+| Flag | Default | What |
+|---|---|---|
+| `-c, --config <path>` | `exposcope.yml` | Config for audits |
+| `--runs-dir <dir>` | `.exposcope/runs` | Runs to read |
+
+## Exit codes
+
+| Code | Means |
+|---|---|
+| 0 | Finished. Also returned when an approval was declined, and by `run` without `--ci` whatever the score |
+| 1 | Any error (printed as `Error: <message>`), an unknown command or a missing required option, `run --ci` below `failBelowScore`, `fix` blocked by the exposure check, `start` that did not start, or `drift` with a mismatch |
+
+The code defines no other exit codes.
+
+## Files it reads and writes
+
+It reads `.env`, `.env.local`, then `infra/flagsmith.env`, or the file named by `EXPOSCOPE_ENV_FILE` in place of that last one, never overwriting a variable that is already set. Then the config: `exposcope.yml` unless `-c`. Details: [environment.md](environment.md#where-the-files-are).
+
+It writes, all under the current directory:
+
+| Path | Written by |
+|---|---|
+| `.exposcope/runs/<runId>/plan.json` | `plan`, `crawl`, `run` |
+| `.exposcope/runs/<runId>/sessions.ndjson` | `crawl`, `run`, with secrets redacted |
+| `.exposcope/runs/<runId>/audit.json` and `report/` | `diagnose`, `run` |
+| `.exposcope/runs/<runId>/cli-calls.log` | every Flagsmith CLI call made during a run |
+| `.exposcope/flagsmith-calls.log` | Flagsmith CLI calls made outside a run |
+| `.exposcope/audit.log` | every approval decision, and every approved write |
+| `.exposcope/pr-<runId>.md` | `fix`: the PR body |
+| `.exposcope/server-events.ndjson` | `record-server` |
+
+`.exposcope/` is git-ignored. What `audit.json` holds is on [data-model.md](data-model.md).
+
+## Not verified
+
+- **The write commands were not run for this page.** `restart --execute`, `start`, `annotate`, `pause`, `metrics install` and the push and PR half of `fix` are described from the code. [DECISIONS.md](../DECISIONS.md) (D-016) records Gated Start and Safe Restart run end to end against self-hosted Flagsmith.
+- **Writes against Flagsmith Cloud with only a personal token should fail**, going by the code: they need `flagsmith api` with an Api-Key, and the Cloud run used a personal token. [flagsmith.md](flagsmith.md#authentication-personal-token-vs-api-key) says that path was not exercised.
+- `mcp`, `record-server` and `drift` were not started for this page.

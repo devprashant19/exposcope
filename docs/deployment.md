@@ -77,14 +77,14 @@ Cost: no call in the measured Cloud run returned 402 or 403, the plan-limit answ
 
 ## 5. In CI with the GitHub Action
 
-`action/action.yml` is a composite action. It installs Chromium, runs `npx exposcope run --ci` with `EXPOSCOPE_CI=1`, writes JSON, SARIF and Markdown, upserts a sticky PR comment, uploads the SARIF to Code Scanning, and uploads `.exposcope/runs/` as an artifact.
+`action/action.yml` is a composite action. `exposcope` is not published to npm, so the action builds it from its own checkout (`pnpm install --frozen-lockfile`, then `pnpm --filter exposcope... --filter @exposcope/action... build`, 17 s in a measured clean clone) and installs the Chromium that its pinned Playwright expects. It then runs `run --ci` with `EXPOSCOPE_CI=1`, writes JSON, SARIF and Markdown, upserts a sticky PR comment, uploads the SARIF to Code Scanning, and uploads `.exposcope/runs/` as an artifact. The gate step decides pass or fail: it fails the job below `fail-below-score` or when the audit wrote no report, and it runs even when the audit step failed, so a failing run still gets its PR comment.
 
 | Input | Default | What |
 |---|---|---|
 | `environment-key` | required | Becomes `FLAGSMITH_ENVIRONMENT_KEY` |
 | `api-key` | empty | Becomes `FLAGSMITH_API_KEY` |
 | `config` | `exposcope.yml` | Config path |
-| `fail-below-score` | 80 | Meant to fail the check below this score |
+| `fail-below-score` | 80 | Fails the check below this score |
 | `github-token` | `github.token` | For the PR comment |
 | `upload-sarif`, `comment-pr` | `true` | Turn those steps off |
 
@@ -124,11 +124,7 @@ Then serve `apps/console/dist` with the same rewrites as `vercel.json`. The scri
 
 ## What does not work
 
-- **The GitHub Action as shipped.** Found by reading `action/action.yml`, not by running it:
-  1. The gate step is `node packages/action/dist/index.js || true` (line 80). The `|| true` swallows its failure, so `fail-below-score` never fails the job. The job still fails at the audit step, through `run --ci`, when the score is below the config's `thresholds.failBelowScore`.
-  2. That path exists only inside this repository. In any other repository the step finds no file, and the `|| true` hides it.
-  3. With the default empty `api-key`, a config that says `${FLAGSMITH_API_KEY}` with no fallback, as `exposcope.yml` does, stops with `Missing environment variable`.
-  4. `npx exposcope` needs the `exposcope` package installed in the calling repository. Whether it is published to npm was not checked.
+- **The GitHub Action on a real runner.** It has not run on GitHub Actions. What was checked locally on 27 Nov 2026: its build command in a clean clone, and the gate against a real audit (score 55: exit 1 at threshold 80, exit 0 at 50, exit 1 with no audit file). One known limit: with the default empty `api-key`, a config that says `${FLAGSMITH_API_KEY}` with no fallback, as `exposcope.yml` does, stops with `Missing environment variable`; give the input, or a fallback in your config.
 - **The root `Dockerfile`** builds a CLI-only image with `EXPOSCOPE_CI=1`. It uses `mcr.microsoft.com/playwright:v1.49.1-noble`, while the lockfile resolves Playwright 1.65.1, and `infra/docker/Dockerfile` says the two must match for the bundled Chromium to fit. It copies only `packages/`. It was not built for this page, and nothing in the repo uses it. Use the Docker demo instead.
 - **Flagsmith writes on Cloud with only a personal token.** Writes go through `flagsmith api`, which needs a Master API key; the Cloud run used a personal token. See [cli.md](cli.md#not-verified).
 - **A public deployment of the console with real runs.** `exposcope ui` has no authentication. Run artifacts include screenshots of your app. Bind it to `127.0.0.1`, the default.

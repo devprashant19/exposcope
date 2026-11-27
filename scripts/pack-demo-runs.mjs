@@ -2,7 +2,7 @@
 /**
  * @module scripts/pack-demo-runs
  * What: Copies a small, self-contained subset of local audit runs from `.exposcope/runs/` into `examples/runs/`,
- *       so `pnpm demo:replay` works from a fresh clone with no Docker, no Flagsmith and no browser.
+ *       so `pnpm demo:replay` works from a fresh clone.
  * Why: `.exposcope/` is gitignored (runs hold hundreds of screenshots and screencast frames). The console only
  *      needs `audit.json`, `sessions.ndjson`, the static report and the images that findings point at.
  * Usage: node scripts/pack-demo-runs.mjs   (re-run after re-auditing; it replaces examples/runs/)

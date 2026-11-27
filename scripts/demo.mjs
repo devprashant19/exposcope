@@ -3,7 +3,7 @@
  * @module scripts/demo
  * What: One-command demos.
  *   - `pnpm demo:replay`: serves the Exposcope Console over the bundled runs in `examples/runs/`. Needs nothing
- *     but Node: no Docker, no Flagsmith, no browser download. /live can replay any bundled run.
+ *     but Node and pnpm. /live can replay any bundled run.
  *   - `pnpm demo`: the live demo. Needs the self-hosted Flagsmith from `infra/` on :8000. Starts Brewbox,
  *     starts the console, then runs a real audit of bug B1 with `--watch` so /live streams it.
  * Why: Judges and new users get to the interesting part in one command, with honest preconditions.

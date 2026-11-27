@@ -1,5 +1,5 @@
 # CI: typecheck, build, lint, unit tests and a secret scan on every push and pull request.
-# Needs no secrets and no Flagsmith server (the live integration test skips itself without one).
+# Needs no secrets (the live integration test skips itself when the local stack is not running).
 # The real bug-lab (Playwright + self-hosted Flagsmith) is run locally; see bug-lab/RESULTS.md.
 name: ci
 

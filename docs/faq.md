@@ -13,7 +13,7 @@ Exposcope tests the real rendered browser session against Flagsmith's evaluation
 
 ## Does Exposcope require an Anthropic / Claude API key?
 
-No. Everything — planning, Playwright multi-profile auditing, `XS-01`..`XS-14` diagnostics, dilution/bounce bias estimation, deterministic `ts-morph` codemods (`CM-1`..`CM-8`), verification re-crawls, HTML/SARIF/Markdown reports, MCP server, GitHub Action, and Safe Restart — runs 100% deterministically with `--no-llm`. When an API key is provided (and `--no-llm` is omitted), Claude is strictly limited to drafting optional edge-case patches (gated by tests) and rewriting PM prose (gated by numeric fidelity checks).
+No. Everything — planning, Playwright multi-profile auditing, `XS-01`..`XS-14` diagnostics, dilution/bounce bias estimation, deterministic `ts-morph` codemods (`CM-1`..`CM-8`), verification re-crawls, HTML/SARIF/Markdown reports, MCP server, GitHub Action, and Safe Restart — runs 100% deterministically with `--no-llm`. When an API key is provided (and `--no-llm` is omitted), `exposcope run` asks Claude for one thing: a plain-language explanation of each experiment's findings (`packages/cli/src/pipeline.ts`), which is rejected if it contains a number that is not in `audit.json` (`verifyNumericFidelity`). Fixes are always the deterministic codemods; `packages/agent/src/llm.ts` has a patch-drafting function, but no command calls it.
 
 ## Does Exposcope modify my running experiments or push code automatically?
 

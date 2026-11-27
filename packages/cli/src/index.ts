@@ -70,6 +70,21 @@ function summarizeSessionCounts(
   return out;
 }
 
+/**
+ * Where the SDK posts $flag_exposure batches for a given admin API URL: Flagsmith Cloud uses its own events host,
+ * self-hosted Flagsmith takes them on the same host under /api/ (the SDKs append v1/events).
+ */
+export function eventsApiUrlFor(apiUrl: string): string {
+  let u: URL;
+  try {
+    u = new URL(apiUrl);
+  } catch {
+    return 'http://localhost:8000/api/';
+  }
+  if (/(^|\.)api\.flagsmith\.com$/.test(u.hostname)) return 'https://events.api.flagsmith.com/';
+  return `${u.origin}/api/`;
+}
+
 function buildInitYaml(opts: {
   apiUrl: string;
   appUrl: string;
@@ -81,7 +96,7 @@ function buildInitYaml(opts: {
   apiUrl: ${opts.apiUrl}
   environment: \${FLAGSMITH_ENVIRONMENT_KEY}
   apiKey: \${FLAGSMITH_API_KEY}
-  eventsApiUrl: http://localhost:8000/api/
+  eventsApiUrl: ${eventsApiUrlFor(opts.apiUrl)}
 
 app:
   baseUrl: ${opts.appUrl}
@@ -139,8 +154,14 @@ export function buildProgram(): Command {
     .option('--feature <name>', 'Initial Flagsmith feature name', 'free_shipping_banner')
     .option('--route <path>', 'Route where feature renders', '/')
     .option('--selector <css>', 'Optional CSS selector for variant element', '[data-flag="free_shipping_banner"]')
+    .option('--force', 'Overwrite the config file if it already exists')
     .action(async (cmd) => {
       const targetPath = path.resolve(cmd.config);
+      if (fs.existsSync(targetPath) && !cmd.force) {
+        console.error(chalk.red(`✖ ${targetPath} already exists. Pass --force to overwrite it.`));
+        process.exitCode = 1;
+        return;
+      }
       let apiUrl = String(cmd.apiUrl);
       let appUrl = String(cmd.appUrl);
       let feature = String(cmd.feature);

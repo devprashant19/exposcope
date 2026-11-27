@@ -48,6 +48,30 @@ describe('exposcope CLI and Phase 8 utilities', () => {
     const yaml = fs.readFileSync(out, 'utf8');
     expect(yaml).toContain('feature: hero_cta');
     expect(yaml).toContain('baseUrl: http://localhost:3000');
+    expect(yaml).toContain('eventsApiUrl: http://localhost:8000/api/');
+  });
+
+  it('init derives the events URL from --api-url (Cloud and self-hosted)', () => {
+    expect(rootPkg.eventsApiUrlFor('https://api.flagsmith.com/api/v1/')).toBe('https://events.api.flagsmith.com/');
+    expect(rootPkg.eventsApiUrlFor('https://edge.api.flagsmith.com/api/v1/')).toBe('https://events.api.flagsmith.com/');
+    expect(rootPkg.eventsApiUrlFor('https://flags.acme.dev/api/v1/')).toBe('https://flags.acme.dev/api/');
+    expect(rootPkg.eventsApiUrlFor('http://localhost:8100/api/v1/')).toBe('http://localhost:8100/api/');
+  });
+
+  it('init refuses to overwrite an existing config unless --force', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xs-cli-init-'));
+    const out = path.join(tmp, 'exposcope.yml');
+    fs.writeFileSync(out, 'mine: true\n');
+    const exitCode = process.exitCode;
+    try {
+      await rootPkg.buildProgram().parseAsync(['node', 'exposcope', 'init', '--non-interactive', '--config', out]);
+      expect(fs.readFileSync(out, 'utf8')).toBe('mine: true\n');
+      expect(process.exitCode).toBe(1);
+      await rootPkg.buildProgram().parseAsync(['node', 'exposcope', 'init', '--non-interactive', '--force', '--config', out]);
+      expect(fs.readFileSync(out, 'utf8')).toContain('flagsmith:');
+    } finally {
+      process.exitCode = exitCode;
+    }
   });
 
   it('builds historical trend points, ASCII sparkline, and SVG across multiple runs', () => {

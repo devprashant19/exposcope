@@ -172,8 +172,8 @@ Safe Restart: complete the contaminated experiment as control, then create and s
 | `--pr <number>` | none | Fix PR number; must be merged unless `--force-unmerged` |
 | `--force-unmerged` | off | Skip the merged-PR check |
 | `--execute` | off | Make the calls, after two typed approvals |
-| `--relative-mde <mde>` | 0.15 | Relative minimum detectable effect, for the readout date |
-| `--daily-exposures <count>` | 400 | Expected daily exposures, for the readout date |
+| `--relative-mde <mde>` | 0.1 | Relative minimum detectable effect, for the readout date (`packages/lifecycle/src/actions.ts`) |
+| `--daily-exposures <count>` | observed exposures, at least 200 | Expected daily exposures, for the readout date |
 | `--ci` | off | Refuse all writes |
 | `--yes` | off | As for `fix` |
 

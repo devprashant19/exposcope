@@ -70,7 +70,9 @@ What the replay does not prove: it shows stored `audit.json` files. It does not 
 pnpm test     # vitest run over packages/*/test and apps/console/test; no build needed
 ```
 
-Measured on 27 Nov 2026 from a fresh clone: **23 test files passed and 1 skipped; 140 tests passed and 1 skipped**, in about 9 s.
+Measured on 27 Nov 2026: **23 test files passed and 1 skipped; 145 tests passed and 1 skipped**, in about 9 s. No build is needed first.
+
+The tests were also checked for whether they can fail: seven safety faults were planted by hand (removing the CI refusal, defaulting a headless run to yes, accepting any typed confirmation, printing the approval preview unmasked, and dropping each masking rule). Four survived at first; the tests added for them now catch all seven.
 
 On the same clone, `pnpm lint` and `pnpm -r typecheck` exit 0. CI (`.github/workflows/ci.yml`) runs build, typecheck, lint and test on every push and pull request, on Node 22, plus a gitleaks scan of the full history.
 

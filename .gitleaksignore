@@ -1,2 +1,4 @@
 # Fake key in a redaction test fixture (not a real credential); fingerprint of the commit that added it.
 f855f3ebfbe902f91f9957af503e849b575420ef:packages/cli/test/console-api.test.ts:generic-api-key:27
+# Fake env key in the header-masking test (ser.liveEnvKey42 is made up, not a credential).
+2607291f8492393ea48d82f65c1bcf44ff03a283:packages/core/test/redact.test.ts:curl-auth-header:26

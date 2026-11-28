@@ -94,7 +94,7 @@ Measured, not illustrated: on planted bug B1, **75% of exposed sessions never sa
 | What | Result | Evidence |
 |---|---|---|
 | Planted-bug lab (10 bugs + clean build, real Flagsmith 2.295.2) | **10/10 recall, 100% precision, 0 false positives on clean** | [`bug-lab/RESULTS.md`](bug-lab/RESULTS.md) |
-| Flagsmith Cloud (`api.flagsmith.com`) | B1 → `XS-01` (60/100); clean → **100/100**; Flagsmith's `/exposures/` matched the planned identities exactly (190 per arm: 40 crawled + 150 seeded) | [`docs/evidence/cloud/`](docs/evidence/cloud/README.md) |
+| Flagsmith Cloud (`api.flagsmith.com`) | B1 → `XS-01` (60/100); clean → **100/100**; Flagsmith's `/exposures/` matched the planned identities exactly (190 per arm: 40 crawled + 150 seeded). **Crawl only, no seeding: all 40 crawled identities per arm were counted** | [`docs/evidence/cloud/`](docs/evidence/cloud/README.md) |
 | Flagsmith's own PayPal tutorial, rebuilt verbatim | **60/100**: placement is sound, but with SDK defaults anyone who leaves within 10 s is never counted (`XS-07`) | [`docs/validation.md`](docs/validation.md) |
 | Server-rendered (SSR) Node app via `record-server` | Clean SSR → **100/100**; dropped fragment → **50/100** (`XS-13`, 100%) across 16 sessions | [`docs/evidence/ssr/`](docs/evidence/ssr/README.md) |
 | Fix agent safety | A correct fix passed (control 33.3% vs treatment 33.3%); a naive fix that still scored 70 was **blocked** (0% vs 33.3%, SRM risk) | [`docs/findings.md`](docs/findings.md#cm-1-rule-the-exposure-anchor-must-render-in-every-arm) |

@@ -32,6 +32,9 @@ describe('exposcope CLI and Phase 8 utilities', () => {
       ]),
     );
     expect(program.helpInformation()).toContain('Exposure is a claim. Exposcope checks it.');
+    const runHelp = program.commands.find((c) => c.name() === 'run')?.helpInformation() ?? '';
+    expect(runHelp).toContain('--report-health');
+    expect(runHelp).toContain('--yes');
     expect(typeof seenSubpath.trackSeen).toBe('function');
     expect(typeof reactSubpath.Exposure).toBe('function');
     expect(typeof testSubpath.registerExposureMatchers).toBe('function');

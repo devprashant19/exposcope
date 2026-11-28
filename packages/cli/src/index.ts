@@ -29,6 +29,7 @@ import {
   gatedStartExperiment,
   installSeenMetric,
   pauseExperiment,
+  reportFeatureHealth,
   safeRestartExperiment,
 } from '@exposcope/lifecycle';
 import { startMcpStdioServer } from '@exposcope/mcp';
@@ -318,6 +319,8 @@ export function buildProgram(): Command {
     .option('--server-events <path>', 'Path to NDJSON recorded by `exposcope record-server`')
     .option('--check-drift', 'Compare Flagsmith CLI evaluation vs REST API for identity parity')
     .option('--notify <webhookUrl>', 'POST redacted summary to webhook URL')
+    .option('--report-health', 'Report audited features to Flagsmith Feature Health (Development only; requires approval)')
+    .option('--yes', 'Non-interactive approval override (ignored in --ci / EXPOSCOPE_CI=1)')
     .action(async (cmd) => {
       if (cmd.ci) process.env.EXPOSCOPE_CI = '1';
       const res = await runAuditPipeline({
@@ -366,6 +369,26 @@ export function buildProgram(): Command {
 
       const { cfg } = resolveConfigAndClients({ configPath: cmd.config });
       const threshold = normalizeThresholds(cfg).failBelowScore;
+      if (cmd.reportHealth) {
+        const { cli, rest } = resolveConfigAndClients({ configPath: cmd.config });
+        const health = await reportFeatureHealth(
+          { cli, rest, environmentKey: cfg.flagsmith.environment, apiUrl: cfg.flagsmith.apiUrl },
+          {
+            experiments: res.audit.experiments,
+            threshold,
+            ciMode: Boolean(cmd.ci),
+            nonInteractiveYes: Boolean(cmd.yes),
+          },
+        );
+        if (health.executed) {
+          for (const item of health.results) {
+            const label = item.status === 'unhealthy' ? chalk.red('UNHEALTHY') : chalk.green('HEALTHY');
+            console.log(`Feature Health (${health.environment}): ${item.feature} -> ${label} (${item.score}/100)`);
+          }
+        } else {
+          console.log(chalk.yellow(`Feature Health report skipped (${health.skippedReason ?? 'not approved'})`));
+        }
+      }
       if (cmd.ci && res.audit.overallScore < threshold) {
         process.exitCode = 1;
       }

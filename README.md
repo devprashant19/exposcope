@@ -226,6 +226,7 @@ Endpoints, auth and differences: [docs/flagsmith.md](docs/flagsmith.md#flagsmith
 | Warehouse check | PostgreSQL `experimentation_sdkexperimentationevent` (self-hosted) or `/exposures/` (Cloud) | Row-level verification; API-only fallback on Cloud |
 | Exposcope Seen (`U1`) | `POST .../experiment-metrics/` + `trackEvent("seen_<feature>")` via `@exposcope/seen` | Track real viewport visibility as an informational `Seen: <feature>` metric attached to the experiment. Flagsmith's `/results/` API returns it and Exposcope reads it into the report's Seen comparison ([evidence](docs/evidence/phase-08/flagsmith-metrics-seen.png)) |
 | Lifecycle safety | `complete`, `mv-options/`, `experiments/`, `start/`, `pause/` behind `approve()` | Freeze a diluted v1 as `control`, key unkeyed variations, launch v2 with a readout date |
+| Feature Health | `run --report-health`: `Webhook` provider under `projects/{id}/feature-health/providers/`, then the signed `/api/v1/feature-health/...` webhook. Development only, behind `approve()` | Mark each feature `unhealthy` below the score threshold, `healthy` otherwise ([evidence](docs/evidence/feature-health/flagsmith-feature-health-unhealthy.png)) |
 
 ### Verified Flagsmith CLI call log excerpts
 From [docs/evidence/phase-02/cli-calls-sample.log](docs/evidence/phase-02/cli-calls-sample.log) and [docs/evidence/phase-06/lifecycle-cli-calls.log](docs/evidence/phase-06/lifecycle-cli-calls.log) (`X-Environment-Key` scrubbed automatically):

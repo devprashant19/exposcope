@@ -41,6 +41,14 @@ This document summarizes the exact **Flagsmith** contracts, quirks, and verified
    - Completing an experiment (`POST .../complete/`) with `{ rollout_decision: "control" }` permanently freezes historical results and resets to control before launching a clean v2 experiment.
    - Exposcope never performs any Flagsmith write without explicit human confirmation via `approve()` (default: No; CI mode always refuses).
 
+### Feature Health Reporting
+`exposcope run --report-health` ([`packages/lifecycle/src/health.ts`](../packages/lifecycle/src/health.ts))
+   - `GET .../projects/{id}/feature-health/providers/` lists providers; if there is no `Webhook` provider, `POST .../projects/{id}/feature-health/providers/` with `{ "name": "Webhook" }` creates one and returns its `webhook_url`.
+   - Each audited feature is then posted to the provider's signed `/api/v1/feature-health/...` webhook as `{ feature, environment, status, reason }`. `status` is `unhealthy` when the score is below `thresholds.failBelowScore`, `healthy` otherwise. `reason.text_blocks` carries the score, the threshold and the highest-severity finding (for example `XS-01 (high)`).
+   - Enforced in code: only the `Development` environment is accepted. Any other environment makes the command fail before any provider or webhook call.
+   - Every write goes through `approve()`. The audit log redacts the environment key and the webhook URL.
+   - Evidence: [flagsmith-feature-health-unhealthy.png](evidence/feature-health/flagsmith-feature-health-unhealthy.png).
+
 ## Flagsmith Cloud
 
 Exposcope also runs against Flagsmith Cloud. Everything below was verified on 2026-11-26 against `api.flagsmith.com` (`GET /version/` reports `image_tag: 2.295.2`, `is_saas: true`, the same version as the self-hosted pin). Evidence: [`docs/evidence/cloud/`](evidence/cloud/README.md).

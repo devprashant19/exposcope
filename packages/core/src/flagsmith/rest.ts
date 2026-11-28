@@ -64,6 +64,30 @@ export interface RawMetricRecord {
   definition: { version: number; event: string };
 }
 
+export interface RawEnvironmentRecord {
+  id: number;
+  name: string;
+  project: number;
+  api_key?: string;
+}
+
+export interface RawFeatureHealthProvider {
+  name: string;
+  project: number;
+  webhook_url: string;
+  created_by?: string | null;
+}
+
+export interface FeatureHealthWebhookPayload {
+  feature: string;
+  environment?: string;
+  status: 'healthy' | 'unhealthy';
+  reason?: {
+    text_blocks: { title?: string; text: string }[];
+    url_blocks: { title?: string; url: string }[];
+  };
+}
+
 export class FlagsmithRestClient {
   private readonly baseUrl: string;
   private readonly apiKey?: string;
@@ -143,6 +167,58 @@ export class FlagsmithRestClient {
       `environments/${this.environmentKey}/experiment-metrics/`,
     );
     return Array.isArray(data) ? data : (data.results ?? []);
+  }
+
+  async getEnvironment(environmentKey = this.environmentKey): Promise<RawEnvironmentRecord> {
+    return this.request<RawEnvironmentRecord>(`environments/${environmentKey}/`);
+  }
+
+  async listFeatureHealthProviders(projectId: number): Promise<RawFeatureHealthProvider[]> {
+    const data = await this.request<{ results?: RawFeatureHealthProvider[] } | RawFeatureHealthProvider[]>(
+      `projects/${projectId}/feature-health/providers/`,
+    );
+    return Array.isArray(data) ? data : (data.results ?? []);
+  }
+
+  async createFeatureHealthProvider(
+    projectId: number,
+    name: 'Webhook' | 'Grafana' = 'Webhook',
+  ): Promise<RawFeatureHealthProvider> {
+    return this.request<RawFeatureHealthProvider>(`projects/${projectId}/feature-health/providers/`, 'POST', {
+      name,
+    });
+  }
+
+  async postFeatureHealthWebhook(webhookUrl: string, payload: FeatureHealthWebhookPayload): Promise<void> {
+    const baseOrigin = new URL(this.baseUrl).origin;
+    const targetUrl = webhookUrl.startsWith('/')
+      ? `${baseOrigin}${webhookUrl}`
+      : `${baseOrigin}${new URL(webhookUrl).pathname}${new URL(webhookUrl).search}`;
+    let res: Response | null = null;
+    let lastErr: unknown = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        res = await fetch(targetUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Connection: 'close',
+          },
+          body: JSON.stringify(payload),
+        });
+        break;
+      } catch (err) {
+        lastErr = err;
+        await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+      }
+    }
+    if (!res) {
+      throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+    }
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      throw new Error(`Flagsmith Feature Health webhook POST -> ${res.status}: ${text}`);
+    }
   }
 
   async getExposures(experimentId: number): Promise<{ exposures: { as_of?: string; payload?: unknown } | null }> {

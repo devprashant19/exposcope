@@ -25,6 +25,7 @@ Environment variables are on [environment.md](environment.md). What the findings
 | `annotate` | updates the experiment hypothesis | none | audit log | "type yes" |
 | `pause` | pauses the experiment | none | audit log | "type the experiment name" |
 | `metrics install` | creates and attaches a metric | none | audit log | "type yes" |
+| `run --report-health` | Development only: creates the `Webhook` Feature Health provider if missing, then posts `healthy` / `unhealthy` per feature ([flagsmith.md](flagsmith.md#feature-health-reporting)) | none | audit log | "type yes", through `approve()`. Refused in `--ci` |
 
 How `approve()` decides ([`packages/agent/src/approve.ts`](../packages/agent/src/approve.ts)):
 
@@ -122,6 +123,10 @@ The whole audit: plan, crawl, diagnose, reports. Starts the app with `app.start`
 | `--server-events <path>` | none | NDJSON from `exposcope record-server`, for server-side exposures |
 | `--check-drift` | off | After the run, compare CLI and REST evaluation for up to 10 identities of the first experiment |
 | `--notify <webhookUrl>` | none | POST a redacted summary to this URL. Not gated by `approve()` |
+| `--report-health` | off | After the audit, report each feature to Flagsmith Feature Health: `unhealthy` when its score is below `thresholds.failBelowScore`, `healthy` otherwise. **Development environment only** (any other environment is refused with an error) and behind `approve()` |
+| `--yes` | off | Non-interactive approval override for `--report-health`. Ignored with `--ci` / `EXPOSCOPE_CI=1` |
+
+With `--report-health`, the run's score shows up in Flagsmith's Feature Health tab: [flagsmith-feature-health-unhealthy.png](evidence/feature-health/flagsmith-feature-health-unhealthy.png).
 
 The README shows a typical first run: [Quick Start](../README.md#quick-start).
 

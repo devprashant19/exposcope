@@ -8,6 +8,12 @@
 - **Demo video (3 min):** [youtu.be/f0SLqn3Q9No](https://youtu.be/f0SLqn3Q9No)
 - **Detailed demo video (6 min):** [youtu.be/WhsfsVSQDP4](https://youtu.be/WhsfsVSQDP4)
 
+**If you have 60 seconds:**
+1. Open [exposcope.vercel.app](https://exposcope.vercel.app) (overview)
+2. Open [`/audits/buglab-b1`](https://exposcope.vercel.app/audits/buglab-b1) (full `XS-01` audit report)
+3. Explore [`/lab`](https://exposcope.vercel.app/lab), then [`/live`](https://exposcope.vercel.app/live) → **Replay last run**
+4. Or replay locally in one command: `pnpm demo:replay` (`http://127.0.0.1:4791`)
+
 Flagsmith's experiment results count everyone who sent a `$flag_exposure` event. Most tools check the events Flagsmith **received**. Exposcope checks them against what a real browser **actually showed**. It crawls your app as real Flagsmith identities, finds every place where "exposed" and "seen" disagree (`XS-01`–`XS-14`), estimates how much that distorts your result, and opens a fix PR after a human approves.
 
 [![The Exposcope overview page: "Exposure is a claim, we check it", with the bug-lab and Flagsmith Cloud results](docs/evidence/ui/overview.jpg)](https://exposcope.vercel.app)

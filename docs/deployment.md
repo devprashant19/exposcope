@@ -1,6 +1,6 @@
 # Deployment Guide
 
-Seven ways to run Exposcope, and they are not equal. Four were run by the author (the container image in section 7 was built and run locally only): the replay console, the Docker demo, self-hosted Flagsmith with the CLI, and Flagsmith Cloud with the CLI. The static console is live at https://exposcope.vercel.app. The GitHub Action is written and has never been run, and reading it shows problems listed under [What does not work](#what-does-not-work).
+Seven ways to run Exposcope, and they are not equal. Four were run by the author, and the container image in section 7 was built and run locally, then published as `ghcr.io/devprashant19/exposcope:1.0.0`: the replay console, the Docker demo, self-hosted Flagsmith with the CLI, and Flagsmith Cloud with the CLI. The static console is live at https://exposcope.vercel.app. The GitHub Action is written and has never been run, and reading it shows problems listed under [What does not work](#what-does-not-work).
 
 Exposcope is a local tool. **Nothing here is meant to face the internet** except the static console, which holds only the committed example runs.
 

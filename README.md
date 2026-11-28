@@ -57,7 +57,8 @@ The hosted console replays recorded runs. To run a real audit yourself, pick one
 **On any app you can reach, with Docker only** (the published image is read-only: it never writes to Flagsmith or git):
 ```bash
 export FLAGSMITH_ENVIRONMENT_KEY=<client-side key of the environment running your experiment>
-docker run --rm --init --shm-size=1gb -e FLAGSMITH_ENVIRONMENT_KEY   ghcr.io/devprashant19/exposcope:1.0.0 run --url https://your-app.example.com -f <feature> --no-llm --ci
+docker run --rm --init --shm-size=1gb -e FLAGSMITH_ENVIRONMENT_KEY \
+  ghcr.io/devprashant19/exposcope:1.0.0 run --url https://your-app.example.com -f <feature> --no-llm --ci
 ```
 Add `--selector '<css>'` if the variant's element has no `data-flag="<feature>"` marker. Self-hosted Flagsmith: add `--api-url http://<host>/api/v1/`.
 
@@ -156,8 +157,18 @@ flowchart LR
 
 > **Using Exposcope on your own app?** See [docs/use-on-your-app.md](docs/use-on-your-app.md): `exposcope init`, run against any URL, read the score, add the GitHub Action.
 
-### One-command demo (Docker)
-Needs only Docker (no Node, pnpm or browser download on the host):
+Pick the lightest path that answers your question:
+
+| Path | Needs | Download | What you get |
+|---|---|---|---|
+| [Hosted console](https://exposcope.vercel.app) | A browser | None | Every page over recorded real runs |
+| `pnpm demo:replay` | Node 22, pnpm 10 | npm packages only | The same console locally |
+| [Published image](#run-it-in-2-minutes) | Docker | One image | A real, read-only audit of any URL you point it at |
+| [Codespaces](https://codespaces.new/devprashant19/exposcope?quickstart=1) | A GitHub account | None locally | The full repo, built, in the browser |
+| Full stack (below) | Docker | About 4 GB | Self-hosted Flagsmith + demo store + a live audit |
+
+### Full stack: one-command demo (Docker)
+Needs only Docker (no Node, pnpm or browser download on the host). This is the heaviest path:
 ```bash
 docker compose -f infra/docker-compose.demo.yml up --build
 ```
@@ -199,10 +210,10 @@ pnpm exposcope ui                           # the console at http://127.0.0.1:47
 
 #### Or run the read-only container (no `exposcope.yml` needed)
 ```bash
-docker build -t ghcr.io/devprashant19/exposcope:local .
 docker run --rm --init --shm-size=1gb -e FLAGSMITH_ENVIRONMENT_KEY \
-  ghcr.io/devprashant19/exposcope:local run --url https://preview.example.com -f <feature> --no-llm --ci
+  ghcr.io/devprashant19/exposcope:1.0.0 run --url https://preview.example.com -f <feature> --no-llm --ci
 ```
+To build it yourself instead: `docker build -t ghcr.io/devprashant19/exposcope:local .`
 Built and run locally against Brewbox (`100/100`). `.github/workflows/docker-publish.yml` published `ghcr.io/devprashant19/exposcope:1.0.0` (also tagged `1.0` and `latest`) from the `v1.0.0` tag. Details: [docs/deployment.md](docs/deployment.md#7-cli-container-image-dockerfile--ghcr).
 
 ### 3. Fix bugs and gate lifecycle changes (human-approved)

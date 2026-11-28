@@ -225,6 +225,8 @@ Creates the informational `Seen: <feature>` metric (event `seen_<feature>`), or 
 | `--ci` | off | Refuse the write |
 | `--yes` | off | As for `fix` |
 
+Captured Development evidence (self-hosted Flagsmith `2.295.2`): installing for `free_shipping_banner` attached metric `#5` to experiment `#2` ([flagsmith-metrics-seen.png](evidence/phase-08/flagsmith-metrics-seen.png)), and `/results/` returns it as `metric_id: 5` ([e1-results-snapshot.json](evidence/phase-08/e1-results-snapshot.json)). In `2.295.2` the experiment results page shows only `metrics[0]` ([flagsmith-seen-results.png](evidence/phase-08/flagsmith-seen-results.png)), so `Seen:` is visible on the Metrics page and in the `/results/` API, not on the experiment page.
+
 ## `exposcope drift <feature>`
 
 Evaluates `xs-drift-1`..`xs-drift-<n>` through the Flagsmith CLI and through REST, and prints any identity where they disagree. Exits 1 on a mismatch.

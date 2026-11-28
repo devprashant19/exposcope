@@ -35,6 +35,7 @@ This document summarizes the exact **Flagsmith** contracts, quirks, and verified
    - `POST .../experiments/{id}/metrics/` accepts `expected_direction` (`increase | decrease | not_increase | not_decrease`), while `POST .../experiment-metrics/` accepts `direction` (`up | down | informational`).
    - `GET .../experiments/{id}/exposures/` reports cached timeseries (subject to 5-minute refresh throttle via `/refresh/`).
    - `GET .../experiments/{id}/results/` returns `{ srm_p_value, metrics: [{ metric_id, variants: { [variant]: { n, sum, sum_squares } }, inference: { [variant]: { lift, ci_low, ci_high, chance_to_win } } }] }`.
+   - `results/` returns every attached metric (`metric_id: 5` is the `Seen:` metric in [evidence/phase-08/e1-results-snapshot.json](evidence/phase-08/e1-results-snapshot.json)), but the `2.295.2` experiment results UI renders only `metrics[0]` ([flagsmith-seen-results.png](evidence/phase-08/flagsmith-seen-results.png)); the metric shows on the Metrics page ([flagsmith-metrics-seen.png](evidence/phase-08/flagsmith-metrics-seen.png)).
 
 5. **Safe Lifecycle Rules**
    - Completing an experiment (`POST .../complete/`) with `{ rollout_decision: "control" }` permanently freezes historical results and resets to control before launching a clean v2 experiment.

@@ -224,7 +224,7 @@ Endpoints, auth and differences: [docs/flagsmith.md](docs/flagsmith.md#flagsmith
 | Browser capture | `@flagsmith/flagsmith` `12.6.0` (`POST /api/v1/events`, `/api/v1/identities/`, `flushEvents()`, `eventProcessor.flushInterval`) | Capture natural vs exit-flush batches, `loadingState.source` per SDK call, the real flush interval |
 | Cross-check & stats | `GET .../experiments/{id}/`, `/results/`, `/exposures/`, `experiment-metrics/` | Compare crawl vs Flagsmith counts, pull lift/CI, check case-sensitive metric names |
 | Warehouse check | PostgreSQL `experimentation_sdkexperimentationevent` (self-hosted) or `/exposures/` (Cloud) | Row-level verification; API-only fallback on Cloud |
-| Exposcope Seen (`U1`) | `POST .../experiment-metrics/` + `trackEvent("seen_<feature>")` via `@exposcope/seen` | Track real viewport visibility inside Flagsmith's own results |
+| Exposcope Seen (`U1`) | `POST .../experiment-metrics/` + `trackEvent("seen_<feature>")` via `@exposcope/seen` | Track real viewport visibility as an informational `Seen: <feature>` metric attached to the experiment. Flagsmith's `/results/` API returns it and Exposcope reads it into the report's Seen comparison ([evidence](docs/evidence/phase-08/flagsmith-metrics-seen.png)) |
 | Lifecycle safety | `complete`, `mv-options/`, `experiments/`, `start/`, `pause/` behind `approve()` | Freeze a diluted v1 as `control`, key unkeyed variations, launch v2 with a readout date |
 
 ### Verified Flagsmith CLI call log excerpts
@@ -235,6 +235,11 @@ From [docs/evidence/phase-02/cli-calls-sample.log](docs/evidence/phase-02/cli-ca
 {"t":"2026-11-26T08:37:50.824Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/ -X POST --input -","ok":true,"durationMs":591}
 {"t":"2026-11-26T08:37:51.521Z","cmd":"flagsmith api api/v1/environments/[REDACTED]/experiments/7/start/ -X POST --input -","ok":true,"durationMs":695}
 ```
+
+### Exposcope Seen metric evidence (Development)
+On self-hosted Flagsmith `2.295.2` (Development environment only), `exposcope metrics install free_shipping_banner` attached metric `#5` (`Seen: free_shipping_banner`, informational) to experiment `#2`. The Development Metrics page shows it as "Used in: 1 experiment": [docs/evidence/phase-08/flagsmith-metrics-seen.png](docs/evidence/phase-08/flagsmith-metrics-seen.png).
+The `/results/` API returns it as `metric_id: 5` (banner 65 / 1961, control 63 / 1948): [docs/evidence/phase-08/e1-results-snapshot.json](docs/evidence/phase-08/e1-results-snapshot.json).
+Flagsmith `2.295.2`'s experiment results UI renders only `metrics[0]` (the primary metric, with the selector disabled), so the Seen metric does not appear on that screen: [docs/evidence/phase-08/flagsmith-seen-results.png](docs/evidence/phase-08/flagsmith-seen-results.png).
 
 ---
 

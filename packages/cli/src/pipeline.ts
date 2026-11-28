@@ -56,6 +56,7 @@ export interface RunPipelineOptions {
   route?: string;
   selector?: string;
   profiles?: ProfileName[];
+  browser?: 'chromium' | 'firefox' | 'webkit';
   identitiesPerVariant?: number;
   xray?: boolean;
   watch?: boolean;
@@ -409,6 +410,7 @@ export async function runAuditPipeline(opts: RunPipelineOptions = {}): Promise<R
       experiments,
       planned,
       profiles,
+      browser: opts.browser,
       outputDir: runDir,
       xray: opts.xray,
       queryExtra: opts.queryExtra,

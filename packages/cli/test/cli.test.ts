@@ -55,7 +55,7 @@ describe('exposcope CLI and Phase 8 utilities', () => {
     const runHelp = program.commands.find((c) => c.name() === 'run')?.helpInformation() ?? '';
     expect(runHelp).toContain('--report-health');
     expect(runHelp).toContain('--yes');
-    for (const flag of ['--url', '--api-url', '--route', '--selector'])
+    for (const flag of ['--url', '--api-url', '--route', '--selector', '--browser'])
       expect(runHelp).toContain(flag);
     expect(typeof seenSubpath.trackSeen).toBe('function');
     expect(typeof reactSubpath.Exposure).toBe('function');

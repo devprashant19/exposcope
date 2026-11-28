@@ -10,7 +10,14 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
+import {
+  chromium,
+  firefox,
+  webkit,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from 'playwright';
 import { parseEventBatchBody, parseFlagsPayload, toCapturedEvents } from '../capture/events.js';
 import type { ExposcopeConfig, JourneyStep } from '../config.js';
 import type {
@@ -33,12 +40,15 @@ import { applyNetworkProfile, executeProfileBehavior, getProfileSpec } from './p
 /** flagsmith-js-client `DEFAULT_FLUSH_INTERVAL` (10 s) plus margin: the longest a buffered event waits for the SDK timer. */
 export const SDK_TIMER_FLUSH_WAIT_MS = 10_500;
 
+export type BrowserName = 'chromium' | 'firefox' | 'webkit';
+
 export interface CrawlOptions {
   runId: string;
   cfg: ExposcopeConfig;
   experiments: ExperimentContext[];
   planned: PlannedIdentity[];
   profiles: ProfileName[];
+  browser?: BrowserName;
   outputDir?: string;
   xray?: boolean;
   queryExtra?: string;
@@ -212,7 +222,11 @@ async function crawlSingleSession(params: {
   const sessionId = `${identity.id}-${exp.feature}-${profile}-${sessionIndex}`;
   const secrets = [cfg.flagsmith.environment, cfg.flagsmith.apiKey ?? ''].filter(Boolean);
 
-  const context = await browser.newContext(spec.contextOptions);
+  const contextOptions =
+    browser.browserType().name() === 'firefox' && 'isMobile' in spec.contextOptions
+      ? (({ isMobile: _drop, ...rest }) => rest)(spec.contextOptions)
+      : spec.contextOptions;
+  const context = await browser.newContext(contextOptions);
   const events: CapturedEvent[] = [];
   const flagsFetches: FlagsFetchRecord[] = [];
   const consoleLogs: ConsoleRecord[] = [];
@@ -604,7 +618,9 @@ export async function crawlSessions(opts: CrawlOptions): Promise<Session[]> {
   }
 
   const concurrency = Math.max(1, opts.cfg.plan.concurrency ?? 8);
-  const browser = await chromium.launch();
+  const engine =
+    opts.browser === 'firefox' ? firefox : opts.browser === 'webkit' ? webkit : chromium;
+  const browser = await engine.launch();
   const sessions: Session[] = new Array(tasks.length);
   let cursor = 0;
   let completed = 0;

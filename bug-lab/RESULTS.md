@@ -19,3 +19,14 @@ Measured on real Playwright + Flagsmith 2.295.2 (branch `main`, 2026-11-28T17:58
 | `B9`     | XS-09@checkout_cta_copy    | XS-09@checkout_cta_copy    | checkout_cta_copy=70                            |   1 |   0 |   0 | PASS   |     33455 | —     |
 | `B10`    | XS-11@checkout_cta_copy    | XS-11@checkout_cta_copy    | checkout_cta_copy=60                            |   1 |   0 |   0 | PASS   |     30523 | —     |
 | `none`   | _(none)_                   | _(none)_                   | free_shipping_banner=100, checkout_cta_copy=100 |   0 |   0 |   0 | PASS   |     50510 | —     |
+
+## Cross-Browser Spot Check (`--browser firefox` and `--browser webkit`)
+
+Measured on `free_shipping_banner` (`B1` vs `none`) against self-hosted Flagsmith `2.295.2` using Playwright Firefox `159.0` and WebKit `27.2`:
+
+| Browser | Lab Case | Expected                   | Detected                   | Score | Status |
+| ------- | -------- | -------------------------- | -------------------------- | ----: | ------ |
+| Firefox | `B1`     | XS-01@free_shipping_banner | XS-01@free_shipping_banner |    55 | PASS   |
+| Firefox | `none`   | _(none)_                   | _(none)_                   |   100 | PASS   |
+| WebKit  | `B1`     | XS-01@free_shipping_banner | XS-01@free_shipping_banner |    55 | PASS   |
+| WebKit  | `none`   | _(none)_                   | _(none)_                   |   100 | PASS   |

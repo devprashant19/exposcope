@@ -58,6 +58,13 @@ function parseProfilesArg(raw?: string): ProfileName[] | undefined {
     .filter(Boolean) as ProfileName[];
 }
 
+function parseBrowserArg(raw?: string): 'chromium' | 'firefox' | 'webkit' | undefined {
+  if (!raw) return undefined;
+  const v = raw.trim().toLowerCase();
+  if (v === 'chromium' || v === 'firefox' || v === 'webkit') return v;
+  throw new Error(`Invalid --browser "${raw}". Expected one of: chromium, firefox, webkit`);
+}
+
 function summarizeSessionCounts(
   run: AuditRunOutput,
   sessions: { identity: { feature: string; id: string }; profile: string }[],
@@ -325,6 +332,7 @@ export function buildProgram(): Command {
     .option('-f, --feature <name>', 'Audit single experiment feature')
     .option('--all', 'Audit all experiments configured in exposcope.yml')
     .option('-p, --profile <profiles>', 'Comma-separated crawl profiles')
+    .option('--browser <name>', 'Browser engine: chromium | firefox | webkit', 'chromium')
     .option('-n, --identities <count>', 'Identities per variant')
     .option('--run-id <id>', 'Custom run ID')
     .option('--xray', 'Capture X-ray overlay screenshots per session')
@@ -369,6 +377,7 @@ export function buildProgram(): Command {
         route: cmd.route,
         selector: cmd.selector,
         profiles: parseProfilesArg(cmd.profile),
+        browser: parseBrowserArg(cmd.browser),
         identitiesPerVariant: cmd.identities
           ? Number.parseInt(String(cmd.identities), 10)
           : undefined,

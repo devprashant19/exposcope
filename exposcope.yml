@@ -38,15 +38,6 @@ experiments:
       control: 50
       urgent: 50
 
-  - feature: dispatch_guarantee_pill
-    route: /checkout
-    selector: '[data-flag="dispatch_guarantee_pill"]'
-    visualDiff: false
-    metrics: [xs_e2e_checkout]
-    expectedSplit:
-      control: 50
-      express: 50
-
 plan:
   identitiesPerVariant: 10
   maxAttemptsMultiplier: 20

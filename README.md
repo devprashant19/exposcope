@@ -93,7 +93,6 @@ The Flagsmith Cloud account is private, so everything from that run is in the re
 - **Other browsers.** The crawler launches Chromium only (`packages/core/src/crawl/crawler.ts`). Firefox and Safari behaviour (for example `pagehide` timing) is not tested.
 - **Other frameworks.** The bug-lab and the PayPal reproduction are React single-page apps. Server-rendered apps are supported through `record-server`, but no server-rendered app is in the measured results.
 - **The corrected lift.** `Δ / (1 − d)` is an estimate under a stated assumption (people who never saw the change behave like control). It is not tested for significance.
-- **The skill's token count.** The figures in [EVIDENCE.md](skills/flagsmith-verified-experiment/EVIDENCE.md) are estimated as characters ÷ 4, not counted with a tokenizer.
 - **Live streaming on the hosted demo.** [exposcope.vercel.app](https://exposcope.vercel.app) is a static build: it replays recorded runs, and streaming needs `exposcope run --watch` on your machine.
 
 ---
@@ -110,7 +109,7 @@ The Flagsmith Cloud account is private, so everything from that run is in the re
 
 Every production-affecting step stops and asks first, and each one has a rollback.
 
-The real run on the local Flagsmith took about 413 tokens of commands and output, against about 7.5k tokens of unfiltered reads. The shipped build passed the gate at 100/100; planted bug B1 was stopped at 55/100 (`XS-01`). See [EVIDENCE.md](skills/flagsmith-verified-experiment/EVIDENCE.md).
+Measured with a real isolated no-MCP Claude Code (`claude-opus-5-5`) session in [EVIDENCE.md](skills/flagsmith-verified-experiment/EVIDENCE.md): **`6,800`** context tokens above baseline (`32,236` peak − `25,436` baseline; `~413` `chars ÷ 4` vs `~7.5k` unfiltered) for the read-only run (shipped `100/100` vs B1 `55/100` `XS-01`), and **`23,965`** above baseline (`49,786` peak − `25,821` baseline) for the full Development end-to-end run through merged cleanup PR `#1` and flag archive.
 
 ---
 

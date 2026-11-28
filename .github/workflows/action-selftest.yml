@@ -1,0 +1,61 @@
+name: action-selftest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  action-selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage committed B1 audit (score 55) for gate pass test
+        run: |
+          mkdir -p .exposcope
+          cp examples/runs/buglab-b1/audit.json .exposcope/latest-audit.json
+
+      - name: Run ./action with passing threshold (50)
+        id: gate_pass
+        uses: ./action
+        with:
+          environment-key: selftest-env-key
+          api-key: selftest-api-key
+          fail-below-score: '50'
+          upload-sarif: 'false'
+          comment-pr: 'false'
+
+      - name: Assert passing gate outputs and SARIF
+        run: |
+          echo "gate_pass score=${{ steps.gate_pass.outputs.score }} passed=${{ steps.gate_pass.outputs.passed }} sarif=${{ steps.gate_pass.outputs.sarif-path }}"
+          test "${{ steps.gate_pass.outputs.score }}" = "55"
+          test "${{ steps.gate_pass.outputs.passed }}" = "true"
+          test -s "${{ steps.gate_pass.outputs.sarif-path }}"
+
+      - name: Reset outputs and stage B1 audit for failing threshold test
+        run: |
+          rm -f .exposcope/exposcope.sarif .exposcope/summary.md
+          cp examples/runs/buglab-b1/audit.json .exposcope/latest-audit.json
+
+      - name: Run ./action with failing threshold (80)
+        id: gate_fail
+        continue-on-error: true
+        uses: ./action
+        with:
+          environment-key: selftest-env-key
+          api-key: selftest-api-key
+          fail-below-score: '80'
+          upload-sarif: 'false'
+          comment-pr: 'false'
+
+      - name: Assert failing gate outcome, outputs, and SARIF
+        run: |
+          echo "gate_fail outcome=${{ steps.gate_fail.outcome }} score=${{ steps.gate_fail.outputs.score }} passed=${{ steps.gate_fail.outputs.passed }} sarif=${{ steps.gate_fail.outputs.sarif-path }}"
+          test "${{ steps.gate_fail.outcome }}" = "failure"
+          test "${{ steps.gate_fail.outputs.score }}" = "55"
+          test "${{ steps.gate_fail.outputs.passed }}" = "false"
+          test -s "${{ steps.gate_fail.outputs.sarif-path }}"

@@ -1,0 +1,26 @@
+flagsmith:
+  apiUrl: ${FLAGSMITH_API_URL:-http://localhost:8000/api/v1/}
+  environment: ${FLAGSMITH_ENVIRONMENT_KEY}
+  apiKey: ${FLAGSMITH_API_KEY:-}
+
+app:
+  baseUrl: http://localhost:3005
+  start: pnpm --filter next-example start
+  readyUrl: http://localhost:3005
+  identity:
+    adapter: query
+    param: fs_identity
+
+experiments:
+  - feature: free_shipping_banner
+    route: /
+    selector: '[data-flag="free_shipping_banner"]'
+    visualDiff: false
+    expectedSplit:
+      control: 50
+      banner: 50
+
+plan:
+  identitiesPerVariant: 8
+  maxAttemptsMultiplier: 5
+  concurrency: 4

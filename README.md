@@ -96,7 +96,7 @@ A banner below the fold that records its exposure at page load counts every visi
 | Flagsmith's own PayPal tutorial, rebuilt verbatim | **60/100**: placement is sound, but with SDK defaults anyone who leaves within 10 s is never counted (`XS-07`) | [`docs/validation.md`](docs/validation.md) |
 | Server-rendered (SSR) Node app via `record-server` | Clean SSR → **100/100**; dropped fragment → **50/100** (`XS-13`, 100%) across 16 sessions | [`docs/evidence/ssr/`](docs/evidence/ssr/README.md) |
 | Fix agent safety | A correct fix passed (control 33.3% vs treatment 33.3%); a naive fix that still scored 70 was **blocked** (0% vs 33.3%, SRM risk) | [`docs/findings.md`](docs/findings.md#cm-1-rule-the-exposure-anchor-must-render-in-every-arm) |
-| Runtime | 48 browser sessions in 43.9 s (914 ms/session) | [`docs/benchmark.md`](docs/benchmark.md) |
+| Time saved | 48 browser sessions in **43.9 s** end to end, against about 106 s for the same 48 checks run one at a time at machine speed (2,212 ms each), before any human DevTools work | [`docs/benchmark.md`](docs/benchmark.md) |
 
 Every number above was produced by a run you can reproduce. Where a first run was wrong, the docs keep it and say why (for example the Cloud clean run's first 96/100, and the superseded PayPal reproduction).
 

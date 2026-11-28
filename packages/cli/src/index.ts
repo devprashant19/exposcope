@@ -445,6 +445,7 @@ export function buildProgram(): Command {
     .option('--flag-enable', 'Enable the feature flag in Flagsmith via `flagsmith flag update` after approval')
     .option('--flag-value <value>', 'Set the feature flag value in Flagsmith via `flagsmith flag update` after approval')
     .option('--flag-weight <key=pct>', 'Set variant weight (repeatable or comma-separated) via `flagsmith flag update`', (val: string, prev: string[] = []) => [...prev, val], [])
+    .option('--base <branch>', 'Target base branch for the draft PR')
     .action(async (feature, cmd) => {
       loadLocalEnvFiles();
       const auditFile = path.resolve('.exposcope', 'runs', String(cmd.run), 'audit.json');
@@ -505,6 +506,7 @@ export function buildProgram(): Command {
         flagUpdates,
         flagsmithCli,
         environmentKey,
+        prBaseBranch: cmd.base ? String(cmd.base) : undefined,
         verifyRecrawlFn: async () => {
           const check = await runAuditPipeline({
             configPath: cmd.config,

@@ -13,6 +13,8 @@ import { PRODUCTS } from '../data/products';
 import { flagsmith } from '../flagsmithClient';
 import type { LabState } from '../lab';
 import { useExposureOnView } from '../useExposureOnView';
+import { useExposureOnView as useExposcopeExposureOnView } from '../exposcope/useExposureOnView';
+import { ExposureSlot } from '../exposcope/ExposureSlot';
 
 interface HomePageProps {
   lab: LabState;
@@ -37,7 +39,6 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
     if (!lab.isActive('B1')) return;
     if (source !== 'SERVER' || eagerFiredRef.current) return;
     eagerFiredRef.current = true;
-    flagsmith.getExperimentFlag('free_shipping_banner');
   }, [lab, source]);
 
   // Fixed desktop behavior: only record exposure when the banner (or counterfactual slot) is >=50% visible for >=500ms
@@ -62,6 +63,10 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
     experimentId: flag?.experiment?.id,
     identity: flagsmith.identity,
   });
+  const exposureRef = useRef<HTMLElement | null>(null);
+  const exposureRef2 = useRef<HTMLElement | null>(null);
+  useExposcopeExposureOnView(flagsmith, 'free_shipping_banner', exposureRef);
+  useExposcopeExposureOnView(flagsmith, 'free_shipping_banner', exposureRef2);
 
   return (
     <div className="container">
@@ -77,7 +82,7 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
 
       {/* Mobile promo section (shown <= 767px; B2 uses getValue() instead of getExperimentFlag/useExposureOnView) */}
       <div className="mobile-promo" ref={mobileRef}>
-        {source === 'NONE' ? (
+        <ExposureSlot feature="free_shipping_banner" anchorRef={exposureRef}>{source === 'NONE' ? (
           <div className="cta-skeleton">Loading shipping offer...</div>
         ) : showMobileBanner ? (
           <div
@@ -101,7 +106,7 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
           >
             Standard shipping rates calculated at checkout.
           </div>
-        )}
+        )}</ExposureSlot>
       </div>
 
       <h2>Featured Roasts</h2>
@@ -147,7 +152,7 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
 
       {/* Desktop E1 target at ~1,400px down */}
       <section className="desktop-promo-section" ref={desktopRef}>
-        {source === 'NONE' ? (
+        <ExposureSlot feature="free_shipping_banner" anchorRef={exposureRef2}>{source === 'NONE' ? (
           <div className="cta-skeleton">Loading shipping offer...</div>
         ) : showBanner ? (
           <div
@@ -171,7 +176,7 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
           >
             Standard shipping ($6.50) applies to single-bag orders.
           </div>
-        )}
+        )}</ExposureSlot>
       </section>
     </div>
   );

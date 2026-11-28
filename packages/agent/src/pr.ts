@@ -86,6 +86,7 @@ export interface RunFixOptions {
   flagsmithCli?: FlagUpdateCliLike;
   flagUpdateRestFn?: (req: FlagUpdateRequest) => Promise<void>;
   environmentKey?: string;
+  prBaseBranch?: string;
   execGhFn?: (args: string[]) => Promise<{ stdout: string }>;
   promptFn?: (msg: string) => Promise<string | symbol>;
 }
@@ -561,6 +562,7 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
       'pr',
       'create',
       '--draft',
+      ...(opts.prBaseBranch ? ['--base', opts.prBaseBranch] : []),
       '--title',
       `Exposcope: fix exposure (${audit.overallScore} -> ${afterScore ?? 'clean'})`,
       '--body-file',

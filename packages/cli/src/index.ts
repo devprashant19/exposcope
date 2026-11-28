@@ -441,6 +441,10 @@ export function buildProgram(): Command {
     .option('--skip-verify', 'Skip typecheck/test verification step')
     .option('--query-extra <qs>', 'Extra query string for the verification re-crawl (e.g. lab=B1)')
     .option('--max-exposure-gap <pts>', 'Max per-arm exposure-rate gap after the fix, in points (default 10)')
+    .option('--flag-disable', 'Disable the feature flag in Flagsmith via `flagsmith flag update` after approval')
+    .option('--flag-enable', 'Enable the feature flag in Flagsmith via `flagsmith flag update` after approval')
+    .option('--flag-value <value>', 'Set the feature flag value in Flagsmith via `flagsmith flag update` after approval')
+    .option('--flag-weight <key=pct>', 'Set variant weight (repeatable or comma-separated) via `flagsmith flag update`', (val: string, prev: string[] = []) => [...prev, val], [])
     .action(async (feature, cmd) => {
       loadLocalEnvFiles();
       const auditFile = path.resolve('.exposcope', 'runs', String(cmd.run), 'audit.json');
@@ -450,6 +454,42 @@ export function buildProgram(): Command {
       let audit = JSON.parse(fs.readFileSync(auditFile, 'utf8')) as AuditRunOutput;
       if (feature) {
         audit = { ...audit, experiments: audit.experiments.filter((e) => e.feature === feature) };
+      }
+
+      const weightsArr = (cmd.flagWeight as string[] | undefined) ?? [];
+      const hasFlagMutation = Boolean(
+        cmd.flagDisable || cmd.flagEnable || cmd.flagValue !== undefined || weightsArr.length > 0,
+      );
+      let flagUpdates: { feature: string; disable?: boolean; enable?: boolean; value?: string; weights?: Record<string, number> }[] | undefined;
+      let flagsmithCli;
+      let environmentKey: string | undefined;
+
+      if (hasFlagMutation) {
+        const targetFeature = String(feature || audit.experiments[0]?.feature || '');
+        if (!targetFeature) {
+          throw new Error('Specify a <feature> or audit run containing an experiment to update Flagsmith flag state.');
+        }
+        const parsedWeights: Record<string, number> = {};
+        for (const entry of weightsArr.flatMap((w) => w.split(',')).map((s) => s.trim()).filter(Boolean)) {
+          const [k, rawPct] = entry.split('=');
+          const pct = Number.parseFloat(rawPct ?? '');
+          if (!k || Number.isNaN(pct)) {
+            throw new Error(`Invalid --flag-weight "${entry}". Expected <variantKey>=<percentage>.`);
+          }
+          parsedWeights[k.trim()] = pct;
+        }
+        const resolved = resolveConfigAndClients({ configPath: cmd.config });
+        flagsmithCli = resolved.cli;
+        environmentKey = resolved.cfg.flagsmith.environment;
+        flagUpdates = [
+          {
+            feature: targetFeature,
+            ...(cmd.flagDisable ? { disable: true } : {}),
+            ...(cmd.flagEnable ? { enable: true } : {}),
+            ...(cmd.flagValue !== undefined ? { value: String(cmd.flagValue) } : {}),
+            ...(Object.keys(parsedWeights).length > 0 ? { weights: parsedWeights } : {}),
+          },
+        ];
       }
 
       const result = await runFixWorkflow({
@@ -462,6 +502,9 @@ export function buildProgram(): Command {
         skipBranch: Boolean(cmd.skipBranch),
         skipVerifyCmds: Boolean(cmd.skipVerify),
         maxExposureGap: cmd.maxExposureGap !== undefined ? Number(cmd.maxExposureGap) / 100 : undefined,
+        flagUpdates,
+        flagsmithCli,
+        environmentKey,
         verifyRecrawlFn: async () => {
           const check = await runAuditPipeline({
             configPath: cmd.config,
@@ -491,6 +534,14 @@ export function buildProgram(): Command {
       }
       if (result.prUrl) {
         console.log(chalk.cyan(`Draft PR opened: ${result.prUrl}`));
+      }
+      for (const u of result.appliedFlagUpdates ?? []) {
+        if (u.applied) {
+          console.log(chalk.green(`✔ Updated Flagsmith flag "${u.feature}" via ${u.via}: ${u.command}`));
+          console.log(chalk.yellow(`  Undo: ${u.undoCommand}`));
+        } else {
+          console.log(chalk.yellow(`Flagsmith flag update skipped (${u.feature}): ${u.decision.reason}`));
+        }
       }
     });
 

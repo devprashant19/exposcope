@@ -18,6 +18,95 @@ export interface CliEvaluateResult {
   reason?: string;
 }
 
+export interface FlagUpdateOptions {
+  enable?: boolean;
+  disable?: boolean;
+  value?: string | number | boolean;
+  type?: 'string' | 'integer' | 'boolean';
+  weights?: Record<string, number>;
+  segment?: string | number;
+  identifier?: string;
+  environmentKey?: string;
+  yes?: boolean;
+}
+
+export interface CliFlagState {
+  enabled?: boolean;
+  value?: unknown;
+  variants?: { id?: number; key?: string; weight?: number }[];
+}
+
+function quoteShellArg(v: string): string {
+  return /^[A-Za-z0-9_./:=-]+$/.test(v) ? v : JSON.stringify(v);
+}
+
+export function buildFlagUpdateArgs(feature: string, opts: FlagUpdateOptions = {}, environmentKey?: string): string[] {
+  const args = ['flag', 'update', feature];
+  const envKey = opts.environmentKey ?? environmentKey;
+  if (envKey) args.push('-e', envKey);
+  if (opts.enable) args.push('--enable');
+  if (opts.disable) args.push('--disable');
+  if (opts.value !== undefined) args.push('--value', String(opts.value));
+  if (opts.type) args.push('--type', opts.type);
+  if (opts.weights) {
+    for (const [k, w] of Object.entries(opts.weights)) {
+      args.push('--weight', `${k}=${w}`);
+    }
+  }
+  if (opts.segment !== undefined) args.push('--segment', String(opts.segment));
+  if (opts.identifier) args.push('--identifier', opts.identifier);
+  if (opts.yes) args.push('--yes');
+  return args;
+}
+
+export function formatFlagUpdateCommand(feature: string, opts: FlagUpdateOptions = {}): string {
+  const args = buildFlagUpdateArgs(feature, { ...opts, environmentKey: undefined });
+  const envPart = `-e "$FLAGSMITH_ENVIRONMENT_KEY"`;
+  return `flagsmith ${args.slice(0, 3).map(quoteShellArg).join(' ')} ${envPart}${
+    args.length > 3 ? ' ' + args.slice(3).map(quoteShellArg).join(' ') : ''
+  }`;
+}
+
+export function buildFlagUpdateUndoCommand(
+  feature: string,
+  req: FlagUpdateOptions,
+  previous?: CliFlagState | null,
+): string {
+  const undo: FlagUpdateOptions = {
+    segment: req.segment,
+    identifier: req.identifier,
+    yes: true,
+  };
+
+  if (req.disable) {
+    if (!previous || previous.enabled !== false) undo.enable = true;
+  } else if (req.enable) {
+    if (!previous || previous.enabled !== true) undo.disable = true;
+  }
+
+  if (req.value !== undefined) {
+    if (previous && previous.value !== undefined && previous.value !== null) {
+      undo.value = String(previous.value);
+      if (typeof previous.value === 'number' && Number.isInteger(previous.value)) undo.type = 'integer';
+      else if (typeof previous.value === 'boolean') undo.type = 'boolean';
+      else if (req.type) undo.type = req.type;
+    } else {
+      undo.value = 'control';
+    }
+  }
+
+  if (req.weights && Object.keys(req.weights).length > 0) {
+    const weights: Record<string, number> = {};
+    for (const key of Object.keys(req.weights)) {
+      const match = previous?.variants?.find((v) => v.key === key || String(v.id) === key);
+      weights[key] = match?.weight ?? 0;
+    }
+    undo.weights = weights;
+  }
+
+  return formatFlagUpdateCommand(feature, undo);
+}
+
 export interface FlagsmithCliOptions {
   apiUrl: string;
   apiKey?: string;
@@ -159,6 +248,43 @@ export class FlagsmithCli {
       });
       this.appendLog(args, true, Date.now() - start);
       return (stdout.trim() ? JSON.parse(stdout) : null) as T;
+    } catch (err) {
+      this.appendLog(args, false, Date.now() - start, (err as Error).message);
+      throw err;
+    }
+  }
+
+  async flagGet(feature: string, environmentKey = this.environmentKey): Promise<CliFlagState | null> {
+    const args = ['flag', 'get', feature, '-e', environmentKey, '--json'];
+    const start = Date.now();
+    try {
+      const { stdout } = await execa('flagsmith', args, {
+        env: buildHostScopedEnv(this.hostUrl, this.apiKey, environmentKey),
+        timeout: 15000,
+      });
+      this.appendLog(args, true, Date.now() - start);
+      return (stdout.trim() ? JSON.parse(stdout) : null) as CliFlagState | null;
+    } catch (err) {
+      this.appendLog(args, false, Date.now() - start, (err as Error).message);
+      return null;
+    }
+  }
+
+  async flagUpdate(
+    feature: string,
+    opts: FlagUpdateOptions = {},
+  ): Promise<{ args: string[]; command: string; stdout: string }> {
+    const envKey = opts.environmentKey ?? this.environmentKey;
+    const args = buildFlagUpdateArgs(feature, opts, envKey);
+    const command = formatFlagUpdateCommand(feature, opts);
+    const start = Date.now();
+    try {
+      const { stdout } = await execa('flagsmith', args, {
+        env: buildHostScopedEnv(this.hostUrl, this.apiKey, envKey),
+        timeout: 20000,
+      });
+      this.appendLog(args, true, Date.now() - start);
+      return { args, command, stdout };
     } catch (err) {
       this.appendLog(args, false, Date.now() - start, (err as Error).message);
       throw err;

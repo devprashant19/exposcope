@@ -19,7 +19,7 @@ Environment variables are on [environment.md](environment.md). What the findings
 | `plan`, `crawl`, `diagnose`, `run`, `xray` | reads; evaluating synthetic identities creates them in Flagsmith (Edge identities on Cloud: [flagsmith.md](flagsmith.md#what-differs-from-self-hosted)) | none | `.exposcope/runs/<runId>/` | none |
 | `drift`, `trend`, `ui`, `mcp` | reads | none | `trend --svg` writes an SVG | none |
 | `record-server` | none, unless `--forward` passes batches on to a Flagsmith events URL | none | appends NDJSON | none |
-| `fix` | none | a local branch and edits without approval; push and PR only after approval | edits source files | `push-branch`, then `open-pr`, both "type yes" |
+| `fix` | optional `--flag-disable` / `--flag-enable` / `--flag-value` / `--flag-weight` via `flagsmith flag update` (prints undo command) | a local branch and edits without approval; push and PR only after approval | edits source files | `flagsmith-write` (when flag options set), `push-branch`, then `open-pr`, all "type yes" |
 | `restart --execute` | completes v1, creates and starts v2 | none | audit log | two approvals, each "type the experiment name" |
 | `start` | starts the experiment, after installing the Seen metric if it is missing | none | audit log | "type the experiment name", plus the metric's approval |
 | `annotate` | updates the experiment hypothesis | none | audit log | "type yes" |
@@ -169,6 +169,10 @@ What happens, in order ([`packages/agent/src/pr.ts`](../packages/agent/src/pr.ts
 | `--skip-verify` | off | Skip `pnpm typecheck` |
 | `--query-extra <qs>` | none | Extra query string for the re-crawl |
 | `--max-exposure-gap <pts>` | 10 | Largest allowed gap between the arms' exposure rates, in percentage points |
+| `--flag-disable` | off | Disable the flag via `flagsmith flag update` after approval (prints exact undo command) |
+| `--flag-enable` | off | Enable the flag via `flagsmith flag update` after approval (prints exact undo command) |
+| `--flag-value <value>` | none | Set the flag value via `flagsmith flag update` after approval |
+| `--flag-weight <key=pct>` | none | Set variant weights (repeatable or comma-separated) via `flagsmith flag update` after approval |
 
 ## `exposcope restart <feature>`
 

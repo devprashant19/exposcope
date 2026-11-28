@@ -12,11 +12,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execa } from 'execa';
 import {
+  buildFlagUpdateUndoCommand,
   computeExposureParity,
   DEFAULT_MAX_EXPOSURE_GAP,
+  formatFlagUpdateCommand,
   type AuditRunOutput,
+  type CliFlagState,
   type ExposureParityResult,
   type FixPattern,
+  type FlagsmithCli,
+  type FlagUpdateOptions,
   type Session,
 } from '@exposcope/core';
 import { appendAuditLog, approve, type ApprovalDecision } from './approve.js';
@@ -42,6 +47,23 @@ export interface FixPlanItem {
   result: CodemodOutput;
 }
 
+export interface FlagUpdateRequest extends Omit<FlagUpdateOptions, 'yes' | 'environmentKey'> {
+  feature: string;
+}
+
+export interface AppliedFlagUpdate {
+  feature: string;
+  via: 'flagsmith-cli' | 'flagsmith-rest';
+  command: string;
+  undoCommand: string;
+  decision: ApprovalDecision;
+  applied: boolean;
+}
+
+export type FlagUpdateCliLike = Pick<FlagsmithCli, 'isAvailable' | 'flagUpdate'> & {
+  flagGet?: (feature: string) => Promise<CliFlagState | null>;
+};
+
 export interface RunFixOptions {
   rootDir: string;
   audit: AuditRunOutput;
@@ -60,6 +82,10 @@ export interface RunFixOptions {
   maxExposureGap?: number;
   /** Where verification and approval decisions are recorded (default `<rootDir>/.exposcope/audit.log`). */
   auditLogPath?: string;
+  flagUpdates?: FlagUpdateRequest[];
+  flagsmithCli?: FlagUpdateCliLike;
+  flagUpdateRestFn?: (req: FlagUpdateRequest) => Promise<void>;
+  environmentKey?: string;
   execGhFn?: (args: string[]) => Promise<{ stdout: string }>;
   promptFn?: (msg: string) => Promise<string | symbol>;
 }
@@ -90,6 +116,113 @@ export interface RunFixResult {
   pushDecision?: ApprovalDecision;
   prDecision?: ApprovalDecision;
   prUrl?: string;
+  appliedFlagUpdates?: AppliedFlagUpdate[];
+}
+
+export async function applyFixFlagUpdates(opts: {
+  flagUpdates: FlagUpdateRequest[];
+  flagsmithCli?: FlagUpdateCliLike;
+  flagUpdateRestFn?: (req: FlagUpdateRequest) => Promise<void>;
+  environmentKey?: string;
+  ciMode?: boolean;
+  nonInteractiveYes?: boolean;
+  promptFn?: (msg: string) => Promise<string | symbol>;
+  auditLogPath?: string;
+}): Promise<AppliedFlagUpdate[]> {
+  if (opts.flagUpdates.length === 0) return [];
+  const cliAvailable = opts.flagsmithCli ? await opts.flagsmithCli.isAvailable() : false;
+  const secrets = opts.environmentKey ? [opts.environmentKey] : [];
+  const results: AppliedFlagUpdate[] = [];
+
+  for (const req of opts.flagUpdates) {
+    const previous =
+      cliAvailable && opts.flagsmithCli?.flagGet
+        ? await opts.flagsmithCli.flagGet(req.feature).catch(() => null)
+        : null;
+    const command = formatFlagUpdateCommand(req.feature, { ...req, yes: true });
+    const undoCommand = buildFlagUpdateUndoCommand(req.feature, req, previous);
+
+    const decision = await approve({
+      kind: 'flagsmith-write',
+      title: `Update Flagsmith flag "${req.feature}"`,
+      preview: `${command}\nUndo: ${undoCommand}`,
+      risk: 'Modifies Flagsmith flag state in the configured environment.',
+      confirm: 'type-yes',
+      ciMode: opts.ciMode,
+      nonInteractiveYes: opts.nonInteractiveYes,
+      promptFn: opts.promptFn,
+      auditLogPath: opts.auditLogPath,
+      secrets,
+    });
+
+    if (!decision.approved) {
+      results.push({
+        feature: req.feature,
+        via: cliAvailable ? 'flagsmith-cli' : 'flagsmith-rest',
+        command,
+        undoCommand,
+        decision,
+        applied: false,
+      });
+      continue;
+    }
+
+    if (cliAvailable && opts.flagsmithCli) {
+      await opts.flagsmithCli.flagUpdate(req.feature, { ...req, yes: true });
+      console.log(`Flagsmith flag updated (${req.feature}): ${command}`);
+      console.log(`Undo command: ${undoCommand}`);
+      appendAuditLog(
+        {
+          kind: 'flagsmith-flag-update',
+          timestamp: new Date().toISOString(),
+          feature: req.feature,
+          via: 'flagsmith-cli',
+          command,
+          undoCommand,
+        },
+        opts.auditLogPath,
+        secrets,
+      );
+      results.push({
+        feature: req.feature,
+        via: 'flagsmith-cli',
+        command,
+        undoCommand,
+        decision,
+        applied: true,
+      });
+    } else if (opts.flagUpdateRestFn) {
+      await opts.flagUpdateRestFn(req);
+      console.log(`Flagsmith flag updated via REST (${req.feature})`);
+      console.log(`Undo command: ${undoCommand}`);
+      appendAuditLog(
+        {
+          kind: 'flagsmith-flag-update',
+          timestamp: new Date().toISOString(),
+          feature: req.feature,
+          via: 'flagsmith-rest',
+          command,
+          undoCommand,
+        },
+        opts.auditLogPath,
+        secrets,
+      );
+      results.push({
+        feature: req.feature,
+        via: 'flagsmith-rest',
+        command,
+        undoCommand,
+        decision,
+        applied: true,
+      });
+    } else {
+      throw new Error(
+        `Flagsmith CLI is unavailable and no REST fallback was provided to update "${req.feature}".`,
+      );
+    }
+  }
+
+  return results;
 }
 
 export function applyCodemodByPattern(
@@ -165,8 +298,19 @@ export function buildPrBody(params: {
   afterScore?: number;
   verification?: FixVerification;
   manualSteps: string[];
+  appliedFlagUpdates?: AppliedFlagUpdate[];
 }): string {
-  const { audit, appliedFixes, afterScore, verification, manualSteps } = params;
+  const { audit, appliedFixes, afterScore, verification, manualSteps, appliedFlagUpdates } = params;
+  const flagUpdateLines =
+    appliedFlagUpdates && appliedFlagUpdates.some((u) => u.applied)
+      ? [
+          ``,
+          `### Flagsmith Flag Updates`,
+          ...appliedFlagUpdates
+            .filter((u) => u.applied)
+            .map((u) => `- **${u.feature}** (\`${u.via}\`): \`${u.command}\` · Undo: \`${u.undoCommand}\``),
+        ]
+      : [];
   return [
     `## Exposcope Automated Exposure Fix`,
     ``,
@@ -175,6 +319,7 @@ export function buildPrBody(params: {
     ...appliedFixes.map((f) => `  - \`${f.codemod}\` in \`${f.file}\`: ${f.result.description}`),
     ``,
     ...paritySection(verification),
+    ...flagUpdateLines,
     ``,
     `### Manual steps`,
     ...(manualSteps.length > 0
@@ -303,6 +448,19 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
   }
 
   if (appliedFixes.length === 0) {
+    const appliedFlagUpdates =
+      opts.flagUpdates && opts.flagUpdates.length > 0
+        ? await applyFixFlagUpdates({
+            flagUpdates: opts.flagUpdates,
+            flagsmithCli: opts.flagsmithCli,
+            flagUpdateRestFn: opts.flagUpdateRestFn,
+            environmentKey: opts.environmentKey,
+            ciMode: opts.ciMode,
+            nonInteractiveYes: opts.nonInteractiveYes,
+            promptFn: opts.promptFn,
+            auditLogPath,
+          })
+        : undefined;
     return {
       branchName,
       appliedFixes,
@@ -310,6 +468,7 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
       beforeScore: audit.overallScore,
       afterScore,
       manualSteps,
+      ...(appliedFlagUpdates ? { appliedFlagUpdates } : {}),
     };
   }
 
@@ -325,6 +484,20 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
       manualSteps,
     };
   }
+
+  const appliedFlagUpdates =
+    opts.flagUpdates && opts.flagUpdates.length > 0
+      ? await applyFixFlagUpdates({
+          flagUpdates: opts.flagUpdates,
+          flagsmithCli: opts.flagsmithCli,
+          flagUpdateRestFn: opts.flagUpdateRestFn,
+          environmentKey: opts.environmentKey,
+          ciMode: opts.ciMode,
+          nonInteractiveYes: opts.nonInteractiveYes,
+          promptFn: opts.promptFn,
+          auditLogPath,
+        })
+      : undefined;
 
   const pushDecision = await approve({
     kind: 'push-branch',
@@ -351,7 +524,14 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
     };
   }
 
-  const prBodyLines = buildPrBody({ audit, appliedFixes, afterScore, verification, manualSteps });
+  const prBodyLines = buildPrBody({
+    audit,
+    appliedFixes,
+    afterScore,
+    verification,
+    manualSteps,
+    appliedFlagUpdates,
+  });
 
   const prDecision = await approve({
     kind: 'open-pr',
@@ -400,5 +580,6 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
     pushDecision,
     prDecision,
     prUrl,
+    ...(appliedFlagUpdates ? { appliedFlagUpdates } : {}),
   };
 }

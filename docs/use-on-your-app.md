@@ -53,7 +53,7 @@ export FLAGSMITH_ENVIRONMENT_KEY=<your client-side environment key>
 pnpm exposcope run --url https://preview.example.com -f pricing_cta --no-llm
 ```
 
-The same works from the container image, which sets `EXPOSCOPE_CI=1` and so only reads: `docker run --rm --init --shm-size=1gb -e FLAGSMITH_ENVIRONMENT_KEY ghcr.io/devprashant19/exposcope run --url <url> -f <feature> --no-llm --ci`. A local build is verified; the published tag is not yet (see [deployment.md](deployment.md#7-cli-container-image-dockerfile--ghcr)). With an `exposcope.yml` present, `--url` replaces `app.baseUrl` and `app.readyUrl` and drops `app.start`.
+The same works from the container image, which sets `EXPOSCOPE_CI=1` and so only reads: `docker run --rm --init --shm-size=1gb -e FLAGSMITH_ENVIRONMENT_KEY ghcr.io/devprashant19/exposcope run --url <url> -f <feature> --no-llm --ci`. Published as `ghcr.io/devprashant19/exposcope:1.0.0` and `latest` from the `v1.0.0` tag (see [deployment.md](deployment.md#7-cli-container-image-dockerfile--ghcr)). With an `exposcope.yml` present, `--url` replaces `app.baseUrl` and `app.readyUrl` and drops `app.start`.
 
 Each run writes `.exposcope/runs/<runId>/`. Open `.exposcope/runs/<runId>/report/index.html` in a browser, or run `pnpm exposcope ui` and open http://127.0.0.1:4791.
 

@@ -126,7 +126,7 @@ Then serve `apps/console/dist` with the same rewrites as `vercel.json`. The scri
 
 The root `Dockerfile` builds a CLI-only, read-only image: Node 22 build stage, then the Playwright `v1.65.1-noble` image (Chromium) with Flagsmith CLI `2.0.0` checked against its release checksum. It sets `EXPOSCOPE_CI=1`, so `approve()` refuses every write. The entrypoint is the `exposcope` CLI and the default command is `--help`.
 
-`.github/workflows/docker-publish.yml` is meant to publish `ghcr.io/devprashant19/exposcope` (linux/amd64) on `v*` tag pushes, and can also be started by hand (`workflow_dispatch`). **It has not yet been triggered on a tag push, so nothing is published to `ghcr.io` yet.** Until then, build the image yourself.
+`.github/workflows/docker-publish.yml` publishes `ghcr.io/devprashant19/exposcope` (linux/amd64) on `v*` tag pushes, and can also be started by hand (`workflow_dispatch`). The `v1.0.0` tag published `1.0.0`, `1.0`, `latest` and `sha-aba72d4` (run 46166138898, 28 Nov 2026).
 
 Verified locally against Brewbox (Flagsmith on port 8000, Brewbox on 5173): the image built, and this `docker run` audit passed:
 
@@ -146,7 +146,6 @@ It scored `100/100` across 40 identities × 4 profiles. `--url` needs no `exposc
 
 - **The GitHub Action on a real runner.** It has not run on GitHub Actions. What was checked locally on 27 Nov 2026: its build command in a clean clone, and the gate against a real audit (score 55: exit 1 at threshold 80, exit 0 at 50, exit 1 with no audit file). One known limit: with the default empty `api-key`, a config that says `${FLAGSMITH_API_KEY}` with no fallback, as `exposcope.yml` does, stops with `Missing environment variable`; give the input, or a fallback in your config.
 - **The root `Dockerfile` for anything but read-only audits.** It builds a CLI-only image on the Playwright 1.65.1 image with the Flagsmith CLI v2, and sets `EXPOSCOPE_CI=1`, so every write is refused. See [section 7](#7-cli-container-image-dockerfile--ghcr). For the full demo use the Docker demo above.
-- **The published `ghcr.io/devprashant19/exposcope` image.** `.github/workflows/docker-publish.yml` has not yet run on a remote tag push, so no image has been published by it.
 - **Flagsmith writes on Cloud with only a personal token.** Writes go through `flagsmith api`, which needs a Master API key; the Cloud run used a personal token. See [cli.md](cli.md#not-verified).
 - **A public deployment of the console with real runs.** `exposcope ui` has no authentication. Run artifacts include screenshots of your app. Bind it to `127.0.0.1`, the default.
 - **Live streaming on the static site**, as above.

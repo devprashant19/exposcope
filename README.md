@@ -191,7 +191,7 @@ docker build -t ghcr.io/devprashant19/exposcope:local .
 docker run --rm --init --shm-size=1gb -e FLAGSMITH_ENVIRONMENT_KEY \
   ghcr.io/devprashant19/exposcope:local run --url https://preview.example.com -f <feature> --no-llm --ci
 ```
-Built and run locally against Brewbox (`100/100`). `.github/workflows/docker-publish.yml` publishes `ghcr.io/devprashant19/exposcope` on `v*` tags, but it has not run on a remote tag push yet. Details: [docs/deployment.md](docs/deployment.md#7-cli-container-image-dockerfile--ghcr).
+Built and run locally against Brewbox (`100/100`). `.github/workflows/docker-publish.yml` published `ghcr.io/devprashant19/exposcope:1.0.0` (also tagged `1.0` and `latest`) from the `v1.0.0` tag. Details: [docs/deployment.md](docs/deployment.md#7-cli-container-image-dockerfile--ghcr).
 
 ### 3. Fix bugs and gate lifecycle changes (human-approved)
 ```bash

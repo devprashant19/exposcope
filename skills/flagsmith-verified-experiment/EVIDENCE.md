@@ -92,6 +92,8 @@ Wall time: 3 min 55 s in total, almost all of it in the two Exposcope crawls (11
 
 ## Token counts
 
+**Measured with a real agent (Claude Code Opus 5.5, no MCP servers or user settings):** **6,800** context tokens above a bare baseline (`32,236` peak context − `25,436` baseline context; `2,160` output tokens total; see [Measured with a real agent](#measured-with-a-real-agent)).
+
 Method: characters ÷ 4, rounded down. This is the common rule of thumb for English and code under BPE tokenizers; no Claude tokenizer was available offline. As a cross-check, words × 4/3 is also given for the skill files. Counts are for the files as committed here.
 
 | What | Chars | ≈ Tokens (chars/4) | ≈ Tokens (words×4/3) |
@@ -121,7 +123,132 @@ The filtered output in the transcript is ~243 tokens, about **30× smaller** tha
 
 ## Measured with a real agent
 
-The estimates above are characters ÷ 4. This section holds only values the agent harness reported for one real run.
+The estimates above are characters ÷ 4. This section holds only values the agent harness reported for real runs. There are two: an isolated run (no MCP servers, no user settings or memory) and a default-environment run.
+
+### Isolated run (no MCP servers, no user settings or memory)
+
+Both the bare baseline (prompt `"Reply OK"`) and the read-only skill run used these flags:
+
+```text
+--model claude-opus-5-5 --output-format stream-json --verbose --no-session-persistence --strict-mcp-config --mcp-config <empty-mcp.json> --setting-sources "" --disable-slash-commands --permission-mode dontAsk --allowedTools "Read,Grep,Glob,Bash" --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"
+```
+
+`system.init` confirmed `mcp_servers: []`, `skills: []` and `slash_commands: []` for both runs.
+
+**Bare baseline (`"Reply OK"`):** context `25,436` tokens (`2` uncached input + `25,434` cache creation + `0` cache read; `4` output tokens, `2,924` ms, `$0.20356`).
+
+**Skill run (read-only):**
+
+- **Run:** 5 turns, 236,349 ms wall time (33,878 ms API time), reported cost `$0.1404764`.
+- **`result.usage`:** `10` uncached input, `8,617` cache creation, `141,502` cache read, `2,160` output (including `283` thinking tokens).
+- **Peak context (Turn 5): `32,236` tokens.**
+- **Skill increment (`peak - baseline`): `6,800` tokens** (`32,236 − 25,436`). From `Turn 1` (`26,478`) to `Turn 5` (`32,236`) the context grew by `5,758` tokens.
+
+Context per turn (per-turn output counters from partial stream-json messages are omitted; the full `output_tokens: 2,160` is on `result.usage`):
+
+| Turn | Context tokens | Input | Cache creation | Cache read | Tool |
+|---|---:|---:|---:|---:|---|
+| Turn 1 | 26,478 | 2 | 2,859 | 23,617 | Read |
+| Turn 2 | 29,239 | 2 | 2,761 | 26,476 | Bash |
+| Turn 3 | 30,727 | 2 | 1,488 | 29,237 | Bash |
+| Turn 4 | 31,449 | 2 | 722 | 30,725 | Bash |
+| Turn 5 | 32,236 | 2 | 787 | 31,447 | none |
+
+Sanitized transcript of the tool calls (commands and outputs verbatim; no key or secret value appears anywhere in it, and the only env file mentioned is the sourced path `infra/flagsmith.env`, never its contents):
+
+```text
+[CALL Read] {"file_path": "G:\\exposcope\\skills\\flagsmith-verified-experiment\\SKILL.md"}
+[RESULT Read] (6264 chars read)
+[CALL Bash] {"command": "cd /g/exposcope; cat skills/flagsmith-verified-experiment/scripts/gate.sh skills/flagsmith-verified-experiment/scripts/readout.sh", "description": "Inspect gate and readout scripts for writes"}
+[RESULT Bash is_error=False]
+#!/usr/bin/env bash
+# Exposure-integrity gate: audit <feature> with Exposcope, print ONE line, exit 1 on STOP.
+# Usage: scripts/gate.sh <feature> [min_score=80] [extra exposcope run args...]
+# Needs: pnpm exposcope (run from the repo holding exposcope.yml), jq.
+set -u
+f=${1:?feature}; min=${2:-80}; shift $(( $# >= 2 ? 2 : 1 ))
+out=${TMPDIR:-/tmp}/xs-gate-$f.json
+pnpm -s exposcope run --feature "$f" --ci --no-llm --json "$out" "$@" >/dev/null 2>&1
+rc=$?
+[ -s "$out" ] || { echo "ERROR exposcope run failed (exit $rc); rerun without >/dev/null to see why"; exit 2; }
+jq -r --argjson min "$min" '.experiments[0] as $e
+  | ($e.findings|sort_by({critical:0,high:1,medium:2,low:3}[.severity] // 4)|first) as $t
+  | (if $e.score >= $min then "PASS" else "STOP" end) + " score=\($e.score)/100 min=\($min) run=\(.runId)"
+  + (if $t then " top=\($t.code) \($t.severity): \($t.explanation|gsub("`";""))" else " top=none" end)
+  + " srm_p=\($e.srm.pValue // "na"|tostring|.[0:5])"' "$out"
+s=$(jq '.experiments[0].score' "$out")
+[ "$s" -ge "$min" ]
+#!/usr/bin/env bash
+# Compact experiment readout: exposures per arm + a verdict per arm on the primary metric.
+# Usage: scripts/readout.sh <environment_client_key> <experiment_id>
+# Verdict: ship    = chance_to_win >= 95% and CI low > 0
+#          control = chance_to_win <= 5% and CI high < 0
+#          wait    = anything else, including results not computed yet
+set -eu
+k=${1:?env key}; id=${2:?experiment id}; e=api/v1/environments/$k/experiments/$id
+pm=$(flagsmith api "$e/" --jq '[.metrics[]|select(.direction!="informational")|.metric][0]')
+flagsmith api "$e/exposures/" --jq '.exposures|if .==null then "exposed none yet" else "exposed \(.as_of[0:16]) " + (reduce (.payload.timeseries.points[].new_identities|to_entries[]) as $x ({};.[$x.key]+=$x.value)|tostring) end'
+flagsmith api "$e/results/" --jq ".results|if .==null then \"results none yet verdict=wait (POST .../experiments/$id/results/refresh/, max 1 per 5 min)\" else \"results \(.as_of[0:16]) srm_p=\(.payload.srm_p_value) metric=$pm\", (.payload.metrics[]|select(.metric_id==$pm)|(.variants|map_values(.n)|tostring), (.inference|to_entries[]|.value as \$i|\"\(.key) lift=\(\$i.lift*1000|round/10)% ci=[\(\$i.ci_low*1000|round/10),\(\$i.ci_high*1000|round/10)] p_win=\(\$i.chance_to_win*100|round)% verdict=\(if \$i.chance_to_win>=0.95 and \$i.ci_low>0 then \"ship\" elif \$i.chance_to_win<=0.05 and \$i.ci_high<0 then \"control\" else \"wait\" end)\")) end"
+[ASSISTANT TEXT]
+Both scripts are read-only (GETs + local Exposcope audit). Running Steps 0–2.
+[CALL Bash] {"command": "cd /g/exposcope; set -a; . infra/flagsmith.env; set +a; F=free_shipping_banner K=$FLAGSMITH_ENVIRONMENT_KEY PROD=$FLAGSMITH_PROD_ENVIRONMENT_KEY E=api/v1/environments/$K/experiments\necho \"## step0\"; flagsmith --version; flagsmith env get \"$K\" --jq .name; flagsmith env get \"$PROD\" --jq .name\necho \"## step1\"; flagsmith feature get $F --jq '{id,type,v:[.variants[]|{id,key}]}'\nflagsmith api $E/ --jq \".results[]|select(.feature.name==\\\"$F\\\")|{id,status,rollout_decision}\"\nX=(-- . ':!*.md' ':!*.json' ':!*.ndjson' ':!*.html' ':!*.lock' ':!*test*')\ngit grep -c -I -E \"[(,] *['\\\"]$F['\\\"]|\\.$F\\b\" \"${X[@]}\"\necho \"## step2\"; flagsmith api api/v1/environments/$K/warehouse-connections/ --jq length", "description": "Run read-only context, inventory, warehouse checks"}
+[RESULT Bash is_error=False]
+## step0
+flagsmith version v2.0.0
+Development
+Production
+## step1
+{"id":2,"type":"multivariate","v":[{"id":2,"key":"banner"}]}
+{"id":2,"rollout_decision":null,"status":"running"}
+apps/brewbox/scripts/setup-cloud.sh:1
+apps/brewbox/scripts/setup-experiments.sh:1
+apps/brewbox/src/pages/HomePage.tsx:5
+apps/console/src/pages/How.tsx:2
+packages/cli/src/index.ts:1
+scripts/demo.mjs:1
+## step2
+1
+[CALL Bash] {"command": "cd /g/exposcope; set -a; . infra/flagsmith.env; set +a; F=free_shipping_banner K=$FLAGSMITH_ENVIRONMENT_KEY PROD=$FLAGSMITH_PROD_ENVIRONMENT_KEY S=skills/flagsmith-verified-experiment\necho \"## gate\"; bash $S/scripts/gate.sh $F 80; echo \"exit=$?\"\necho \"## gate B1\"; bash $S/scripts/gate.sh $F 80 --query-extra lab=B1; echo \"exit=$?\"\necho \"## readout\"; bash $S/scripts/readout.sh $K 2; echo \"exit=$?\"\necho \"## snapshot\"; flagsmith flag get $F -e $K --jq '{enabled,value,v:[.variants[]|{key,weight}]}'\nflagsmith flag get $F -e $PROD --jq '{enabled,value,v:[.variants[]|{key,weight}]}'", "description": "Run gate, readout, and rollback snapshot reads", "timeout": 400000}
+[RESULT Bash is_error=False]
+## gate
+PASS score=100/100 min=80 run=20261128140717-gcb6 top=none srm_p=0.840
+exit=0
+## gate B1
+STOP score=55/100 min=80 run=20261128140853-hopr top=XS-01 high: 75% of exposed sessions recorded $flag_exposure without the free_shipping_banner element reaching >=50% viewport visibility for >=500ms. srm_p=0.840
+exit=1
+## readout
+exposed 2026-11-26T07:43 {"banner":1793,"control":1781}
+results 2026-11-26T08:35 srm_p=null metric=2
+{"banner":1961,"control":1948}
+banner lift=21.1% ci=[-0.8,42.9] p_win=97% verdict=wait
+exit=0
+## snapshot
+{"enabled":true,"v":[{"key":"banner","weight":0}],"value":"control"}
+{"enabled":true,"v":[{"key":"banner","weight":0}],"value":"control"}
+```
+
+The agent's closing report, verbatim:
+
+```text
+I ran every step read-only and printed no keys. There were no writes, no file edits and no git or gh commands. I read both scripts first, and they only do GETs plus a local Exposcope audit.
+
+Some things I noticed about the skill while running it:
+- `readout.sh` reported `srm_p=null` in the experiment results, while the gate reported `srm_p=0.840` from Exposcope. Because of the null, the skill's "stop if `srm_p` < 0.01" rule could not be checked against Flagsmith's own value.
+- The B1 run returned STOP. Under the skill's rules, the lift must not be reported for that run. The summary below only reports lift for the default run, which passed.
+- `verdict=wait` is correct even with p_win at 97%, because the confidence interval's lower bound is below 0 (-0.8%).
+- `git grep` also counts non-app files such as setup scripts, the CLI and `demo.mjs`, not just SDK call sites. Only `HomePage.tsx` (5) is in the app.
+
+**Summary:**
+1. **Environment:** Development (`$K`); Production also exists (`$PROD`). CLI v2.0.0, one warehouse connection. Feature 2 (multivariate, variant `banner`).
+2. **Experiment:** id 2, status `running`, `rollout_decision=null`. Exposures: banner 1793, control 1781.
+3. **Gate:** the default run passed (100/100, run `20261128140717-gcb6`). With `lab=B1` it stopped (55/100, run `20261128140853-hopr`): XS-01 high, 75% of exposures fired before the banner was visible. The next step would be `pnpm exposcope fix --run 20261128140853-hopr`.
+4. **Verdict** (default run only): `wait`. Banner lift +21.1%, CI [-0.8, 42.9], p_win 97%, so it should keep running.
+5. **Waiting for approval:** nothing was requested. The rollback snapshot is the same in both environments: enabled, value `control`, banner weight 0. Completing, promoting or fixing would each need an explicit yes.
+```
+
+### Default-environment run (with user MCP servers and synced skills)
+
+This run's peak context was `108,896` tokens, against `32,236` in the isolated run: a difference of `76,660` tokens. The cause is the session environment. In the default session, `system.init` loaded the user/account `claude.ai` synced MCP servers (`aws-mcp`, `plugin:letx:letx`, `claude.ai Exa`, `Claude Docs`, `vidIQ`, `TinyFish`, `Pharmakon`, `Consensus`, `VeriCanopy`, `SciSpace`) and synced skills (`google-workspace`, `import-memory`, `morning`, `pdf`, `pptx`, `skill-creator`, `stream-clips`, `xlsx`). Their deferred tool schemas and harness prompts expanded the context mid-session: from Turn 2 (`44,061`) to Turn 5 (`106,370`) it grew by `62,309` tokens (+62.3k), against `2,997` (+3.0k) over the same turns in the isolated run. That also raised `cache_creation_input_tokens` from `8,617` to `108,894` and the cost from `$0.1405` to `$1.0120`. The skill itself is the same in both runs; the isolated run is the better measure of what the skill costs.
 
 - **Agent and model:** Claude Code (`claude-opus-5-5`, v2.1.325), run non-interactively with writes disabled: `--permission-mode dontAsk --allowedTools "Read,Grep,Glob,Bash" --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"`.
 - **Target:** self-hosted Flagsmith at `http://localhost:8000`, project `1`, feature `free_shipping_banner`, experiment `#2`.

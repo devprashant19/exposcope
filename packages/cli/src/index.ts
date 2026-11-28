@@ -16,6 +16,7 @@ import { Command } from 'commander';
 import * as clack from '@clack/prompts';
 import {
   crawlSessions,
+  eventsApiUrlFor,
   normalizeThresholds,
   redactKnownSecrets,
   toProfileList,
@@ -72,19 +73,9 @@ function summarizeSessionCounts(
 }
 
 /**
- * Where the SDK posts $flag_exposure batches for a given admin API URL: Flagsmith Cloud uses its own events host,
- * self-hosted Flagsmith takes them on the same host under /api/ (the SDKs append v1/events).
+ * Where the SDK posts $flag_exposure batches for a given admin API URL: re-exported from `@exposcope/core`.
  */
-export function eventsApiUrlFor(apiUrl: string): string {
-  let u: URL;
-  try {
-    u = new URL(apiUrl);
-  } catch {
-    return 'http://localhost:8000/api/';
-  }
-  if (/(^|\.)api\.flagsmith\.com$/.test(u.hostname)) return 'https://events.api.flagsmith.com/';
-  return `${u.origin}/api/`;
-}
+export { eventsApiUrlFor };
 
 function buildInitYaml(opts: {
   apiUrl: string;
@@ -315,6 +306,10 @@ export function buildProgram(): Command {
     .option('--json <path>', 'Write JSON output')
     .option('--no-llm', 'Disable optional Claude API calls')
     .option('--no-start', 'Skip auto-starting app server if not running')
+    .option('--url <baseUrl>', 'Target app base URL (overrides exposcope.yml app.baseUrl or runs without a config file)')
+    .option('--api-url <url>', 'Override Flagsmith admin API URL (e.g. http://host.docker.internal:8000/api/v1/)')
+    .option('--route <path>', 'Route path when running with --url without exposcope.yml', '/')
+    .option('--selector <css>', 'Variant CSS selector when running with --url without exposcope.yml')
     .option('--query-extra <qs>', 'Extra URL query string passed to target routes')
     .option('--server-events <path>', 'Path to NDJSON recorded by `exposcope record-server`')
     .option('--check-drift', 'Compare Flagsmith CLI evaluation vs REST API for identity parity')
@@ -328,6 +323,10 @@ export function buildProgram(): Command {
         runId: cmd.runId,
         feature: cmd.feature,
         all: Boolean(cmd.all || !cmd.feature),
+        url: cmd.url,
+        apiUrl: cmd.apiUrl,
+        route: cmd.route,
+        selector: cmd.selector,
         profiles: parseProfilesArg(cmd.profile),
         identitiesPerVariant: cmd.identities ? Number.parseInt(String(cmd.identities), 10) : undefined,
         xray: Boolean(cmd.xray),
@@ -347,8 +346,16 @@ export function buildProgram(): Command {
         formatRunTerminal(res.audit, summarizeSessionCounts(res.audit, res.sessions), res.reportIndexPath),
       );
 
+      const clientOpts = {
+        configPath: cmd.config,
+        url: cmd.url,
+        feature: cmd.feature,
+        apiUrl: cmd.apiUrl,
+        route: cmd.route,
+        selector: cmd.selector,
+      };
       if (cmd.checkDrift && res.experiments[0]) {
-        const { cfg, cli, rest } = resolveConfigAndClients({ configPath: cmd.config });
+        const { cfg, cli, rest } = resolveConfigAndClients(clientOpts);
         const sampleIds = res.sessions
           .filter((s) => s.identity.feature === res.experiments[0]!.feature)
           .slice(0, 10)
@@ -367,10 +374,10 @@ export function buildProgram(): Command {
         );
       }
 
-      const { cfg } = resolveConfigAndClients({ configPath: cmd.config });
+      const { cfg } = resolveConfigAndClients(clientOpts);
       const threshold = normalizeThresholds(cfg).failBelowScore;
       if (cmd.reportHealth) {
-        const { cli, rest } = resolveConfigAndClients({ configPath: cmd.config });
+        const { cli, rest } = resolveConfigAndClients(clientOpts);
         const health = await reportFeatureHealth(
           { cli, rest, environmentKey: cfg.flagsmith.environment, apiUrl: cfg.flagsmith.apiUrl },
           {

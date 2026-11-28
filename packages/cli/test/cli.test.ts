@@ -12,6 +12,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseConfigYaml } from '@exposcope/core';
 import * as rootPkg from '../src/index.js';
+import { resolveConfigAndClients } from '../src/pipeline.js';
 import * as seenSubpath from '../src/seen.js';
 import * as reactSubpath from '../src/react.js';
 import * as testSubpath from '../src/test.js';
@@ -35,9 +36,55 @@ describe('exposcope CLI and Phase 8 utilities', () => {
     const runHelp = program.commands.find((c) => c.name() === 'run')?.helpInformation() ?? '';
     expect(runHelp).toContain('--report-health');
     expect(runHelp).toContain('--yes');
+    for (const flag of ['--url', '--api-url', '--route', '--selector']) expect(runHelp).toContain(flag);
     expect(typeof seenSubpath.trackSeen).toBe('function');
     expect(typeof reactSubpath.Exposure).toBe('function');
     expect(typeof testSubpath.registerExposureMatchers).toBe('function');
+  });
+
+  it('resolveConfigAndClients --url works with no exposcope.yml when FLAGSMITH_ENVIRONMENT_KEY is set', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xs-cli-url-'));
+    const saved = process.env.FLAGSMITH_ENVIRONMENT_KEY;
+    process.env.FLAGSMITH_ENVIRONMENT_KEY = 'env-key-adhoc';
+    try {
+      const { cfg } = resolveConfigAndClients({
+        cwd: tmp,
+        url: 'https://preview.example.com',
+        feature: 'pricing_banner',
+      });
+      expect(cfg.app.baseUrl).toBe('https://preview.example.com');
+      expect(cfg.app.readyUrl).toBe('https://preview.example.com');
+      expect(cfg.flagsmith.environment).toBe('env-key-adhoc');
+      expect(cfg.experiments[0]).toMatchObject({ feature: 'pricing_banner', route: '/' });
+    } finally {
+      if (saved === undefined) delete process.env.FLAGSMITH_ENVIRONMENT_KEY;
+      else process.env.FLAGSMITH_ENVIRONMENT_KEY = saved;
+    }
+  });
+
+  it('resolveConfigAndClients --url overrides app.baseUrl/readyUrl and clears app.start when exposcope.yml exists', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xs-cli-url-'));
+    fs.writeFileSync(
+      path.join(tmp, 'exposcope.yml'),
+      [
+        'flagsmith:',
+        '  environment: env-key-file',
+        'app:',
+        '  baseUrl: http://localhost:5173',
+        '  start: pnpm dev',
+        '  identity:',
+        '    adapter: query',
+        '    param: fs_identity',
+        'experiments:',
+        '  - feature: free_shipping_banner',
+        '',
+      ].join('\n'),
+    );
+    const { cfg } = resolveConfigAndClients({ cwd: tmp, url: 'https://preview.example.com' });
+    expect(cfg.app.baseUrl).toBe('https://preview.example.com');
+    expect(cfg.app.readyUrl).toBe('https://preview.example.com');
+    expect(cfg.app.start).toBeUndefined();
+    expect(cfg.experiments[0]?.feature).toBe('free_shipping_banner');
   });
 
   it('generates exposcope.yml via `init --non-interactive`', async () => {

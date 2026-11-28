@@ -186,6 +186,14 @@ pnpm exposcope run --all --xray --watch --no-llm
 pnpm exposcope ui                           # the console at http://127.0.0.1:4791
 ```
 
+#### Or run the read-only container (no `exposcope.yml` needed)
+```bash
+docker build -t ghcr.io/devprashant19/exposcope:local .
+docker run --rm --init --shm-size=1gb -e FLAGSMITH_ENVIRONMENT_KEY \
+  ghcr.io/devprashant19/exposcope:local run --url https://preview.example.com -f <feature> --no-llm --ci
+```
+Built and run locally against Brewbox (`100/100`). `.github/workflows/docker-publish.yml` publishes `ghcr.io/devprashant19/exposcope` on `v*` tags, but it has not run on a remote tag push yet. Details: [docs/deployment.md](docs/deployment.md#7-cli-container-image-dockerfile--ghcr).
+
 ### 3. Fix bugs and gate lifecycle changes (human-approved)
 ```bash
 # Deterministic codemods, verified by re-crawl and a per-arm exposure parity check

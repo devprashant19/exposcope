@@ -34,6 +34,9 @@ RUN set -eu; \
     install -m 0755 flagsmith /usr/local/bin/flagsmith
 
 FROM ${PLAYWRIGHT_IMAGE}
+LABEL org.opencontainers.image.source="https://github.com/devprashant19/exposcope" \
+      org.opencontainers.image.description="Exposure is a claim. Exposcope checks it." \
+      org.opencontainers.image.licenses="MIT"
 ENV NODE_ENV=production EXPOSCOPE_CI=1
 WORKDIR /work
 COPY --from=build /app /app

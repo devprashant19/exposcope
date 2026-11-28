@@ -110,6 +110,10 @@ The whole audit: plan, crawl, diagnose, reports. Starts the app with `app.start`
 | `-c, --config <path>` | `exposcope.yml` | Config file |
 | `-f, --feature <name>` | all | One feature only |
 | `--all` | on when no `--feature` | Every experiment in the config |
+| `--url <baseUrl>` | none | Target app base URL. Overrides `app.baseUrl` and `app.readyUrl` and clears `app.start` when `exposcope.yml` exists. With no `exposcope.yml`, builds the config from flags and needs `FLAGSMITH_ENVIRONMENT_KEY` |
+| `--api-url <url>` | none | Override the Flagsmith admin API URL (for example `http://host.docker.internal:8000/api/v1/`). Without it, `--url` mode reads `EXPOSCOPE_FLAGSMITH_URL`, then `FLAGSMITH_API_URL`, then `http://localhost:8000` |
+| `--route <path>` | `/` | Route of the feature, used with `--url` and no `exposcope.yml` |
+| `--selector <css>` | `[data-flag="<feature>"]` | Variant element, used with `--url` and no `exposcope.yml` |
 | `-p, --profile <profiles>` | from config | Comma-separated crawl profiles |
 | `-n, --identities <count>` | from config | Identities per variant |
 | `--run-id <id>` | generated | Run ID |

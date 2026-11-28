@@ -46,6 +46,15 @@ pnpm exposcope run -f pricing_cta --profile no-scroll,half,full --xray --no-llm
 - `--xray` captures X-ray overlay screenshots.
 - `--no-llm` skips the optional Claude help. Everything still runs with no `ANTHROPIC_API_KEY`.
 
+No `exposcope.yml` yet? Pass the URL and the feature, and set `FLAGSMITH_ENVIRONMENT_KEY`. The config is built from the flags (`--route` and `--selector` refine it; the selector defaults to `[data-flag="<feature>"]`):
+
+```bash
+export FLAGSMITH_ENVIRONMENT_KEY=<your client-side environment key>
+pnpm exposcope run --url https://preview.example.com -f pricing_cta --no-llm
+```
+
+The same works from the container image, which sets `EXPOSCOPE_CI=1` and so only reads: `docker run --rm --init --shm-size=1gb -e FLAGSMITH_ENVIRONMENT_KEY ghcr.io/devprashant19/exposcope run --url <url> -f <feature> --no-llm --ci`. A local build is verified; the published tag is not yet (see [deployment.md](deployment.md#7-cli-container-image-dockerfile--ghcr)). With an `exposcope.yml` present, `--url` replaces `app.baseUrl` and `app.readyUrl` and drops `app.start`.
+
 Each run writes `.exposcope/runs/<runId>/`. Open `.exposcope/runs/<runId>/report/index.html` in a browser, or run `pnpm exposcope ui` and open http://127.0.0.1:4791.
 
 Planning calls Flagsmith with synthetic `xs-<runId>-<n>` identities, so keep `plan.identitiesPerVariant` small on the Flagsmith Cloud free plan and prefer a test environment over production.

@@ -207,6 +207,81 @@ export function parseConfigYaml(
   return parsed.data;
 }
 
+export function eventsApiUrlFor(apiUrl: string): string {
+  let u: URL;
+  try {
+    u = new URL(apiUrl);
+  } catch {
+    return 'http://localhost:8000/api/';
+  }
+  if (/(^|\.)api\.flagsmith\.com$/.test(u.hostname)) return 'https://events.api.flagsmith.com/';
+  return `${u.origin}/api/`;
+}
+
+export function normalizeAdminApiUrl(raw: string): string {
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (/\/api\/v1$/i.test(trimmed)) return `${trimmed}/`;
+  return `${trimmed}/api/v1/`;
+}
+
+export function buildAdHocUrlConfig(opts: {
+  url: string;
+  feature?: string;
+  route?: string;
+  selector?: string;
+  apiUrl?: string;
+  env?: Record<string, string | undefined>;
+}): ExposcopeConfig {
+  const env = opts.env ?? process.env;
+  const environment = env.FLAGSMITH_ENVIRONMENT_KEY?.trim();
+  if (!environment) {
+    throw new Error(
+      'Missing environment variable `FLAGSMITH_ENVIRONMENT_KEY` for `--url` mode. Set `FLAGSMITH_ENVIRONMENT_KEY` (e.g. `-e FLAGSMITH_ENVIRONMENT_KEY=...`) or run `exposcope init`.',
+    );
+  }
+  const apiUrl = normalizeAdminApiUrl(
+    opts.apiUrl ?? env.EXPOSCOPE_FLAGSMITH_URL ?? env.FLAGSMITH_API_URL ?? 'http://localhost:8000',
+  );
+  const eventsApiUrl = eventsApiUrlFor(apiUrl);
+  const apiKey = env.FLAGSMITH_API_KEY || env.FLAGSMITH_API_KEY_localhost_8000 || undefined;
+  const databaseUrl = env.FLAGSMITH_DATABASE_URL || undefined;
+  const route = opts.route ?? '/';
+  const experiments = opts.feature
+    ? [
+        {
+          feature: opts.feature,
+          route,
+          selector: opts.selector ?? `[data-flag="${opts.feature}"]`,
+          visualDiff: false,
+          metrics: [],
+        },
+      ]
+    : [];
+
+  const AdHocSchema = ExposcopeConfigSchema.extend({
+    experiments: z.array(ExperimentContractSchema),
+  });
+  const parsed = AdHocSchema.safeParse({
+    flagsmith: {
+      apiUrl,
+      environment,
+      ...(apiKey ? { apiKey } : {}),
+      eventsApiUrl,
+      ...(databaseUrl ? { databaseUrl } : {}),
+    },
+    app: {
+      baseUrl: opts.url,
+      readyUrl: opts.url,
+      identity: { adapter: 'query', param: 'fs_identity' },
+    },
+    experiments,
+  });
+  if (!parsed.success) {
+    throw new Error(`Invalid \`--url\` configuration:\n${formatZodError(parsed.error)}`);
+  }
+  return parsed.data;
+}
+
 export function loadConfig(
   configPath = 'exposcope.yml',
   env: Record<string, string | undefined> = process.env,

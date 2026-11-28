@@ -10,13 +10,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execa, type ResultPromise } from 'execa';
 import {
+  buildAdHocUrlConfig,
   crawlSessions,
   crossCheckWarehouse,
   detectVariantSelectorMarkerless,
   diagnoseRun,
+  eventsApiUrlFor,
   FlagsmithCli,
   FlagsmithRestClient,
   loadConfig,
+  normalizeAdminApiUrl,
   normalizeThresholds,
   planIdentities,
   redactKnownSecrets,
@@ -48,6 +51,10 @@ export interface RunPipelineOptions {
   runId?: string;
   feature?: string;
   all?: boolean;
+  url?: string;
+  apiUrl?: string;
+  route?: string;
+  selector?: string;
   profiles?: ProfileName[];
   identitiesPerVariant?: number;
   xray?: boolean;
@@ -87,6 +94,11 @@ export function resolveConfigAndClients(opts: {
   cwd?: string;
   configPath?: string;
   cliLogPath?: string;
+  url?: string;
+  feature?: string;
+  apiUrl?: string;
+  route?: string;
+  selector?: string;
 }): {
   cwd: string;
   cfg: ExposcopeConfig;
@@ -99,7 +111,41 @@ export function resolveConfigAndClients(opts: {
   const cfgPath = opts.configPath
     ? path.resolve(cwd, opts.configPath)
     : path.join(cwd, 'exposcope.yml');
-  const cfg = loadConfig(cfgPath);
+  const hasExplicitConfig = Boolean(opts.configPath && opts.configPath !== 'exposcope.yml');
+  let cfg: ExposcopeConfig;
+  if (fs.existsSync(cfgPath) || hasExplicitConfig || !opts.url) {
+    cfg = loadConfig(cfgPath);
+    if (opts.url) {
+      cfg = {
+        ...cfg,
+        app: {
+          ...cfg.app,
+          baseUrl: opts.url,
+          readyUrl: opts.url,
+          start: undefined,
+        },
+      };
+    }
+    if (opts.apiUrl) {
+      const normalized = normalizeAdminApiUrl(opts.apiUrl);
+      cfg = {
+        ...cfg,
+        flagsmith: {
+          ...cfg.flagsmith,
+          apiUrl: normalized,
+          eventsApiUrl: eventsApiUrlFor(normalized),
+        },
+      };
+    }
+  } else {
+    cfg = buildAdHocUrlConfig({
+      url: opts.url,
+      feature: opts.feature,
+      route: opts.route,
+      selector: opts.selector,
+      apiUrl: opts.apiUrl,
+    });
+  }
   const apiKey = cfg.flagsmith.apiKey || process.env.FLAGSMITH_API_KEY;
   const userToken = process.env.EXPOSCOPE_USER_TOKEN;
   const secrets = collectSecretsFromEnv([cfg.flagsmith.environment, apiKey]);
@@ -280,6 +326,11 @@ export async function runAuditPipeline(opts: RunPipelineOptions = {}): Promise<R
     cwd: baseCwd,
     configPath: opts.configPath,
     cliLogPath: cliCallsLogPath,
+    url: opts.url,
+    feature: opts.feature,
+    apiUrl: opts.apiUrl,
+    route: opts.route,
+    selector: opts.selector,
   });
 
   const experiments = await loadTargetExperiments({
@@ -304,7 +355,7 @@ export async function runAuditPipeline(opts: RunPipelineOptions = {}): Promise<R
   fs.writeFileSync(path.join(runDir, 'plan.json'), JSON.stringify(planned, null, 2), 'utf8');
 
   const profiles = toProfileList(cfg, opts.profiles);
-  const appServer = await ensureAppServerRunning(cfg, cwd, opts.noStart);
+  const appServer = await ensureAppServerRunning(cfg, cwd, Boolean(opts.noStart || opts.url));
 
   let watchServer: WatchServerHandle | null = null;
   if (opts.watch) {

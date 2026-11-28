@@ -344,5 +344,5 @@ It writes, all under the current directory:
 ## Verified write runs & remaining limits
 
 - **Verified write commands (Development only, self-hosted Flagsmith `2.295.2`):** [`metrics install`](evidence/cli-writes/metrics-install.md), [`start`](evidence/cli-writes/start.md), [`annotate`](evidence/cli-writes/annotate.md), [`pause`](evidence/cli-writes/pause.md), [`restart --execute`](evidence/cli-writes/restart.md), and [`fix` push/draft PR](evidence/cli-writes/fix-pr.md) (targeting a throwaway base branch, then closed).
-- **Writes against Flagsmith Cloud with only a personal token should fail**, going by the code: they need `flagsmith api` with an Api-Key, and the Cloud run used a personal token. [flagsmith.md](flagsmith.md#authentication-personal-token-vs-api-key) says that path was not exercised.
+- **Verified Cloud write (Development only, Flagsmith Cloud):** [`annotate`](evidence/cloud/write-annotate.md) on experiment `694` (`free_shipping_banner`) using a Master API key (`FLAGSMITH_API_KEY`). Writes against Cloud with only a personal token still fail because `flagsmith api` requires an `Api-Key`.
 - `mcp` and `drift` were not started for this page (`record-server` is verified in [docs/evidence/ssr/](evidence/ssr/README.md)).

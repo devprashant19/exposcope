@@ -145,7 +145,7 @@ It scored `100/100` across 40 identities × 4 profiles. `--url` needs no `exposc
 ## What does not work
 
 - **The root `Dockerfile` for anything but read-only audits.** It builds a CLI-only image on the Playwright 1.65.1 image with the Flagsmith CLI v2, and sets `EXPOSCOPE_CI=1`, so every write is refused. See [section 7](#7-cli-container-image-dockerfile--ghcr). For the full demo use the Docker demo above.
-- **Flagsmith writes on Cloud with only a personal token.** Writes go through `flagsmith api`, which needs a Master API key; the Cloud run used a personal token. See [cli.md](cli.md#not-verified).
+- **Flagsmith writes on Cloud with only a personal token.** Writes go through `flagsmith api`, which needs a Master API key (`FLAGSMITH_API_KEY`); a Development-only Cloud write (`exposcope annotate` on experiment `694`) is verified with a Master API key in [write-annotate.md](evidence/cloud/write-annotate.md). See [cli.md](cli.md#verified-write-runs--remaining-limits).
 - **A public deployment of the console with real runs.** `exposcope ui` has no authentication. Run artifacts include screenshots of your app. Bind it to `127.0.0.1`, the default.
 - **Live streaming on the static site**, as above.
 

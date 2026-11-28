@@ -127,5 +127,5 @@ Outputs: `score`, `sarif-path`, `passed`.
 
 - **Read-only.** The action sets `EXPOSCOPE_CI=1`, so the approval gate refuses every Flagsmith write and every push, and `--yes` does not change that.
 - **Reachability.** The URL in `app.baseUrl` and your Flagsmith must be reachable from the runner. A preview URL has to exist before this job runs.
-- **`api-key` and your config.** The `${FLAGSMITH_API_KEY:-}` fallback that `init` writes keeps a run working when `api-key` is empty. A config with a bare `${FLAGSMITH_API_KEY}` stops with `Missing environment variable` unless you pass the input.
-- **Verified on GitHub Actions.** [`.github/workflows/action-selftest.yml`](../.github/workflows/action-selftest.yml) runs `./action` on `ubuntu-latest` against a committed audit (score `55`: passes at threshold `50`, fails at `80`, and writes SARIF; see [run `46169577332`](https://github.com/devprashant19/exposcope/actions/runs/46169577332)).
+- **`api-key` and your config.** Shipped configs (`exposcope.yml`, `apps/paypal-example/exposcope.yml`, `apps/ssr-example/exposcope.yml`) and `exposcope init` use `${FLAGSMITH_API_KEY:-}` so read-only runs work when `api-key` is empty.
+- **Verified on GitHub Actions.** [`.github/workflows/action-selftest.yml`](../.github/workflows/action-selftest.yml) runs `./action` on `ubuntu-latest` against a committed audit (score `55`: passes at threshold `50`, fails at `80`, and passes with an empty `api-key`; see [run `46170006036`](https://github.com/devprashant19/exposcope/actions/runs/46170006036)).

@@ -78,7 +78,9 @@ A banner below the fold that records its exposure at page load counts every visi
 
 - the sample ratio check passes (equal dilution keeps the split 50/50),
 - the aggregate counts look healthy,
-- and the measured lift shrinks toward zero. In the hero's illustrative (demo) data, about +7.4% among people who saw the banner shows up as an inconclusive +3.1%.
+- and the measured lift shrinks toward zero.
+
+Measured, not illustrated: on planted bug B1, **75% of exposed sessions never saw the banner** (`XS-01`, [skill evidence](skills/flagsmith-verified-experiment/EVIDENCE.md)). If people who never saw it behave like control (the assumption behind Exposcope's corrected lift, `Δ / (1 − d)`), any real effect among viewers shows up at about **a quarter of its size**. The hero's "+7.4% shows as +3.1%" is an illustration of this, not a measurement.
 
 | Check | Catches equal dilution? | Catches lost-on-exit? | Says *where* in the code? |
 |---|---|---|---|

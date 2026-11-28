@@ -69,18 +69,7 @@
               "xs-benchmark-auto-5-free_shipping_banner-half-20",
               "xs-benchmark-auto-5-free_shipping_banner-repeat-visit-24"
             ],
-            "events": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
+            "events": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             "screenshots": [
               "screenshots/xs-benchmark-auto-1-free_shipping_banner-no-scroll-1-at-exposure.png",
               "screenshots/xs-benchmark-auto-1-free_shipping_banner-half-2-at-exposure.png",

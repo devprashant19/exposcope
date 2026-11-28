@@ -17,11 +17,11 @@ All numbers below were recorded from real wall-clock runs; human manual overhead
 
 Running the minimum 4 sequential route×variant page checks manually without parallel planning, X-ray overlays, SSR/bounce profiles, or HTML reporting took **8.85s** (**2212 ms/check**):
 
-| Check Step | Measured Time (ms) |
-|---|---:|
-| `/ (control)` | 2250 |
-| `/ (treatment)` | 2251 |
-| `/checkout (control)` | 2201 |
-| `/checkout (treatment)` | 2146 |
+| Check Step              | Measured Time (ms) |
+| ----------------------- | -----------------: |
+| `/ (control)`           |               2250 |
+| `/ (treatment)`         |               2251 |
+| `/checkout (control)`   |               2201 |
+| `/checkout (treatment)` |               2146 |
 
 Executing all 48 comparable browser checks sequentially even at machine speed (2212 ms/check, zero human think/DevTools copy-paste time) would require ~**106.2s** sequential runtime, vs **43.87s** end-to-end with Exposcope including identity planning, X-ray screenshots, bias math, AST site location, and offline report assembly.

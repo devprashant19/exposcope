@@ -38,7 +38,13 @@ export function redactKnownSecrets(text: string, secrets: string[]): string {
       result = result.split(secret).join('[REDACTED]');
     }
   }
-  result = result.replace(/(X-Environment-Key\s*[:=]\s*["']?)([A-Za-z0-9._-]{6,})/gi, '$1[REDACTED]');
-  result = result.replace(/(Authorization\s*[:=]\s*["']?(?:Api-Key|Token|Bearer)\s+)([A-Za-z0-9._-]{6,})/gi, '$1[REDACTED]');
+  result = result.replace(
+    /(X-Environment-Key\s*[:=]\s*["']?)([A-Za-z0-9._-]{6,})/gi,
+    '$1[REDACTED]',
+  );
+  result = result.replace(
+    /(Authorization\s*[:=]\s*["']?(?:Api-Key|Token|Bearer)\s+)([A-Za-z0-9._-]{6,})/gi,
+    '$1[REDACTED]',
+  );
   return result;
 }

@@ -69,9 +69,11 @@ function rng(seed: number) {
 function penPath(kind: PenKind, seed: number): string {
   const r = rng(seed);
   const j = (n: number) => (r() - 0.5) * n;
-  if (kind === 'underline') return `M2,${86 + j(4)} C30,${80 + j(6)} 70,${90 + j(6)} 98,${82 + j(4)}`;
+  if (kind === 'underline')
+    return `M2,${86 + j(4)} C30,${80 + j(6)} 70,${90 + j(6)} 98,${82 + j(4)}`;
   if (kind === 'strike') return `M0,${52 + j(6)} C35,${46 + j(6)} 65,${56 + j(6)} 100,${48 + j(6)}`;
-  if (kind === 'arrow') return `M4,${20 + j(6)} C30,${30 + j(8)} 60,${60 + j(8)} 92,${84 + j(4)} M80,${86 + j(3)} L93,${85 + j(2)} L90,${72 + j(3)}`;
+  if (kind === 'arrow')
+    return `M4,${20 + j(6)} C30,${30 + j(8)} 60,${60 + j(8)} 92,${84 + j(4)} M80,${86 + j(3)} L93,${85 + j(2)} L90,${72 + j(3)}`;
   // circle: an open loop that overshoots its start, like a real pen
   const p = (a: number, rx: number, ry: number) => {
     const x = 50 + Math.cos(a) * (rx + j(5));
@@ -132,7 +134,11 @@ export function PenMark({
           style={{ color }}
           initial={reduce ? false : { opacity: 0, y: 4 }}
           animate={on ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
-          transition={{ duration: 0.32, delay: delay + (kind === 'circle' ? 0.85 : 0.45), ease: EASE_OUT_EXPO }}
+          transition={{
+            duration: 0.32,
+            delay: delay + (kind === 'circle' ? 0.85 : 0.45),
+            ease: EASE_OUT_EXPO,
+          }}
         >
           {note}
         </motion.span>
@@ -141,7 +147,15 @@ export function PenMark({
   );
 }
 
-export function Highlight({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+export function Highlight({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
@@ -182,7 +196,9 @@ export function Stamp({
       role="status"
       aria-hidden={!show}
       initial={reduce ? false : { opacity: 0, scale: 2.5, rotate: rotate - 7 }}
-      animate={show ? { opacity: 1, scale: 1, rotate } : { opacity: 0, scale: 2.5, rotate: rotate - 7 }}
+      animate={
+        show ? { opacity: 1, scale: 1, rotate } : { opacity: 0, scale: 2.5, rotate: rotate - 7 }
+      }
       transition={show ? { duration: 0.42, ease: EASE_STAMP } : { duration: 0 }}
       onAnimationComplete={() => show && onLand?.()}
     >

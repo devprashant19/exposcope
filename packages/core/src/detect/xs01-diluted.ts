@@ -36,7 +36,9 @@ export const xs01Diluted: Detector = {
     }
 
     const applicable = sessions.filter(
-      (s) => this.appliesTo(s, exp) && (domExistsByVariant.has(s.identity.expected) || s.identity.expected === 'control'),
+      (s) =>
+        this.appliesTo(s, exp) &&
+        (domExistsByVariant.has(s.identity.expected) || s.identity.expected === 'control'),
     );
     if (applicable.length === 0) return null;
 

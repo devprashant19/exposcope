@@ -50,7 +50,8 @@ export async function checkLocalEvalDrift(params: {
         // fallback cleanly
       }
     }
-    const restVariant = restFlag?.variant ?? (restFlag?.value != null ? String(restFlag.value) : null);
+    const restVariant =
+      restFlag?.variant ?? (restFlag?.value != null ? String(restFlag.value) : null);
     const restEnabled = restFlag?.enabled ?? false;
 
     const matches = cliEnabled === restEnabled && cliVariant === restVariant;

@@ -22,11 +22,7 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
         <p>{product.notes}</p>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <strong style={{ fontSize: '1.3rem' }}>${product.price}</strong>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => onAddToCart(product.id)}
-          >
+          <button type="button" className="btn" onClick={() => onAddToCart(product.id)}>
             Add to cart
           </button>
           <Link to="/checkout" className="btn-secondary">

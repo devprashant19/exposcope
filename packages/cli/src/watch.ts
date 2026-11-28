@@ -118,7 +118,10 @@ export async function startWatchServer(preferredPort = 4790): Promise<WatchServe
       return;
     }
 
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+    });
     res.end(WATCH_HTML);
   });
 
@@ -159,7 +162,10 @@ export async function startWatchServer(preferredPort = 4790): Promise<WatchServe
     emitSession(session: Session, completed: number, total: number) {
       const vis = session.visibility.find((v) => v.feature === session.identity.feature);
       const exposures = session.events.filter(
-        (ev) => ev.event === '$flag_exposure' && ev.feature_name === session.identity.feature && ev.delivered,
+        (ev) =>
+          ev.event === '$flag_exposure' &&
+          ev.feature_name === session.identity.feature &&
+          ev.delivered,
       );
       const exposed = exposures.length > 0;
       emitEvent({

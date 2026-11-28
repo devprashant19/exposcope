@@ -17,21 +17,22 @@ We rebuilt Flagsmith's [Example: Testing a PayPal Button](https://docs.flagsmith
 - **Sample:** 5 enrolled identities per arm × 4 profiles = 40 sessions
 - **Score:** **60/100**
 
-| Code | Severity | Rate | What happened |
-|---|---|---:|---|
-| `XS-07` Lost on exit | high | 100% (40/40) | Every exposure and conversion was still in the SDK's 10 s buffer when the visit ended. Bounce visits (left after 3 s) lost them; longer visits delivered them only because Exposcope forced a flush at session end. |
+| Code                 | Severity |         Rate | What happened                                                                                                                                                                                                       |
+| -------------------- | -------- | -----------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `XS-07` Lost on exit | high     | 100% (40/40) | Every exposure and conversion was still in the SDK's 10 s buffer when the visit ended. Bounce visits (left after 3 s) lost them; longer visits delivered them only because Exposcope forced a flush at session end. |
 
 What did **not** fire matters as much:
+
 - **No dilution (`XS-01`):** the PayPal button sits right under the card form, so it is on screen when `useExperiment` records the exposure, on desktop and mobile.
 - **No missing exposures (`XS-02`) and no split problem:** both arms recorded their exposure (15/15 delivered sessions each; Exposcope's SRM check p = 1.0).
 
-So the tutorial's exposure *placement* is sound. The risk is *delivery*: with SDK defaults, anyone who leaves within 10 seconds is never counted, and neither is their conversion. Real traffic has many such visits, and it skews results toward engaged visitors. The fix is `CM-6`: call `flagsmith.flushEvents()` on `pagehide` / `visibilitychange: hidden` (or lower `flushInterval`). The tutorial doesn't mention this.
+So the tutorial's exposure _placement_ is sound. The risk is _delivery_: with SDK defaults, anyone who leaves within 10 seconds is never counted, and neither is their conversion. Real traffic has many such visits, and it skews results toward engaged visitors. The fix is `CM-6`: call `flagsmith.flushEvents()` on `pagehide` / `visibilitychange: hidden` (or lower `flushInterval`). The tutorial doesn't mention this.
 
 ## What this validation fixed in Exposcope
 
 Running a faithful third-party app found three Exposcope bugs that our own demo app had hidden. All three are now fixed:
 
-1. **Partial rollouts.** The planner put identities that were *outside* the experiment into the control arm. With the tutorial's 10% rollout, 90% of identities get the control value without being enrolled. The planner now uses the SDK endpoint's `in_experiment` and skips non-enrolled identities. (Brewbox uses 100% rollouts, so it never hit this.)
+1. **Partial rollouts.** The planner put identities that were _outside_ the experiment into the control arm. With the tutorial's 10% rollout, 90% of identities get the control value without being enrolled. The planner now uses the SDK endpoint's `in_experiment` and skips non-enrolled identities. (Brewbox uses 100% rollouts, so it never hit this.)
 2. **Apps without markers.** An experiment's `selector:` in `exposcope.yml` was never passed to the browser, and elements matched by selector were picked up only at page load. React renders the PayPal button after flags arrive, so it was never measured. Selector-matched elements are now tracked on every DOM change.
 3. **No reachable SDK handle.** If an app builds its own SDK instance (no `window.flagsmith`), Exposcope can't force a flush. It now waits for the SDK's own flush timer, so buffered exposures aren't misreported as missing. The tutorial app doesn't need this: the default SDK singleton sets `window.flagsmith` itself.
 
@@ -43,11 +44,11 @@ An earlier reproduction (run `paypal-u7`, 0/100 with `XS-02` and `XS-07`) read t
 
 We repeated the Brewbox audit against **Flagsmith Cloud** (`api.flagsmith.com`, `2.295.2`, Free plan, Development environment) on 2026-11-26. The experiment was created by `apps/brewbox/scripts/setup-cloud.sh`, the audit used `exposcope.cloud.yml`, and Brewbox ran on `:5175`. Full evidence: [`docs/evidence/cloud/`](evidence/cloud/README.md).
 
-| Run | Sessions | Score | Findings |
-|---|---:|---:|---|
-| `cloud-b1` (`?lab=B1`) | 200 | **60/100** | `XS-01` (67%), as expected |
-| `cloud-clean` (`?lab=none`) | 200 | **96/100** | `XS-07` (10%), a timing false positive |
-| `cloud-clean-v2` (`?lab=none`, after the XS-07 fix) | 200 | **100/100** | none |
+| Run                                                 | Sessions |       Score | Findings                               |
+| --------------------------------------------------- | -------: | ----------: | -------------------------------------- |
+| `cloud-b1` (`?lab=B1`)                              |      200 |  **60/100** | `XS-01` (67%), as expected             |
+| `cloud-clean` (`?lab=none`)                         |      200 |  **96/100** | `XS-07` (10%), a timing false positive |
+| `cloud-clean-v2` (`?lab=none`, after the XS-07 fix) |      200 | **100/100** | none                                   |
 
 - **B1 reproduces on Cloud** with exactly its own finding, as on self-hosted.
 - **The clean run's `XS-07` is not a real loss.** In 8 of 80 sessions, Brewbox's 1.5 s flush timer delivered the exposure (`202`) just after the crawler's natural-capture window closed. No bounce session can prove exit flushing in the clean build, because the banner is below the fold.

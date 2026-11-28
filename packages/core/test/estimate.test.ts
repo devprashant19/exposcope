@@ -4,7 +4,12 @@ import { computeDilutionByVariant, estimateCorrectedEffect } from '../src/estima
 import { computeReadoutDate, srmPValue } from '../src/estimate/stats.js';
 import type { Finding, Session } from '../src/model.js';
 
-function makeSession(id: string, profile: Session['profile'], exposed: boolean, visible: boolean): Session {
+function makeSession(
+  id: string,
+  profile: Session['profile'],
+  exposed: boolean,
+  visible: boolean,
+): Session {
   return {
     sessionId: id,
     runId: 'r1',

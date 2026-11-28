@@ -55,16 +55,25 @@ export function AuditDetailPage() {
 
   const exps = audit.data?.experiments ?? [];
   const featureParam = params.get('exp');
-  const exp = exps.find((e) => e.feature === featureParam) ?? exps.find((e) => e.findings.some((f) => f.severity !== 'info')) ?? exps[0];
+  const exp =
+    exps.find((e) => e.feature === featureParam) ??
+    exps.find((e) => e.findings.some((f) => f.severity !== 'info')) ??
+    exps[0];
   const sessions = useMemo(() => sess.data?.sessions ?? [], [sess.data]);
   const lens = useMemo(() => (exp ? dilutionLens(sessions, exp.feature) : []), [sessions, exp]);
   const funnel = useMemo(() => (exp ? exposureFunnel(exp, sessions) : []), [sessions, exp]);
   const series = exp ? (runs.data?.trend[exp.feature] ?? []) : [];
 
   const [viewer, setViewer] = useState<Viewer | null>(null);
-  const openFrames: OpenFrames = useCallback((items, index, origin) => setViewer({ items, index, origin }), []);
+  const openFrames: OpenFrames = useCallback(
+    (items, index, origin) => setViewer({ items, index, origin }),
+    [],
+  );
   const closeViewer = useCallback(() => setViewer(null), []);
-  const pageViewer = useCallback((i: number) => setViewer((cur) => (cur ? { ...cur, index: i } : cur)), []);
+  const pageViewer = useCallback(
+    (i: number) => setViewer((cur) => (cur ? { ...cur, index: i } : cur)),
+    [],
+  );
   const getSheet = useCallback(() => sheetRef.current, []);
 
   const codes = exp ? [...new Set(exp.findings.map((f) => f.code))] : [];
@@ -83,7 +92,11 @@ export function AuditDetailPage() {
             <ChevronRight size={14} />
           </li>
           <li>
-            <Link to={`/audits/${encodeURIComponent(runId)}`} className="back-link mono" aria-current={exp ? undefined : 'page'}>
+            <Link
+              to={`/audits/${encodeURIComponent(runId)}`}
+              className="back-link mono"
+              aria-current={exp ? undefined : 'page'}
+            >
               {runId}
             </Link>
           </li>
@@ -99,7 +112,12 @@ export function AuditDetailPage() {
           )}
         </ol>
         {summary?.reportUrl && (
-          <a className="crumb-report mono" href={summary.reportUrl} target="_blank" rel="noreferrer">
+          <a
+            className="crumb-report mono"
+            href={summary.reportUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
             static report <ExternalLink size={12} aria-hidden />
           </a>
         )}
@@ -137,7 +155,9 @@ export function AuditDetailPage() {
                         <Tabs
                           ariaLabel="Experiment"
                           value={exp.feature}
-                          onChange={(f) => setParams({ exp: f }, { replace: true, preventScrollReset: true })}
+                          onChange={(f) =>
+                            setParams({ exp: f }, { replace: true, preventScrollReset: true })
+                          }
                           items={exps.map((e) => {
                             const v = verdictOf(e);
                             return {
@@ -145,7 +165,9 @@ export function AuditDetailPage() {
                               label: (
                                 <span className="case-tab">
                                   <span className="mono">{e.feature}</span>
-                                  <span className={`num ${v.fail ? 'is-fail' : 'is-ok'}`}>{e.score}</span>
+                                  <span className={`num ${v.fail ? 'is-fail' : 'is-ok'}`}>
+                                    {e.score}
+                                  </span>
                                 </span>
                               ),
                             };
@@ -154,18 +176,31 @@ export function AuditDetailPage() {
                       </div>
                     ) : null
                   }
-                  story={sess.loading && !sess.data ? <Skeleton h={120} style={{ marginTop: 32 }} /> : <Story exp={exp} lens={lens} />}
+                  story={
+                    sess.loading && !sess.data ? (
+                      <Skeleton h={120} style={{ marginTop: 32 }} />
+                    ) : (
+                      <Story exp={exp} lens={lens} />
+                    )
+                  }
                 />
               </Paper>
             </div>
 
-            <div role={exps.length > 1 ? 'tabpanel' : undefined} aria-label={`${exp.feature} details`} key={exp.feature} className="sheets">
+            <div
+              role={exps.length > 1 ? 'tabpanel' : undefined}
+              aria-label={`${exp.feature} details`}
+              key={exp.feature}
+              className="sheets"
+            >
               <section className="ad-sec" aria-label="Measurements">
                 <div className="glass ad-card">
                   <ContrastPanel exp={exp} />
                 </div>
                 <div className="ad-pair">
-                  <div className="glass ad-card">{sess.data ? <DilutionLens exp={exp} lens={lens} /> : <Skeleton h={260} />}</div>
+                  <div className="glass ad-card">
+                    {sess.data ? <DilutionLens exp={exp} lens={lens} /> : <Skeleton h={260} />}
+                  </div>
                   <div className="glass ad-card">
                     <EffectExplainer exp={exp} />
                   </div>
@@ -177,12 +212,27 @@ export function AuditDetailPage() {
                 )}
               </section>
 
-              <section className="ad-sec" aria-label={codes.length ? `Exhibits: ${codes.length} finding${codes.length === 1 ? '' : 's'}` : 'Exhibits: clean'}>
-                <FindingsSection exp={exp} sessions={sessions} runId={runId} onOpenFrames={openFrames} />
+              <section
+                className="ad-sec"
+                aria-label={
+                  codes.length
+                    ? `Exhibits: ${codes.length} finding${codes.length === 1 ? '' : 's'}`
+                    : 'Exhibits: clean'
+                }
+              >
+                <FindingsSection
+                  exp={exp}
+                  sessions={sessions}
+                  runId={runId}
+                  onOpenFrames={openFrames}
+                />
               </section>
 
               {sess.data && (
-                <section className="ad-sec" aria-label={`Identity timeline: ${sess.data.total} sessions`}>
+                <section
+                  className="ad-sec"
+                  aria-label={`Identity timeline: ${sess.data.total} sessions`}
+                >
                   <div className="glass ad-card">
                     <IdentityTimeline sessions={sessions} feature={exp.feature} />
                   </div>
@@ -190,10 +240,20 @@ export function AuditDetailPage() {
               )}
               {sess.error && <ErrorState title="Sessions unavailable" detail={sess.error} />}
 
-              <section className="ad-sec" aria-label={summary ? `Evidence: ${summary.screenshotCount} screenshots` : 'Evidence'}>
+              <section
+                className="ad-sec"
+                aria-label={
+                  summary ? `Evidence: ${summary.screenshotCount} screenshots` : 'Evidence'
+                }
+              >
                 {sess.data && (
                   <div className="glass ad-card">
-                    <EvidenceGallery sessions={sessions} exp={exp} runId={runId} onOpen={openFrames} />
+                    <EvidenceGallery
+                      sessions={sessions}
+                      exp={exp}
+                      runId={runId}
+                      onOpen={openFrames}
+                    />
                   </div>
                 )}
                 <div className="glass ad-card">
@@ -204,11 +264,17 @@ export function AuditDetailPage() {
                     <h2 className="panel-title">Share this audit offline</h2>
                     <p className="ds-sub">
                       The self-contained HTML report has the same numbers and evidence
-                      {summary ? `, all ${summary.screenshotCount} screenshots,` : ''} no server needed.
+                      {summary ? `, all ${summary.screenshotCount} screenshots,` : ''} no server
+                      needed.
                     </p>
                   </div>
                   {summary?.reportUrl ? (
-                    <a className="btn btn-primary" href={summary.reportUrl} target="_blank" rel="noreferrer">
+                    <a
+                      className="btn btn-primary"
+                      href={summary.reportUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
                       Open static report <ExternalLink size={16} aria-hidden />
                     </a>
                   ) : (
@@ -220,7 +286,13 @@ export function AuditDetailPage() {
           </>
         )}
       </Desk>
-      <Lightbox items={viewer?.items ?? []} index={viewer ? viewer.index : null} onClose={closeViewer} onIndex={pageViewer} origin={viewer?.origin} />
+      <Lightbox
+        items={viewer?.items ?? []}
+        index={viewer ? viewer.index : null}
+        onClose={closeViewer}
+        onIndex={pageViewer}
+        origin={viewer?.origin}
+      />
     </div>
   );
 }

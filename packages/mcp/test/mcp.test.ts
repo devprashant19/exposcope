@@ -66,7 +66,11 @@ describe('@exposcope/mcp read-only server', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xs-mcp-'));
     const runDir = path.join(tmpDir, 'runs', 'run-demo');
     fs.mkdirSync(runDir, { recursive: true });
-    fs.writeFileSync(path.join(runDir, 'audit.json'), JSON.stringify(makeSampleAudit('run-demo')), 'utf8');
+    fs.writeFileSync(
+      path.join(runDir, 'audit.json'),
+      JSON.stringify(makeSampleAudit('run-demo')),
+      'utf8',
+    );
 
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     const server = createExposcopeMcpServer({
@@ -86,21 +90,32 @@ describe('@exposcope/mcp read-only server', () => {
       'exposcope_list_runs',
       'exposcope_run_audit',
     ]);
-    expect(names.some((n) => n.includes('restart') || n.includes('start') || n.includes('fix'))).toBe(false);
+    expect(
+      names.some((n) => n.includes('restart') || n.includes('start') || n.includes('fix')),
+    ).toBe(false);
 
     const listRes = await client.callTool({ name: 'exposcope_list_runs', arguments: { limit: 5 } });
     const listText = (listRes.content[0] as { text: string }).text;
     expect(JSON.parse(listText).runs[0].runId).toBe('run-demo');
 
-    const getRes = await client.callTool({ name: 'exposcope_get_audit', arguments: { runId: 'run-demo' } });
+    const getRes = await client.callTool({
+      name: 'exposcope_get_audit',
+      arguments: { runId: 'run-demo' },
+    });
     const getText = (getRes.content[0] as { text: string }).text;
     expect(getText).not.toContain('SECRET_ENV_KEY_123');
     expect(getText).toContain('[REDACTED]');
 
-    const expRes = await client.callTool({ name: 'exposcope_explain_finding', arguments: { code: 'XS-01' } });
+    const expRes = await client.callTool({
+      name: 'exposcope_explain_finding',
+      arguments: { code: 'XS-01' },
+    });
     expect((expRes.content[0] as { text: string }).text).toContain('Delta_measured = (1 - d)');
 
-    const runRes = await client.callTool({ name: 'exposcope_run_audit', arguments: { runId: 'run-triggered' } });
+    const runRes = await client.callTool({
+      name: 'exposcope_run_audit',
+      arguments: { runId: 'run-triggered' },
+    });
     expect(JSON.parse((runRes.content[0] as { text: string }).text).runId).toBe('run-triggered');
 
     await client.close();

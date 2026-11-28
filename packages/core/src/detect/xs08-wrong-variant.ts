@@ -28,17 +28,25 @@ export const xs08WrongVariant: Detector = {
     if (applicable.length === 0) return null;
 
     const affected = new Set<string>();
-    const mismatches: { sessionId: string; expected: string; rendered?: string; exposed?: string | null }[] = [];
+    const mismatches: {
+      sessionId: string;
+      expected: string;
+      rendered?: string;
+      exposed?: string | null;
+    }[] = [];
 
     for (const s of applicable) {
       const expected = s.identity.expected;
       const vis = s.visibility.find((v) => v.feature === exp.feature);
       const rendered = vis?.variant;
-      const expEv = s.events.find((e) => e.event === '$flag_exposure' && e.feature_name === exp.feature);
+      const expEv = s.events.find(
+        (e) => e.event === '$flag_exposure' && e.feature_name === exp.feature,
+      );
       const exposed = expEv?.value ?? undefined;
 
       const renderMismatch = rendered !== undefined && rendered !== expected;
-      const eventMismatch = exposed !== undefined && exposed !== null && exposed !== '' && exposed !== expected;
+      const eventMismatch =
+        exposed !== undefined && exposed !== null && exposed !== '' && exposed !== expected;
 
       if (renderMismatch || eventMismatch) {
         affected.add(s.sessionId);

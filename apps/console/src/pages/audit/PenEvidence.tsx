@@ -30,9 +30,11 @@ function noteFor(f: Finding): string {
 export function pickPenSession(f: Finding, sessions: Session[]) {
   const affected = new Set(f.affectedSessions);
   for (const s of sessions) {
-    if (!affected.has(s.sessionId) || s.profile !== 'no-scroll' || !s.screenshots?.fullPage) continue;
+    if (!affected.has(s.sessionId) || s.profile !== 'no-scroll' || !s.screenshots?.fullPage)
+      continue;
     const vis = s.visibility.find((v) => v.feature === f.feature) as WithBox | undefined;
-    if (vis?.boundingBox && vis.boundingBox.width > 0 && vis.boundingBox.height > 0) return { s, box: vis.boundingBox };
+    if (vis?.boundingBox && vis.boundingBox.width > 0 && vis.boundingBox.height > 0)
+      return { s, box: vis.boundingBox };
   }
   return null;
 }
@@ -69,7 +71,13 @@ export function PenEvidence({
     im.src = artifactUrl(runId, atExposure);
   }, [atExposure, runId]);
   const box0 = pick?.box;
-  const fits = !!nat && !!box0 && box0.x >= 0 && box0.y >= 0 && box0.x + box0.width <= nat.w && box0.y + box0.height <= nat.h;
+  const fits =
+    !!nat &&
+    !!box0 &&
+    box0.x >= 0 &&
+    box0.y >= 0 &&
+    box0.x + box0.width <= nat.w &&
+    box0.y + box0.height <= nat.h;
   useEffect(() => {
     if (fits) onPlaced?.();
     // fire once per placement
@@ -90,11 +98,26 @@ export function PenEvidence({
           ref={btn}
           type="button"
           className="pen-ev-img"
-          onClick={() => onOpen([{ src, alt: `${s.identity.id} ${s.profile} full-page screenshot`, caption }], 0, () => btn.current)}
+          onClick={() =>
+            onOpen(
+              [{ src, alt: `${s.identity.id} ${s.profile} full-page screenshot`, caption }],
+              0,
+              () => btn.current,
+            )
+          }
           aria-label={`Open full-page screenshot of ${s.identity.id} (${s.profile}) in the frame viewer`}
           style={nat ? { aspectRatio: `${nat.w} / ${nat.h}` } : undefined}
         >
-          <img src={src} alt="" decoding="async" width={nat?.w ?? 1280} height={nat?.h ?? 1600} onLoad={(e) => setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })} />
+          <img
+            src={src}
+            alt=""
+            decoding="async"
+            width={nat?.w ?? 1280}
+            height={nat?.h ?? 1600}
+            onLoad={(e) =>
+              setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })
+            }
+          />
         </button>
         {fits && nat && viewportH !== null && viewportH < nat.h && (
           <div className="pen-ev-fold" style={{ top: pctY(viewportH) }} aria-hidden>
@@ -109,7 +132,13 @@ export function PenEvidence({
             note={noteFor(f)}
             noteSide="below"
             className="pen-ev-mark"
-            style={{ position: 'absolute', left: pctX(box.x), top: pctY(box.y - padY), width: pctX(box.width), height: pctY(box.height + 2 * padY) }}
+            style={{
+              position: 'absolute',
+              left: pctX(box.x),
+              top: pctY(box.y - padY),
+              width: pctX(box.width),
+              height: pctY(box.height + 2 * padY),
+            }}
           >
             <span className="sr-only">
               {f.feature} element at {box.x},{box.y} ({box.width}×{box.height} px): {noteFor(f)}

@@ -41,17 +41,7 @@ export type FindingCode =
 export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info';
 
 export type FixPattern =
-  | 'CM-1'
-  | 'CM-2'
-  | 'CM-3'
-  | 'CM-4'
-  | 'CM-5'
-  | 'CM-6'
-  | 'CM-7'
-  | 'CM-8'
-  | 'CONFIG'
-  | 'INFRA'
-  | null;
+  'CM-1' | 'CM-2' | 'CM-3' | 'CM-4' | 'CM-5' | 'CM-6' | 'CM-7' | 'CM-8' | 'CONFIG' | 'INFRA' | null;
 
 export interface PlannedIdentity {
   id: string;

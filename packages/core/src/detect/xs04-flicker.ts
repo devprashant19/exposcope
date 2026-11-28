@@ -33,7 +33,10 @@ export const xs04Flicker: Detector = {
       const history = vis?.variantHistory ?? [];
       if (history.length < 2) continue;
 
-      const firstActionT = s.userActions && s.userActions.length > 0 ? Math.min(...s.userActions.map((a) => a.t)) : Infinity;
+      const firstActionT =
+        s.userActions && s.userActions.length > 0
+          ? Math.min(...s.userActions.map((a) => a.t))
+          : Infinity;
       const preAction = history.filter((h) => h.t < firstActionT);
       if (preAction.length < 2) continue;
 

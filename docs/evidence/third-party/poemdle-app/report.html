@@ -1,1218 +1,2388 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Exposcope Audit Report · poemdle-sdk</title>
-<style>
-@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('assets/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url('assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url('assets/fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Newsreader'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Newsreader'; font-style: normal; font-weight: 600; font-display: swap; src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2'); }  /* Dossier: evidence paper on a desk. The paper is always light; only the desk changes with the theme. */
-  :root {
-    --desk: #2a2e33; --desk-ink: #c9cfd6; --desk-ink-2: #8f98a3; --desk-line: rgba(255,255,255,0.1);
-    --paper: #f4f5f2; --paper-2: #eceee9; --ink: #18191c; --ink-2: #464b54; --muted: #6a707a;
-    --rule: rgba(35, 70, 184, 0.075); --line: rgba(24, 25, 28, 0.14); --margin: rgba(210, 49, 31, 0.22);
-    --pen: #d2311f; --evidence: #2346b8; --ok: #1d7a4c; --claim: #a65f00; --hl: rgba(255, 214, 10, 0.85);
-    --crit: #c0261a; --high: #b4481b; --med: #a65f00; --info: #2346b8;
-    --code-bg: rgba(24, 25, 28, 0.06);
-    --f-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --f-display: 'IBM Plex Sans Condensed', 'Arial Narrow', 'IBM Plex Sans', system-ui, sans-serif;
-    --f-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --f-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-    color-scheme: light dark;
-  }
-  html[data-theme="light"] { --desk: #d6d8d3; --desk-ink: #2b2f35; --desk-ink-2: #5c636c; --desk-line: rgba(0,0,0,0.12); color-scheme: light; }
-  html[data-theme="dark"] { --desk: #2a2e33; color-scheme: dark; }
-  @media (prefers-color-scheme: light) {
-    html:not([data-theme="dark"]) { --desk: #d6d8d3; --desk-ink: #2b2f35; --desk-ink-2: #5c636c; --desk-line: rgba(0,0,0,0.12); }
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; font-family: var(--f-ui); background: var(--desk); color: var(--ink); line-height: 1.55; font-size: 15.5px; -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 20px 64px; }
-  a { color: var(--evidence); text-underline-offset: 3px; }
-  :focus-visible { outline: 2px solid var(--evidence); outline-offset: 2px; }
-  ::selection { background: var(--hl); }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exposcope Audit Report · poemdle-sdk</title>
+    <style>
+      @font-face {
+        font-family: 'IBM Plex Sans';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('assets/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'IBM Plex Sans';
+        font-style: normal;
+        font-weight: 600;
+        font-display: swap;
+        src: url('assets/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'IBM Plex Sans Condensed';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'IBM Plex Mono';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'IBM Plex Mono';
+        font-style: normal;
+        font-weight: 600;
+        font-display: swap;
+        src: url('assets/fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Newsreader';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Newsreader';
+        font-style: normal;
+        font-weight: 600;
+        font-display: swap;
+        src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+      } /* Dossier: evidence paper on a desk. The paper is always light; only the desk changes with the theme. */
+      :root {
+        --desk: #2a2e33;
+        --desk-ink: #c9cfd6;
+        --desk-ink-2: #8f98a3;
+        --desk-line: rgba(255, 255, 255, 0.1);
+        --paper: #f4f5f2;
+        --paper-2: #eceee9;
+        --ink: #18191c;
+        --ink-2: #464b54;
+        --muted: #6a707a;
+        --rule: rgba(35, 70, 184, 0.075);
+        --line: rgba(24, 25, 28, 0.14);
+        --margin: rgba(210, 49, 31, 0.22);
+        --pen: #d2311f;
+        --evidence: #2346b8;
+        --ok: #1d7a4c;
+        --claim: #a65f00;
+        --hl: rgba(255, 214, 10, 0.85);
+        --crit: #c0261a;
+        --high: #b4481b;
+        --med: #a65f00;
+        --info: #2346b8;
+        --code-bg: rgba(24, 25, 28, 0.06);
+        --f-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --f-display:
+          'IBM Plex Sans Condensed', 'Arial Narrow', 'IBM Plex Sans', system-ui, sans-serif;
+        --f-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --f-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+        color-scheme: light dark;
+      }
+      html[data-theme='light'] {
+        --desk: #d6d8d3;
+        --desk-ink: #2b2f35;
+        --desk-ink-2: #5c636c;
+        --desk-line: rgba(0, 0, 0, 0.12);
+        color-scheme: light;
+      }
+      html[data-theme='dark'] {
+        --desk: #2a2e33;
+        color-scheme: dark;
+      }
+      @media (prefers-color-scheme: light) {
+        html:not([data-theme='dark']) {
+          --desk: #d6d8d3;
+          --desk-ink: #2b2f35;
+          --desk-ink-2: #5c636c;
+          --desk-line: rgba(0, 0, 0, 0.12);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: var(--f-ui);
+        background: var(--desk);
+        color: var(--ink);
+        line-height: 1.55;
+        font-size: 15.5px;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 22px 20px 64px;
+      }
+      a {
+        color: var(--evidence);
+        text-underline-offset: 3px;
+      }
+      :focus-visible {
+        outline: 2px solid var(--evidence);
+        outline-offset: 2px;
+      }
+      ::selection {
+        background: var(--hl);
+      }
 
-  /* desk bar */
-  .deskbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; color: var(--desk-ink-2); font: 500 11.5px/1.3 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; }
-  .deskbar b { color: var(--desk-ink); font-weight: 600; }
-  .deskbar .tools { display: flex; gap: 8px; }
-  .deskbar button { font: 500 11.5px var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--desk-ink); background: transparent; border: 1px solid var(--desk-line); border-radius: 3px; padding: 6px 10px; cursor: pointer; }
-  .deskbar button:hover { border-color: var(--desk-ink-2); }
+      /* desk bar */
+      .deskbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+        color: var(--desk-ink-2);
+        font: 500 11.5px/1.3 var(--f-mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .deskbar b {
+        color: var(--desk-ink);
+        font-weight: 600;
+      }
+      .deskbar .tools {
+        display: flex;
+        gap: 8px;
+      }
+      .deskbar button {
+        font: 500 11.5px var(--f-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--desk-ink);
+        background: transparent;
+        border: 1px solid var(--desk-line);
+        border-radius: 3px;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      .deskbar button:hover {
+        border-color: var(--desk-ink-2);
+      }
 
-  /* the sheet */
-  .card {
-    position: relative; background-color: var(--paper); color: var(--ink); margin-bottom: 26px;
-    background-image: linear-gradient(90deg, transparent calc(var(--pad) - 14px), var(--margin) calc(var(--pad) - 14px), var(--margin) calc(var(--pad) - 13px), transparent calc(var(--pad) - 13px)), linear-gradient(var(--rule) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 28px;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 18px 44px rgba(0,0,0,0.38), 0 2px 6px rgba(0,0,0,0.22);
-    --pad: clamp(30px, 5vw, 56px); padding: 26px clamp(18px, 4vw, 44px) 30px var(--pad);
-  }
-  .card:nth-of-type(odd) { transform: rotate(-0.25deg); }
-  .card:nth-of-type(even) { transform: rotate(0.18deg); }
-  .paper-head { display: flex; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; font: 500 11px/1.3 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); border-bottom: 1.5px solid var(--ink); padding-bottom: 9px; margin-bottom: 18px; }
-  h1, h2, h3 { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.005em; color: var(--ink); line-height: 1.12; }
-  h1 { font-size: clamp(1.8rem, 4.2vw, 2.6rem); margin: 6px 0 12px; }
-  h2 { font-size: clamp(1.3rem, 2.6vw, 1.7rem); margin: 0; }
-  h3 { font-size: 1.12rem; margin: 30px 0 10px; display: flex; align-items: baseline; gap: 10px; }
-  h3::before { content: attr(data-n); font: 500 11px var(--f-mono); color: var(--muted); letter-spacing: 0.08em; min-width: 18px; }
-  .label, .k { font: 500 11px/1.35 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-  .figure { font-family: var(--f-serif); font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
-  .hl { background: linear-gradient(transparent 56%, var(--hl) 56%); padding: 0 0.08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .score-ok { color: var(--ok); } .score-warn { color: var(--med); } .score-bad { color: var(--pen); }
+      /* the sheet */
+      .card {
+        position: relative;
+        background-color: var(--paper);
+        color: var(--ink);
+        margin-bottom: 26px;
+        background-image:
+          linear-gradient(
+            90deg,
+            transparent calc(var(--pad) - 14px),
+            var(--margin) calc(var(--pad) - 14px),
+            var(--margin) calc(var(--pad) - 13px),
+            transparent calc(var(--pad) - 13px)
+          ),
+          linear-gradient(var(--rule) 1px, transparent 1px);
+        background-size:
+          100% 100%,
+          100% 28px;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.5) inset,
+          0 18px 44px rgba(0, 0, 0, 0.38),
+          0 2px 6px rgba(0, 0, 0, 0.22);
+        --pad: clamp(30px, 5vw, 56px);
+        padding: 26px clamp(18px, 4vw, 44px) 30px var(--pad);
+      }
+      .card:nth-of-type(odd) {
+        transform: rotate(-0.25deg);
+      }
+      .card:nth-of-type(even) {
+        transform: rotate(0.18deg);
+      }
+      .paper-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px 16px;
+        flex-wrap: wrap;
+        font: 500 11px/1.3 var(--f-mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+        border-bottom: 1.5px solid var(--ink);
+        padding-bottom: 9px;
+        margin-bottom: 18px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--f-display);
+        font-weight: 700;
+        letter-spacing: -0.005em;
+        color: var(--ink);
+        line-height: 1.12;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 4.2vw, 2.6rem);
+        margin: 6px 0 12px;
+      }
+      h2 {
+        font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+        margin: 0;
+      }
+      h3 {
+        font-size: 1.12rem;
+        margin: 30px 0 10px;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+      h3::before {
+        content: attr(data-n);
+        font: 500 11px var(--f-mono);
+        color: var(--muted);
+        letter-spacing: 0.08em;
+        min-width: 18px;
+      }
+      .label,
+      .k {
+        font: 500 11px/1.35 var(--f-mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .figure {
+        font-family: var(--f-serif);
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      .hl {
+        background: linear-gradient(transparent 56%, var(--hl) 56%);
+        padding: 0 0.08em;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .score-ok {
+        color: var(--ok);
+      }
+      .score-warn {
+        color: var(--med);
+      }
+      .score-bad {
+        color: var(--pen);
+      }
 
-  /* cover */
-  .cover-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 32px; align-items: start; }
-  .provenance { margin: 0 0 10px; font-family: var(--f-serif); font-style: normal; font-size: 1.05rem; color: var(--ink-2); }
-  .meta-grid { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 12.5px/1.5 var(--f-mono); color: var(--ink-2); margin-top: 8px; }
-  .meta-grid .pill b { color: var(--ink); font-weight: 600; }
-  .pill { overflow-wrap: anywhere; }
-  .overall { text-align: right; }
-  .overall .figure { font-size: clamp(3rem, 8vw, 4.6rem); line-height: 0.95; display: block; }
-  .overall .figure small { font-size: 0.36em; color: var(--muted); font-weight: 400; }
-  .contents { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-  .contents li { border-bottom: 1px solid var(--line); }
-  .contents a { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 9px 2px; text-decoration: none; color: var(--ink); }
-  .contents a:hover .c-name { text-decoration: underline; }
-  .contents .c-no { font: 500 11px var(--f-mono); color: var(--muted); letter-spacing: 0.08em; }
-  .contents .c-codes { font: 500 12px var(--f-mono); color: var(--ink-2); }
-  .contents .figure { font-size: 1.25rem; }
+      /* cover */
+      .cover-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 18px 32px;
+        align-items: start;
+      }
+      .provenance {
+        margin: 0 0 10px;
+        font-family: var(--f-serif);
+        font-style: normal;
+        font-size: 1.05rem;
+        color: var(--ink-2);
+      }
+      .meta-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        font: 12.5px/1.5 var(--f-mono);
+        color: var(--ink-2);
+        margin-top: 8px;
+      }
+      .meta-grid .pill b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .pill {
+        overflow-wrap: anywhere;
+      }
+      .overall {
+        text-align: right;
+      }
+      .overall .figure {
+        font-size: clamp(3rem, 8vw, 4.6rem);
+        line-height: 0.95;
+        display: block;
+      }
+      .overall .figure small {
+        font-size: 0.36em;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .contents {
+        margin: 22px 0 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--line);
+      }
+      .contents li {
+        border-bottom: 1px solid var(--line);
+      }
+      .contents a {
+        display: grid;
+        grid-template-columns: 54px minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: baseline;
+        padding: 9px 2px;
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .contents a:hover .c-name {
+        text-decoration: underline;
+      }
+      .contents .c-no {
+        font: 500 11px var(--f-mono);
+        color: var(--muted);
+        letter-spacing: 0.08em;
+      }
+      .contents .c-codes {
+        font: 500 12px var(--f-mono);
+        color: var(--ink-2);
+      }
+      .contents .figure {
+        font-size: 1.25rem;
+      }
 
-  /* stamp: static, a couple of degrees off, like a real one */
-  .stamp { display: inline-block; margin-top: 12px; padding: 7px 12px; border: 4px double currentColor; border-radius: 2px; font: 700 clamp(14px, 1.8vw, 19px)/1 var(--f-display); letter-spacing: 0.07em; text-transform: uppercase; text-align: center; transform: rotate(-6deg); mix-blend-mode: multiply; white-space: nowrap; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .stamp small { display: block; margin-top: 5px; font: 500 10px/1.3 var(--f-mono); letter-spacing: 0.1em; }
-  .stamp-crit { color: var(--pen); } .stamp-ok { color: var(--ok); }
+      /* stamp: static, a couple of degrees off, like a real one */
+      .stamp {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 7px 12px;
+        border: 4px double currentColor;
+        border-radius: 2px;
+        font: 700 clamp(14px, 1.8vw, 19px)/1 var(--f-display);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-align: center;
+        transform: rotate(-6deg);
+        mix-blend-mode: multiply;
+        white-space: nowrap;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .stamp small {
+        display: block;
+        margin-top: 5px;
+        font: 500 10px/1.3 var(--f-mono);
+        letter-spacing: 0.1em;
+      }
+      .stamp-crit {
+        color: var(--pen);
+      }
+      .stamp-ok {
+        color: var(--ok);
+      }
 
-  /* experiment header */
-  .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px 28px; flex-wrap: wrap; }
-  .exp-title { min-width: 0; flex: 1 1 420px; }
-  .exp-title h2 code { font-size: 0.72em; }
-  .exp-score { display: flex; align-items: center; gap: 10px 26px; flex-wrap: wrap-reverse; justify-content: flex-end; text-align: right; flex: 0 1 auto; }
-  .exp-score .stamp { order: -1; margin-top: 0; }
-  .score-big { font-family: var(--f-serif); font-weight: 600; font-size: clamp(2.6rem, 6vw, 3.6rem); line-height: 0.95; font-variant-numeric: lining-nums tabular-nums; }
-  .score-big small { font-size: 0.4em; color: var(--muted); font-weight: 400; }
-  .badge { margin-top: 6px; }
-  .keyfig { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 18px; align-items: baseline; margin: 20px 0 4px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .keyfig .figure { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1; }
-  .keyfig p { margin: 0; color: var(--ink-2); }
-  .keyfig p b { color: var(--ink); }
-  .keyfig .k { grid-column: 1 / -1; }
+      /* experiment header */
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px 28px;
+        flex-wrap: wrap;
+      }
+      .exp-title {
+        min-width: 0;
+        flex: 1 1 420px;
+      }
+      .exp-title h2 code {
+        font-size: 0.72em;
+      }
+      .exp-score {
+        display: flex;
+        align-items: center;
+        gap: 10px 26px;
+        flex-wrap: wrap-reverse;
+        justify-content: flex-end;
+        text-align: right;
+        flex: 0 1 auto;
+      }
+      .exp-score .stamp {
+        order: -1;
+        margin-top: 0;
+      }
+      .score-big {
+        font-family: var(--f-serif);
+        font-weight: 600;
+        font-size: clamp(2.6rem, 6vw, 3.6rem);
+        line-height: 0.95;
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      .score-big small {
+        font-size: 0.4em;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .badge {
+        margin-top: 6px;
+      }
+      .keyfig {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 4px 18px;
+        align-items: baseline;
+        margin: 20px 0 4px;
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+      .keyfig .figure {
+        font-size: clamp(2.2rem, 5vw, 3rem);
+        line-height: 1;
+      }
+      .keyfig p {
+        margin: 0;
+        color: var(--ink-2);
+      }
+      .keyfig p b {
+        color: var(--ink);
+      }
+      .keyfig .k {
+        grid-column: 1 / -1;
+      }
 
-  /* split check vs integrity */
-  .contrast { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.45); }
-  .contrast-cell { padding: 12px 16px; min-width: 0; }
-  .contrast-cell + .contrast-cell { border-left: 1px solid var(--line); }
-  .contrast-cell .k { font: 500 11px/1.4 var(--f-mono); letter-spacing: 0.06em; color: var(--muted); overflow-wrap: anywhere; }
-  .contrast-cell .k:first-child { text-transform: uppercase; letter-spacing: 0.1em; }
-  .contrast-cell .big { font-family: var(--f-serif); font-weight: 600; font-size: 1.55rem; margin: 4px 0; }
-  .contrast-cap { grid-column: 1 / -1; margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); font-weight: 600; }
+      /* split check vs integrity */
+      .contrast {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        margin-top: 18px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.45);
+      }
+      .contrast-cell {
+        padding: 12px 16px;
+        min-width: 0;
+      }
+      .contrast-cell + .contrast-cell {
+        border-left: 1px solid var(--line);
+      }
+      .contrast-cell .k {
+        font: 500 11px/1.4 var(--f-mono);
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .contrast-cell .k:first-child {
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      .contrast-cell .big {
+        font-family: var(--f-serif);
+        font-weight: 600;
+        font-size: 1.55rem;
+        margin: 4px 0;
+      }
+      .contrast-cap {
+        grid-column: 1 / -1;
+        margin: 0;
+        padding: 10px 16px;
+        border-top: 1px solid var(--line);
+        font-weight: 600;
+      }
 
-  .summary-box { border-left: 3px solid var(--pen); padding: 4px 0 4px 16px; font-family: var(--f-serif); font-size: 1.12rem; line-height: 1.55; color: var(--ink); }
-  code { font-family: var(--f-mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 2px; overflow-wrap: anywhere; }
-  pre { font-family: var(--f-mono); background: var(--paper-2); border: 1px solid var(--line); padding: 12px 14px; overflow-x: auto; font-size: 0.8rem; line-height: 1.5; }
+      .summary-box {
+        border-left: 3px solid var(--pen);
+        padding: 4px 0 4px 16px;
+        font-family: var(--f-serif);
+        font-size: 1.12rem;
+        line-height: 1.55;
+        color: var(--ink);
+      }
+      code {
+        font-family: var(--f-mono);
+        font-size: 0.86em;
+        background: var(--code-bg);
+        padding: 1px 5px;
+        border-radius: 2px;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        font-family: var(--f-mono);
+        background: var(--paper-2);
+        border: 1px solid var(--line);
+        padding: 12px 14px;
+        overflow-x: auto;
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
 
-  /* tables */
-  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  td > code, .tl-row strong { white-space: nowrap; }
-  th { font: 500 10.5px/1.3 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border-bottom: 1.5px solid var(--ink); }
-  .sev { font: 600 12px var(--f-mono); white-space: nowrap; }
-  .sev .mark { letter-spacing: -0.05em; margin-right: 4px; }
-  .sev-critical { color: var(--crit); } .sev-high { color: var(--high); } .sev-medium { color: var(--med); } .sev-low { color: var(--info); } .sev-info { color: var(--info); }
-  .status { display: inline-block; font: 600 10.5px/1 var(--f-mono); letter-spacing: 0.08em; padding: 3px 6px; border: 1.5px solid currentColor; border-radius: 2px; margin-right: 6px; vertical-align: 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .status-fail { color: var(--pen); } .status-warn { color: var(--med); } .status-pass { color: var(--ok); }
-  .measured { font: 12px/1.45 var(--f-mono); color: var(--ink-2); margin-top: 5px; }
-  ol.findings { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
-  .finding { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 6px 22px; padding: 18px 0 20px; border-bottom: 1.5px dotted rgba(24, 25, 28, 0.45); }
-  .f-num .figure { display: block; font-size: clamp(2.6rem, 6vw, 3.6rem); line-height: 0.95; }
-  .f-raw { display: block; margin-top: 6px; font: 11.5px var(--f-mono); color: var(--muted); }
-  .f-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
-  .f-head strong { font-family: var(--f-display); font-size: 1.15rem; }
-  .f-statement { margin: 6px 0 0; font-family: var(--f-serif); font-size: 1.18rem; line-height: 1.4; color: var(--ink); }
-  .f-baseline { margin: 4px 0 0; font-size: 0.86rem; color: var(--ink-2); }
-  .f-fix { white-space: nowrap; }
-  .f-fix .label { display: block; margin-bottom: 4px; }
-  .rate { font-family: var(--f-serif); font-weight: 600; font-size: 1.15rem; }
-  details summary { cursor: pointer; color: var(--evidence); font: 500 12px var(--f-mono); letter-spacing: 0.04em; }
-  .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 10px; }
-  .shot-card { background: #fff; padding: 8px 8px 0; border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-  .shot-card:nth-child(odd) { transform: rotate(-0.6deg); } .shot-card:nth-child(even) { transform: rotate(0.5deg); }
-  .shot-card img { width: 100%; display: block; max-height: 360px; object-fit: contain; background: #111; }
-  .shot-cap { padding: 6px 2px 8px; font: 11px/1.4 var(--f-mono); color: var(--ink-2); }
-  .frame-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; }
-  .frame-strip img { height: 110px; border: 1px solid var(--line); background: #fff; }
-  figure.film { margin: 0; flex: none; text-align: center; font: 11px var(--f-mono); color: var(--muted); }
-  figure.film img { height: 110px; border: 1px solid var(--line); display: block; }
+      /* tables */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      td > code,
+      .tl-row strong {
+        white-space: nowrap;
+      }
+      th {
+        font: 500 10.5px/1.3 var(--f-mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        border-bottom: 1.5px solid var(--ink);
+      }
+      .sev {
+        font: 600 12px var(--f-mono);
+        white-space: nowrap;
+      }
+      .sev .mark {
+        letter-spacing: -0.05em;
+        margin-right: 4px;
+      }
+      .sev-critical {
+        color: var(--crit);
+      }
+      .sev-high {
+        color: var(--high);
+      }
+      .sev-medium {
+        color: var(--med);
+      }
+      .sev-low {
+        color: var(--info);
+      }
+      .sev-info {
+        color: var(--info);
+      }
+      .status {
+        display: inline-block;
+        font: 600 10.5px/1 var(--f-mono);
+        letter-spacing: 0.08em;
+        padding: 3px 6px;
+        border: 1.5px solid currentColor;
+        border-radius: 2px;
+        margin-right: 6px;
+        vertical-align: 2px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .status-fail {
+        color: var(--pen);
+      }
+      .status-warn {
+        color: var(--med);
+      }
+      .status-pass {
+        color: var(--ok);
+      }
+      .measured {
+        font: 12px/1.45 var(--f-mono);
+        color: var(--ink-2);
+        margin-top: 5px;
+      }
+      ol.findings {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border-top: 1.5px solid var(--ink);
+      }
+      .finding {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr) auto;
+        gap: 6px 22px;
+        padding: 18px 0 20px;
+        border-bottom: 1.5px dotted rgba(24, 25, 28, 0.45);
+      }
+      .f-num .figure {
+        display: block;
+        font-size: clamp(2.6rem, 6vw, 3.6rem);
+        line-height: 0.95;
+      }
+      .f-raw {
+        display: block;
+        margin-top: 6px;
+        font: 11.5px var(--f-mono);
+        color: var(--muted);
+      }
+      .f-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 10px;
+      }
+      .f-head strong {
+        font-family: var(--f-display);
+        font-size: 1.15rem;
+      }
+      .f-statement {
+        margin: 6px 0 0;
+        font-family: var(--f-serif);
+        font-size: 1.18rem;
+        line-height: 1.4;
+        color: var(--ink);
+      }
+      .f-baseline {
+        margin: 4px 0 0;
+        font-size: 0.86rem;
+        color: var(--ink-2);
+      }
+      .f-fix {
+        white-space: nowrap;
+      }
+      .f-fix .label {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .rate {
+        font-family: var(--f-serif);
+        font-weight: 600;
+        font-size: 1.15rem;
+      }
+      details summary {
+        cursor: pointer;
+        color: var(--evidence);
+        font: 500 12px var(--f-mono);
+        letter-spacing: 0.04em;
+      }
+      .shots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+        margin-top: 10px;
+      }
+      .shot-card {
+        background: #fff;
+        padding: 8px 8px 0;
+        border: 1px solid var(--line);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+      .shot-card:nth-child(odd) {
+        transform: rotate(-0.6deg);
+      }
+      .shot-card:nth-child(even) {
+        transform: rotate(0.5deg);
+      }
+      .shot-card img {
+        width: 100%;
+        display: block;
+        max-height: 360px;
+        object-fit: contain;
+        background: #111;
+      }
+      .shot-cap {
+        padding: 6px 2px 8px;
+        font: 11px/1.4 var(--f-mono);
+        color: var(--ink-2);
+      }
+      .frame-strip {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 8px 0;
+      }
+      .frame-strip img {
+        height: 110px;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+      figure.film {
+        margin: 0;
+        flex: none;
+        text-align: center;
+        font: 11px var(--f-mono);
+        color: var(--muted);
+      }
+      figure.film img {
+        height: 110px;
+        border: 1px solid var(--line);
+        display: block;
+      }
 
-  /* timelines */
-  .legend { display: flex; gap: 6px 14px; flex-wrap: wrap; font: 11.5px var(--f-mono); color: var(--ink-2); margin-bottom: 10px; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 1px; margin-right: 5px; vertical-align: -1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .tl-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-  select { font: 500 12.5px var(--f-mono); padding: 6px 8px; border: 1px solid var(--line); border-radius: 2px; background: #fff; color: var(--ink); }
-  .tl-row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 0.82rem; }
-  .tl-row strong { font: 600 12px var(--f-mono); }
-  .tl-meta { color: var(--muted); font: 11.5px var(--f-mono); }
-  .tl-track { position: relative; height: 20px; background: rgba(24,25,28,0.045); border-left: 1.5px solid var(--ink-2); }
-  .tl-tick { position: absolute; top: 2px; width: 4px; height: 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .tick-fetch { background: #6a707a; } .tick-paint { background: var(--evidence); } .tick-vis { background: var(--ok); }
-  .tick-exp-nat { background: #d28a00; } .tick-exp-flush { background: #7a4fb5; } .tick-conv { background: #b5367a; }
+      /* timelines */
+      .legend {
+        display: flex;
+        gap: 6px 14px;
+        flex-wrap: wrap;
+        font: 11.5px var(--f-mono);
+        color: var(--ink-2);
+        margin-bottom: 10px;
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 1px;
+        margin-right: 5px;
+        vertical-align: -1px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .tl-controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      select {
+        font: 500 12.5px var(--f-mono);
+        padding: 6px 8px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: #fff;
+        color: var(--ink);
+      }
+      .tl-row {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 12px;
+        align-items: center;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.82rem;
+      }
+      .tl-row strong {
+        font: 600 12px var(--f-mono);
+      }
+      .tl-meta {
+        color: var(--muted);
+        font: 11.5px var(--f-mono);
+      }
+      .tl-track {
+        position: relative;
+        height: 20px;
+        background: rgba(24, 25, 28, 0.045);
+        border-left: 1.5px solid var(--ink-2);
+      }
+      .tl-tick {
+        position: absolute;
+        top: 2px;
+        width: 4px;
+        height: 16px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .tick-fetch {
+        background: #6a707a;
+      }
+      .tick-paint {
+        background: var(--evidence);
+      }
+      .tick-vis {
+        background: var(--ok);
+      }
+      .tick-exp-nat {
+        background: #d28a00;
+      }
+      .tick-exp-flush {
+        background: #7a4fb5;
+      }
+      .tick-conv {
+        background: #b5367a;
+      }
 
-  /* funnel */
-  .funnel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px 28px; }
-  .funnel-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; margin-bottom: 4px; }
-  .funnel-head span { color: var(--muted); font: 11.5px var(--f-mono); }
-  .f-row { display: grid; grid-template-columns: 150px 1fr 34px 34px; gap: 8px; align-items: center; font-size: 0.82rem; height: 26px; }
-  .f-track { height: 8px; background: rgba(24,25,28,0.06); display: block; }
-  .f-fill { display: block; height: 100%; background: var(--evidence); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .f-fill.seen { background: var(--ok); }
-  .f-row .n { text-align: right; font: 600 12.5px var(--f-mono); }
-  .f-row .drop { text-align: right; color: var(--pen); font: 11px var(--f-mono); }
-  .f-fs { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; font-size: 0.82rem; color: var(--muted); }
-  .f-fs strong { font-family: var(--f-mono); color: var(--ink); }
-  .est { display: inline-block; font: 600 10.5px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--med); border: 1.5px dashed currentColor; padding: 4px 8px; border-radius: 2px; }
-  .muted { color: var(--muted); }
-  .note { font-size: 0.86rem; color: var(--ink-2); }
+      /* funnel */
+      .funnel-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 18px 28px;
+      }
+      .funnel-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 0.85rem;
+        margin-bottom: 4px;
+      }
+      .funnel-head span {
+        color: var(--muted);
+        font: 11.5px var(--f-mono);
+      }
+      .f-row {
+        display: grid;
+        grid-template-columns: 150px 1fr 34px 34px;
+        gap: 8px;
+        align-items: center;
+        font-size: 0.82rem;
+        height: 26px;
+      }
+      .f-track {
+        height: 8px;
+        background: rgba(24, 25, 28, 0.06);
+        display: block;
+      }
+      .f-fill {
+        display: block;
+        height: 100%;
+        background: var(--evidence);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .f-fill.seen {
+        background: var(--ok);
+      }
+      .f-row .n {
+        text-align: right;
+        font: 600 12.5px var(--f-mono);
+      }
+      .f-row .drop {
+        text-align: right;
+        color: var(--pen);
+        font: 11px var(--f-mono);
+      }
+      .f-fs {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        border-top: 1px solid var(--line);
+        margin-top: 6px;
+        padding-top: 6px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .f-fs strong {
+        font-family: var(--f-mono);
+        color: var(--ink);
+      }
+      .est {
+        display: inline-block;
+        font: 600 10.5px var(--f-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--med);
+        border: 1.5px dashed currentColor;
+        padding: 4px 8px;
+        border-radius: 2px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .note {
+        font-size: 0.86rem;
+        color: var(--ink-2);
+      }
 
-  @media (max-width: 700px) {
-    body { font-size: 15px; }
-    .wrap { padding: 14px 10px 48px; }
-    .card { transform: none !important; --pad: 26px; padding: 18px 14px 22px var(--pad); }
-    .cover-grid { grid-template-columns: minmax(0, 1fr); }
-    .overall { text-align: left; }
-    .exp-score { text-align: left; justify-content: flex-start; flex-wrap: wrap; }
-    .exp-score .stamp { order: 1; }
-    .contrast { grid-template-columns: 1fr; }
-    .contrast-cell + .contrast-cell { border-left: 0; border-top: 1px solid var(--line); }
-    table { display: block; overflow-x: auto; }
-    .finding { grid-template-columns: minmax(0, 1fr); }
-    .f-num { display: flex; align-items: baseline; gap: 12px; }
-    .measured { overflow-wrap: anywhere; }
-    .tl-row { grid-template-columns: 110px 1fr; }
-    .tl-row strong { white-space: normal; overflow-wrap: anywhere; }
-    .shots-grid { grid-template-columns: 1fr; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .f-row { grid-template-columns: 104px 1fr 28px 30px; font-size: 0.76rem; }
-    .keyfig { grid-template-columns: minmax(0, 1fr); }
-    .contents a { grid-template-columns: 40px minmax(0, 1fr) auto; }
-    .contents .c-codes { display: none; }
-  }
-  @media print {
-    :root { --desk: #fff; }
-    body { background: #fff; font-size: 11pt; }
-    .wrap { max-width: none; padding: 0; }
-    .deskbar .tools, .tl-controls { display: none; }
-    .card { transform: none !important; box-shadow: none; margin: 0 0 18pt; padding: 0 0 0 26pt; background-image: linear-gradient(90deg, transparent 12pt, var(--margin) 12pt, var(--margin) 13pt, transparent 13pt); break-inside: auto; }
-    .card.exp { break-before: page; }
-    .shot-card { transform: none; break-inside: avoid; }
-    .tl-row, tr, .f-row, .keyfig, .contrast, .f-head, .f-num { break-inside: avoid; }
-    a { color: var(--ink); }
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="deskbar">
-    <span>Exposcope · audit file · <b>poemdle-sdk</b></span>
-    <span class="tools">
-      <button type="button" onclick="window.print()">Print / PDF</button>
-      <button type="button" id="themeBtn" onclick="toggleTheme()">Toggle Light/Dark desk</button>
-    </span>
-  </div>
+      @media (max-width: 700px) {
+        body {
+          font-size: 15px;
+        }
+        .wrap {
+          padding: 14px 10px 48px;
+        }
+        .card {
+          transform: none !important;
+          --pad: 26px;
+          padding: 18px 14px 22px var(--pad);
+        }
+        .cover-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .overall {
+          text-align: left;
+        }
+        .exp-score {
+          text-align: left;
+          justify-content: flex-start;
+          flex-wrap: wrap;
+        }
+        .exp-score .stamp {
+          order: 1;
+        }
+        .contrast {
+          grid-template-columns: 1fr;
+        }
+        .contrast-cell + .contrast-cell {
+          border-left: 0;
+          border-top: 1px solid var(--line);
+        }
+        table {
+          display: block;
+          overflow-x: auto;
+        }
+        .finding {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .f-num {
+          display: flex;
+          align-items: baseline;
+          gap: 12px;
+        }
+        .measured {
+          overflow-wrap: anywhere;
+        }
+        .tl-row {
+          grid-template-columns: 110px 1fr;
+        }
+        .tl-row strong {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+        .shots-grid {
+          grid-template-columns: 1fr;
+        }
+        pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .f-row {
+          grid-template-columns: 104px 1fr 28px 30px;
+          font-size: 0.76rem;
+        }
+        .keyfig {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .contents a {
+          grid-template-columns: 40px minmax(0, 1fr) auto;
+        }
+        .contents .c-codes {
+          display: none;
+        }
+      }
+      @media print {
+        :root {
+          --desk: #fff;
+        }
+        body {
+          background: #fff;
+          font-size: 11pt;
+        }
+        .wrap {
+          max-width: none;
+          padding: 0;
+        }
+        .deskbar .tools,
+        .tl-controls {
+          display: none;
+        }
+        .card {
+          transform: none !important;
+          box-shadow: none;
+          margin: 0 0 18pt;
+          padding: 0 0 0 26pt;
+          background-image: linear-gradient(
+            90deg,
+            transparent 12pt,
+            var(--margin) 12pt,
+            var(--margin) 13pt,
+            transparent 13pt
+          );
+          break-inside: auto;
+        }
+        .card.exp {
+          break-before: page;
+        }
+        .shot-card {
+          transform: none;
+          break-inside: avoid;
+        }
+        .tl-row,
+        tr,
+        .f-row,
+        .keyfig,
+        .contrast,
+        .f-head,
+        .f-num {
+          break-inside: avoid;
+        }
+        a {
+          color: var(--ink);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="deskbar">
+        <span>Exposcope · audit file · <b>poemdle-sdk</b></span>
+        <span class="tools">
+          <button type="button" onclick="window.print()">Print / PDF</button>
+          <button type="button" id="themeBtn" onclick="toggleTheme()">
+            Toggle Light/Dark desk
+          </button>
+        </span>
+      </div>
 
-  <article class="card cover">
-    <header class="paper-head"><span>Exposcope audit report</span><span>Run poemdle-sdk · 2026-11-28 17:01 UTC</span></header>
-    <div class="cover-grid">
-      <div>
-        <h1>Exposure is a claim. Exposcope checks it.</h1>
-        <p class="provenance">Crawled http://localhost:3000 on 2026-11-28 with a headless browser (Chromium via Playwright): 60 sessions, 10 Flagsmith identities, 6 scroll profiles.</p>
-        <div class="meta-grid">
-          <span class="pill">Run: <b>poemdle-sdk</b></span>
-          <span class="pill">Overall Score: <b>40/100</b></span>
-          <span class="pill">Flagsmith: <b>http://localhost:8000/api/v1/</b></span>
-          <span class="pill">App: <b>http://localhost:3000</b></span>
-          <span class="pill">CLI calls: <b>16</b></span>
+      <article class="card cover">
+        <header class="paper-head">
+          <span>Exposcope audit report</span><span>Run poemdle-sdk · 2026-11-28 17:01 UTC</span>
+        </header>
+        <div class="cover-grid">
+          <div>
+            <h1>Exposure is a claim. Exposcope checks it.</h1>
+            <p class="provenance">
+              Crawled http://localhost:3000 on 2026-11-28 with a headless browser (Chromium via
+              Playwright): 60 sessions, 10 Flagsmith identities, 6 scroll profiles.
+            </p>
+            <div class="meta-grid">
+              <span class="pill">Run: <b>poemdle-sdk</b></span>
+              <span class="pill">Overall Score: <b>40/100</b></span>
+              <span class="pill">Flagsmith: <b>http://localhost:8000/api/v1/</b></span>
+              <span class="pill">App: <b>http://localhost:3000</b></span>
+              <span class="pill">CLI calls: <b>16</b></span>
+            </div>
+          </div>
+          <div class="overall">
+            <span class="label">Overall exposure integrity</span>
+            <span class="figure score-bad">40<small>/100</small></span>
+            <span class="stamp stamp-crit"
+              >Claim not supported<small>1 of 1 experiment below threshold</small></span
+            >
+          </div>
         </div>
-      </div>
-      <div class="overall">
-        <span class="label">Overall exposure integrity</span>
-        <span class="figure score-bad">40<small>/100</small></span>
-        <span class="stamp stamp-crit">Claim not supported<small>1 of 1 experiment below threshold</small></span>
-      </div>
-    </div>
-    <ol class="contents">
-            <li><a href="#exp-footer"><span class="c-no">Case 01</span><span><span class="c-name">Poemdle Footer Layout</span> <code>footer</code></span><span><span class="c-codes">XS-02</span> <span class="figure score-bad">40</span></span></a></li>
-          </ol>
-  </article>
+        <ol class="contents">
+          <li>
+            <a href="#exp-footer"
+              ><span class="c-no">Case 01</span
+              ><span><span class="c-name">Poemdle Footer Layout</span> <code>footer</code></span
+              ><span
+                ><span class="c-codes">XS-02</span> <span class="figure score-bad">40</span></span
+              ></a
+            >
+          </li>
+        </ol>
+      </article>
 
-    <section class="card exp" id="exp-footer">
-    <header class="paper-head"><span>Case 01 · footer</span><span>Experiment #11 · XS-02</span></header>
-    <!-- 1. Header -->
-    <div class="header-row">
-      <div class="exp-title">
-        <h2>Poemdle Footer Layout (<code>footer</code>)</h2>
-        <div class="meta-grid">
-          <span>Experiment #11</span>
-          <span>Identities: 10</span>
-          <span>Profiles: 6</span>
-                  </div>
-      </div>
-      <div class="exp-score">
-        <div class="score-col">
-        <div class="score-big score-bad" title="100 − XS-02 0.6×100%=60.0 → 40" tabindex="0">
-          40/100
+      <section class="card exp" id="exp-footer">
+        <header class="paper-head">
+          <span>Case 01 · footer</span><span>Experiment #11 · XS-02</span>
+        </header>
+        <!-- 1. Header -->
+        <div class="header-row">
+          <div class="exp-title">
+            <h2>Poemdle Footer Layout (<code>footer</code>)</h2>
+            <div class="meta-grid">
+              <span>Experiment #11</span>
+              <span>Identities: 10</span>
+              <span>Profiles: 6</span>
+            </div>
+          </div>
+          <div class="exp-score">
+            <div class="score-col">
+              <div class="score-big score-bad" title="100 − XS-02 0.6×100%=60.0 → 40" tabindex="0">
+                40/100
+              </div>
+              <div class="badge">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="191"
+                  height="20"
+                  role="img"
+                  aria-label="exposure integrity: 40/100"
+                >
+                  <linearGradient id="s" x2="0" y2="100%">
+                    <stop offset="0" stop-color="#bbb" stop-opacity=".1" />
+                    <stop offset="1" stop-opacity=".1" />
+                  </linearGradient>
+                  <clipPath id="r"><rect width="191" height="20" rx="3" fill="#fff" /></clipPath>
+                  <g clip-path="url(#r)">
+                    <rect width="133" height="20" fill="#334155" />
+                    <rect x="133" width="58" height="20" fill="#dc2626" />
+                    <rect width="191" height="20" fill="url(#s)" />
+                  </g>
+                  <g
+                    fill="#fff"
+                    text-anchor="middle"
+                    font-family="Verdana,Geneva,DejaVu Sans,sans-serif"
+                    font-size="11"
+                  >
+                    <text x="67" y="14">exposure integrity</text>
+                    <text x="162" y="14" font-weight="bold">40/100</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <span class="stamp stamp-crit"
+              >Claim not supported<small>XS-02 · Missing exposure</small></span
+            >
+          </div>
         </div>
-        <div class="badge"><svg xmlns="http://www.w3.org/2000/svg" width="191" height="20" role="img" aria-label="exposure integrity: 40/100">
-  <linearGradient id="s" x2="0" y2="100%">
-    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
-    <stop offset="1" stop-opacity=".1"/>
-  </linearGradient>
-  <clipPath id="r"><rect width="191" height="20" rx="3" fill="#fff"/></clipPath>
-  <g clip-path="url(#r)">
-    <rect width="133" height="20" fill="#334155"/>
-    <rect x="133" width="58" height="20" fill="#dc2626"/>
-    <rect width="191" height="20" fill="url(#s)"/>
-  </g>
-  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
-    <text x="67" y="14">exposure integrity</text>
-    <text x="162" y="14" font-weight="bold">40/100</text>
-  </g>
-</svg></div>
+
+        <!-- Key measured number (highlighted) -->
+        <div class="keyfig">
+          <span class="k">Key measurement</span>
+          <span class="figure score-bad"><span class="hl">100%</span></span>
+          <p>
+            <b>XS-02 · Missing exposure</b><br /><span class="muted"
+              >9 of 9 audited sessions (raw crawl count)</span
+            >
+          </p>
         </div>
-        <span class="stamp stamp-crit">Claim not supported<small>XS-02 · Missing exposure</small></span>
-      </div>
-    </div>
 
-    <!-- Key measured number (highlighted) -->
-    <div class="keyfig">
-      <span class="k">Key measurement</span>
-      <span class="figure score-bad"><span class="hl">100%</span></span>
-      <p><b>XS-02 · Missing exposure</b><br /><span class="muted">9 of 9 audited sessions (raw crawl count)</span></p>
-    </div>
+        <!-- 1b. Split check vs exposure integrity -->
+        <div class="contrast">
+          <div class="contrast-cell">
+            <div class="k">Split check · Traffic split (SRM)</div>
+            <div class="big">? Not computed</div>
+            <div class="k">
+              χ² p = n/a (alarm below 0.01) · Flagsmith <code>srm_p_value</code>: null / not
+              computed
+            </div>
+          </div>
+          <div class="contrast-cell">
+            <div class="k">Exposure Integrity Score</div>
+            <div class="big score-bad">✘ 40/100</div>
+            <div class="k">100 − XS-02 0.6×100%=60.0 → 40</div>
+          </div>
+          <p class="contrast-cap">
+            The split check cannot tell you whether users saw the variant; the integrity score can.
+          </p>
+        </div>
 
-    <!-- 1b. Split check vs exposure integrity -->
-    <div class="contrast">
-      <div class="contrast-cell">
-        <div class="k">Split check · Traffic split (SRM)</div>
-        <div class="big">? Not computed</div>
-        <div class="k">χ² p = n/a (alarm below 0.01) · Flagsmith <code>srm_p_value</code>: null / not computed</div>
-      </div>
-      <div class="contrast-cell">
-        <div class="k">Exposure Integrity Score</div>
-        <div class="big score-bad">✘ 40/100</div>
-        <div class="k">100 − XS-02 0.6×100%=60.0 → 40</div>
-      </div>
-      <p class="contrast-cap">The split check cannot tell you whether users saw the variant; the integrity score can.</p>
-    </div>
+        <!-- 2. What this means -->
+        <h3 data-n="01">What this means</h3>
+        <div class="summary-box">
+          XS-02 (Missing exposure) affected 9 of 9 audited sessions (100%, raw crawl count) for
+          <code>footer</code>. Exposure Integrity Score is 40/100, indicating experiment results are
+          distorted until fixed. Fix: apply codemod CM-2 (<code>exposcope fix</code>) to repair
+          exposure tracking with your approval.
+        </div>
 
-    <!-- 2. What this means -->
-    <h3 data-n="01">What this means</h3>
-    <div class="summary-box">XS-02 (Missing exposure) affected 9 of 9 audited sessions (100%, raw crawl count) for <code>footer</code>. Exposure Integrity Score is 40/100, indicating experiment results are distorted until fixed. Fix: apply codemod CM-2 (<code>exposcope fix</code>) to repair exposure tracking with your approval.</div>
-
-    <!-- 3. Findings table + 4. Evidence -->
-    <h3 data-n="02">Findings (1)</h3>
+        <!-- 3. Findings table + 4. Evidence -->
+        <h3 data-n="02">Findings (1)</h3>
         <ol class="findings">
-            <li class="finding">
-        <div class="f-num">
-          <span class="figure score-bad">100%</span>
-          <span class="f-raw">raw (9/9 sessions)</span>
-        </div>
-        <div class="f-body">
-          <div class="f-head">
-            <span class="status status-fail">FAIL</span>
-            <code>XS-02</code>
-            <strong>Missing exposure</strong>
-            <span class="sev sev-high"><span class="mark" aria-hidden="true">▮▮▯</span> high</span>
-          </div>
-          <p class="f-statement">of sessions visible ≥50% for ≥500 ms with no exposure.</p>
-          <p class="f-baseline"><span class="label">Baseline</span> fails above 0% · a correct build measures 0%</p>          <div class="measured">Measured 100% (9/9) of sessions visible ≥50% for ≥500 ms with no exposure · fails above 0%</div>
-              <div style="font-size:0.86rem;margin-top:6px"><strong>Why Flagsmith miscounts it:</strong> <code>getValue()</code> / <code>hasFeature()</code> read flags without calling <code>trackExposureEvent</code>, so viewers are missing from results.</div>
-              <div class="muted" style="font-size:0.86rem;margin-top:3px">100% of enrolled sessions with visible <code>footer</code> (&gt;=500ms) emitted zero <code>$flag_exposure</code> events (even after forced flush). SDK call trace: the flag was read with <code>getValue()</code> / <code>hasFeature()</code>, which never records an exposure.</div>
-              <details style="margin-top:8px">
+          <li class="finding">
+            <div class="f-num">
+              <span class="figure score-bad">100%</span>
+              <span class="f-raw">raw (9/9 sessions)</span>
+            </div>
+            <div class="f-body">
+              <div class="f-head">
+                <span class="status status-fail">FAIL</span>
+                <code>XS-02</code>
+                <strong>Missing exposure</strong>
+                <span class="sev sev-high"
+                  ><span class="mark" aria-hidden="true">▮▮▯</span> high</span
+                >
+              </div>
+              <p class="f-statement">of sessions visible ≥50% for ≥500 ms with no exposure.</p>
+              <p class="f-baseline">
+                <span class="label">Baseline</span> fails above 0% · a correct build measures 0%
+              </p>
+              <div class="measured">
+                Measured 100% (9/9) of sessions visible ≥50% for ≥500 ms with no exposure · fails
+                above 0%
+              </div>
+              <div style="font-size: 0.86rem; margin-top: 6px">
+                <strong>Why Flagsmith miscounts it:</strong> <code>getValue()</code> /
+                <code>hasFeature()</code> read flags without calling
+                <code>trackExposureEvent</code>, so viewers are missing from results.
+              </div>
+              <div class="muted" style="font-size: 0.86rem; margin-top: 3px">
+                100% of enrolled sessions with visible <code>footer</code> (&gt;=500ms) emitted zero
+                <code>$flag_exposure</code> events (even after forced flush). SDK call trace: the
+                flag was read with <code>getValue()</code> / <code>hasFeature()</code>, which never
+                records an exposure.
+              </div>
+              <details style="margin-top: 8px">
                 <summary>Evidence &amp; Breakdown</summary>
-                <div style="margin-top:8px">
-                                      <div><strong>By variant:</strong> control: 100%, compact: 100%</div>
-                                                        <div><strong>By profile:</strong> full: 100%</div>
-                                                                          <div class="shots-grid">
-                                              <div class="shot-card">
-                          <img src="assets/screenshots/xs-poemdle-sdk-1-footer-full-3-full.png" alt="xs-poemdle-sdk-1 (full) full page X-ray" />
-                          <div class="shot-cap">xs-poemdle-sdk-1 (full) full page X-ray</div>
-                        </div>
-                                          </div>
-                                                                          <div class="label" style="margin-top:10px">Screencast · xs-poemdle-sdk-1 · full</div>
-                    <div class="frame-strip">
-                                              <figure class="film"><img src="assets/frames/xs-poemdle-sdk-1-footer-full-3/3798.png" alt="Frame at 3.8 s" /><figcaption>3.8 s</figcaption></figure>
-                                              <figure class="film"><img src="assets/frames/xs-poemdle-sdk-1-footer-full-3/4173.png" alt="Frame at 4.2 s" /><figcaption>4.2 s</figcaption></figure>
-                                              <figure class="film"><img src="assets/frames/xs-poemdle-sdk-1-footer-full-3/4577.png" alt="Frame at 4.6 s" /><figcaption>4.6 s</figcaption></figure>
-                                              <figure class="film"><img src="assets/frames/xs-poemdle-sdk-1-footer-full-3/4619.png" alt="Frame at 4.6 s" /><figcaption>4.6 s</figcaption></figure>
-                                              <figure class="film"><img src="assets/frames/xs-poemdle-sdk-1-footer-full-3/17926.png" alt="Frame at 17.9 s" /><figcaption>17.9 s</figcaption></figure>
-                                          </div>
-                    <div class="measured">no $flag_exposure sent · visible at t=5.0 s</div>
-                                                    </div>
+                <div style="margin-top: 8px">
+                  <div><strong>By variant:</strong> control: 100%, compact: 100%</div>
+                  <div><strong>By profile:</strong> full: 100%</div>
+                  <div class="shots-grid">
+                    <div class="shot-card">
+                      <img
+                        src="assets/screenshots/xs-poemdle-sdk-1-footer-full-3-full.png"
+                        alt="xs-poemdle-sdk-1 (full) full page X-ray"
+                      />
+                      <div class="shot-cap">xs-poemdle-sdk-1 (full) full page X-ray</div>
+                    </div>
+                  </div>
+                  <div class="label" style="margin-top: 10px">
+                    Screencast · xs-poemdle-sdk-1 · full
+                  </div>
+                  <div class="frame-strip">
+                    <figure class="film">
+                      <img
+                        src="assets/frames/xs-poemdle-sdk-1-footer-full-3/3798.png"
+                        alt="Frame at 3.8 s"
+                      />
+                      <figcaption>3.8 s</figcaption>
+                    </figure>
+                    <figure class="film">
+                      <img
+                        src="assets/frames/xs-poemdle-sdk-1-footer-full-3/4173.png"
+                        alt="Frame at 4.2 s"
+                      />
+                      <figcaption>4.2 s</figcaption>
+                    </figure>
+                    <figure class="film">
+                      <img
+                        src="assets/frames/xs-poemdle-sdk-1-footer-full-3/4577.png"
+                        alt="Frame at 4.6 s"
+                      />
+                      <figcaption>4.6 s</figcaption>
+                    </figure>
+                    <figure class="film">
+                      <img
+                        src="assets/frames/xs-poemdle-sdk-1-footer-full-3/4619.png"
+                        alt="Frame at 4.6 s"
+                      />
+                      <figcaption>4.6 s</figcaption>
+                    </figure>
+                    <figure class="film">
+                      <img
+                        src="assets/frames/xs-poemdle-sdk-1-footer-full-3/17926.png"
+                        alt="Frame at 17.9 s"
+                      />
+                      <figcaption>17.9 s</figcaption>
+                    </figure>
+                  </div>
+                  <div class="measured">no $flag_exposure sent · visible at t=5.0 s</div>
+                </div>
               </details>
-        </div>
-        <div class="f-fix"><span class="label">Fix</span> <code>CM-2</code></div>
-      </li>
-          </ol>
-    
-    <!-- 5. Identity timeline -->
-    <h3 data-n="03">Identity Timelines</h3>
-    <div class="legend">
-      <span><span class="dot tick-fetch"></span>Flags fetch</span>
-      <span><span class="dot tick-paint"></span>First paint</span>
-      <span><span class="dot tick-vis"></span>Visible (&ge;50% 500ms)</span>
-      <span><span class="dot tick-exp-nat"></span>$flag_exposure (natural)</span>
-      <span><span class="dot tick-exp-flush"></span>$flag_exposure (flush)</span>
-      <span><span class="dot tick-conv"></span>Conversion metric</span>
-    </div>
-    <div class="tl-controls">
-      <select class="tl-filter-variant" data-feat="footer" onchange="filterTimeline('footer')" aria-label="Filter timelines by variant">
-        <option value="">All variants</option>
-        <option value="control">control</option><option value="compact">compact</option>      </select>
-      <select class="tl-filter-profile" data-feat="footer" onchange="filterTimeline('footer')" aria-label="Filter timelines by profile">
-        <option value="">All profiles</option>
-        <option value="no-scroll">no-scroll</option><option value="half">half</option><option value="full">full</option><option value="bounce-3s">bounce-3s</option><option value="mobile">mobile</option><option value="repeat-visit">repeat-visit</option>      </select>
-    </div>
-    <div id="tl-footer">
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-poemdle-sdk-1</strong><br/>
-          <span class="tl-meta">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4153ms) -&gt; Flags fetch (4153ms) -&gt; Flags fetch (4428ms) -&gt; First paint (4290ms)">
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (4153ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (4153ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:24%" title="Flags fetch (4428ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:23%" title="First paint (4290ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-poemdle-sdk-1</strong><br/>
-          <span class="tl-meta">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4152ms) -&gt; Flags fetch (4152ms) -&gt; Flags fetch (4519ms) -&gt; First paint (4503ms)">
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (4152ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (4152ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:24%" title="Flags fetch (4519ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:24%" title="First paint (4503ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-poemdle-sdk-1</strong><br/>
-          <span class="tl-meta">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4160ms) -&gt; Flags fetch (4164ms) -&gt; Flags fetch (4449ms) -&gt; First paint (4308ms) -&gt; Visible &gt;=50% (4952ms)">
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (4160ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (4164ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:24%" title="Flags fetch (4449ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:23%" title="First paint (4308ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:26%" title="Visible &gt;=50% (4952ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-poemdle-sdk-1</strong><br/>
-          <span class="tl-meta">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4157ms) -&gt; Flags fetch (4158ms) -&gt; Flags fetch (4357ms) -&gt; First paint (4281ms)">
-                      <div class="tl-tick tick-fetch" style="left:52%" title="Flags fetch (4157ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:52%" title="Flags fetch (4158ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:55%" title="Flags fetch (4357ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:54%" title="First paint (4281ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-poemdle-sdk-1</strong><br/>
-          <span class="tl-meta">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4059ms) -&gt; Flags fetch (4060ms) -&gt; Flags fetch (4415ms) -&gt; First paint (4420ms)">
-                      <div class="tl-tick tick-fetch" style="left:21%" title="Flags fetch (4059ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:21%" title="Flags fetch (4060ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:23%" title="Flags fetch (4415ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:23%" title="First paint (4420ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="repeat-visit">
-        <div>
-          <strong>xs-poemdle-sdk-1</strong><br/>
-          <span class="tl-meta">control · repeat-visit · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (3341ms) -&gt; Flags fetch (3342ms) -&gt; Flags fetch (3485ms) -&gt; First paint (3436ms)">
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3341ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3342ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3485ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:17%" title="First paint (3436ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-poemdle-sdk-2</strong><br/>
-          <span class="tl-meta">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4259ms) -&gt; Flags fetch (4259ms) -&gt; Flags fetch (4549ms) -&gt; First paint (4378ms)">
-                      <div class="tl-tick tick-fetch" style="left:23%" title="Flags fetch (4259ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:23%" title="Flags fetch (4259ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:24%" title="Flags fetch (4549ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:24%" title="First paint (4378ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-poemdle-sdk-2</strong><br/>
-          <span class="tl-meta">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4264ms) -&gt; Flags fetch (4264ms) -&gt; Flags fetch (4561ms) -&gt; First paint (4382ms)">
-                      <div class="tl-tick tick-fetch" style="left:23%" title="Flags fetch (4264ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:23%" title="Flags fetch (4264ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:25%" title="Flags fetch (4561ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:24%" title="First paint (4382ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-poemdle-sdk-2</strong><br/>
-          <span class="tl-meta">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (789ms) -&gt; Flags fetch (815ms) -&gt; Flags fetch (815ms) -&gt; First paint (810ms) -&gt; Visible &gt;=50% (1802ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (789ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (815ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (815ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (810ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:12%" title="Visible &gt;=50% (1802ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-poemdle-sdk-2</strong><br/>
-          <span class="tl-meta">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1323ms) -&gt; Flags fetch (1324ms) -&gt; Flags fetch (1485ms) -&gt; First paint (1423ms)">
-                      <div class="tl-tick tick-fetch" style="left:26%" title="Flags fetch (1323ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:26%" title="Flags fetch (1324ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:29%" title="Flags fetch (1485ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:28%" title="First paint (1423ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-poemdle-sdk-2</strong><br/>
-          <span class="tl-meta">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1324ms) -&gt; Flags fetch (1324ms) -&gt; Flags fetch (1400ms) -&gt; First paint (1397ms)">
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1324ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1324ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (1400ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:9%" title="First paint (1397ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="repeat-visit">
-        <div>
-          <strong>xs-poemdle-sdk-2</strong><br/>
-          <span class="tl-meta">control · repeat-visit · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (3113ms) -&gt; Flags fetch (3114ms) -&gt; Flags fetch (3241ms) -&gt; First paint (3197ms)">
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (3113ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (3114ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3241ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:16%" title="First paint (3197ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-poemdle-sdk-3</strong><br/>
-          <span class="tl-meta">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1227ms) -&gt; Flags fetch (1323ms) -&gt; Flags fetch (1343ms) -&gt; First paint (1263ms)">
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1227ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1323ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (1343ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:8%" title="First paint (1263ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-poemdle-sdk-3</strong><br/>
-          <span class="tl-meta">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1126ms) -&gt; Flags fetch (1127ms) -&gt; Flags fetch (1157ms) -&gt; First paint (1156ms)">
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1126ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1127ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1157ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:7%" title="First paint (1156ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-poemdle-sdk-3</strong><br/>
-          <span class="tl-meta">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1029ms) -&gt; Flags fetch (1029ms) -&gt; Flags fetch (1135ms) -&gt; First paint (1134ms) -&gt; Visible &gt;=50% (2122ms)">
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1029ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1029ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1135ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:7%" title="First paint (1134ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:14%" title="Visible &gt;=50% (2122ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-poemdle-sdk-3</strong><br/>
-          <span class="tl-meta">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (773ms) -&gt; Flags fetch (773ms) -&gt; Flags fetch (809ms) -&gt; First paint (806ms)">
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (773ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (773ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (809ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (806ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-poemdle-sdk-3</strong><br/>
-          <span class="tl-meta">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (702ms) -&gt; Flags fetch (702ms) -&gt; Flags fetch (743ms) -&gt; First paint (741ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (702ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (702ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (743ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (741ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="repeat-visit">
-        <div>
-          <strong>xs-poemdle-sdk-3</strong><br/>
-          <span class="tl-meta">control · repeat-visit · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (3165ms) -&gt; Flags fetch (3165ms) -&gt; Flags fetch (3301ms) -&gt; First paint (3262ms)">
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (3165ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (3165ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3301ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:17%" title="First paint (3262ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-poemdle-sdk-4</strong><br/>
-          <span class="tl-meta">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (731ms) -&gt; Flags fetch (750ms) -&gt; Flags fetch (750ms) -&gt; First paint (748ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (731ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (750ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (750ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (748ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-poemdle-sdk-4</strong><br/>
-          <span class="tl-meta">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (875ms) -&gt; Flags fetch (875ms) -&gt; Flags fetch (899ms) -&gt; First paint (898ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (875ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (875ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (899ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:6%" title="First paint (898ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-poemdle-sdk-4</strong><br/>
-          <span class="tl-meta">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (862ms) -&gt; Flags fetch (862ms) -&gt; Flags fetch (981ms) -&gt; First paint (930ms) -&gt; Visible &gt;=50% (1917ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (862ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (862ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (981ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:6%" title="First paint (930ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:13%" title="Visible &gt;=50% (1917ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-poemdle-sdk-4</strong><br/>
-          <span class="tl-meta">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (858ms) -&gt; Flags fetch (859ms) -&gt; Flags fetch (935ms) -&gt; First paint (935ms)">
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (858ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (859ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:20%" title="Flags fetch (935ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:20%" title="First paint (935ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-poemdle-sdk-4</strong><br/>
-          <span class="tl-meta">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (871ms) -&gt; Flags fetch (871ms) -&gt; Flags fetch (929ms) -&gt; First paint (893ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (871ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (871ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (929ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:6%" title="First paint (893ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="repeat-visit">
-        <div>
-          <strong>xs-poemdle-sdk-4</strong><br/>
-          <span class="tl-meta">control · repeat-visit · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (3447ms) -&gt; Flags fetch (3508ms) -&gt; Flags fetch (3634ms) -&gt; First paint (3572ms)">
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3447ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (3508ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (3634ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (3572ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-poemdle-sdk-7</strong><br/>
-          <span class="tl-meta">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (806ms) -&gt; Flags fetch (806ms) -&gt; Flags fetch (835ms) -&gt; First paint (834ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (806ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (806ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (835ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (834ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-poemdle-sdk-7</strong><br/>
-          <span class="tl-meta">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1061ms) -&gt; Flags fetch (1061ms) -&gt; Flags fetch (1164ms) -&gt; First paint (1163ms)">
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1061ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1061ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1164ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:7%" title="First paint (1163ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-poemdle-sdk-7</strong><br/>
-          <span class="tl-meta">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (937ms) -&gt; Flags fetch (937ms) -&gt; Flags fetch (1025ms) -&gt; First paint (1022ms) -&gt; Visible &gt;=50% (2018ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (937ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (937ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1025ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:7%" title="First paint (1022ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:13%" title="Visible &gt;=50% (2018ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-poemdle-sdk-7</strong><br/>
-          <span class="tl-meta">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1073ms) -&gt; Flags fetch (1090ms) -&gt; Flags fetch (1189ms) -&gt; First paint (1187ms)">
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (1073ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (1090ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:24%" title="Flags fetch (1189ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:24%" title="First paint (1187ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-poemdle-sdk-7</strong><br/>
-          <span class="tl-meta">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1475ms) -&gt; Flags fetch (1573ms) -&gt; Flags fetch (1941ms) -&gt; First paint (1788ms)">
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (1475ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:10%" title="Flags fetch (1573ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (1941ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:11%" title="First paint (1788ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="repeat-visit">
-        <div>
-          <strong>xs-poemdle-sdk-7</strong><br/>
-          <span class="tl-meta">control · repeat-visit · unknown</span>
-        </div>
-        <div class="tl-track" title="First paint (12293ms)">
-                      <div class="tl-tick tick-paint" style="left:42%" title="First paint (12293ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="no-scroll">
-        <div>
-          <strong>xs-poemdle-sdk-5</strong><br/>
-          <span class="tl-meta">compact · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1588ms) -&gt; Flags fetch (1589ms) -&gt; Flags fetch (1736ms) -&gt; First paint (1661ms)">
-                      <div class="tl-tick tick-fetch" style="left:10%" title="Flags fetch (1588ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:10%" title="Flags fetch (1589ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:11%" title="Flags fetch (1736ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:10%" title="First paint (1661ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="half">
-        <div>
-          <strong>xs-poemdle-sdk-5</strong><br/>
-          <span class="tl-meta">compact · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1299ms) -&gt; Flags fetch (1372ms) -&gt; Flags fetch (1398ms) -&gt; First paint (1395ms)">
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1299ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (1372ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (1398ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:9%" title="First paint (1395ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="full">
-        <div>
-          <strong>xs-poemdle-sdk-5</strong><br/>
-          <span class="tl-meta">compact · full · unknown</span>
-        </div>
-        <div class="tl-track" title="First paint (10253ms)">
-                      <div class="tl-tick tick-paint" style="left:42%" title="First paint (10253ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="bounce-3s">
-        <div>
-          <strong>xs-poemdle-sdk-5</strong><br/>
-          <span class="tl-meta">compact · bounce-3s · unknown</span>
-        </div>
-        <div class="tl-track" title="First paint (9497ms)">
-                      <div class="tl-tick tick-paint" style="left:72%" title="First paint (9497ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="mobile">
-        <div>
-          <strong>xs-poemdle-sdk-5</strong><br/>
-          <span class="tl-meta">compact · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (6635ms) -&gt; Flags fetch (6725ms) -&gt; Flags fetch (6994ms) -&gt; First paint (6894ms)">
-                      <div class="tl-tick tick-fetch" style="left:31%" title="Flags fetch (6635ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:31%" title="Flags fetch (6725ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:33%" title="Flags fetch (6994ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:32%" title="First paint (6894ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="repeat-visit">
-        <div>
-          <strong>xs-poemdle-sdk-5</strong><br/>
-          <span class="tl-meta">compact · repeat-visit · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (3530ms) -&gt; Flags fetch (3557ms) -&gt; Flags fetch (3737ms) -&gt; First paint (3685ms)">
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3530ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (3557ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:19%" title="Flags fetch (3737ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (3685ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="no-scroll">
-        <div>
-          <strong>xs-poemdle-sdk-6</strong><br/>
-          <span class="tl-meta">compact · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1304ms) -&gt; Flags fetch (1352ms) -&gt; Flags fetch (1386ms) -&gt; First paint (1385ms)">
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (1304ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (1352ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (1386ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:9%" title="First paint (1385ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="half">
-        <div>
-          <strong>xs-poemdle-sdk-6</strong><br/>
-          <span class="tl-meta">compact · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1179ms) -&gt; Flags fetch (1179ms) -&gt; Flags fetch (1253ms) -&gt; First paint (1251ms)">
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1179ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1179ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1253ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:8%" title="First paint (1251ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="full">
-        <div>
-          <strong>xs-poemdle-sdk-6</strong><br/>
-          <span class="tl-meta">compact · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1042ms) -&gt; Flags fetch (1043ms) -&gt; Flags fetch (1062ms) -&gt; First paint (1059ms) -&gt; Visible &gt;=50% (2057ms)">
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1042ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1043ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1062ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:7%" title="First paint (1059ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:13%" title="Visible &gt;=50% (2057ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="bounce-3s">
-        <div>
-          <strong>xs-poemdle-sdk-6</strong><br/>
-          <span class="tl-meta">compact · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (937ms) -&gt; Flags fetch (938ms) -&gt; Flags fetch (1025ms) -&gt; First paint (1025ms)">
-                      <div class="tl-tick tick-fetch" style="left:20%" title="Flags fetch (937ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:20%" title="Flags fetch (938ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (1025ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:22%" title="First paint (1025ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="mobile">
-        <div>
-          <strong>xs-poemdle-sdk-6</strong><br/>
-          <span class="tl-meta">compact · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (646ms) -&gt; Flags fetch (646ms) -&gt; Flags fetch (669ms) -&gt; First paint (668ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (646ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (646ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (669ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:4%" title="First paint (668ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="repeat-visit">
-        <div>
-          <strong>xs-poemdle-sdk-6</strong><br/>
-          <span class="tl-meta">compact · repeat-visit · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (3538ms) -&gt; Flags fetch (3545ms) -&gt; Flags fetch (3695ms) -&gt; First paint (3654ms)">
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (3538ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (3545ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (3695ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (3654ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="no-scroll">
-        <div>
-          <strong>xs-poemdle-sdk-8</strong><br/>
-          <span class="tl-meta">compact · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (698ms) -&gt; Flags fetch (698ms) -&gt; Flags fetch (723ms) -&gt; First paint (721ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (698ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (698ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (723ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (721ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="half">
-        <div>
-          <strong>xs-poemdle-sdk-8</strong><br/>
-          <span class="tl-meta">compact · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1042ms) -&gt; Flags fetch (1098ms) -&gt; Flags fetch (1187ms) -&gt; First paint (1135ms)">
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1042ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1098ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1187ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:7%" title="First paint (1135ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="full">
-        <div>
-          <strong>xs-poemdle-sdk-8</strong><br/>
-          <span class="tl-meta">compact · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1177ms) -&gt; Flags fetch (1177ms) -&gt; Flags fetch (1209ms) -&gt; First paint (1206ms) -&gt; Visible &gt;=50% (2190ms)">
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1177ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1177ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (1209ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:8%" title="First paint (1206ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:14%" title="Visible &gt;=50% (2190ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="bounce-3s">
-        <div>
-          <strong>xs-poemdle-sdk-8</strong><br/>
-          <span class="tl-meta">compact · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (1023ms) -&gt; Flags fetch (1023ms) -&gt; Flags fetch (1083ms) -&gt; First paint (1047ms)">
-                      <div class="tl-tick tick-fetch" style="left:21%" title="Flags fetch (1023ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:21%" title="Flags fetch (1023ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:23%" title="Flags fetch (1083ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:22%" title="First paint (1047ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="mobile">
-        <div>
-          <strong>xs-poemdle-sdk-8</strong><br/>
-          <span class="tl-meta">compact · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (683ms) -&gt; Flags fetch (683ms) -&gt; Flags fetch (697ms) -&gt; First paint (695ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (683ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (683ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (697ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (695ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="repeat-visit">
-        <div>
-          <strong>xs-poemdle-sdk-8</strong><br/>
-          <span class="tl-meta">compact · repeat-visit · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (3178ms) -&gt; Flags fetch (3178ms) -&gt; Flags fetch (3312ms) -&gt; First paint (3276ms)">
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (3178ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (3178ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3312ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:17%" title="First paint (3276ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="no-scroll">
-        <div>
-          <strong>xs-poemdle-sdk-12</strong><br/>
-          <span class="tl-meta">compact · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (800ms) -&gt; Flags fetch (800ms) -&gt; Flags fetch (823ms) -&gt; First paint (822ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (800ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (800ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (823ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (822ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="half">
-        <div>
-          <strong>xs-poemdle-sdk-12</strong><br/>
-          <span class="tl-meta">compact · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (607ms) -&gt; Flags fetch (607ms) -&gt; Flags fetch (636ms) -&gt; First paint (634ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (607ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (607ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (636ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:4%" title="First paint (634ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="full">
-        <div>
-          <strong>xs-poemdle-sdk-12</strong><br/>
-          <span class="tl-meta">compact · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (784ms) -&gt; Flags fetch (784ms) -&gt; Flags fetch (813ms) -&gt; First paint (814ms) -&gt; Visible &gt;=50% (1819ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (784ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (784ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (813ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (814ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:12%" title="Visible &gt;=50% (1819ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="bounce-3s">
-        <div>
-          <strong>xs-poemdle-sdk-12</strong><br/>
-          <span class="tl-meta">compact · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (693ms) -&gt; Flags fetch (693ms) -&gt; Flags fetch (744ms) -&gt; First paint (742ms)">
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (693ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (693ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (744ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:17%" title="First paint (742ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="mobile">
-        <div>
-          <strong>xs-poemdle-sdk-12</strong><br/>
-          <span class="tl-meta">compact · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (654ms) -&gt; Flags fetch (654ms) -&gt; Flags fetch (675ms) -&gt; First paint (674ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (654ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (654ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (675ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:4%" title="First paint (674ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="repeat-visit">
-        <div>
-          <strong>xs-poemdle-sdk-12</strong><br/>
-          <span class="tl-meta">compact · repeat-visit · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (3139ms) -&gt; Flags fetch (3139ms) -&gt; Flags fetch (3275ms) -&gt; First paint (3228ms)">
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (3139ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (3139ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3275ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:17%" title="First paint (3228ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="no-scroll">
-        <div>
-          <strong>xs-poemdle-sdk-13</strong><br/>
-          <span class="tl-meta">compact · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (955ms) -&gt; Flags fetch (955ms) -&gt; Flags fetch (1031ms) -&gt; First paint (988ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (955ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (955ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1031ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:6%" title="First paint (988ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="half">
-        <div>
-          <strong>xs-poemdle-sdk-13</strong><br/>
-          <span class="tl-meta">compact · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (939ms) -&gt; Flags fetch (939ms) -&gt; Flags fetch (1015ms) -&gt; First paint (1013ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (939ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (939ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1015ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:7%" title="First paint (1013ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="full">
-        <div>
-          <strong>xs-poemdle-sdk-13</strong><br/>
-          <span class="tl-meta">compact · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (848ms) -&gt; Flags fetch (848ms) -&gt; Flags fetch (915ms) -&gt; First paint (874ms) -&gt; Visible &gt;=50% (1863ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (848ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (848ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (915ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:6%" title="First paint (874ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:12%" title="Visible &gt;=50% (1863ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="bounce-3s">
-        <div>
-          <strong>xs-poemdle-sdk-13</strong><br/>
-          <span class="tl-meta">compact · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (884ms) -&gt; Flags fetch (885ms) -&gt; Flags fetch (1022ms) -&gt; First paint (973ms)">
-                      <div class="tl-tick tick-fetch" style="left:19%" title="Flags fetch (884ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:19%" title="Flags fetch (885ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (1022ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:21%" title="First paint (973ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="mobile">
-        <div>
-          <strong>xs-poemdle-sdk-13</strong><br/>
-          <span class="tl-meta">compact · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (971ms) -&gt; Flags fetch (971ms) -&gt; Flags fetch (1110ms) -&gt; First paint (1059ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (971ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (971ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (1110ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:7%" title="First paint (1059ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="compact" data-profile="repeat-visit">
-        <div>
-          <strong>xs-poemdle-sdk-13</strong><br/>
-          <span class="tl-meta">compact · repeat-visit · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (3365ms) -&gt; Flags fetch (3409ms) -&gt; Flags fetch (3599ms) -&gt; First paint (3547ms)">
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3365ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:17%" title="Flags fetch (3409ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (3599ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (3547ms)"></div>
-                  </div>
-      </div>
-          </div>
+            </div>
+            <div class="f-fix"><span class="label">Fix</span> <code>CM-2</code></div>
+          </li>
+        </ol>
 
-    <!-- 6. Flagsmith cross-check & Metric semantics -->
-    <h3 data-n="04">Flagsmith Cross-Check &amp; Metric Semantics</h3>
-    <table>
-      <thead><tr><th>Source</th><th>Counts / Status</th></tr></thead>
-      <tbody>
-        <tr><td>Crawl sent ($flag_exposure)</td><td><code>{}</code></td></tr>
-        <tr><td>Flagsmith API /exposures/</td><td>Flagsmith exposures refresh pending or throttled (5-minute refresh interval).</td></tr>
-                        <tr><td>SRM Preview</td><td>Flagsmith&#39;s SRM check may return null when expected shares fall back to environment defaults (known open PR #8798). (crawl/API p=n/a, Flagsmith p=null)</td></tr>
-      </tbody>
-    </table>
+        <!-- 5. Identity timeline -->
+        <h3 data-n="03">Identity Timelines</h3>
+        <div class="legend">
+          <span><span class="dot tick-fetch"></span>Flags fetch</span>
+          <span><span class="dot tick-paint"></span>First paint</span>
+          <span><span class="dot tick-vis"></span>Visible (&ge;50% 500ms)</span>
+          <span><span class="dot tick-exp-nat"></span>$flag_exposure (natural)</span>
+          <span><span class="dot tick-exp-flush"></span>$flag_exposure (flush)</span>
+          <span><span class="dot tick-conv"></span>Conversion metric</span>
+        </div>
+        <div class="tl-controls">
+          <select
+            class="tl-filter-variant"
+            data-feat="footer"
+            onchange="filterTimeline('footer')"
+            aria-label="Filter timelines by variant"
+          >
+            <option value="">All variants</option>
+            <option value="control">control</option>
+            <option value="compact">compact</option>
+          </select>
+          <select
+            class="tl-filter-profile"
+            data-feat="footer"
+            onchange="filterTimeline('footer')"
+            aria-label="Filter timelines by profile"
+          >
+            <option value="">All profiles</option>
+            <option value="no-scroll">no-scroll</option>
+            <option value="half">half</option>
+            <option value="full">full</option>
+            <option value="bounce-3s">bounce-3s</option>
+            <option value="mobile">mobile</option>
+            <option value="repeat-visit">repeat-visit</option>
+          </select>
+        </div>
+        <div id="tl-footer">
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-poemdle-sdk-1</strong><br />
+              <span class="tl-meta">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4153ms) -&gt; Flags fetch (4153ms) -&gt; Flags fetch (4428ms) -&gt; First paint (4290ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (4153ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (4153ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 24%" title="Flags fetch (4428ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 23%" title="First paint (4290ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-poemdle-sdk-1</strong><br />
+              <span class="tl-meta">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4152ms) -&gt; Flags fetch (4152ms) -&gt; Flags fetch (4519ms) -&gt; First paint (4503ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (4152ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (4152ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 24%" title="Flags fetch (4519ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 24%" title="First paint (4503ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-poemdle-sdk-1</strong><br />
+              <span class="tl-meta">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4160ms) -&gt; Flags fetch (4164ms) -&gt; Flags fetch (4449ms) -&gt; First paint (4308ms) -&gt; Visible &gt;=50% (4952ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (4160ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (4164ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 24%" title="Flags fetch (4449ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 23%" title="First paint (4308ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 26%"
+                title="Visible &gt;=50% (4952ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-poemdle-sdk-1</strong><br />
+              <span class="tl-meta">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4157ms) -&gt; Flags fetch (4158ms) -&gt; Flags fetch (4357ms) -&gt; First paint (4281ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 52%" title="Flags fetch (4157ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 52%" title="Flags fetch (4158ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 55%" title="Flags fetch (4357ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 54%" title="First paint (4281ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-poemdle-sdk-1</strong><br />
+              <span class="tl-meta">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4059ms) -&gt; Flags fetch (4060ms) -&gt; Flags fetch (4415ms) -&gt; First paint (4420ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 21%" title="Flags fetch (4059ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 21%" title="Flags fetch (4060ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 23%" title="Flags fetch (4415ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 23%" title="First paint (4420ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="repeat-visit">
+            <div>
+              <strong>xs-poemdle-sdk-1</strong><br />
+              <span class="tl-meta">control · repeat-visit · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (3341ms) -&gt; Flags fetch (3342ms) -&gt; Flags fetch (3485ms) -&gt; First paint (3436ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3341ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3342ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3485ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 17%" title="First paint (3436ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-poemdle-sdk-2</strong><br />
+              <span class="tl-meta">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4259ms) -&gt; Flags fetch (4259ms) -&gt; Flags fetch (4549ms) -&gt; First paint (4378ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 23%" title="Flags fetch (4259ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 23%" title="Flags fetch (4259ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 24%" title="Flags fetch (4549ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 24%" title="First paint (4378ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-poemdle-sdk-2</strong><br />
+              <span class="tl-meta">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4264ms) -&gt; Flags fetch (4264ms) -&gt; Flags fetch (4561ms) -&gt; First paint (4382ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 23%" title="Flags fetch (4264ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 23%" title="Flags fetch (4264ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 25%" title="Flags fetch (4561ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 24%" title="First paint (4382ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-poemdle-sdk-2</strong><br />
+              <span class="tl-meta">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (789ms) -&gt; Flags fetch (815ms) -&gt; Flags fetch (815ms) -&gt; First paint (810ms) -&gt; Visible &gt;=50% (1802ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (789ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (815ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (815ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (810ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 12%"
+                title="Visible &gt;=50% (1802ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-poemdle-sdk-2</strong><br />
+              <span class="tl-meta">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1323ms) -&gt; Flags fetch (1324ms) -&gt; Flags fetch (1485ms) -&gt; First paint (1423ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 26%" title="Flags fetch (1323ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 26%" title="Flags fetch (1324ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 29%" title="Flags fetch (1485ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 28%" title="First paint (1423ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-poemdle-sdk-2</strong><br />
+              <span class="tl-meta">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1324ms) -&gt; Flags fetch (1324ms) -&gt; Flags fetch (1400ms) -&gt; First paint (1397ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1324ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1324ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (1400ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 9%" title="First paint (1397ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="repeat-visit">
+            <div>
+              <strong>xs-poemdle-sdk-2</strong><br />
+              <span class="tl-meta">control · repeat-visit · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (3113ms) -&gt; Flags fetch (3114ms) -&gt; Flags fetch (3241ms) -&gt; First paint (3197ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (3113ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (3114ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3241ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 16%" title="First paint (3197ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-poemdle-sdk-3</strong><br />
+              <span class="tl-meta">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1227ms) -&gt; Flags fetch (1323ms) -&gt; Flags fetch (1343ms) -&gt; First paint (1263ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1227ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1323ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (1343ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 8%" title="First paint (1263ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-poemdle-sdk-3</strong><br />
+              <span class="tl-meta">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1126ms) -&gt; Flags fetch (1127ms) -&gt; Flags fetch (1157ms) -&gt; First paint (1156ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1126ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1127ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1157ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 7%" title="First paint (1156ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-poemdle-sdk-3</strong><br />
+              <span class="tl-meta">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1029ms) -&gt; Flags fetch (1029ms) -&gt; Flags fetch (1135ms) -&gt; First paint (1134ms) -&gt; Visible &gt;=50% (2122ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1029ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1029ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1135ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 7%" title="First paint (1134ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 14%"
+                title="Visible &gt;=50% (2122ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-poemdle-sdk-3</strong><br />
+              <span class="tl-meta">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (773ms) -&gt; Flags fetch (773ms) -&gt; Flags fetch (809ms) -&gt; First paint (806ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (773ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (773ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (809ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (806ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-poemdle-sdk-3</strong><br />
+              <span class="tl-meta">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (702ms) -&gt; Flags fetch (702ms) -&gt; Flags fetch (743ms) -&gt; First paint (741ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (702ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (702ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (743ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (741ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="repeat-visit">
+            <div>
+              <strong>xs-poemdle-sdk-3</strong><br />
+              <span class="tl-meta">control · repeat-visit · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (3165ms) -&gt; Flags fetch (3165ms) -&gt; Flags fetch (3301ms) -&gt; First paint (3262ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (3165ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (3165ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3301ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 17%" title="First paint (3262ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-poemdle-sdk-4</strong><br />
+              <span class="tl-meta">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (731ms) -&gt; Flags fetch (750ms) -&gt; Flags fetch (750ms) -&gt; First paint (748ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (731ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (750ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (750ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (748ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-poemdle-sdk-4</strong><br />
+              <span class="tl-meta">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (875ms) -&gt; Flags fetch (875ms) -&gt; Flags fetch (899ms) -&gt; First paint (898ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (875ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (875ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (899ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 6%" title="First paint (898ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-poemdle-sdk-4</strong><br />
+              <span class="tl-meta">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (862ms) -&gt; Flags fetch (862ms) -&gt; Flags fetch (981ms) -&gt; First paint (930ms) -&gt; Visible &gt;=50% (1917ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (862ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (862ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (981ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 6%" title="First paint (930ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 13%"
+                title="Visible &gt;=50% (1917ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-poemdle-sdk-4</strong><br />
+              <span class="tl-meta">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (858ms) -&gt; Flags fetch (859ms) -&gt; Flags fetch (935ms) -&gt; First paint (935ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (858ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (859ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 20%" title="Flags fetch (935ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 20%" title="First paint (935ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-poemdle-sdk-4</strong><br />
+              <span class="tl-meta">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (871ms) -&gt; Flags fetch (871ms) -&gt; Flags fetch (929ms) -&gt; First paint (893ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (871ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (871ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (929ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 6%" title="First paint (893ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="repeat-visit">
+            <div>
+              <strong>xs-poemdle-sdk-4</strong><br />
+              <span class="tl-meta">control · repeat-visit · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (3447ms) -&gt; Flags fetch (3508ms) -&gt; Flags fetch (3634ms) -&gt; First paint (3572ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3447ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (3508ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (3634ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (3572ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-poemdle-sdk-7</strong><br />
+              <span class="tl-meta">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (806ms) -&gt; Flags fetch (806ms) -&gt; Flags fetch (835ms) -&gt; First paint (834ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (806ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (806ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (835ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (834ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-poemdle-sdk-7</strong><br />
+              <span class="tl-meta">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1061ms) -&gt; Flags fetch (1061ms) -&gt; Flags fetch (1164ms) -&gt; First paint (1163ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1061ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1061ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1164ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 7%" title="First paint (1163ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-poemdle-sdk-7</strong><br />
+              <span class="tl-meta">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (937ms) -&gt; Flags fetch (937ms) -&gt; Flags fetch (1025ms) -&gt; First paint (1022ms) -&gt; Visible &gt;=50% (2018ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (937ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (937ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1025ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 7%" title="First paint (1022ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 13%"
+                title="Visible &gt;=50% (2018ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-poemdle-sdk-7</strong><br />
+              <span class="tl-meta">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1073ms) -&gt; Flags fetch (1090ms) -&gt; Flags fetch (1189ms) -&gt; First paint (1187ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (1073ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (1090ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 24%" title="Flags fetch (1189ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 24%" title="First paint (1187ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-poemdle-sdk-7</strong><br />
+              <span class="tl-meta">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1475ms) -&gt; Flags fetch (1573ms) -&gt; Flags fetch (1941ms) -&gt; First paint (1788ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (1475ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 10%" title="Flags fetch (1573ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (1941ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 11%" title="First paint (1788ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="repeat-visit">
+            <div>
+              <strong>xs-poemdle-sdk-7</strong><br />
+              <span class="tl-meta">control · repeat-visit · unknown</span>
+            </div>
+            <div class="tl-track" title="First paint (12293ms)">
+              <div class="tl-tick tick-paint" style="left: 42%" title="First paint (12293ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="no-scroll">
+            <div>
+              <strong>xs-poemdle-sdk-5</strong><br />
+              <span class="tl-meta">compact · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1588ms) -&gt; Flags fetch (1589ms) -&gt; Flags fetch (1736ms) -&gt; First paint (1661ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 10%" title="Flags fetch (1588ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 10%" title="Flags fetch (1589ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 11%" title="Flags fetch (1736ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 10%" title="First paint (1661ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="half">
+            <div>
+              <strong>xs-poemdle-sdk-5</strong><br />
+              <span class="tl-meta">compact · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1299ms) -&gt; Flags fetch (1372ms) -&gt; Flags fetch (1398ms) -&gt; First paint (1395ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1299ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (1372ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (1398ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 9%" title="First paint (1395ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="full">
+            <div>
+              <strong>xs-poemdle-sdk-5</strong><br />
+              <span class="tl-meta">compact · full · unknown</span>
+            </div>
+            <div class="tl-track" title="First paint (10253ms)">
+              <div class="tl-tick tick-paint" style="left: 42%" title="First paint (10253ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="bounce-3s">
+            <div>
+              <strong>xs-poemdle-sdk-5</strong><br />
+              <span class="tl-meta">compact · bounce-3s · unknown</span>
+            </div>
+            <div class="tl-track" title="First paint (9497ms)">
+              <div class="tl-tick tick-paint" style="left: 72%" title="First paint (9497ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="mobile">
+            <div>
+              <strong>xs-poemdle-sdk-5</strong><br />
+              <span class="tl-meta">compact · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (6635ms) -&gt; Flags fetch (6725ms) -&gt; Flags fetch (6994ms) -&gt; First paint (6894ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 31%" title="Flags fetch (6635ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 31%" title="Flags fetch (6725ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 33%" title="Flags fetch (6994ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 32%" title="First paint (6894ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="repeat-visit">
+            <div>
+              <strong>xs-poemdle-sdk-5</strong><br />
+              <span class="tl-meta">compact · repeat-visit · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (3530ms) -&gt; Flags fetch (3557ms) -&gt; Flags fetch (3737ms) -&gt; First paint (3685ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3530ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (3557ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 19%" title="Flags fetch (3737ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (3685ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="no-scroll">
+            <div>
+              <strong>xs-poemdle-sdk-6</strong><br />
+              <span class="tl-meta">compact · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1304ms) -&gt; Flags fetch (1352ms) -&gt; Flags fetch (1386ms) -&gt; First paint (1385ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (1304ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (1352ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (1386ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 9%" title="First paint (1385ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="half">
+            <div>
+              <strong>xs-poemdle-sdk-6</strong><br />
+              <span class="tl-meta">compact · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1179ms) -&gt; Flags fetch (1179ms) -&gt; Flags fetch (1253ms) -&gt; First paint (1251ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1179ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1179ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1253ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 8%" title="First paint (1251ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="full">
+            <div>
+              <strong>xs-poemdle-sdk-6</strong><br />
+              <span class="tl-meta">compact · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1042ms) -&gt; Flags fetch (1043ms) -&gt; Flags fetch (1062ms) -&gt; First paint (1059ms) -&gt; Visible &gt;=50% (2057ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1042ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1043ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1062ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 7%" title="First paint (1059ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 13%"
+                title="Visible &gt;=50% (2057ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="bounce-3s">
+            <div>
+              <strong>xs-poemdle-sdk-6</strong><br />
+              <span class="tl-meta">compact · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (937ms) -&gt; Flags fetch (938ms) -&gt; Flags fetch (1025ms) -&gt; First paint (1025ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 20%" title="Flags fetch (937ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 20%" title="Flags fetch (938ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (1025ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 22%" title="First paint (1025ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="mobile">
+            <div>
+              <strong>xs-poemdle-sdk-6</strong><br />
+              <span class="tl-meta">compact · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (646ms) -&gt; Flags fetch (646ms) -&gt; Flags fetch (669ms) -&gt; First paint (668ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (646ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (646ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (669ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 4%" title="First paint (668ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="repeat-visit">
+            <div>
+              <strong>xs-poemdle-sdk-6</strong><br />
+              <span class="tl-meta">compact · repeat-visit · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (3538ms) -&gt; Flags fetch (3545ms) -&gt; Flags fetch (3695ms) -&gt; First paint (3654ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (3538ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (3545ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (3695ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (3654ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="no-scroll">
+            <div>
+              <strong>xs-poemdle-sdk-8</strong><br />
+              <span class="tl-meta">compact · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (698ms) -&gt; Flags fetch (698ms) -&gt; Flags fetch (723ms) -&gt; First paint (721ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (698ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (698ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (723ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (721ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="half">
+            <div>
+              <strong>xs-poemdle-sdk-8</strong><br />
+              <span class="tl-meta">compact · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1042ms) -&gt; Flags fetch (1098ms) -&gt; Flags fetch (1187ms) -&gt; First paint (1135ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1042ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1098ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1187ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 7%" title="First paint (1135ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="full">
+            <div>
+              <strong>xs-poemdle-sdk-8</strong><br />
+              <span class="tl-meta">compact · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1177ms) -&gt; Flags fetch (1177ms) -&gt; Flags fetch (1209ms) -&gt; First paint (1206ms) -&gt; Visible &gt;=50% (2190ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1177ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1177ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (1209ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 8%" title="First paint (1206ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 14%"
+                title="Visible &gt;=50% (2190ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="bounce-3s">
+            <div>
+              <strong>xs-poemdle-sdk-8</strong><br />
+              <span class="tl-meta">compact · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (1023ms) -&gt; Flags fetch (1023ms) -&gt; Flags fetch (1083ms) -&gt; First paint (1047ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 21%" title="Flags fetch (1023ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 21%" title="Flags fetch (1023ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 23%" title="Flags fetch (1083ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 22%" title="First paint (1047ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="mobile">
+            <div>
+              <strong>xs-poemdle-sdk-8</strong><br />
+              <span class="tl-meta">compact · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (683ms) -&gt; Flags fetch (683ms) -&gt; Flags fetch (697ms) -&gt; First paint (695ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (683ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (683ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (697ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (695ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="repeat-visit">
+            <div>
+              <strong>xs-poemdle-sdk-8</strong><br />
+              <span class="tl-meta">compact · repeat-visit · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (3178ms) -&gt; Flags fetch (3178ms) -&gt; Flags fetch (3312ms) -&gt; First paint (3276ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (3178ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (3178ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3312ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 17%" title="First paint (3276ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="no-scroll">
+            <div>
+              <strong>xs-poemdle-sdk-12</strong><br />
+              <span class="tl-meta">compact · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (800ms) -&gt; Flags fetch (800ms) -&gt; Flags fetch (823ms) -&gt; First paint (822ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (800ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (800ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (823ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (822ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="half">
+            <div>
+              <strong>xs-poemdle-sdk-12</strong><br />
+              <span class="tl-meta">compact · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (607ms) -&gt; Flags fetch (607ms) -&gt; Flags fetch (636ms) -&gt; First paint (634ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (607ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (607ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (636ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 4%" title="First paint (634ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="full">
+            <div>
+              <strong>xs-poemdle-sdk-12</strong><br />
+              <span class="tl-meta">compact · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (784ms) -&gt; Flags fetch (784ms) -&gt; Flags fetch (813ms) -&gt; First paint (814ms) -&gt; Visible &gt;=50% (1819ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (784ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (784ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (813ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (814ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 12%"
+                title="Visible &gt;=50% (1819ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="bounce-3s">
+            <div>
+              <strong>xs-poemdle-sdk-12</strong><br />
+              <span class="tl-meta">compact · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (693ms) -&gt; Flags fetch (693ms) -&gt; Flags fetch (744ms) -&gt; First paint (742ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (693ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (693ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (744ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 17%" title="First paint (742ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="mobile">
+            <div>
+              <strong>xs-poemdle-sdk-12</strong><br />
+              <span class="tl-meta">compact · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (654ms) -&gt; Flags fetch (654ms) -&gt; Flags fetch (675ms) -&gt; First paint (674ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (654ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (654ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (675ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 4%" title="First paint (674ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="repeat-visit">
+            <div>
+              <strong>xs-poemdle-sdk-12</strong><br />
+              <span class="tl-meta">compact · repeat-visit · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (3139ms) -&gt; Flags fetch (3139ms) -&gt; Flags fetch (3275ms) -&gt; First paint (3228ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (3139ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (3139ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3275ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 17%" title="First paint (3228ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="no-scroll">
+            <div>
+              <strong>xs-poemdle-sdk-13</strong><br />
+              <span class="tl-meta">compact · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (955ms) -&gt; Flags fetch (955ms) -&gt; Flags fetch (1031ms) -&gt; First paint (988ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (955ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (955ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1031ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 6%" title="First paint (988ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="half">
+            <div>
+              <strong>xs-poemdle-sdk-13</strong><br />
+              <span class="tl-meta">compact · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (939ms) -&gt; Flags fetch (939ms) -&gt; Flags fetch (1015ms) -&gt; First paint (1013ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (939ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (939ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1015ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 7%" title="First paint (1013ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="full">
+            <div>
+              <strong>xs-poemdle-sdk-13</strong><br />
+              <span class="tl-meta">compact · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (848ms) -&gt; Flags fetch (848ms) -&gt; Flags fetch (915ms) -&gt; First paint (874ms) -&gt; Visible &gt;=50% (1863ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (848ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (848ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (915ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 6%" title="First paint (874ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 12%"
+                title="Visible &gt;=50% (1863ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="bounce-3s">
+            <div>
+              <strong>xs-poemdle-sdk-13</strong><br />
+              <span class="tl-meta">compact · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (884ms) -&gt; Flags fetch (885ms) -&gt; Flags fetch (1022ms) -&gt; First paint (973ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 19%" title="Flags fetch (884ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 19%" title="Flags fetch (885ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (1022ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 21%" title="First paint (973ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="mobile">
+            <div>
+              <strong>xs-poemdle-sdk-13</strong><br />
+              <span class="tl-meta">compact · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (971ms) -&gt; Flags fetch (971ms) -&gt; Flags fetch (1110ms) -&gt; First paint (1059ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (971ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (971ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (1110ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 7%" title="First paint (1059ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="compact" data-profile="repeat-visit">
+            <div>
+              <strong>xs-poemdle-sdk-13</strong><br />
+              <span class="tl-meta">compact · repeat-visit · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (3365ms) -&gt; Flags fetch (3409ms) -&gt; Flags fetch (3599ms) -&gt; First paint (3547ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3365ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 17%" title="Flags fetch (3409ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (3599ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (3547ms)"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Flagsmith cross-check & Metric semantics -->
+        <h3 data-n="04">Flagsmith Cross-Check &amp; Metric Semantics</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Counts / Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Crawl sent ($flag_exposure)</td>
+              <td><code>{}</code></td>
+            </tr>
+            <tr>
+              <td>Flagsmith API /exposures/</td>
+              <td>Flagsmith exposures refresh pending or throttled (5-minute refresh interval).</td>
+            </tr>
+            <tr>
+              <td>SRM Preview</td>
+              <td>
+                Flagsmith&#39;s SRM check may return null when expected shares fall back to
+                environment defaults (known open PR #8798). (crawl/API p=n/a, Flagsmith p=null)
+              </td>
+            </tr>
+          </tbody>
+        </table>
         <ul class="note">
-              <li><strong>Poem Solved</strong> (<code>poem_solved</code>, occurrence): Occurrence: share of exposed identities with &gt;= 1 metric event at or after first_exposure (0 or 1 per identity).</li>
-          </ul>
-    
-    <!-- 6b. Exposure funnel per variant -->
-    <h3 data-n="05">Exposure Funnel per Variant</h3>
-    <div class="funnel-grid">
-            <div class="funnel-col">
-        <div class="funnel-head"><strong><code>control</code></strong><span>5 identities · seen rate 0%</span></div>
-                  <div class="f-row">
-            <span>Evaluated</span>
-            <span class="f-track"><span class="f-fill" style="width:100%"></span></span>
-            <span class="n">30</span>
-            <span class="drop"></span>
-          </div>
-                  <div class="f-row">
-            <span>Exposure sent</span>
-            <span class="f-track"><span class="f-fill" style="width:0%"></span></span>
-            <span class="n">0</span>
-            <span class="drop">−30</span>
-          </div>
-                  <div class="f-row">
-            <span>Received by Flagsmith</span>
-            <span class="f-track"><span class="f-fill" style="width:0%"></span></span>
-            <span class="n">0</span>
-            <span class="drop"></span>
-          </div>
-                  <div class="f-row">
-            <span>Actually seen</span>
-            <span class="f-track"><span class="f-fill seen" style="width:0%"></span></span>
-            <span class="n">0</span>
-            <span class="drop"></span>
-          </div>
-                  <div class="f-row">
-            <span>Converted</span>
-            <span class="f-track"><span class="f-fill" style="width:0%"></span></span>
-            <span class="n">0</span>
-            <span class="drop"></span>
-          </div>
-                <div class="f-fs"><span>Flagsmith /exposures/ (environment-wide)</span><strong>not fetched</strong></div>
-      </div>
-            <div class="funnel-col">
-        <div class="funnel-head"><strong><code>compact</code></strong><span>5 identities · seen rate 0%</span></div>
-                  <div class="f-row">
-            <span>Evaluated</span>
-            <span class="f-track"><span class="f-fill" style="width:100%"></span></span>
-            <span class="n">30</span>
-            <span class="drop"></span>
-          </div>
-                  <div class="f-row">
-            <span>Exposure sent</span>
-            <span class="f-track"><span class="f-fill" style="width:0%"></span></span>
-            <span class="n">0</span>
-            <span class="drop">−30</span>
-          </div>
-                  <div class="f-row">
-            <span>Received by Flagsmith</span>
-            <span class="f-track"><span class="f-fill" style="width:0%"></span></span>
-            <span class="n">0</span>
-            <span class="drop"></span>
-          </div>
-                  <div class="f-row">
-            <span>Actually seen</span>
-            <span class="f-track"><span class="f-fill seen" style="width:0%"></span></span>
-            <span class="n">0</span>
-            <span class="drop"></span>
-          </div>
-                  <div class="f-row">
-            <span>Converted</span>
-            <span class="f-track"><span class="f-fill" style="width:0%"></span></span>
-            <span class="n">0</span>
-            <span class="drop"></span>
-          </div>
-                <div class="f-fs"><span>Flagsmith /exposures/ (environment-wide)</span><strong>not fetched</strong></div>
-      </div>
-          </div>
-    <p class="note"><strong>Seen-rate gap between arms:</strong> <span class="figure" style="font-size:1.1rem">n/a</span>
-      <span class="muted">(from this crawl; install the Seen metric for real traffic). Raw crawl counts across all profiles; "Received" = HTTP 2xx from Flagsmith's events endpoint.</span></p>
+          <li>
+            <strong>Poem Solved</strong> (<code>poem_solved</code>, occurrence): Occurrence: share
+            of exposed identities with &gt;= 1 metric event at or after first_exposure (0 or 1 per
+            identity).
+          </li>
+        </ul>
 
-    <!-- 7. Bias arithmetic -->
-    <h3 data-n="06">Bias &amp; Dilution Arithmetic</h3>
-    <p style="font-size:0.92rem">Dilution by variant, <strong>weighted</strong> to a typical traffic mix (40% no-scroll, 40% half, 20% full):
-      <span class="figure">control 0% · compact 0%</span>.
-      <span class="muted">The findings table above shows <strong>raw</strong> crawl rates (affected / applicable sessions), so the two numbers differ.</span></p>
-              <p class="note"><strong>Bounce-loss bias (ℓ):</strong> 100% (10/10). 100% of short (&lt;3s) sessions lost their $flag_exposure before the 10s flush timer fired. Flagsmith over-represents engaged visitors, inflating absolute conversion rates in both arms and risking non-generalizable lifts.</p>
-      </section>
-  
-  
-  <!-- 8. Fix section -->
-  <section class="card">
-    <header class="paper-head"><span>Fix &amp; verification</span><span>Run poemdle-sdk</span></header>
-    <h3 data-n="07">Fix &amp; Verification</h3>
-          <p class="muted">Run <code>exposcope fix --run poemdle-sdk</code> to apply deterministic codemods on a branch, re-crawl to verify, and open a draft PR with your approval.</p>
+        <!-- 6b. Exposure funnel per variant -->
+        <h3 data-n="05">Exposure Funnel per Variant</h3>
+        <div class="funnel-grid">
+          <div class="funnel-col">
+            <div class="funnel-head">
+              <strong><code>control</code></strong
+              ><span>5 identities · seen rate 0%</span>
+            </div>
+            <div class="f-row">
+              <span>Evaluated</span>
+              <span class="f-track"><span class="f-fill" style="width: 100%"></span></span>
+              <span class="n">30</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Exposure sent</span>
+              <span class="f-track"><span class="f-fill" style="width: 0%"></span></span>
+              <span class="n">0</span>
+              <span class="drop">−30</span>
+            </div>
+            <div class="f-row">
+              <span>Received by Flagsmith</span>
+              <span class="f-track"><span class="f-fill" style="width: 0%"></span></span>
+              <span class="n">0</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Actually seen</span>
+              <span class="f-track"><span class="f-fill seen" style="width: 0%"></span></span>
+              <span class="n">0</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Converted</span>
+              <span class="f-track"><span class="f-fill" style="width: 0%"></span></span>
+              <span class="n">0</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-fs">
+              <span>Flagsmith /exposures/ (environment-wide)</span><strong>not fetched</strong>
+            </div>
+          </div>
+          <div class="funnel-col">
+            <div class="funnel-head">
+              <strong><code>compact</code></strong
+              ><span>5 identities · seen rate 0%</span>
+            </div>
+            <div class="f-row">
+              <span>Evaluated</span>
+              <span class="f-track"><span class="f-fill" style="width: 100%"></span></span>
+              <span class="n">30</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Exposure sent</span>
+              <span class="f-track"><span class="f-fill" style="width: 0%"></span></span>
+              <span class="n">0</span>
+              <span class="drop">−30</span>
+            </div>
+            <div class="f-row">
+              <span>Received by Flagsmith</span>
+              <span class="f-track"><span class="f-fill" style="width: 0%"></span></span>
+              <span class="n">0</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Actually seen</span>
+              <span class="f-track"><span class="f-fill seen" style="width: 0%"></span></span>
+              <span class="n">0</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Converted</span>
+              <span class="f-track"><span class="f-fill" style="width: 0%"></span></span>
+              <span class="n">0</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-fs">
+              <span>Flagsmith /exposures/ (environment-wide)</span><strong>not fetched</strong>
+            </div>
+          </div>
+        </div>
+        <p class="note">
+          <strong>Seen-rate gap between arms:</strong>
+          <span class="figure" style="font-size: 1.1rem">n/a</span>
+          <span class="muted"
+            >(from this crawl; install the Seen metric for real traffic). Raw crawl counts across
+            all profiles; "Received" = HTTP 2xx from Flagsmith's events endpoint.</span
+          >
+        </p>
+
+        <!-- 7. Bias arithmetic -->
+        <h3 data-n="06">Bias &amp; Dilution Arithmetic</h3>
+        <p style="font-size: 0.92rem">
+          Dilution by variant, <strong>weighted</strong> to a typical traffic mix (40% no-scroll,
+          40% half, 20% full): <span class="figure">control 0% · compact 0%</span>.
+          <span class="muted"
+            >The findings table above shows <strong>raw</strong> crawl rates (affected / applicable
+            sessions), so the two numbers differ.</span
+          >
+        </p>
+        <p class="note">
+          <strong>Bounce-loss bias (ℓ):</strong> 100% (10/10). 100% of short (&lt;3s) sessions lost
+          their $flag_exposure before the 10s flush timer fired. Flagsmith over-represents engaged
+          visitors, inflating absolute conversion rates in both arms and risking non-generalizable
+          lifts.
+        </p>
       </section>
 
-  <!-- 9. Appendix -->
-  <section class="card">
-    <header class="paper-head"><span>Appendix</span><span>Thresholds &amp; CLI log</span></header>
-    <h3 data-n="08">Appendix</h3>
-    <p class="note">Thresholds: <code>{&quot;visibleRatio&quot;:0.5,&quot;visibleMs&quot;:500,&quot;flickerMs&quot;:100,&quot;failBelowScore&quot;:80,&quot;profileWeights&quot;:{&quot;no-scroll&quot;:0.4,&quot;half&quot;:0.4,&quot;full&quot;:0.2}}</code></p>
-    <details>
-      <summary>Flagsmith CLI Calls Log (<code>.exposcope/flagsmith-calls.log</code>)</summary>
-      <pre>{&quot;t&quot;:&quot;2026-11-28T16:59:26.463Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate footer --identity xs-poemdle-sdk-6 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:7879}
+      <!-- 8. Fix section -->
+      <section class="card">
+        <header class="paper-head">
+          <span>Fix &amp; verification</span><span>Run poemdle-sdk</span>
+        </header>
+        <h3 data-n="07">Fix &amp; Verification</h3>
+        <p class="muted">
+          Run <code>exposcope fix --run poemdle-sdk</code> to apply deterministic codemods on a
+          branch, re-crawl to verify, and open a draft PR with your approval.
+        </p>
+      </section>
+
+      <!-- 9. Appendix -->
+      <section class="card">
+        <header class="paper-head">
+          <span>Appendix</span><span>Thresholds &amp; CLI log</span>
+        </header>
+        <h3 data-n="08">Appendix</h3>
+        <p class="note">
+          Thresholds:
+          <code
+            >{&quot;visibleRatio&quot;:0.5,&quot;visibleMs&quot;:500,&quot;flickerMs&quot;:100,&quot;failBelowScore&quot;:80,&quot;profileWeights&quot;:{&quot;no-scroll&quot;:0.4,&quot;half&quot;:0.4,&quot;full&quot;:0.2}}</code
+          >
+        </p>
+        <details>
+          <summary>Flagsmith CLI Calls Log (<code>.exposcope/flagsmith-calls.log</code>)</summary>
+          <pre>
+{&quot;t&quot;:&quot;2026-11-28T16:59:26.463Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate footer --identity xs-poemdle-sdk-6 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:7879}
 {&quot;t&quot;:&quot;2026-11-28T16:59:26.495Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate footer --identity xs-poemdle-sdk-2 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:8009}
 {&quot;t&quot;:&quot;2026-11-28T16:59:26.508Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate footer --identity xs-poemdle-sdk-7 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:7902}
 {&quot;t&quot;:&quot;2026-11-28T16:59:26.584Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate footer --identity xs-poemdle-sdk-8 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:7951}
@@ -1228,33 +2398,46 @@
 {&quot;t&quot;:&quot;2026-11-28T16:59:27.485Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate footer --identity xs-poemdle-sdk-16 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:407}
 {&quot;t&quot;:&quot;2026-11-28T16:59:27.600Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate footer --identity xs-poemdle-sdk-14 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:580}
 {&quot;t&quot;:&quot;2026-11-28T16:59:27.611Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate footer --identity xs-poemdle-sdk-15 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:563}</pre>
-    </details>
-  </section>
-</div>
-<script>
-function toggleTheme() {
-  const root = document.documentElement;
-  const cur = root.getAttribute('data-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-  root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
-}
-function filterTimeline(feat) {
-  const v = document.querySelector('.tl-filter-variant[data-feat="' + feat + '"]').value;
-  const p = document.querySelector('.tl-filter-profile[data-feat="' + feat + '"]').value;
-  document.querySelectorAll('#tl-' + feat + ' .tl-row').forEach((row) => {
-    const mv = !v || row.getAttribute('data-variant') === v;
-    const mp = !p || row.getAttribute('data-profile') === p;
-    row.style.display = (mv && mp) ? 'grid' : 'none';
-  });
-}
-// printing: open every evidence drawer so the PDF carries the evidence, then restore
-(function () {
-  let opened = [];
-  window.addEventListener('beforeprint', function () {
-    opened = Array.prototype.filter.call(document.querySelectorAll('details'), function (d) { return !d.open; });
-    opened.forEach(function (d) { d.open = true; });
-  });
-  window.addEventListener('afterprint', function () { opened.forEach(function (d) { d.open = false; }); opened = []; });
-})();
-</script>
-</body>
+        </details>
+      </section>
+    </div>
+    <script>
+      function toggleTheme() {
+        const root = document.documentElement;
+        const cur =
+          root.getAttribute('data-theme') ||
+          (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light'
+            : 'dark');
+        root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+      }
+      function filterTimeline(feat) {
+        const v = document.querySelector('.tl-filter-variant[data-feat="' + feat + '"]').value;
+        const p = document.querySelector('.tl-filter-profile[data-feat="' + feat + '"]').value;
+        document.querySelectorAll('#tl-' + feat + ' .tl-row').forEach((row) => {
+          const mv = !v || row.getAttribute('data-variant') === v;
+          const mp = !p || row.getAttribute('data-profile') === p;
+          row.style.display = mv && mp ? 'grid' : 'none';
+        });
+      }
+      // printing: open every evidence drawer so the PDF carries the evidence, then restore
+      (function () {
+        let opened = [];
+        window.addEventListener('beforeprint', function () {
+          opened = Array.prototype.filter.call(document.querySelectorAll('details'), function (d) {
+            return !d.open;
+          });
+          opened.forEach(function (d) {
+            d.open = true;
+          });
+        });
+        window.addEventListener('afterprint', function () {
+          opened.forEach(function (d) {
+            d.open = false;
+          });
+          opened = [];
+        });
+      })();
+    </script>
+  </body>
 </html>

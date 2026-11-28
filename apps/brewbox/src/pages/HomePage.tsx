@@ -42,7 +42,10 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
 
   // Fixed desktop behavior: only record exposure when the banner (or counterfactual slot) is >=50% visible for >=500ms
   useExposureOnView(flagsmith, 'free_shipping_banner', desktopRef, {
-    enabled: !lab.isActive('B1') && inExperiment && (typeof window === 'undefined' || window.innerWidth >= 768),
+    enabled:
+      !lab.isActive('B1') &&
+      inExperiment &&
+      (typeof window === 'undefined' || window.innerWidth >= 768),
     source,
     variantKey: variant,
     experimentId: flag?.experiment?.id,
@@ -56,7 +59,12 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
   const showMobileBanner = mobileVariantValue === 'banner';
 
   useExposureOnView(flagsmith, 'free_shipping_banner', mobileRef, {
-    enabled: !lab.isActive('B2') && !lab.isActive('B1') && inExperiment && typeof window !== 'undefined' && window.innerWidth < 768,
+    enabled:
+      !lab.isActive('B2') &&
+      !lab.isActive('B1') &&
+      inExperiment &&
+      typeof window !== 'undefined' &&
+      window.innerWidth < 768,
     source,
     variantKey: variant,
     experimentId: flag?.experiment?.id,
@@ -68,7 +76,8 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
       <section className="hero">
         <h1>Small-batch coffee, roasted to your morning routine.</h1>
         <p>
-          Single-origin beans shipped within 24 hours of roasting. Pause, skip, or swap origins anytime.
+          Single-origin beans shipped within 24 hours of roasting. Pause, skip, or swap origins
+          anytime.
         </p>
         <Link to="/checkout" className="btn">
           Start your subscription
@@ -80,11 +89,7 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
         {source === 'NONE' ? (
           <div className="cta-skeleton">Loading shipping offer...</div>
         ) : showMobileBanner ? (
-          <div
-            className="promo-banner"
-            data-flag="free_shipping_banner"
-            data-variant="banner"
-          >
+          <div className="promo-banner" data-flag="free_shipping_banner" data-variant="banner">
             <div>
               <strong>Free Express Shipping unlocked</strong>
               <div>Your first Brewbox ships free today.</div>
@@ -119,11 +124,7 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span className="price">${p.price}</span>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => onAddToCart(p.id)}
-              >
+              <button type="button" className="btn-secondary" onClick={() => onAddToCart(p.id)}>
                 Add to cart
               </button>
             </div>
@@ -136,8 +137,9 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
         <div>
           <h2>From Farm to Cup in 48 Hours</h2>
           <p style={{ color: 'var(--muted)' }}>
-            We partner directly with washing stations in Gedeb, Huila, and Aceh. Every bag is nitrogen-flushed
-            and stamped with its exact roast minute before leaving our Portland roastery.
+            We partner directly with washing stations in Gedeb, Huila, and Aceh. Every bag is
+            nitrogen-flushed and stamped with its exact roast minute before leaving our Portland
+            roastery.
           </p>
         </div>
         <div style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
@@ -150,11 +152,7 @@ export function HomePage({ lab, onAddToCart }: HomePageProps) {
         {source === 'NONE' ? (
           <div className="cta-skeleton">Loading shipping offer...</div>
         ) : showBanner ? (
-          <div
-            className="promo-banner"
-            data-flag="free_shipping_banner"
-            data-variant="banner"
-          >
+          <div className="promo-banner" data-flag="free_shipping_banner" data-variant="banner">
             <div>
               <h3 style={{ margin: '0 0 4px' }}>Free Express Shipping on Your First Brewbox</h3>
               <div>Order today and skip the $6.50 shipping fee automatically.</div>

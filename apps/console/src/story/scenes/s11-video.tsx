@@ -10,7 +10,14 @@
  * Why: Judges should see the product work, not only read about it; the label never pretends the demo is a recording.
  * Data source: /demo/exposcope-demo.mp4 when present; otherwise HeroDemo's scripted demo data (labelled in the UI).
  */
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { HeroDemo } from '../../pages/home/HeroDemo';
 import { fadeOut, glTo, revealIn } from '../engine/helpers';
 import type { StoryScene } from '../engine/types';
@@ -70,7 +77,9 @@ export function useInView(ref: RefObject<HTMLElement>, enabled: boolean, ratio =
   useEffect(() => {
     const el = ref.current;
     if (!enabled || !el) return;
-    const io = new IntersectionObserver(([e]) => setInView(Boolean(e?.isIntersecting)), { threshold: ratio });
+    const io = new IntersectionObserver(([e]) => setInView(Boolean(e?.isIntersecting)), {
+      threshold: ratio,
+    });
     io.observe(el);
     return () => io.disconnect();
   }, [ref, enabled, ratio]);
@@ -121,7 +130,11 @@ function Fit({ width, children }: { width: number; children: ReactNode }) {
   }, [width]);
   return (
     <div ref={box} className="vid-fit">
-      <div ref={inner} className="vid-fit-inner" style={{ width, transform: `translate(-50%, -50%) scale(${s})` }}>
+      <div
+        ref={inner}
+        className="vid-fit-inner"
+        style={{ width, transform: `translate(-50%, -50%) scale(${s})` }}
+      >
         {children}
       </div>
     </div>
@@ -141,7 +154,8 @@ function useNarrow() {
 }
 
 type VidPhase = 'off' | 'near' | 'on';
-const vidPhase = (p: number): VidPhase => (p <= 0 || p >= 1 ? 'off' : p > 0.12 && p < 0.9 ? 'on' : 'near');
+const vidPhase = (p: number): VidPhase =>
+  p <= 0 || p >= 1 ? 'off' : p > 0.12 && p < 0.9 ? 'on' : 'near';
 
 function VideoLayer() {
   const root = useRef<HTMLDivElement>(null);
@@ -168,17 +182,19 @@ function VideoLayer() {
       <div className="vid-text">
         <p className="s-label vid-rv">Demo</p>
         <h2 className="s-display s-l vid-rv">
-          Watch it{' '}
-          <br />
+          Watch it <br />
           work
         </h2>
         <p className="s-body vid-rv">
           {video ? (
-            <>A real crawl against a real Flagsmith: the findings, the fix and the approval gate, start to finish.</>
+            <>
+              A real crawl against a real Flagsmith: the findings, the fix and the approval gate,
+              start to finish.
+            </>
           ) : (
             <>
-              The exposure fires at page load. The banner is <b className="s-green">seen</b> only after a scroll. The scope draws
-              the gap Flagsmith never hears about.
+              The exposure fires at page load. The banner is <b className="s-green">seen</b> only
+              after a scroll. The scope draws the gap Flagsmith never hears about.
             </>
           )}
         </p>
@@ -199,7 +215,9 @@ function VideoLayer() {
             <i />
           </span>
           <span className="vid-chip">Demo</span>
-          <span className="vid-bar-label">{video ? 'Recorded demo · muted · captions' : 'Live product demo · scripted demo data'}</span>
+          <span className="vid-bar-label">
+            {video ? 'Recorded demo · muted · captions' : 'Live product demo · scripted demo data'}
+          </span>
           <span className={`vid-live ${onScreen ? 'is-on' : ''}`} aria-hidden>
             <i />
             {onScreen ? (video ? 'Playing' : 'Running') : 'Paused'}
@@ -207,11 +225,25 @@ function VideoLayer() {
         </div>
         <div className="vid-screen">
           {video ? (
-            <video ref={videoRef} className="vid-video" src={VIDEO} muted playsInline loop controls preload="metadata" aria-label="Exposcope demo video">
-              {captions && <track kind="captions" src={CAPTIONS} srcLang="en" label="English" default />}
+            <video
+              ref={videoRef}
+              className="vid-video"
+              src={VIDEO}
+              muted
+              playsInline
+              loop
+              controls
+              preload="metadata"
+              aria-label="Exposcope demo video"
+            >
+              {captions && (
+                <track kind="captions" src={CAPTIONS} srcLang="en" label="English" default />
+              )}
             </video>
           ) : (
-            <Fit width={narrow ? 680 : 1180}>{mountDemo ? <HeroDemo size="large" /> : <div className="vid-wait" />}</Fit>
+            <Fit width={narrow ? 680 : 1180}>
+              {mountDemo ? <HeroDemo size="large" /> : <div className="vid-wait" />}
+            </Fit>
           )}
         </div>
       </div>
@@ -229,7 +261,12 @@ export const videoScene: StoryScene = {
     emitProgress(tl, el, at, len);
     // the 3D stage is left as it is (the particle galaxy keeps turning behind the player); only the bloom is softened
     glTo(tl, gl, { bloom: 0.62 }, at, 0.4, 'power1.inOut');
-    tl.fromTo(q('.vid-bg'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'power1.out' }, at);
+    tl.fromTo(
+      q('.vid-bg'),
+      { autoAlpha: 0 },
+      { autoAlpha: 1, duration: 0.5, ease: 'power1.out' },
+      at,
+    );
     revealIn(tl, q('.vid-rv'), at + 0.04, { dur: 0.45, stagger: 0.06 });
     // the frame scales up 0.86 → 1 with a slight tilt that settles, then holds (pinned) through the rest point
     tl.fromTo(
@@ -238,7 +275,11 @@ export const videoScene: StoryScene = {
       { scale: 1, autoAlpha: 1, y: 0, rotationY: 0, duration: 0.65, ease: 'power3.out' },
       at + 0.05,
     );
-    tl.to(q('.vid-frame'), { scale: 0.94, y: -30, autoAlpha: 0, duration: 0.36, ease: 'power2.in' }, at + len - 0.36);
+    tl.to(
+      q('.vid-frame'),
+      { scale: 0.94, y: -30, autoAlpha: 0, duration: 0.36, ease: 'power2.in' },
+      at + len - 0.36,
+    );
     fadeOut(tl, q('.vid-rv, .vid-bg'), at + len - 0.36, { dur: 0.34 });
   },
 };

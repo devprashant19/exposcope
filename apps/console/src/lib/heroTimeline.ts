@@ -125,7 +125,8 @@ export interface HeroFrame {
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const progress = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
 export const easeOutExpo = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
-export const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+export const easeInOutCubic = (x: number) =>
+  x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 /** ease-travel cubic-bezier(.83,0,.17,1) ≈ quint in-out */
 export const easeTravel = (x: number) => (x < 0.5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2);
 
@@ -166,7 +167,9 @@ export function heroFrame(rawT: number): HeroFrame {
   const seenCount = t >= T.seenCountEnd ? HERO_SEEN : Math.round(heroCh2(session));
   const scroll = easeInOutCubic(progress(t, T.scrollStart, T.scrollEnd));
   const chip: ChipState = t >= T.seen ? 'seen' : t >= T.qualifying ? 'qualifying' : 'not-seen';
-  const pointerIn = progress(t, T.scrollStart - 0.5, T.scrollStart) * (1 - progress(t, T.scrollEnd + 0.3, T.scrollEnd + 0.8));
+  const pointerIn =
+    progress(t, T.scrollStart - 0.5, T.scrollStart) *
+    (1 - progress(t, T.scrollEnd + 0.3, T.scrollEnd + 0.8));
   const travel = easeTravel(progress(t, T.lift, T.lift + 0.72));
   return {
     t,
@@ -185,7 +188,10 @@ export function heroFrame(rawT: number): HeroFrame {
     seenFinal: t >= T.seenCountEnd,
     lift: t >= T.lift ? 'seen' : 'flagsmith',
     beam: progress(t, T.nav, T.nav + SCOPE_X),
-    cursor: { x: CURSOR_FROM_X + (CURSOR_X - CURSOR_FROM_X) * travel, opacity: progress(t, T.lift, T.lift + 0.12) },
+    cursor: {
+      x: CURSOR_FROM_X + (CURSOR_X - CURSOR_FROM_X) * travel,
+      opacity: progress(t, T.lift, T.lift + 0.12),
+    },
     bracket: progress(t, T.lift + 0.72, T.bracketOpen + 0.2),
     deltaLabel: progress(t, T.bracketOpen, T.bracketOpen + 0.24),
     odo: progress(t, T.lift + 0.1, T.odoEnd),

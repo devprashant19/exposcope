@@ -128,14 +128,18 @@ describe('buildAdHocUrlConfig (--url mode, no exposcope.yml)', () => {
   });
 
   it('throws an error naming FLAGSMITH_ENVIRONMENT_KEY when it is missing', () => {
-    expect(() => buildAdHocUrlConfig({ url: 'https://x.example.com', feature: 'f', env: {} })).toThrow(
-      /FLAGSMITH_ENVIRONMENT_KEY/,
-    );
+    expect(() =>
+      buildAdHocUrlConfig({ url: 'https://x.example.com', feature: 'f', env: {} }),
+    ).toThrow(/FLAGSMITH_ENVIRONMENT_KEY/);
   });
 
   it('parses shipped exposcope.yml configs when FLAGSMITH_API_KEY is unset', () => {
     const repoRoot = path.resolve(import.meta.dirname, '../../..');
-    for (const rel of ['exposcope.yml', 'apps/paypal-example/exposcope.yml', 'apps/ssr-example/exposcope.yml']) {
+    for (const rel of [
+      'exposcope.yml',
+      'apps/paypal-example/exposcope.yml',
+      'apps/ssr-example/exposcope.yml',
+    ]) {
       const raw = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
       const cfg = parseConfigYaml(raw, { FLAGSMITH_ENVIRONMENT_KEY: 'env_key_123' });
       expect(cfg.flagsmith.environment).toBe('env_key_123');

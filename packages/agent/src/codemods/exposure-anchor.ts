@@ -66,7 +66,8 @@ export function importSourceOf(sf: SourceFile, localName: string): string | unde
     if (d.getDefaultImport()?.getText() === localName) return d.getModuleSpecifierValue();
     if (d.getNamespaceImport()?.getText() === localName) return d.getModuleSpecifierValue();
     for (const n of d.getNamedImports()) {
-      if ((n.getAliasNode()?.getText() ?? n.getName()) === localName) return d.getModuleSpecifierValue();
+      if ((n.getAliasNode()?.getText() ?? n.getName()) === localName)
+        return d.getModuleSpecifierValue();
     }
   }
   return undefined;
@@ -75,14 +76,19 @@ export function importSourceOf(sf: SourceFile, localName: string): string | unde
 /** True when `name` is declared anywhere in the file (import, variable, function, class or parameter). */
 export function isBound(sf: SourceFile, name: string): boolean {
   if (importSourceOf(sf, name) !== undefined) return true;
-  for (const kind of [SyntaxKind.VariableDeclaration, SyntaxKind.Parameter, SyntaxKind.BindingElement] as const) {
+  for (const kind of [
+    SyntaxKind.VariableDeclaration,
+    SyntaxKind.Parameter,
+    SyntaxKind.BindingElement,
+  ] as const) {
     for (const d of sf.getDescendantsOfKind(kind)) {
       const n = d.getNameNode();
       if (Node.isIdentifier(n) && n.getText() === name) return true;
     }
   }
   return (
-    sf.getFunctions().some((f) => f.getName() === name) || sf.getClasses().some((c) => c.getName() === name)
+    sf.getFunctions().some((f) => f.getName() === name) ||
+    sf.getClasses().some((c) => c.getName() === name)
   );
 }
 
@@ -104,7 +110,11 @@ export function exposcopeImportPath(filePath: string, moduleName: ExposcopeModul
 }
 
 /** Ensures `{ moduleName }` is imported from Exposcope's generated helpers; returns the local name to call. */
-export function ensureExposcopeImport(sf: SourceFile, filePath: string, moduleName: ExposcopeModule): string {
+export function ensureExposcopeImport(
+  sf: SourceFile,
+  filePath: string,
+  moduleName: ExposcopeModule,
+): string {
   for (const d of sf.getImportDeclarations()) {
     if (!d.getModuleSpecifierValue().endsWith(`exposcope/${moduleName}`)) continue;
     const named = d.getNamedImports().find((n) => n.getName() === moduleName);
@@ -114,8 +124,12 @@ export function ensureExposcopeImport(sf: SourceFile, filePath: string, moduleNa
   const index = sf.getImportDeclarations().length;
   if (isBound(sf, moduleName)) {
     // Name already used by app code (e.g. an app-owned useExposureOnView with a different signature): alias ours.
-    const alias = moduleName === 'useExposureOnView' ? EXPOSCOPE_HOOK_ALIAS : `Exposcope${moduleName}`;
-    sf.insertImportDeclaration(index, { namedImports: [{ name: moduleName, alias }], moduleSpecifier: spec });
+    const alias =
+      moduleName === 'useExposureOnView' ? EXPOSCOPE_HOOK_ALIAS : `Exposcope${moduleName}`;
+    sf.insertImportDeclaration(index, {
+      namedImports: [{ name: moduleName, alias }],
+      moduleSpecifier: spec,
+    });
     return alias;
   }
   sf.insertImportDeclaration(index, { namedImports: [moduleName], moduleSpecifier: spec });
@@ -177,7 +191,8 @@ export function ownFunction(node: Node): Node | undefined {
 /** Nearest enclosing PascalCase function (a React component). Hooks can only be placed there. */
 export function findEnclosingComponent(node: Node): ComponentFn | undefined {
   for (const a of node.getAncestors()) {
-    if (!(Node.isFunctionDeclaration(a) || Node.isArrowFunction(a) || Node.isFunctionExpression(a))) continue;
+    if (!(Node.isFunctionDeclaration(a) || Node.isArrowFunction(a) || Node.isFunctionExpression(a)))
+      continue;
     const name = functionName(a);
     if (name && /^[A-Z]/.test(name)) return a;
   }
@@ -232,7 +247,8 @@ function jsxFlagValue(el: Node): string | undefined {
     if (init && Node.isStringLiteral(init)) return init.getLiteralValue();
     if (init && Node.isJsxExpression(init)) {
       const e = init.getExpression();
-      if (e && (Node.isStringLiteral(e) || Node.isNoSubstitutionTemplateLiteral(e))) return e.getLiteralValue();
+      if (e && (Node.isStringLiteral(e) || Node.isNoSubstitutionTemplateLiteral(e)))
+        return e.getLiteralValue();
     }
   }
   return undefined;
@@ -243,7 +259,9 @@ function isVariantBranching(n: Node): boolean {
   if (Node.isBinaryExpression(n)) {
     const op = n.getOperatorToken().getKind();
     return (
-      op === SyntaxKind.AmpersandAmpersandToken || op === SyntaxKind.BarBarToken || op === SyntaxKind.QuestionQuestionToken
+      op === SyntaxKind.AmpersandAmpersandToken ||
+      op === SyntaxKind.BarBarToken ||
+      op === SyntaxKind.QuestionQuestionToken
     );
   }
   return false;
@@ -261,7 +279,8 @@ function rendersNothingInOneArm(target: Node): boolean {
   while (e && Node.isParenthesizedExpression(e)) e = e.getExpression();
   if (!e) return false;
   if (Node.isBinaryExpression(e)) return true;
-  if (Node.isConditionalExpression(e)) return isEmptyBranch(e.getWhenTrue()) || isEmptyBranch(e.getWhenFalse());
+  if (Node.isConditionalExpression(e))
+    return isEmptyBranch(e.getWhenTrue()) || isEmptyBranch(e.getWhenFalse());
   return false;
 }
 
@@ -279,7 +298,11 @@ function referencesAny(n: Node, names: Set<string>): boolean {
  * Finds the outermost JSX that carries the variant inside the component's return, so wrapping it in
  * `<ExposureSlot>` yields one anchor rendered in every arm. Returns [] if nothing can be wrapped safely.
  */
-function findAnchorTargets(fn: ComponentFn, feature: string | undefined, flagVars: Set<string>): Node[] {
+function findAnchorTargets(
+  fn: ComponentFn,
+  feature: string | undefined,
+  flagVars: Set<string>,
+): Node[] {
   const candidates: Node[] = [];
 
   // 1. Elements marked data-flag="<feature>": climb to the outermost variant branch inside the return.
@@ -314,7 +337,13 @@ function findAnchorTargets(fn: ComponentFn, feature: string | undefined, flagVar
   if (candidates.length === 0 && flagVars.size > 0) {
     for (const jx of fn.getDescendantsOfKind(SyntaxKind.JsxExpression)) {
       const e = jx.getExpression();
-      if (isJsxChildExpression(jx) && ownFunction(jx) === fn && e && isVariantBranching(e) && referencesAny(e, flagVars)) {
+      if (
+        isJsxChildExpression(jx) &&
+        ownFunction(jx) === fn &&
+        e &&
+        isVariantBranching(e) &&
+        referencesAny(e, flagVars)
+      ) {
         candidates.push(jx);
       }
     }
@@ -337,7 +366,11 @@ function findAnchorTargets(fn: ComponentFn, feature: string | undefined, flagVar
  * the rewritten target) or derived from such a variable (`const show = flag?.enabled`). Used to recognise
  * `{show && <Banner/>}` as the variant branch when there is no `data-flag` marker.
  */
-function flagVariables(fn: ComponentFn, feature: string | undefined, seed: Set<string>): Set<string> {
+function flagVariables(
+  fn: ComponentFn,
+  feature: string | undefined,
+  seed: Set<string>,
+): Set<string> {
   const vars = new Set(seed);
   if (!feature) return vars;
   const esc = feature.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -345,7 +378,7 @@ function flagVariables(fn: ComponentFn, feature: string | undefined, seed: Set<s
   const decls = fn
     .getDescendantsOfKind(SyntaxKind.VariableDeclaration)
     .filter((d) => ownFunction(d) === fn && Node.isIdentifier(d.getNameNode()));
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const d of decls) {
       const init = d.getInitializer();
@@ -359,7 +392,11 @@ function flagVariables(fn: ComponentFn, feature: string | undefined, seed: Set<s
   return vars;
 }
 
-function alreadyAnchored(fn: ComponentFn, feature: string | undefined, hookName: string | undefined): boolean {
+function alreadyAnchored(
+  fn: ComponentFn,
+  feature: string | undefined,
+  hookName: string | undefined,
+): boolean {
   const usesHook = hookName
     ? fn.getDescendantsOfKind(SyntaxKind.CallExpression).some((c) => {
         if (c.getExpression().getText() !== hookName) return false;
@@ -423,10 +460,13 @@ export function installReactExposure(params: {
   }
 
   const block = ensureBlockBody(fn);
-  const targets = hasEarlyReturn(fn, block) ? [] : findAnchorTargets(fn, feature, flagVariables(fn, feature, flagVars));
+  const targets = hasEarlyReturn(fn, block)
+    ? []
+    : findAnchorTargets(fn, feature, flagVariables(fn, feature, flagVars));
   const useRefExpr = ensureUseRef(sf);
   const hookName = ensureExposcopeImport(sf, filePath, 'useExposureOnView');
-  const slotName = targets.length > 0 ? ensureExposcopeImport(sf, filePath, 'ExposureSlot') : undefined;
+  const slotName =
+    targets.length > 0 ? ensureExposcopeImport(sf, filePath, 'ExposureSlot') : undefined;
 
   const taken = new Set<string>();
   const refNames = targets.length > 0 ? targets.map(() => freshName(sf, 'exposureRef', taken)) : [];
@@ -434,14 +474,20 @@ export function installReactExposure(params: {
 
   // Wrap from the last target to the first so earlier node positions stay valid.
   const featureAttr =
-    feature !== undefined && /^[\w.-]+$/.test(feature) ? `feature="${feature}"` : `feature={${featureArgText}}`;
+    feature !== undefined && /^[\w.-]+$/.test(feature)
+      ? `feature="${feature}"`
+      : `feature={${featureArgText}}`;
   for (let i = targets.length - 1; i >= 0; i--) {
     const t = targets[i]!;
     const ref = refNames[i]!;
     if (rendersNothingInOneArm(t)) emptyArmRefs.push(ref);
     const open = `<${slotName} ${featureAttr} anchorRef={${ref}}>`;
     const close = `</${slotName}>`;
-    const isJsx = Node.isJsxExpression(t) || Node.isJsxElement(t) || Node.isJsxSelfClosingElement(t) || Node.isJsxFragment(t);
+    const isJsx =
+      Node.isJsxExpression(t) ||
+      Node.isJsxElement(t) ||
+      Node.isJsxSelfClosingElement(t) ||
+      Node.isJsxFragment(t);
     const inner = dedentContinuationLines(sf, t);
     t.replaceWithText(isJsx ? `${open}${inner}${close}` : `${open}{${inner}}${close}`);
   }
@@ -454,13 +500,16 @@ export function installReactExposure(params: {
   if (!isBound(sf, rootIdent)) lines.push(FLAGSMITH_SCOPE_MARKER);
   if (refNames.length === 0) {
     // Could not restructure the JSX safely: declare the ref so the file compiles, and mark the manual step.
-    const reuse = fn.getDescendantsOfKind(SyntaxKind.VariableDeclaration).some((d) => d.getName() === 'exposureRef');
+    const reuse = fn
+      .getDescendantsOfKind(SyntaxKind.VariableDeclaration)
+      .some((d) => d.getName() === 'exposureRef');
     lines.push(ANCHOR_MARKER);
     if (!reuse) lines.push(`const exposureRef = ${refInit};`);
     lines.push(`${hookName}(${clientExpr}, ${featureArgText}, exposureRef);`);
   } else {
     for (const ref of refNames) lines.push(`const ${ref} = ${refInit};`);
-    for (const ref of refNames) lines.push(`${hookName}(${clientExpr}, ${featureArgText}, ${ref});`);
+    for (const ref of refNames)
+      lines.push(`${hookName}(${clientExpr}, ${featureArgText}, ${ref});`);
   }
   block.insertStatements(hookInsertIndex(fn, block), lines);
 
@@ -470,12 +519,17 @@ export function installReactExposure(params: {
 // ---------- manual steps ----------
 
 /** Turns every `// EXPOSCOPE:` marker (and every ExposureSlot whose control arm is empty) into a PR manual step. */
-export function collectManualSteps(code: string, filePath: string, emptyArmRefs: string[] = []): string[] {
+export function collectManualSteps(
+  code: string,
+  filePath: string,
+  emptyArmRefs: string[] = [],
+): string[] {
   const steps: string[] = [];
   const lines = code.split(/\r?\n/);
   lines.forEach((line, i) => {
     const at = line.indexOf(MARKER_PREFIX);
-    if (at !== -1) steps.push(`${filePath}:${i + 1}: ${line.slice(at + MARKER_PREFIX.length).trim()}`);
+    if (at !== -1)
+      steps.push(`${filePath}:${i + 1}: ${line.slice(at + MARKER_PREFIX.length).trim()}`);
   });
   for (const ref of emptyArmRefs) {
     const i = lines.findIndex((l) => l.includes(`anchorRef={${ref}}`));

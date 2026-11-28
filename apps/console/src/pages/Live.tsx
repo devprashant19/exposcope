@@ -409,9 +409,12 @@ export function LivePage() {
     let alive = true;
     const poll = async () => {
       try {
-        const s = await fetchJson<{ active: boolean; command?: string; static?: boolean }>('/api/live/status', {
-          fresh: true,
-        });
+        const s = await fetchJson<{ active: boolean; command?: string; static?: boolean }>(
+          '/api/live/status',
+          {
+            fresh: true,
+          },
+        );
         if (!alive) return;
         // a hosted static demo has nothing to stream: say so once and stop polling
         if (s.static) {
@@ -644,10 +647,11 @@ export function LivePage() {
         <span className="eyebrow">Live</span>
         <h1 className="app-title">Watch exposure claims get checked.</h1>
         <p className="app-lede">
-          Each card is one session crawled as a real Flagsmith identity. The <span className="ch ch-claim">amber</span> line
-          is the <code className="inline">$flag_exposure</code> claim Flagsmith received; the{' '}
-          <span className="ch ch-seen">green</span> line is how much of the element was on screen. The chip flips to{' '}
-          <b>Seen · exposed</b> once the element held 50% for 500 ms.
+          Each card is one session crawled as a real Flagsmith identity. The{' '}
+          <span className="ch ch-claim">amber</span> line is the{' '}
+          <code className="inline">$flag_exposure</code> claim Flagsmith received; the{' '}
+          <span className="ch ch-seen">green</span> line is how much of the element was on screen.
+          The chip flips to <b>Seen · exposed</b> once the element held 50% for 500 ms.
         </p>
         <div className={`lv-status ${watchActive ? 'is-on' : ''}`}>
           <span key={polls} className="lv-led" aria-hidden />
@@ -658,7 +662,9 @@ export function LivePage() {
           ) : (
             <span>
               Watching <span className="mono">:4790</span> ·{' '}
-              <b>{watchActive === null ? 'checking' : watchActive ? 'streaming' : 'no run streaming'}</b>
+              <b>
+                {watchActive === null ? 'checking' : watchActive ? 'streaming' : 'no run streaming'}
+              </b>
             </span>
           )}
         </div>
@@ -688,12 +694,14 @@ export function LivePage() {
             <p className="lv-standby-cap">
               {hosted ? (
                 <>
-                  Live streaming needs a crawl running on your machine; this hosted demo replays recorded runs.
+                  Live streaming needs a crawl running on your machine; this hosted demo replays
+                  recorded runs.
                 </>
               ) : (
                 <>
                   Polling <code className="inline">/api/live/status</code> every 3 s. Streams to{' '}
-                  <code className="inline">:4790</code>, relayed here by <code className="inline">exposcope ui</code>.
+                  <code className="inline">:4790</code>, relayed here by{' '}
+                  <code className="inline">exposcope ui</code>.
                 </>
               )}
             </p>
@@ -786,7 +794,13 @@ export function LivePage() {
 
           <p className="lv-statusline">
             <span className={`lv-run-tag ${finished ? 'is-stop' : paused ? 'is-hold' : ''}`}>
-              {finished ? 'Done' : paused ? 'Paused' : mode === 'replay' ? 'Replaying' : 'Streaming'}
+              {finished
+                ? 'Done'
+                : paused
+                  ? 'Paused'
+                  : mode === 'replay'
+                    ? 'Replaying'
+                    : 'Streaming'}
             </span>
             <span>
               Run <b className="mono">{runId}</b>
@@ -796,8 +810,8 @@ export function LivePage() {
             </span>
             {mode === 'replay' && (
               <span>
-                <b className="num">{(clockT / 1000).toFixed(1)} s</b> of {(span / 1000).toFixed(1)} s at{' '}
-                <b className="num">{speed}×</b>
+                <b className="num">{(clockT / 1000).toFixed(1)} s</b> of {(span / 1000).toFixed(1)}{' '}
+                s at <b className="num">{speed}×</b>
               </span>
             )}
             <span>Triggered on the first $flag_exposure</span>
@@ -922,12 +936,7 @@ export function LivePage() {
           <div className="lv-actions">
             {mode === 'replay' && !finished && (
               <>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={togglePause}
-                  aria-pressed={paused}
-                >
+                <button type="button" className="btn" onClick={togglePause} aria-pressed={paused}>
                   {paused ? 'Resume' : 'Pause'}
                 </button>
                 <button type="button" className="btn" onClick={skipToEnd}>

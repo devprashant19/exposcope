@@ -30,7 +30,9 @@ createRoot(document.getElementById('root')!).render(
         identity,
         enableEvents: true,
         // Self-hosted events endpoint; everything else (including the flush interval) stays at SDK defaults.
-        eventProcessorConfig: { eventsApiUrl: env.VITE_FLAGSMITH_EVENTS_URL ?? 'http://localhost:8000/api/' },
+        eventProcessorConfig: {
+          eventsApiUrl: env.VITE_FLAGSMITH_EVENTS_URL ?? 'http://localhost:8000/api/',
+        },
       }}
     >
       <main className="checkout">

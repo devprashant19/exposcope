@@ -15,21 +15,21 @@ import flagsmith from '@flagsmith/flagsmith';
 import { useExperiment } from '@flagsmith/flagsmith/react';
 
 const CheckoutPage: React.FC = () => {
- // Evaluates the flag and records the exposure
- const flag = useExperiment('paypal_button');
- const showPaypal = flag?.enabled && flag?.variant === 'show-paypal';
+  // Evaluates the flag and records the exposure
+  const flag = useExperiment('paypal_button');
+  const showPaypal = flag?.enabled && flag?.variant === 'show-paypal';
 
- const onOrderConfirmed = () => {
-  // Record the conversion
-  flagsmith.trackEvent('checkout_completed');
- };
+  const onOrderConfirmed = () => {
+    // Record the conversion
+    flagsmith.trackEvent('checkout_completed');
+  };
 
- return (
-  <>
-   <CardPaymentForm onConfirmed={onOrderConfirmed} />
-   {showPaypal ? <PayPalButton onConfirmed={onOrderConfirmed} /> : null}
-  </>
- );
+  return (
+    <>
+      <CardPaymentForm onConfirmed={onOrderConfirmed} />
+      {showPaypal ? <PayPalButton onConfirmed={onOrderConfirmed} /> : null}
+    </>
+  );
 };
 // ---- end verbatim ----
 

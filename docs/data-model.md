@@ -34,29 +34,29 @@ How the stages that write these files fit together is in [`ARCHITECTURE.md`](../
 
 Where each file is written:
 
-| File | Written by | Notes |
-| :--- | :--- | :--- |
-| `plan.json` | `packages/cli/src/pipeline.ts:304` | Only enrolled identities. Each has `id`, `feature`, `expected` (the variant Flagsmith assigned), `enrolled` |
-| `plan-<runId>.json` | `packages/core/src/plan/planner.ts:139-144` | Same identities, wrapped. Write failures are ignored |
-| `cli-calls.log` | `packages/core/src/flagsmith/cli.ts` (`logFile`) | `{ t, cmd, ok, durationMs }` per line. Without a run, the CLI wrapper logs to `.exposcope/flagsmith-calls.log` instead (`cli.ts:73`) |
-| `sessions.ndjson` | `crawler.ts:556-557`, then `pipeline.ts:380-384` | Written twice: once by the crawler, then overwritten with the redacted copy |
-| `screenshots/` | `packages/core/src/crawl/crawler.ts:277-283, 434-443` | Only for the first identity of each feature, variant and profile (`crawler.ts:510-516`) |
-| `frames/` | `crawler.ts:350-370` | Same sessions as the screenshots. A frame is kept only when its SHA-1 differs from the previous one |
-| `audit.json` | `pipeline.ts:428-429`, or `runDiagnoseFromRunDir` | Redacted. Its JSON Schema is [`docs/schema/audit.schema.json`](schema/audit.schema.json) |
-| `report/` | `packages/report/src/html.ts` | Self-contained: open `index.html` from disk with no server |
+| File                | Written by                                            | Notes                                                                                                                                |
+| :------------------ | :---------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `plan.json`         | `packages/cli/src/pipeline.ts:304`                    | Only enrolled identities. Each has `id`, `feature`, `expected` (the variant Flagsmith assigned), `enrolled`                          |
+| `plan-<runId>.json` | `packages/core/src/plan/planner.ts:139-144`           | Same identities, wrapped. Write failures are ignored                                                                                 |
+| `cli-calls.log`     | `packages/core/src/flagsmith/cli.ts` (`logFile`)      | `{ t, cmd, ok, durationMs }` per line. Without a run, the CLI wrapper logs to `.exposcope/flagsmith-calls.log` instead (`cli.ts:73`) |
+| `sessions.ndjson`   | `crawler.ts:556-557`, then `pipeline.ts:380-384`      | Written twice: once by the crawler, then overwritten with the redacted copy                                                          |
+| `screenshots/`      | `packages/core/src/crawl/crawler.ts:277-283, 434-443` | Only for the first identity of each feature, variant and profile (`crawler.ts:510-516`)                                              |
+| `frames/`           | `crawler.ts:350-370`                                  | Same sessions as the screenshots. A frame is kept only when its SHA-1 differs from the previous one                                  |
+| `audit.json`        | `pipeline.ts:428-429`, or `runDiagnoseFromRunDir`     | Redacted. Its JSON Schema is [`docs/schema/audit.schema.json`](schema/audit.schema.json)                                             |
+| `report/`           | `packages/report/src/html.ts`                         | Self-contained: open `index.html` from disk with no server                                                                           |
 
 The console counts `sessionCount` as the non-empty lines of `sessions.ndjson` and `screenshotCount` as the `.png` files directly in `screenshots/` (`packages/cli/src/console-api.ts:185-201`). A run shows up in the console only if `audit.json` exists and parses.
 
 ## Run ids
 
-| Rule | Where |
-| :--- | :--- |
-| Generated ids are a 14-digit UTC timestamp, a dash and four base-36 characters, such as `20261127044825-c70s` | `makeRunId()`, `packages/cli/src/pipeline.ts:80-84` |
-| You can choose one with `--run-id`. The bug-lab uses `buglab-<case>` | `packages/cli/src/index.ts` |
-| The console accepts an id only if it matches `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` and contains no `..` | `isValidRunId()`, `console-api.ts:17, 123-125` |
-| A folder whose name fails that rule is skipped by `/api/runs`; a URL with one gets `400` | `console-api.ts:209`, `packages/cli/src/ui.ts:259-262` |
-| The prefix decides the run's `kind` in the console: `buglab-` → `bug-lab`, `e2e-` → `e2e`, `benchmark` → `benchmark`, contains `verify` → `verify`, `smoke` → `smoke`, anything else → `run` | `classifyRun()`, `console-api.ts:127-134` |
-| The bug-lab page finds case B3's run by the exact id `buglab-b3` | `console-api.ts:265, 331` |
+| Rule                                                                                                                                                                                         | Where                                                  |
+| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------- |
+| Generated ids are a 14-digit UTC timestamp, a dash and four base-36 characters, such as `20261127044825-c70s`                                                                                | `makeRunId()`, `packages/cli/src/pipeline.ts:80-84`    |
+| You can choose one with `--run-id`. The bug-lab uses `buglab-<case>`                                                                                                                         | `packages/cli/src/index.ts`                            |
+| The console accepts an id only if it matches `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$` and contains no `..`                                                                                       | `isValidRunId()`, `console-api.ts:17, 123-125`         |
+| A folder whose name fails that rule is skipped by `/api/runs`; a URL with one gets `400`                                                                                                     | `console-api.ts:209`, `packages/cli/src/ui.ts:259-262` |
+| The prefix decides the run's `kind` in the console: `buglab-` → `bug-lab`, `e2e-` → `e2e`, `benchmark` → `benchmark`, contains `verify` → `verify`, `smoke` → `smoke`, anything else → `run` | `classifyRun()`, `console-api.ts:127-134`              |
+| The bug-lab page finds case B3's run by the exact id `buglab-b3`                                                                                                                             | `console-api.ts:265, 331`                              |
 
 Checked against the built `console-api.js`: `buglab-b1` and `20261127044825-c70s` pass; `../x`, `a/b`, `.hidden` and `x..y` are rejected.
 
@@ -70,13 +70,13 @@ All of these are in `packages/core/src/model.ts`. The console keeps its own copy
 
 ```ts
 interface AuditRunOutput {
-  schemaVersion: string;        // '1.0.0' (packages/core/src/detect/index.ts:243)
+  schemaVersion: string; // '1.0.0' (packages/core/src/detect/index.ts:243)
   runId: string;
-  generatedAt: string;          // ISO time of the diagnosis, not of the crawl
+  generatedAt: string; // ISO time of the diagnosis, not of the crawl
   flagsmithApiUrl: string;
   appBaseUrl: string;
   experiments: ExperimentAudit[];
-  overallScore: number;         // rounded mean of experiments[].score; 100 if there are none
+  overallScore: number; // rounded mean of experiments[].score; 100 if there are none
   coExposureFindings: Finding[]; // XS-14, across experiments
   cliCallsCount: number;
 }
@@ -86,49 +86,49 @@ interface AuditRunOutput {
 
 ### `ExperimentAudit` (`model.ts:313-338`): one experiment in a run
 
-| Field | Meaning |
-| :--- | :--- |
-| `experimentId`, `experimentName`, `feature` | The Flagsmith experiment the configured feature mapped to |
-| `sdkVersion` | Read from the first exposure event's `metadata.sdk_version`, if any |
-| `score` | Exposure Integrity Score, 0 to 100 (`packages/core/src/estimate/score.ts`) |
-| `scoreBreakdown[]` | Per finding: `code`, `weight`, `rate`, `penalty`, and `cappedAt` when a finding caps the score |
-| `findings[]` | `Finding`, below |
-| `dilution` | Per variant, 0 to 1: of the sessions that sent an exposure, the share where the element never qualified as seen, **weighted by `thresholds.profileWeights`** (`packages/core/src/estimate/bias.ts:26`). Not the same number as a finding's `rate` |
-| `correctedEffect` | Present only when Flagsmith returned a lift and dilution is above 0. `correctedLift` is an estimate with `assumptions` and a `disclaimer`, not a tested result |
-| `bounceLoss` | `lostCount`, `totalBounceSessions`, `lossRate` over the `bounce-3s` sessions |
-| `srm` | `observed`, `expectedShares`, Exposcope's chi-squared `pValue`, and Flagsmith's own `flagsmithSrmPValue`, which can be `null` |
-| `crossCheck` | `CrossCheckSummary`: what the crawl sent per variant (`crawlSentByVariant`, unkeyed values as `<unkeyed>`), what Flagsmith counted (`flagsmithCountedByVariant`, `null` while Flagsmith has not refreshed), warehouse rows, and `warehouseSource`: `postgres` or `api-only` |
-| `metricSemantics[]`, `seenComparison` | The metrics' event names and directions; the `Seen:` metric against the crawl's prediction, when that metric exists |
-| `thresholdsUsed` | The thresholds this audit was scored with, so an old audit can be read after the config changes |
+| Field                                       | Meaning                                                                                                                                                                                                                                                                     |
+| :------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `experimentId`, `experimentName`, `feature` | The Flagsmith experiment the configured feature mapped to                                                                                                                                                                                                                   |
+| `sdkVersion`                                | Read from the first exposure event's `metadata.sdk_version`, if any                                                                                                                                                                                                         |
+| `score`                                     | Exposure Integrity Score, 0 to 100 (`packages/core/src/estimate/score.ts`)                                                                                                                                                                                                  |
+| `scoreBreakdown[]`                          | Per finding: `code`, `weight`, `rate`, `penalty`, and `cappedAt` when a finding caps the score                                                                                                                                                                              |
+| `findings[]`                                | `Finding`, below                                                                                                                                                                                                                                                            |
+| `dilution`                                  | Per variant, 0 to 1: of the sessions that sent an exposure, the share where the element never qualified as seen, **weighted by `thresholds.profileWeights`** (`packages/core/src/estimate/bias.ts:26`). Not the same number as a finding's `rate`                           |
+| `correctedEffect`                           | Present only when Flagsmith returned a lift and dilution is above 0. `correctedLift` is an estimate with `assumptions` and a `disclaimer`, not a tested result                                                                                                              |
+| `bounceLoss`                                | `lostCount`, `totalBounceSessions`, `lossRate` over the `bounce-3s` sessions                                                                                                                                                                                                |
+| `srm`                                       | `observed`, `expectedShares`, Exposcope's chi-squared `pValue`, and Flagsmith's own `flagsmithSrmPValue`, which can be `null`                                                                                                                                               |
+| `crossCheck`                                | `CrossCheckSummary`: what the crawl sent per variant (`crawlSentByVariant`, unkeyed values as `<unkeyed>`), what Flagsmith counted (`flagsmithCountedByVariant`, `null` while Flagsmith has not refreshed), warehouse rows, and `warehouseSource`: `postgres` or `api-only` |
+| `metricSemantics[]`, `seenComparison`       | The metrics' event names and directions; the `Seen:` metric against the crawl's prediction, when that metric exists                                                                                                                                                         |
+| `thresholdsUsed`                            | The thresholds this audit was scored with, so an old audit can be read after the config changes                                                                                                                                                                             |
 
 ### `Finding` (`model.ts:212-227`)
 
-| Field | Meaning |
-| :--- | :--- |
-| `code`, `title`, `severity` | `XS-01` to `XS-14`; severity is `critical`, `high`, `medium`, `low` or `info`. The console treats `info` as not failing |
-| `feature`, `variant` | Which experiment; `variant` when the finding is about one arm |
-| `affectedSessions` | Session ids, so every finding can be traced to rows in `sessions.ndjson` |
-| `applicableSessions`, `rate` | `rate` = affected ÷ applicable, rounded to 3 places, **unweighted** (`packages/core/src/detect/types.ts`, `computeRates`) |
-| `ratesByVariant`, `ratesByProfile` | The same ratio split by variant and by profile |
-| `evidence` | Pointers: `sessions`, `frames`, `screenshots` (paths relative to the run folder), `events`, `console`, `details` |
-| `explanation` | Plain-language text |
-| `fixHint` | `CM-1` to `CM-8`, `CONFIG`, `INFRA` or `null`. `exposcope fix` acts only on `CM-` hints |
-| `locations` | Source locations, attached after diagnosis by the locator (`pipeline.ts:250-270`): `file`, `line`, `column`, `kind`, `enclosingComponent` |
+| Field                              | Meaning                                                                                                                                   |
+| :--------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| `code`, `title`, `severity`        | `XS-01` to `XS-14`; severity is `critical`, `high`, `medium`, `low` or `info`. The console treats `info` as not failing                   |
+| `feature`, `variant`               | Which experiment; `variant` when the finding is about one arm                                                                             |
+| `affectedSessions`                 | Session ids, so every finding can be traced to rows in `sessions.ndjson`                                                                  |
+| `applicableSessions`, `rate`       | `rate` = affected ÷ applicable, rounded to 3 places, **unweighted** (`packages/core/src/detect/types.ts`, `computeRates`)                 |
+| `ratesByVariant`, `ratesByProfile` | The same ratio split by variant and by profile                                                                                            |
+| `evidence`                         | Pointers: `sessions`, `frames`, `screenshots` (paths relative to the run folder), `events`, `console`, `details`                          |
+| `explanation`                      | Plain-language text                                                                                                                       |
+| `fixHint`                          | `CM-1` to `CM-8`, `CONFIG`, `INFRA` or `null`. `exposcope fix` acts only on `CM-` hints                                                   |
+| `locations`                        | Source locations, attached after diagnosis by the locator (`pipeline.ts:250-270`): `file`, `line`, `column`, `kind`, `enclosingComponent` |
 
 ### `Session` (`model.ts:151-180`): one line of `sessions.ndjson`
 
-| Field | Meaning |
-| :--- | :--- |
-| `sessionId`, `runId`, `identity`, `profile`, `route` | Who, how and where. `identity.expected` is the variant Flagsmith assigned when planning |
-| `flagsSource` | `server`, `cache`, `default` or `unknown`: where the flags that painted the page came from, judged from the flag fetches and cached `FLAGSMITH_DB_*` keys |
-| `flagsFetches[]` | Each flags or identities response: time, URL, status, and the parsed flags with `experiment.inExperiment` |
-| `events[]` | Every `CapturedEvent` the SDK tried to send. `phase` is `natural` (sent on its own), `flush` (only after the crawler forced `flushEvents()`) or `server` (from `record-server`). `delivered` is false when the request failed |
-| `visibility[]` | Per feature: `inViewMs`, `maxRatio`, `firstPaint`, `firstQualifyingVisMs` (first time the element held `visibleRatio` for `visibleMs`; absent means never seen), `existsInDom`, `occluded`, `variantHistory`, `boundingBox` |
-| `frames[]` | `{ t, path, regionHash, xrayStatus }` |
-| `screenshots` | `atExposure`, `fullPage`, `xrayOverlay`: paths relative to the run folder |
-| `sdkTrace` | `attached` (false when the app never set `window.flagsmith`), `calls[]` of `{ t, method, feature, source }`, and `flushIntervalMs` read from the SDK |
-| `console[]`, `userActions[]` | Browser console lines (redacted) and journey steps |
-| `startedAt`, `endedAt`, `navigationStartMs` | Epoch ms. Times inside `visibility`, `frames` and `sdkTrace` are ms since navigation |
+| Field                                                | Meaning                                                                                                                                                                                                                       |
+| :--------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sessionId`, `runId`, `identity`, `profile`, `route` | Who, how and where. `identity.expected` is the variant Flagsmith assigned when planning                                                                                                                                       |
+| `flagsSource`                                        | `server`, `cache`, `default` or `unknown`: where the flags that painted the page came from, judged from the flag fetches and cached `FLAGSMITH_DB_*` keys                                                                     |
+| `flagsFetches[]`                                     | Each flags or identities response: time, URL, status, and the parsed flags with `experiment.inExperiment`                                                                                                                     |
+| `events[]`                                           | Every `CapturedEvent` the SDK tried to send. `phase` is `natural` (sent on its own), `flush` (only after the crawler forced `flushEvents()`) or `server` (from `record-server`). `delivered` is false when the request failed |
+| `visibility[]`                                       | Per feature: `inViewMs`, `maxRatio`, `firstPaint`, `firstQualifyingVisMs` (first time the element held `visibleRatio` for `visibleMs`; absent means never seen), `existsInDom`, `occluded`, `variantHistory`, `boundingBox`   |
+| `frames[]`                                           | `{ t, path, regionHash, xrayStatus }`                                                                                                                                                                                         |
+| `screenshots`                                        | `atExposure`, `fullPage`, `xrayOverlay`: paths relative to the run folder                                                                                                                                                     |
+| `sdkTrace`                                           | `attached` (false when the app never set `window.flagsmith`), `calls[]` of `{ t, method, feature, source }`, and `flushIntervalMs` read from the SDK                                                                          |
+| `console[]`, `userActions[]`                         | Browser console lines (redacted) and journey steps                                                                                                                                                                            |
+| `startedAt`, `endedAt`, `navigationStartMs`          | Epoch ms. Times inside `visibility`, `frames` and `sdkTrace` are ms since navigation                                                                                                                                          |
 
 Sessions recorded before the SDK tracer existed have no `sdkTrace`; the detectors fall back to timing evidence for those.
 
@@ -152,13 +152,13 @@ stateDiagram-v2
     Abandoned --> [*]: folder deleted by hand
 ```
 
-| State | What is in the folder | Visible in the console? |
-| :--- | :--- | :--- |
-| Planned | `plan.json`, `plan-<runId>.json`, `cli-calls.log` | No |
-| Crawling | The above, plus `frames/` and `screenshots/` growing as sessions finish | No. `--watch` streams it to `/live` |
-| Crawled | The above, plus `sessions.ndjson` | No |
-| Audited | The above, plus `audit.json` and `report/` | Yes |
-| Abandoned | Whatever was written before the failure | No, and nothing cleans it up |
+| State     | What is in the folder                                                   | Visible in the console?             |
+| :-------- | :---------------------------------------------------------------------- | :---------------------------------- |
+| Planned   | `plan.json`, `plan-<runId>.json`, `cli-calls.log`                       | No                                  |
+| Crawling  | The above, plus `frames/` and `screenshots/` growing as sessions finish | No. `--watch` streams it to `/live` |
+| Crawled   | The above, plus `sessions.ndjson`                                       | No                                  |
+| Audited   | The above, plus `audit.json` and `report/`                              | Yes                                 |
+| Abandoned | Whatever was written before the failure                                 | No, and nothing cleans it up        |
 
 What moves it, and what can go wrong:
 
@@ -171,22 +171,22 @@ What moves it, and what can go wrong:
 
 The JSON the console reads, built by `packages/cli/src/console-api.ts` and served by `exposcope ui` (`packages/cli/src/ui.ts`). On the hosted build the same functions write these answers to `apps/console/dist/data/` at build time ([`ARCHITECTURE.md`](../ARCHITECTURE.md#310-hosted-build--scriptsbuild-static-sitemjs-verceljson)).
 
-| Route | Body | Errors |
-| :--- | :--- | :--- |
-| `GET /api/runs` | `RunsResponse` | none: an empty folder gives `{ runs: [], trend: {} }` |
-| `GET /api/runs/:runId` | `AuditRunOutput`, from `audit.json`, redacted | `400` invalid id, `404` no audit |
-| `GET /api/runs/:runId/sessions?limit=N` | `SessionsResponse` | `400`, `404` no `sessions.ndjson` |
-| `GET /api/lab` | `LabResponse` | `404` when `bug-lab/ground-truth.json` is not found |
-| `GET /api/live/status` | `{ active, watchUrl, command }`; the static build adds `static: true` | none |
-| `GET /api/health` | `{ ok, runsDir, console }` | none |
+| Route                                   | Body                                                                  | Errors                                                |
+| :-------------------------------------- | :-------------------------------------------------------------------- | :---------------------------------------------------- |
+| `GET /api/runs`                         | `RunsResponse`                                                        | none: an empty folder gives `{ runs: [], trend: {} }` |
+| `GET /api/runs/:runId`                  | `AuditRunOutput`, from `audit.json`, redacted                         | `400` invalid id, `404` no audit                      |
+| `GET /api/runs/:runId/sessions?limit=N` | `SessionsResponse`                                                    | `400`, `404` no `sessions.ndjson`                     |
+| `GET /api/lab`                          | `LabResponse`                                                         | `404` when `bug-lab/ground-truth.json` is not found   |
+| `GET /api/live/status`                  | `{ active, watchUrl, command }`; the static build adds `static: true` | none                                                  |
+| `GET /api/health`                       | `{ ok, runsDir, console }`                                            | none                                                  |
 
 Errors are `{ "error": "<message>" }`.
 
 ```ts
 // console-api.ts:56-60
 interface RunsResponse {
-  runs: RunSummary[];                         // newest generatedAt first
-  trend: Record<string, TrendPointLite[]>;    // per feature, oldest first: { runId, generatedAt, score }
+  runs: RunSummary[]; // newest generatedAt first
+  trend: Record<string, TrendPointLite[]>; // per feature, oldest first: { runId, generatedAt, score }
 }
 
 // console-api.ts:36-48
@@ -196,10 +196,10 @@ interface RunSummary {
   overallScore: number;
   appBaseUrl: string;
   kind: 'bug-lab' | 'e2e' | 'benchmark' | 'verify' | 'smoke' | 'run';
-  experiments: ExperimentSummary[];   // feature, experimentName, experimentId, score, codes,
-                                      // issueCodes (non-info), worstSeverity, dilutionMax, variants
+  experiments: ExperimentSummary[]; // feature, experimentName, experimentId, score, codes,
+  // issueCodes (non-info), worstSeverity, dilutionMax, variants
   hasReport: boolean;
-  reportUrl: string | null;           // /runs/<runId>/report/index.html
+  reportUrl: string | null; // /runs/<runId>/report/index.html
   sessionCount: number;
   screenshotCount: number;
   cliCallsCount: number;
@@ -208,17 +208,17 @@ interface RunSummary {
 // console-api.ts:62-68
 interface SessionsResponse {
   runId: string;
-  total: number;       // lines in sessions.ndjson
-  returned: number;    // sessions parsed (malformed lines are skipped)
-  truncated: boolean;  // total > limit
+  total: number; // lines in sessions.ndjson
+  returned: number; // sessions parsed (malformed lines are skipped)
+  truncated: boolean; // total > limit
   sessions: Session[];
 }
 
 // console-api.ts:107-121
 interface LabResponse {
-  app: string;         // ground-truth.json "app"
-  rows: LabRow[];      // per case: lab, runId, hasRun, clean, expected, detected,
-                       // scoreByFeature, tp, fn, fp, passed, notes
+  app: string; // ground-truth.json "app"
+  rows: LabRow[]; // per case: lab, runId, hasRun, clean, expected, detected,
+  // scoreByFeature, tp, fn, fp, passed, notes
   totals: { cases; casesWithRuns; tp; fn; fp; cleanFp; recall; precision; passed };
 }
 ```

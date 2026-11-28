@@ -63,7 +63,11 @@ export async function approve(req: ApprovalRequest): Promise<ApprovalDecision> {
   const timestamp = new Date().toISOString();
   const gitUser = await resolveGitUser();
   const sanitizedPreview = redactKnownSecrets(req.preview, req.secrets ?? []);
-  const previewHash = crypto.createHash('sha256').update(sanitizedPreview).digest('hex').slice(0, 16);
+  const previewHash = crypto
+    .createHash('sha256')
+    .update(sanitizedPreview)
+    .digest('hex')
+    .slice(0, 16);
   const logPath = req.auditLogPath ?? path.resolve('.exposcope', 'audit.log');
 
   // Hard guard: CI mode NEVER approves any write

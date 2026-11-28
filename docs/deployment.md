@@ -23,12 +23,12 @@ docker compose -f infra/docker-compose.demo.yml up --build
 
 Needs Docker with Compose (the file uses `include` and the `!reset` and `!override` tags). Nothing on the host but Docker. What it starts, from `infra/docker-compose.demo.yml` and `infra/docker/Dockerfile`:
 
-| Service | What it does | Host port |
-|---|---|---|
-| `postgres`, `migrate-db`, `flagsmith`, `flagsmith-task-processor` | Self-hosted Flagsmith, the same services as `infra/docker-compose.yml` | Flagsmith only, `FLAGSMITH_PORT` (8000). Postgres and the task processor are not published |
-| `setup` | One shot: runs `infra/bootstrap.sh` and `apps/brewbox/scripts/setup-experiments.sh` against the container. Keys go to the `demo-env` volume, never into the repo | none |
-| `brewbox` | The demo store as a static build behind nginx, with `/api` proxied to Flagsmith | `BREWBOX_PORT` (5183) |
-| `exposcope` | Serves the console, runs one audit of planted bug B1 with `--watch`, then keeps the console up. Playwright image with Chromium, plus Flagsmith CLI v2 checked against its release checksum | `EXPOSCOPE_UI_PORT` (4791) |
+| Service                                                           | What it does                                                                                                                                                                               | Host port                                                                                  |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `postgres`, `migrate-db`, `flagsmith`, `flagsmith-task-processor` | Self-hosted Flagsmith, the same services as `infra/docker-compose.yml`                                                                                                                     | Flagsmith only, `FLAGSMITH_PORT` (8000). Postgres and the task processor are not published |
+| `setup`                                                           | One shot: runs `infra/bootstrap.sh` and `apps/brewbox/scripts/setup-experiments.sh` against the container. Keys go to the `demo-env` volume, never into the repo                           | none                                                                                       |
+| `brewbox`                                                         | The demo store as a static build behind nginx, with `/api` proxied to Flagsmith                                                                                                            | `BREWBOX_PORT` (5183)                                                                      |
+| `exposcope`                                                       | Serves the console, runs one audit of planted bug B1 with `--watch`, then keeps the console up. Playwright image with Chromium, plus Flagsmith CLI v2 checked against its release checksum | `EXPOSCOPE_UI_PORT` (4791)                                                                 |
 
 Open the console's `/live` while the audit runs. The URLs, the Flagsmith login and the measured first-run time are in the README's [One-command demo](../README.md#one-command-demo-docker).
 
@@ -79,14 +79,14 @@ Cost: no call in the measured Cloud run returned 402 or 403, the plan-limit answ
 
 `action/action.yml` is a composite action. `exposcope` is not published to npm, so the action builds it from its own checkout (`pnpm install --frozen-lockfile`, then `pnpm --filter exposcope... --filter @exposcope/action... build`, 17 s in a measured clean clone) and installs the Chromium that its pinned Playwright expects. It then runs `run --ci` with `EXPOSCOPE_CI=1`, writes JSON, SARIF and Markdown, upserts a sticky PR comment, uploads the SARIF to Code Scanning, and uploads `.exposcope/runs/` as an artifact. The gate step decides pass or fail: it fails the job below `fail-below-score` or when the audit wrote no report, and it runs even when the audit step failed, so a failing run still gets its PR comment.
 
-| Input | Default | What |
-|---|---|---|
-| `environment-key` | required | Becomes `FLAGSMITH_ENVIRONMENT_KEY` |
-| `api-key` | empty | Becomes `FLAGSMITH_API_KEY` |
-| `config` | `exposcope.yml` | Config path |
-| `fail-below-score` | 80 | Fails the check below this score |
-| `github-token` | `github.token` | For the PR comment |
-| `upload-sarif`, `comment-pr` | `true` | Turn those steps off |
+| Input                        | Default         | What                                |
+| ---------------------------- | --------------- | ----------------------------------- |
+| `environment-key`            | required        | Becomes `FLAGSMITH_ENVIRONMENT_KEY` |
+| `api-key`                    | empty           | Becomes `FLAGSMITH_API_KEY`         |
+| `config`                     | `exposcope.yml` | Config path                         |
+| `fail-below-score`           | 80              | Fails the check below this score    |
+| `github-token`               | `github.token`  | For the PR comment                  |
+| `upload-sarif`, `comment-pr` | `true`          | Turn those steps off                |
 
 Outputs: `score`, `sarif-path`, `passed`. It needs the app under test reachable from the runner, and a Flagsmith the runner can reach. **It can never write to Flagsmith or push**: `EXPOSCOPE_CI=1` makes `approve()` refuse.
 
@@ -102,11 +102,11 @@ Live at https://exposcope.vercel.app. Built from the committed runs in `examples
 
 What `vercel.json` sets:
 
-| Setting | Value |
-|---|---|
-| Install | `pnpm install --frozen-lockfile` |
-| Build | `pnpm --filter exposcope... build && pnpm --filter console build && node scripts/build-static-site.mjs` |
-| Output | `apps/console/dist` |
+| Setting  | Value                                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------- |
+| Install  | `pnpm install --frozen-lockfile`                                                                        |
+| Build    | `pnpm --filter exposcope... build && pnpm --filter console build && node scripts/build-static-site.mjs` |
+| Output   | `apps/console/dist`                                                                                     |
 | Rewrites | each `/api/*` URL the console calls to a JSON file under `/data/`, and every other path to `index.html` |
 
 `scripts/build-static-site.mjs` imports the same functions `exposcope ui` uses (`packages/cli/dist/console-api.js`), writes each API answer into `dist/data/`, and copies the run artifacts to `dist/runs/`. It drops references to screenshots that were never packed. `STATIC_RUNS_DIR` picks another runs folder.
@@ -161,7 +161,11 @@ $ curl -s http://127.0.0.1:4791/api/health
 `"console": false` means `apps/console/dist` was not built, and the server is showing its plain table. `GET /api/live/status` says whether a `run --watch` stream is up:
 
 ```json
-{"active":false,"watchUrl":"http://127.0.0.1:4790","command":"exposcope run --all --watch --xray"}
+{
+  "active": false,
+  "watchUrl": "http://127.0.0.1:4790",
+  "command": "exposcope run --all --watch --xray"
+}
 ```
 
 On the static site, `/api/health` is the file `scripts/build-static-site.mjs` writes: `{"ok":true,"static":true}`.

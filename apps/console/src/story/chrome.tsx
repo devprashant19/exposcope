@@ -17,8 +17,20 @@ import { HOME_NAV } from './scenes/nav';
 export function Mark({ size = 22, spin = 0 }: { size?: number; spin?: number }) {
   // The Exposcope lens: an amber ring; a wide amber beam in, a narrow green beam out.
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden style={{ transform: `rotate(${spin}deg)` }}>
-      <path d="M2 11 L12 15" stroke="#ffb020" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      aria-hidden
+      style={{ transform: `rotate(${spin}deg)` }}
+    >
+      <path
+        d="M2 11 L12 15"
+        stroke="#ffb020"
+        strokeWidth="3"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
       <path d="M20 17 L30 21" stroke="#3be38f" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="16" cy="16" r="8.2" fill="none" stroke="#ffb020" strokeWidth="3" />
       <circle cx="16" cy="16" r="4" fill="rgba(255,176,32,0.18)" />
@@ -59,27 +71,50 @@ export function StoryChrome({ api }: { api: StoryApi }) {
         </Link>
         <nav className="s-nav" aria-label="Sections">
           {HOME_NAV.map((n) => (
-            <button key={n.id} type="button" aria-current={navActive === n.id ? 'true' : undefined} onClick={() => api.jumpTo(n.id)}>
+            <button
+              key={n.id}
+              type="button"
+              aria-current={navActive === n.id ? 'true' : undefined}
+              onClick={() => api.jumpTo(n.id)}
+            >
               {n.label}
             </button>
           ))}
-          <span className="s-nav-pct" aria-label={`Story progress ${pct} percent`}>{String(pct).padStart(2, '0')}%</span>
+          <span className="s-nav-pct" aria-label={`Story progress ${pct} percent`}>
+            {String(pct).padStart(2, '0')}%
+          </span>
         </nav>
         <div className="s-right">
-          <button type="button" className="s-menu-btn" onClick={() => setOpen((o) => !o)} aria-haspopup="dialog" aria-expanded={open}>
+          <button
+            type="button"
+            className="s-menu-btn"
+            onClick={() => setOpen((o) => !o)}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+          >
             {open ? (
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" /></svg>
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+                <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
             ) : (
-              <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden><path d="M0 1h14M0 5h14M0 9h9" stroke="currentColor" strokeWidth="1.4" /></svg>
+              <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden>
+                <path d="M0 1h14M0 5h14M0 9h9" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
             )}
             {open ? 'Close' : 'Menu'}
           </button>
           <Link to="/audits" className="s-btn">
             Open the console
-            <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden><path d="M0 5h12M8 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" fill="none" /></svg>
+            <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden>
+              <path d="M0 5h12M8 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" fill="none" />
+            </svg>
           </Link>
         </div>
-        <span className="s-header-bar" aria-hidden style={{ transform: `scaleX(${api.progress})` }} />
+        <span
+          className="s-header-bar"
+          aria-hidden
+          style={{ transform: `scaleX(${api.progress})` }}
+        />
       </header>
       <AnimatePresence>
         {open && (
@@ -99,7 +134,19 @@ export function StoryChrome({ api }: { api: StoryApi }) {
                 <p className="s-label">Pages</p>
                 <ul>
                   {PAGES.map((p, i) => (
-                    <motion.li key={p.to} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.05 + i * 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] } }}>
+                    <motion.li
+                      key={p.to}
+                      initial={{ opacity: 0, y: 24 }}
+                      animate={{
+                        opacity: 1,
+                        y: 0,
+                        transition: {
+                          delay: 0.05 + i * 0.05,
+                          duration: 0.5,
+                          ease: [0.16, 1, 0.3, 1],
+                        },
+                      }}
+                    >
                       <Link to={p.to} onClick={() => setOpen(false)} autoFocus={i === 0}>
                         <span className="n">{String(i + 1).padStart(2, '0')}</span>
                         <span className="t">{p.label}</span>
@@ -109,7 +156,11 @@ export function StoryChrome({ api }: { api: StoryApi }) {
                   ))}
                 </ul>
               </nav>
-              <motion.aside className="s-menu-side" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0, transition: { delay: 0.2, duration: 0.5 } }}>
+              <motion.aside
+                className="s-menu-side"
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0, transition: { delay: 0.2, duration: 0.5 } }}
+              >
                 <p className="s-label">Jump to a section</p>
                 <ol className="s-menu-chapters">
                   {api.scenes.map((s, i) => (
@@ -129,7 +180,13 @@ export function StoryChrome({ api }: { api: StoryApi }) {
                   ))}
                 </ol>
                 <div className="s-menu-foot">
-                  <a href="https://github.com/devprashant19/exposcope" target="_blank" rel="noreferrer">GitHub ↗</a>
+                  <a
+                    href="https://github.com/devprashant19/exposcope"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    GitHub ↗
+                  </a>
                   <span>Story {pct}%</span>
                 </div>
               </motion.aside>
@@ -199,7 +256,12 @@ export function Loader({ ready, onDone }: { ready: boolean; onDone: () => void }
   const target = (fonts ? 50 : 15) + (ready ? 50 : 0);
   useEffect(() => {
     const o = { v: n };
-    const tw = gsap.to(o, { v: target, duration: 0.9, ease: 'power2.out', onUpdate: () => setN(Math.round(o.v)) });
+    const tw = gsap.to(o, {
+      v: target,
+      duration: 0.9,
+      ease: 'power2.out',
+      onUpdate: () => setN(Math.round(o.v)),
+    });
     return () => {
       tw.kill();
     };
@@ -217,7 +279,12 @@ export function Loader({ ready, onDone }: { ready: boolean; onDone: () => void }
   return (
     <AnimatePresence>
       {!gone && (
-        <motion.div className="s-loader" exit={{ opacity: 0, transition: { duration: 0.5 } }} role="status" aria-live="polite">
+        <motion.div
+          className="s-loader"
+          exit={{ opacity: 0, transition: { duration: 0.5 } }}
+          role="status"
+          aria-live="polite"
+        >
           <div className="s-loader-label">
             <strong>Calibrating the scope</strong>
             <span className="s-loader-count">{String(n).padStart(2, '0')}/100</span>

@@ -27,7 +27,9 @@ describe('Phase 5 deterministic codemods (CM-1..CM-8, >=3 fixtures + no-ops)', (
     // Changed expectation: CM-1 now declares the ref it passes (previously `exposureRef` was undeclared and the
     // file did not compile) and anchors on an <ExposureSlot> rendered in every arm (SRM-safe).
     expect(r1.code).toContain('const exposureRef = useRef<HTMLElement | null>(null);');
-    expect(r1.code).toContain('<ExposureSlot feature="free_shipping_banner" anchorRef={exposureRef}>');
+    expect(r1.code).toContain(
+      '<ExposureSlot feature="free_shipping_banner" anchorRef={exposureRef}>',
+    );
 
     const in2 = `function Hero() {\n  const f = useExperiment('free_shipping_banner');\n  return <div />;\n}`;
     const r2 = applyCm1ExposureOnView({ code: in2, feature: 'free_shipping_banner' });
@@ -35,11 +37,15 @@ describe('Phase 5 deterministic codemods (CM-1..CM-8, >=3 fixtures + no-ops)', (
     expect(r2.code).toContain('useExposureOnView');
     // Changed expectation: nothing in this JSX carries the variant, so instead of guessing an anchor CM-1 leaves the
     // exact manual-step marker (and flags that `flagsmith` is not in scope in this file).
-    expect(r2.code).toContain('// EXPOSCOPE: attach exposureRef to an element rendered in every arm (control included)');
+    expect(r2.code).toContain(
+      '// EXPOSCOPE: attach exposureRef to an element rendered in every arm (control included)',
+    );
     expect(r2.manualSteps?.length).toBe(2);
 
     const noop = `import { useExposureOnView } from '../exposcope/useExposureOnView';\nfunction Banner() {\n  useExposureOnView(flagsmith, 'free_shipping_banner', ref);\n}`;
-    expect(applyCm1ExposureOnView({ code: noop, feature: 'free_shipping_banner' }).changed).toBe(false);
+    expect(applyCm1ExposureOnView({ code: noop, feature: 'free_shipping_banner' }).changed).toBe(
+      false,
+    );
   });
 
   it('CM-2 replaces exposure-less getValue / hasFeature and no-ops when absent', () => {
@@ -57,7 +63,9 @@ describe('Phase 5 deterministic codemods (CM-1..CM-8, >=3 fixtures + no-ops)', (
     expect(r2.code).toContain('enabled');
 
     const noop = `const v = flagsmith.getValue('other_flag');`;
-    expect(applyCm2ReadWithExposure({ code: noop, feature: 'free_shipping_banner' }).changed).toBe(false);
+    expect(applyCm2ReadWithExposure({ code: noop, feature: 'free_shipping_banner' }).changed).toBe(
+      false,
+    );
   });
 
   it('CM-3 gates unguarded exposure calls on SERVER loadingState', () => {
@@ -130,7 +138,9 @@ describe('Phase 5 deterministic codemods (CM-1..CM-8, >=3 fixtures + no-ops)', (
     expect(r2.code).toContain('EXPOSCOPE_EVENTS.CHECKOUT_ERROR');
 
     const noop = `flagsmith.trackEvent('checkout_completed');`;
-    expect(applyCm7EventNameConstants({ code: noop, metricNames: ['checkout_completed'] }).changed).toBe(false);
+    expect(
+      applyCm7EventNameConstants({ code: noop, metricNames: ['checkout_completed'] }).changed,
+    ).toBe(false);
   });
 
   it('CM-8 augments useExposureOnView with Seen tracking', () => {
@@ -140,7 +150,9 @@ describe('Phase 5 deterministic codemods (CM-1..CM-8, >=3 fixtures + no-ops)', (
     expect(r1.code).toContain('withSeen: true');
     // Changed expectation: CM-8 now imports the hook it augments and marks the undeclared `ref` (module level, so it
     // cannot declare a useRef there) instead of emitting code that does not compile.
-    expect(r1.code).toContain("import { useExposureOnView } from '../exposcope/useExposureOnView';");
+    expect(r1.code).toContain(
+      "import { useExposureOnView } from '../exposcope/useExposureOnView';",
+    );
     expect(r1.manualSteps).toHaveLength(1);
     expect(applyCm8AddSeenTracking({ code: r1.code }).changed).toBe(false);
   });
@@ -243,9 +255,15 @@ describe('Phase 5 approval gate, audit log, locator, and LLM fidelity', () => {
   it('locates Flagsmith SDK sites and JSX markers inside Brewbox', async () => {
     const brewboxDir = path.resolve(__dirname, '..', '..', '..', 'apps', 'brewbox', 'src');
     const hints = await locateFlagsmithSites(brewboxDir);
-    expect(hints.some((h) => h.kind === 'getExperimentFlag' && h.feature === 'free_shipping_banner')).toBe(true);
-    expect(hints.some((h) => h.kind === 'getValue' && h.feature === 'free_shipping_banner')).toBe(true);
-    expect(hints.some((h) => h.kind === 'jsxMarker' && h.feature === 'checkout_cta_copy')).toBe(true);
+    expect(
+      hints.some((h) => h.kind === 'getExperimentFlag' && h.feature === 'free_shipping_banner'),
+    ).toBe(true);
+    expect(hints.some((h) => h.kind === 'getValue' && h.feature === 'free_shipping_banner')).toBe(
+      true,
+    );
+    expect(hints.some((h) => h.kind === 'jsxMarker' && h.feature === 'checkout_cta_copy')).toBe(
+      true,
+    );
     expect(hints.some((h) => h.kind === 'init')).toBe(true);
   });
 
@@ -261,7 +279,13 @@ describe('Phase 5 approval gate, audit log, locator, and LLM fidelity', () => {
       scoreBreakdown: [],
       findings: [],
       dilution: { banner: 0.58 },
-      thresholdsUsed: { visibleRatio: 0.5, visibleMs: 500, flickerMs: 100, failBelowScore: 80, profileWeights: {} },
+      thresholdsUsed: {
+        visibleRatio: 0.5,
+        visibleMs: 500,
+        flickerMs: 100,
+        failBelowScore: 80,
+        profileWeights: {},
+      },
     };
     expect(verifyNumericFidelity('Score is 34 and dilution is 58%.', audit)).toBe(true);
     expect(verifyNumericFidelity('Score is 34 and lift is 99.4%.', audit)).toBe(false);

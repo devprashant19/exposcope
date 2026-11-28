@@ -37,7 +37,11 @@ import {
   type CodemodOutput,
 } from './codemods/transforms.js';
 import { exposcopeDirFor } from './codemods/exposure-anchor.js';
-import { EXPOSCOPE_TEMPLATE_FILES, generateEventsModule, templateFor } from './codemods/templates.js';
+import {
+  EXPOSCOPE_TEMPLATE_FILES,
+  generateEventsModule,
+  templateFor,
+} from './codemods/templates.js';
 import { locateFlagsmithSites } from './locator.js';
 
 export interface FixPlanItem {
@@ -267,7 +271,12 @@ export function verifyExposureParity(params: {
   const parity = params.features.map((feature) => {
     const exp = params.audit.experiments.find((e) => e.feature === feature);
     const arms = exp?.srm ? Object.keys(exp.srm.expectedShares) : undefined;
-    return computeExposureParity({ sessions: params.sessions, feature, arms, maxGap: params.maxGap });
+    return computeExposureParity({
+      sessions: params.sessions,
+      feature,
+      arms,
+      maxGap: params.maxGap,
+    });
   });
   return {
     status: parity.length > 0 && parity.every((p) => p.status === 'pass') ? 'pass' : 'fail',
@@ -279,14 +288,27 @@ export function verifyExposureParity(params: {
 function paritySection(verification: FixVerification | undefined): string[] {
   const lines = [`### Exposure parity (SRM safety)`];
   if (!verification || verification.status === 'skipped') {
-    lines.push(`Not verified: ${verification?.messages[0] ?? 'no re-crawl was run'}. Re-crawl before merging.`);
+    lines.push(
+      `Not verified: ${verification?.messages[0] ?? 'no re-crawl was run'}. Re-crawl before merging.`,
+    );
     return lines;
   }
   for (const p of verification.parity) {
-    lines.push(`- **${p.feature}**: ${p.message}`, ``, `  | Arm | Planned sessions | Exposed | Exposure rate |`, `  |---|---|---|---|`);
-    for (const a of p.arms) lines.push(`  | ${a.arm} | ${a.planned} | ${a.exposed} | ${Math.round(a.rate * 1000) / 10}% |`);
+    lines.push(
+      `- **${p.feature}**: ${p.message}`,
+      ``,
+      `  | Arm | Planned sessions | Exposed | Exposure rate |`,
+      `  |---|---|---|---|`,
+    );
+    for (const a of p.arms)
+      lines.push(
+        `  | ${a.arm} | ${a.planned} | ${a.exposed} | ${Math.round(a.rate * 1000) / 10}% |`,
+      );
     const threshold = Math.round((p.maxGap ?? DEFAULT_MAX_EXPOSURE_GAP) * 1000) / 10;
-    lines.push(``, `  Profiles compared: ${p.profiles.join(', ') || '(none)'}; threshold ${threshold} pts.`);
+    lines.push(
+      ``,
+      `  Profiles compared: ${p.profiles.join(', ') || '(none)'}; threshold ${threshold} pts.`,
+    );
   }
   return lines;
 }
@@ -308,7 +330,10 @@ export function buildPrBody(params: {
           `### Flagsmith Flag Updates`,
           ...appliedFlagUpdates
             .filter((u) => u.applied)
-            .map((u) => `- **${u.feature}** (\`${u.via}\`): \`${u.command}\` · Undo: \`${u.undoCommand}\``),
+            .map(
+              (u) =>
+                `- **${u.feature}** (\`${u.via}\`): \`${u.command}\` · Undo: \`${u.undoCommand}\``,
+            ),
         ]
       : [];
   return [
@@ -366,10 +391,24 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
         const absFile = path.resolve(rootDir, relFile);
         if (!fs.existsSync(absFile)) continue;
         const original = fs.readFileSync(absFile, 'utf8');
-        let res = applyCodemodByPattern(finding.fixHint, original, relFile, exp.feature, metricNames);
+        let res = applyCodemodByPattern(
+          finding.fixHint,
+          original,
+          relFile,
+          exp.feature,
+          metricNames,
+        );
 
-        if (res.changed && opts.withSeen && (finding.fixHint === 'CM-1' || finding.fixHint === 'CM-2')) {
-          const cm8 = applyCm8AddSeenTracking({ code: res.code, filePath: relFile, feature: exp.feature });
+        if (
+          res.changed &&
+          opts.withSeen &&
+          (finding.fixHint === 'CM-1' || finding.fixHint === 'CM-2')
+        ) {
+          const cm8 = applyCm8AddSeenTracking({
+            code: res.code,
+            filePath: relFile,
+            feature: exp.feature,
+          });
           if (cm8.changed) res = cm8;
         }
 
@@ -379,17 +418,32 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
           const helperDir = exposcopeDirFor(relFile);
           if (helperDir) {
             const exposcopeDir = path.resolve(rootDir, helperDir);
-            for (const name of Object.keys(EXPOSCOPE_TEMPLATE_FILES) as (keyof typeof EXPOSCOPE_TEMPLATE_FILES)[]) {
+            for (const name of Object.keys(
+              EXPOSCOPE_TEMPLATE_FILES,
+            ) as (keyof typeof EXPOSCOPE_TEMPLATE_FILES)[]) {
               if (!res.code.includes(name)) continue;
               fs.mkdirSync(exposcopeDir, { recursive: true });
-              fs.writeFileSync(path.join(exposcopeDir, EXPOSCOPE_TEMPLATE_FILES[name]), templateFor(name), 'utf8');
+              fs.writeFileSync(
+                path.join(exposcopeDir, EXPOSCOPE_TEMPLATE_FILES[name]),
+                templateFor(name),
+                'utf8',
+              );
             }
             if (res.code.includes('EXPOSCOPE_EVENTS')) {
               fs.mkdirSync(exposcopeDir, { recursive: true });
-              fs.writeFileSync(path.join(exposcopeDir, 'events.ts'), generateEventsModule(metricNames), 'utf8');
+              fs.writeFileSync(
+                path.join(exposcopeDir, 'events.ts'),
+                generateEventsModule(metricNames),
+                'utf8',
+              );
             }
           }
-          appliedFixes.push({ file: relFile, codemod: finding.fixHint, feature: exp.feature, result: res });
+          appliedFixes.push({
+            file: relFile,
+            codemod: finding.fixHint,
+            feature: exp.feature,
+            result: res,
+          });
         }
       }
     }
@@ -423,7 +477,11 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
             sessions: recrawl.sessions,
             maxGap: opts.maxExposureGap,
           })
-        : { status: 'skipped', parity: [], messages: ['Exposure parity not checked: re-crawl returned no sessions'] };
+        : {
+            status: 'skipped',
+            parity: [],
+            messages: ['Exposure parity not checked: re-crawl returned no sessions'],
+          };
       appendAuditLog(
         {
           kind: 'fix-verification',
@@ -502,7 +560,9 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
   const pushDecision = await approve({
     kind: 'push-branch',
     title: `Push local fix branch ${branchName}`,
-    preview: [diff || '(new generated helper files)', '', ...(verification?.messages ?? [])].join('\n'),
+    preview: [diff || '(new generated helper files)', '', ...(verification?.messages ?? [])].join(
+      '\n',
+    ),
     risk: `Modifies ${appliedFixes.length} file(s); before score ${audit.overallScore}${afterScore !== undefined ? ` -> after score ${afterScore}` : ''}`,
     confirm: 'type-yes',
     ciMode: opts.ciMode,
@@ -547,11 +607,13 @@ export async function runFixWorkflow(opts: RunFixOptions): Promise<RunFixResult>
 
   let prUrl: string | undefined;
   if (prDecision.approved) {
-    const runGh =
-      opts.execGhFn ??
-      ((args: string[]) => execa('gh', args, { cwd: rootDir }));
+    const runGh = opts.execGhFn ?? ((args: string[]) => execa('gh', args, { cwd: rootDir }));
     await execa('git', ['add', '-A'], { cwd: rootDir });
-    await execa('git', ['commit', '-m', `fix(exposure): ${appliedFixes.map((f) => f.codemod).join(', ')}`], { cwd: rootDir });
+    await execa(
+      'git',
+      ['commit', '-m', `fix(exposure): ${appliedFixes.map((f) => f.codemod).join(', ')}`],
+      { cwd: rootDir },
+    );
     await execa('git', ['push', '-u', 'origin', branchName], { cwd: rootDir });
 
     const bodyFile = path.join(rootDir, '.exposcope', `pr-${audit.runId}.md`);

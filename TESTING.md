@@ -4,13 +4,13 @@ Written for a judge or reviewer who wants to know whether Exposcope does what it
 
 > **For a submission form.** 0 min: open https://exposcope.vercel.app, a static build of real recorded audits. About 2 min: clone, `pnpm install`, `pnpm demo:replay` (about 30 s of install plus a first build), and the same console runs locally from the bundled runs. About 10 s more: `pnpm test` runs the unit suite, which needs no Docker, keys or network. With Docker: `pnpm bug-lab` audits 10 planted bugs and a clean build against a real Flagsmith ([results](bug-lab/RESULTS.md)).
 
-| Level | Effort | What you see | Needs |
-|---|---|---|---|
-| **1. Hosted demo** | No install | The console over recorded runs: audits, evidence, bug-lab scorecard | A browser |
-| **2. Local replay** | Install about 30 s, then a one-time build (see below) | The same console from `examples/runs`, on your machine | Node 22, pnpm 10 |
-| **3. Unit tests** | About 9 s after the build | Detectors, scoring, the approval gate, codemods, reports | Level 2 |
-| **4. Live audit and bug-lab** | Docker image pull, then minutes | Real crawls against self-hosted Flagsmith 2.295.2 | Docker, Playwright Chromium |
-| **5. Flagsmith Cloud** | An account and two keys | The same audit against `api.flagsmith.com` | A Cloud project |
+| Level                         | Effort                                                | What you see                                                        | Needs                       |
+| ----------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------- | --------------------------- |
+| **1. Hosted demo**            | No install                                            | The console over recorded runs: audits, evidence, bug-lab scorecard | A browser                   |
+| **2. Local replay**           | Install about 30 s, then a one-time build (see below) | The same console from `examples/runs`, on your machine              | Node 22, pnpm 10            |
+| **3. Unit tests**             | About 9 s after the build                             | Detectors, scoring, the approval gate, codemods, reports            | Level 2                     |
+| **4. Live audit and bug-lab** | Docker image pull, then minutes                       | Real crawls against self-hosted Flagsmith 2.295.2                   | Docker, Playwright Chromium |
+| **5. Flagsmith Cloud**        | An account and two keys                               | The same audit against `api.flagsmith.com`                          | A Cloud project             |
 
 Times marked "about" were measured on 27 Nov 2026 from a fresh clone. Times for levels 4 and 5 belong to the pages they link to.
 
@@ -82,32 +82,32 @@ To run one file: `pnpm vitest run packages/core/test/detect-trace.test.ts`.
 
 ### What each file proves
 
-| File | What it proves |
-|---|---|
-| `packages/core/test/detect-a.test.ts` | `XS-01`..`XS-04` each fire on 3 positive fixtures and stay silent on 3 negative ones, including the full-scroll, not-enrolled and user-action guards |
-| `packages/core/test/detect-b.test.ts` | `XS-05`..`XS-14` on positive and negative fixtures: identity mismatch, empty variation, lost on exit, wrong variant, conversion before exposure, blocked events, variant flip, event-name case, SSR exposure never delivered, co-exposure |
-| `packages/core/test/detect-trace.test.ts` | The SDK call tracer tells "asked too early" (`XS-03`), "never asked" (`XS-02`) and "asked but lost on exit" (`XS-07`) apart. Holds a regression test for each bug-lab precision fix (B3, B4, B5, B6, B7) and for the Cloud flush-interval false positive |
-| `packages/core/test/estimate.test.ts` | The weighted score, the hard cap at 20 for `XS-06`/`XS-12`, `XS-14` carrying no penalty, dilution `d` and the corrected lift `Δ/(1-d)`, the SRM chi-squared against Flagsmith's `srm_p_value`, the readout date |
-| `packages/core/test/parity.test.ts` | The post-fix SRM-safety check: fails when one arm's exposure rate lags (12.5 points fails the default 10), passes on matching arms, is inconclusive with no evidence |
-| `packages/core/test/capture-plan-rest.test.ts` | Parses SDK 12.6.0 event bodies (wrapped and bare), `/identities/` payloads, real 2.295.2 `/results/` and `/exposures/`. Plans N identities per variant, skips identities outside a partial rollout, refuses email identities |
-| `packages/core/test/cloud.test.ts` | With no `databaseUrl`, or a failing query, the warehouse cross-check falls back to `api-only` without throwing; a personal token is sent as `Authorization: Token` |
-| `packages/core/test/config.test.ts` | `exposcope.yml` env interpolation and defaults, and error messages that name the missing variable or field |
-| `packages/core/test/redact.test.ts` | `X-Environment-Key` and `Authorization` headers and known secrets are scrubbed from serialized output |
-| `packages/agent/test/agent.test.ts` | CM-1..CM-8 each rewrite their bug and leave clean code alone. `approve()` refuses in CI even with `--yes`, refuses a wrong typed name, accepts the exact one, and writes all three decisions to the audit log. LLM prose with an invented number is rejected |
-| `packages/agent/test/exposure-anchor.test.ts` | CM-1/2/8 output anchors the exposure in every arm, is idempotent, and type-checks against a real React app. The fix workflow stops before any approval when the fix makes exposure differ between arms, and still needs approval when it does not |
-| `packages/lifecycle/test/lifecycle.test.ts` | Safe Restart refuses on a low score, an unmerged PR or a declined approval with zero Flagsmith calls; runs complete, create v2, start with two approvals; Gated Start blocks below threshold; the Seen metric install is gated. Flagsmith is mocked |
-| `packages/report/test/report.test.ts` | Offline HTML report with redaction, valid SARIF 2.1.0 with file and line, a Markdown summary under 25 lines, redacted JSON |
-| `packages/report/test/checks.test.ts` | Report wording: weighted vs raw numbers labelled, the corrected lift shown as a rough range, the exposure funnel, "SRM passes but exposure is broken", measured value against threshold |
-| `packages/cli/test/cli.test.ts` | The command list and subpath exports, `init --non-interactive`, trend sparklines, `record-server` intake with redaction, the watch and UI pages |
-| `packages/cli/test/console-api.test.ts` | The console's data layer: run-id validation and path traversal refused, sessions capped and redacted before the browser, bug-lab scoring by the `bug-lab/score.ts` rule, SPA fallback |
-| `packages/cli/test/env.test.ts` | `EXPOSCOPE_ENV_FILE` replaces `infra/flagsmith.env` instead of adding to it, so a Cloud run never picks up the self-hosted key; a missing file is a clear error |
-| `packages/cli/test/integration.test.ts` | Skipped by default. Live: audits B1 and the clean build against a real Flagsmith, checks the HTML report, X-ray, redaction and the Playwright matchers |
-| `packages/mcp/test/mcp.test.ts` | Over real JSON-RPC, exactly four read-only tools are registered, none named like restart, start or fix, and their output is redacted |
-| `packages/action/test/action.test.ts` | The GitHub Action fails below the score threshold, passes a clean run, and writes redacted SARIF and the PR comment marker |
-| `packages/seen/test/seen.test.ts` | `seen_<feature>` fires once per session, identity and variant, only after the dwell time, and never from cached flags |
-| `packages/react/test/react.test.ts` | `<Exposure>` renders `data-flag` and `data-variant`, and resolves variant and enrolment from Flagsmith flags |
-| `packages/test/test/test-matchers.test.ts` | The Playwright matchers on a mock page: exposure when visible, premature exposure below the fold, exit flush |
-| `apps/console/test/console-lib.test.ts` | The pure functions the console draws from: X-ray states, timelines, dilution lens, funnel, the "what this means" story (which must not state the corrected lift as a result), the hero demo's numbers agreeing with each other |
+| File                                           | What it proves                                                                                                                                                                                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/core/test/detect-a.test.ts`          | `XS-01`..`XS-04` each fire on 3 positive fixtures and stay silent on 3 negative ones, including the full-scroll, not-enrolled and user-action guards                                                                                                         |
+| `packages/core/test/detect-b.test.ts`          | `XS-05`..`XS-14` on positive and negative fixtures: identity mismatch, empty variation, lost on exit, wrong variant, conversion before exposure, blocked events, variant flip, event-name case, SSR exposure never delivered, co-exposure                    |
+| `packages/core/test/detect-trace.test.ts`      | The SDK call tracer tells "asked too early" (`XS-03`), "never asked" (`XS-02`) and "asked but lost on exit" (`XS-07`) apart. Holds a regression test for each bug-lab precision fix (B3, B4, B5, B6, B7) and for the Cloud flush-interval false positive     |
+| `packages/core/test/estimate.test.ts`          | The weighted score, the hard cap at 20 for `XS-06`/`XS-12`, `XS-14` carrying no penalty, dilution `d` and the corrected lift `Δ/(1-d)`, the SRM chi-squared against Flagsmith's `srm_p_value`, the readout date                                              |
+| `packages/core/test/parity.test.ts`            | The post-fix SRM-safety check: fails when one arm's exposure rate lags (12.5 points fails the default 10), passes on matching arms, is inconclusive with no evidence                                                                                         |
+| `packages/core/test/capture-plan-rest.test.ts` | Parses SDK 12.6.0 event bodies (wrapped and bare), `/identities/` payloads, real 2.295.2 `/results/` and `/exposures/`. Plans N identities per variant, skips identities outside a partial rollout, refuses email identities                                 |
+| `packages/core/test/cloud.test.ts`             | With no `databaseUrl`, or a failing query, the warehouse cross-check falls back to `api-only` without throwing; a personal token is sent as `Authorization: Token`                                                                                           |
+| `packages/core/test/config.test.ts`            | `exposcope.yml` env interpolation and defaults, and error messages that name the missing variable or field                                                                                                                                                   |
+| `packages/core/test/redact.test.ts`            | `X-Environment-Key` and `Authorization` headers and known secrets are scrubbed from serialized output                                                                                                                                                        |
+| `packages/agent/test/agent.test.ts`            | CM-1..CM-8 each rewrite their bug and leave clean code alone. `approve()` refuses in CI even with `--yes`, refuses a wrong typed name, accepts the exact one, and writes all three decisions to the audit log. LLM prose with an invented number is rejected |
+| `packages/agent/test/exposure-anchor.test.ts`  | CM-1/2/8 output anchors the exposure in every arm, is idempotent, and type-checks against a real React app. The fix workflow stops before any approval when the fix makes exposure differ between arms, and still needs approval when it does not            |
+| `packages/lifecycle/test/lifecycle.test.ts`    | Safe Restart refuses on a low score, an unmerged PR or a declined approval with zero Flagsmith calls; runs complete, create v2, start with two approvals; Gated Start blocks below threshold; the Seen metric install is gated. Flagsmith is mocked          |
+| `packages/report/test/report.test.ts`          | Offline HTML report with redaction, valid SARIF 2.1.0 with file and line, a Markdown summary under 25 lines, redacted JSON                                                                                                                                   |
+| `packages/report/test/checks.test.ts`          | Report wording: weighted vs raw numbers labelled, the corrected lift shown as a rough range, the exposure funnel, "SRM passes but exposure is broken", measured value against threshold                                                                      |
+| `packages/cli/test/cli.test.ts`                | The command list and subpath exports, `init --non-interactive`, trend sparklines, `record-server` intake with redaction, the watch and UI pages                                                                                                              |
+| `packages/cli/test/console-api.test.ts`        | The console's data layer: run-id validation and path traversal refused, sessions capped and redacted before the browser, bug-lab scoring by the `bug-lab/score.ts` rule, SPA fallback                                                                        |
+| `packages/cli/test/env.test.ts`                | `EXPOSCOPE_ENV_FILE` replaces `infra/flagsmith.env` instead of adding to it, so a Cloud run never picks up the self-hosted key; a missing file is a clear error                                                                                              |
+| `packages/cli/test/integration.test.ts`        | Skipped by default. Live: audits B1 and the clean build against a real Flagsmith, checks the HTML report, X-ray, redaction and the Playwright matchers                                                                                                       |
+| `packages/mcp/test/mcp.test.ts`                | Over real JSON-RPC, exactly four read-only tools are registered, none named like restart, start or fix, and their output is redacted                                                                                                                         |
+| `packages/action/test/action.test.ts`          | The GitHub Action fails below the score threshold, passes a clean run, and writes redacted SARIF and the PR comment marker                                                                                                                                   |
+| `packages/seen/test/seen.test.ts`              | `seen_<feature>` fires once per session, identity and variant, only after the dwell time, and never from cached flags                                                                                                                                        |
+| `packages/react/test/react.test.ts`            | `<Exposure>` renders `data-flag` and `data-variant`, and resolves variant and enrolment from Flagsmith flags                                                                                                                                                 |
+| `packages/test/test/test-matchers.test.ts`     | The Playwright matchers on a mock page: exposure when visible, premature exposure below the fold, exit flush                                                                                                                                                 |
+| `apps/console/test/console-lib.test.ts`        | The pure functions the console draws from: X-ray states, timelines, dilution lens, funnel, the "what this means" story (which must not state the corrected lift as a result), the hero demo's numbers agreeing with each other                               |
 
 ---
 
@@ -140,15 +140,15 @@ The same audit was run against `api.flagsmith.com`, where there is no SQL access
 
 ## What needs what
 
-| To run | Needs |
-|---|---|
-| Hosted demo | A browser |
-| `pnpm demo:replay` | Node, pnpm |
-| `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm typecheck` | Node, pnpm. No network after install, no keys |
-| `pnpm demo`, `pnpm bug-lab`, the integration test | Docker (self-hosted Flagsmith on `:8000`), Playwright Chromium, the keys `infra/bootstrap.sh` writes |
-| Cloud audit, `scripts/check-cloud-results.mjs` | A Flagsmith Cloud project and `infra/flagsmith.cloud.env` |
-| `scripts/verify-lifecycle-live.mjs` | A running self-hosted Flagsmith and its keys, and a build |
-| Optional Claude explanations | `ANTHROPIC_API_KEY`. Everything else runs with `--no-llm` |
+| To run                                                   | Needs                                                                                                |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Hosted demo                                              | A browser                                                                                            |
+| `pnpm demo:replay`                                       | Node, pnpm                                                                                           |
+| `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm typecheck` | Node, pnpm. No network after install, no keys                                                        |
+| `pnpm demo`, `pnpm bug-lab`, the integration test        | Docker (self-hosted Flagsmith on `:8000`), Playwright Chromium, the keys `infra/bootstrap.sh` writes |
+| Cloud audit, `scripts/check-cloud-results.mjs`           | A Flagsmith Cloud project and `infra/flagsmith.cloud.env`                                            |
+| `scripts/verify-lifecycle-live.mjs`                      | A running self-hosted Flagsmith and its keys, and a build                                            |
+| Optional Claude explanations                             | `ANTHROPIC_API_KEY`. Everything else runs with `--no-llm`                                            |
 
 ---
 
@@ -168,12 +168,12 @@ The same audit was run against `api.flagsmith.com`, where there is no SQL access
 
 ## If something does not work
 
-| Symptom | Cause |
-|---|---|
-| `Port 4791 is busy. Set EXPOSCOPE_UI_PORT to another port.` | Another console is running. `EXPOSCOPE_UI_PORT=4891 pnpm demo:replay` |
-| `examples/runs is missing.` | The bundled runs were removed. Restore them from git, or run `pnpm demo:pack` after a local audit |
-| `Flagsmith is not reachable on :8000.` from `pnpm demo` | The live demo needs the Docker stack (Level 4). `pnpm demo:replay` needs none of it |
+| Symptom                                                             | Cause                                                                                                                                                                             |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Port 4791 is busy. Set EXPOSCOPE_UI_PORT to another port.`         | Another console is running. `EXPOSCOPE_UI_PORT=4891 pnpm demo:replay`                                                                                                             |
+| `examples/runs is missing.`                                         | The bundled runs were removed. Restore them from git, or run `pnpm demo:pack` after a local audit                                                                                 |
+| `Flagsmith is not reachable on :8000.` from `pnpm demo`             | The live demo needs the Docker stack (Level 4). `pnpm demo:replay` needs none of it                                                                                               |
 | `pnpm typecheck` fails to resolve `@exposcope/...` on a fresh clone | Type declarations come from each package's `dist/`, which does not exist yet. Run `pnpm build` first (tests do not need it: `vitest.config.ts` maps the packages to their `src/`) |
-| The integration test shows as skipped | Expected without `EXPOSCOPE_LIVE_TEST=1` and a live Flagsmith |
+| The integration test shows as skipped                               | Expected without `EXPOSCOPE_LIVE_TEST=1` and a live Flagsmith                                                                                                                     |
 
 More problems and their causes: [docs/troubleshooting.md](docs/troubleshooting.md).

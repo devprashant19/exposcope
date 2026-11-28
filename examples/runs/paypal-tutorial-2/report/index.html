@@ -1,210 +1,632 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Exposcope Audit Report · paypal-tutorial-2</title>
-<style>
-  :root {
-    --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #475569;
-    --border: #e2e8f0; --accent: #2563eb; --code-bg: #f1f5f9;
-    --crit: #b91c1c; --high: #c2410c; --med: #b45309; --ok: #15803d; --info: #0369a1;
-  }
-  html[data-theme="dark"] {
-    --bg: #0b1120; --surface: #111827; --ink: #f1f5f9; --muted: #94a3b8;
-    --border: #1e293b; --accent: #60a5fa; --code-bg: #1e293b;
-    --crit: #f87171; --high: #fb923c; --med: #fbbf24; --ok: #4ade80; --info: #38bdf8;
-  }
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) {
-      --bg: #0b1120; --surface: #111827; --ink: #f1f5f9; --muted: #94a3b8;
-      --border: #1e293b; --accent: #60a5fa; --code-bg: #1e293b;
-      --crit: #f87171; --high: #fb923c; --med: #fbbf24; --ok: #4ade80; --info: #38bdf8;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-  .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-  .score-big { font-size: 2.5rem; font-weight: 800; line-height: 1; }
-  .score-ok { color: var(--ok); } .score-warn { color: var(--med); } .score-bad { color: var(--crit); }
-  .meta-grid { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
-  .pill { background: var(--code-bg); padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; }
-  .summary-box { border-left: 4px solid var(--accent); padding: 12px 16px; background: var(--code-bg); border-radius: 0 8px 8px 0; font-size: 1.02rem; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-  .sev-critical { color: var(--crit); font-weight: 700; }
-  .sev-high { color: var(--high); font-weight: 700; }
-  .sev-medium { color: var(--med); font-weight: 700; }
-  .sev-info { color: var(--info); font-weight: 600; }
-  .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
-  .shot-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
-  .shot-card img { width: 100%; display: block; max-height: 360px; object-fit: contain; background: #000; }
-  .shot-cap { padding: 6px 10px; font-size: 0.8rem; color: var(--muted); }
-  .frame-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; }
-  .frame-strip img { height: 110px; border-radius: 6px; border: 1px solid var(--border); }
-  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
-  .summary-box code { background: var(--surface); }
-  pre { background: var(--code-bg); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
-  .tl-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-  select, button { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
-  .tl-row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
-  .tl-track { position: relative; height: 22px; background: var(--code-bg); border-radius: 6px; }
-  .tl-tick { position: absolute; top: 3px; width: 10px; height: 16px; border-radius: 3px; }
-  .tick-fetch { background: #64748b; } .tick-paint { background: #0ea5e9; } .tick-vis { background: #16a34a; }
-  .tick-exp-nat { background: #f59e0b; } .tick-exp-flush { background: #a855f7; } .tick-conv { background: #ec4899; }
-  .contrast { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-  .contrast-cell { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-  .contrast-cell .k { font-size: 0.82rem; color: var(--muted); }
-  .contrast-cell .big { font-size: 1.4rem; font-weight: 700; margin: 4px 0; }
-  .contrast-cap { grid-column: 1 / -1; margin: 0; font-weight: 600; }
-  .status { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-right: 4px; vertical-align: 1px; }
-  .status-fail { background: var(--crit); color: #fff; } .status-warn { background: var(--med); color: #000; } .status-pass { background: var(--ok); color: #fff; }
-  .measured { font-family: ui-monospace, monospace; font-size: 0.8rem; margin-top: 4px; }
-  .funnel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-  .f-row { display: grid; grid-template-columns: 150px 1fr 32px 32px; gap: 8px; align-items: center; font-size: 0.82rem; height: 24px; }
-  .f-track { height: 10px; background: var(--code-bg); border-radius: 4px; display: block; }
-  .f-fill { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
-  .f-fill.seen { background: var(--ok); }
-  .f-row .n { text-align: right; font-family: ui-monospace, monospace; }
-  .f-row .drop { text-align: right; color: var(--med); font-size: 0.75rem; }
-  .f-fs { display: flex; justify-content: space-between; border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px; font-size: 0.82rem; color: var(--muted); }
-  figure.film { margin: 0; flex: none; text-align: center; font-size: 0.72rem; color: var(--muted); }
-  figure.film img { height: 110px; border-radius: 6px; border: 1px solid var(--border); display: block; }
-  @media (max-width: 700px) {
-    table { display: block; overflow-x: auto; }
-    .tl-row { grid-template-columns: 110px 1fr; }
-    .shots-grid { grid-template-columns: 1fr; }
-    .wrap { padding-left: 12px; padding-right: 12px; }
-    .card { padding: 14px; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-    code { overflow-wrap: anywhere; word-break: break-word; }
-  }
-  @media (max-width: 700px) { .contrast { grid-template-columns: 1fr; } .f-row { grid-template-columns: 110px 1fr 28px 30px; } }
-  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="header-row" style="margin-bottom:16px">
-    <div>
-      <div style="font-size:0.85rem;color:var(--muted);font-weight:600">EXPOSCOPE AUDIT REPORT</div>
-      <h1 style="margin:4px 0">Exposure is a claim. Exposcope checks it.</h1>
-      <div class="meta-grid">
-        <span class="pill">Run: paypal-tutorial-2</span>
-        <span class="pill">Overall Score: 60/100</span>
-        <span class="pill">Flagsmith: http://localhost:8000/api/v1/</span>
-        <span class="pill">App: http://localhost:5184</span>
-        <span class="pill">CLI calls: 0</span>
-      </div>
-    </div>
-    <button type="button" id="themeBtn" onclick="toggleTheme()">Toggle Light/Dark</button>
-  </div>
-
-    <section class="card" id="exp-paypal_button">
-    <!-- 1. Header -->
-    <div class="header-row">
-      <div>
-        <h2 style="margin:0">PayPal Button (Flagsmith tutorial) (<code>paypal_button</code>)</h2>
-        <div class="meta-grid">
-          <span>Experiment #8</span>
-          <span>Identities: 10</span>
-          <span>Profiles: 4</span>
-          <span>SDK: flagsmith-js-sdk/12.6.0</span>        </div>
-      </div>
-      <div style="text-align:right">
-        <div class="score-big score-warn" title="100 − XS-07 0.4×100%=40.0 → 60" tabindex="0">
-          60/100
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exposcope Audit Report · paypal-tutorial-2</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --accent: #2563eb;
+        --code-bg: #f1f5f9;
+        --crit: #b91c1c;
+        --high: #c2410c;
+        --med: #b45309;
+        --ok: #15803d;
+        --info: #0369a1;
+      }
+      html[data-theme='dark'] {
+        --bg: #0b1120;
+        --surface: #111827;
+        --ink: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #60a5fa;
+        --code-bg: #1e293b;
+        --crit: #f87171;
+        --high: #fb923c;
+        --med: #fbbf24;
+        --ok: #4ade80;
+        --info: #38bdf8;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) {
+          --bg: #0b1120;
+          --surface: #111827;
+          --ink: #f1f5f9;
+          --muted: #94a3b8;
+          --border: #1e293b;
+          --accent: #60a5fa;
+          --code-bg: #1e293b;
+          --crit: #f87171;
+          --high: #fb923c;
+          --med: #fbbf24;
+          --ok: #4ade80;
+          --info: #38bdf8;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 20px 64px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .score-big {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .score-ok {
+        color: var(--ok);
+      }
+      .score-warn {
+        color: var(--med);
+      }
+      .score-bad {
+        color: var(--crit);
+      }
+      .meta-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .pill {
+        background: var(--code-bg);
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+      }
+      .summary-box {
+        border-left: 4px solid var(--accent);
+        padding: 12px 16px;
+        background: var(--code-bg);
+        border-radius: 0 8px 8px 0;
+        font-size: 1.02rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .sev-critical {
+        color: var(--crit);
+        font-weight: 700;
+      }
+      .sev-high {
+        color: var(--high);
+        font-weight: 700;
+      }
+      .sev-medium {
+        color: var(--med);
+        font-weight: 700;
+      }
+      .sev-info {
+        color: var(--info);
+        font-weight: 600;
+      }
+      .shots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .shot-card {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--code-bg);
+      }
+      .shot-card img {
+        width: 100%;
+        display: block;
+        max-height: 360px;
+        object-fit: contain;
+        background: #000;
+      }
+      .shot-cap {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .frame-strip {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 8px 0;
+      }
+      .frame-strip img {
+        height: 110px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.88em;
+        background: var(--code-bg);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      .summary-box code {
+        background: var(--surface);
+      }
+      pre {
+        background: var(--code-bg);
+        padding: 12px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 0.82rem;
+      }
+      .tl-controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      select,
+      button {
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .tl-row {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.82rem;
+      }
+      .tl-track {
+        position: relative;
+        height: 22px;
+        background: var(--code-bg);
+        border-radius: 6px;
+      }
+      .tl-tick {
+        position: absolute;
+        top: 3px;
+        width: 10px;
+        height: 16px;
+        border-radius: 3px;
+      }
+      .tick-fetch {
+        background: #64748b;
+      }
+      .tick-paint {
+        background: #0ea5e9;
+      }
+      .tick-vis {
+        background: #16a34a;
+      }
+      .tick-exp-nat {
+        background: #f59e0b;
+      }
+      .tick-exp-flush {
+        background: #a855f7;
+      }
+      .tick-conv {
+        background: #ec4899;
+      }
+      .contrast {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .contrast-cell {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .contrast-cell .k {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .contrast-cell .big {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 4px 0;
+      }
+      .contrast-cap {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-weight: 600;
+      }
+      .status {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px;
+        margin-right: 4px;
+        vertical-align: 1px;
+      }
+      .status-fail {
+        background: var(--crit);
+        color: #fff;
+      }
+      .status-warn {
+        background: var(--med);
+        color: #000;
+      }
+      .status-pass {
+        background: var(--ok);
+        color: #fff;
+      }
+      .measured {
+        font-family: ui-monospace, monospace;
+        font-size: 0.8rem;
+        margin-top: 4px;
+      }
+      .funnel-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 18px;
+      }
+      .f-row {
+        display: grid;
+        grid-template-columns: 150px 1fr 32px 32px;
+        gap: 8px;
+        align-items: center;
+        font-size: 0.82rem;
+        height: 24px;
+      }
+      .f-track {
+        height: 10px;
+        background: var(--code-bg);
+        border-radius: 4px;
+        display: block;
+      }
+      .f-fill {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        border-radius: 0 4px 4px 0;
+      }
+      .f-fill.seen {
+        background: var(--ok);
+      }
+      .f-row .n {
+        text-align: right;
+        font-family: ui-monospace, monospace;
+      }
+      .f-row .drop {
+        text-align: right;
+        color: var(--med);
+        font-size: 0.75rem;
+      }
+      .f-fs {
+        display: flex;
+        justify-content: space-between;
+        border-top: 1px solid var(--border);
+        margin-top: 6px;
+        padding-top: 6px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      figure.film {
+        margin: 0;
+        flex: none;
+        text-align: center;
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      figure.film img {
+        height: 110px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        display: block;
+      }
+      @media (max-width: 700px) {
+        table {
+          display: block;
+          overflow-x: auto;
+        }
+        .tl-row {
+          grid-template-columns: 110px 1fr;
+        }
+        .shots-grid {
+          grid-template-columns: 1fr;
+        }
+        .wrap {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+        .card {
+          padding: 14px;
+        }
+        pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        code {
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+      }
+      @media (max-width: 700px) {
+        .contrast {
+          grid-template-columns: 1fr;
+        }
+        .f-row {
+          grid-template-columns: 110px 1fr 28px 30px;
+        }
+      }
+      .legend {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin-right: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header-row" style="margin-bottom: 16px">
+        <div>
+          <div style="font-size: 0.85rem; color: var(--muted); font-weight: 600">
+            EXPOSCOPE AUDIT REPORT
+          </div>
+          <h1 style="margin: 4px 0">Exposure is a claim. Exposcope checks it.</h1>
+          <div class="meta-grid">
+            <span class="pill">Run: paypal-tutorial-2</span>
+            <span class="pill">Overall Score: 60/100</span>
+            <span class="pill">Flagsmith: http://localhost:8000/api/v1/</span>
+            <span class="pill">App: http://localhost:5184</span>
+            <span class="pill">CLI calls: 0</span>
+          </div>
         </div>
-        <div><svg xmlns="http://www.w3.org/2000/svg" width="191" height="20" role="img" aria-label="exposure integrity: 60/100">
-  <linearGradient id="s" x2="0" y2="100%">
-    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
-    <stop offset="1" stop-opacity=".1"/>
-  </linearGradient>
-  <clipPath id="r"><rect width="191" height="20" rx="3" fill="#fff"/></clipPath>
-  <g clip-path="url(#r)">
-    <rect width="133" height="20" fill="#334155"/>
-    <rect x="133" width="58" height="20" fill="#d97706"/>
-    <rect width="191" height="20" fill="url(#s)"/>
-  </g>
-  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
-    <text x="67" y="14">exposure integrity</text>
-    <text x="162" y="14" font-weight="bold">60/100</text>
-  </g>
-</svg></div>
+        <button type="button" id="themeBtn" onclick="toggleTheme()">Toggle Light/Dark</button>
       </div>
-    </div>
 
-    <!-- 1b. Split check vs exposure integrity -->
-    <div class="contrast">
-      <div class="contrast-cell">
-        <div class="k">Traffic split (SRM)</div>
-        <div class="big">✔ Balanced</div>
-        <div class="k">χ² p = 1.000 (alarm below 0.01) · Flagsmith <code>srm_p_value</code>: null / not computed</div>
-      </div>
-      <div class="contrast-cell">
-        <div class="k">Exposure Integrity Score</div>
-        <div class="big score-warn">✘ 60/100</div>
-        <div class="k">100 − XS-07 0.4×100%=40.0 → 60</div>
-      </div>
-      <p class="contrast-cap">Both arms are diluted equally, so the split looks healthy. Only checking what was on screen reveals it.</p>
-    </div>
+      <section class="card" id="exp-paypal_button">
+        <!-- 1. Header -->
+        <div class="header-row">
+          <div>
+            <h2 style="margin: 0">
+              PayPal Button (Flagsmith tutorial) (<code>paypal_button</code>)
+            </h2>
+            <div class="meta-grid">
+              <span>Experiment #8</span>
+              <span>Identities: 10</span>
+              <span>Profiles: 4</span>
+              <span>SDK: flagsmith-js-sdk/12.6.0</span>
+            </div>
+          </div>
+          <div style="text-align: right">
+            <div class="score-big score-warn" title="100 − XS-07 0.4×100%=40.0 → 60" tabindex="0">
+              60/100
+            </div>
+            <div>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="191"
+                height="20"
+                role="img"
+                aria-label="exposure integrity: 60/100"
+              >
+                <linearGradient id="s" x2="0" y2="100%">
+                  <stop offset="0" stop-color="#bbb" stop-opacity=".1" />
+                  <stop offset="1" stop-opacity=".1" />
+                </linearGradient>
+                <clipPath id="r"><rect width="191" height="20" rx="3" fill="#fff" /></clipPath>
+                <g clip-path="url(#r)">
+                  <rect width="133" height="20" fill="#334155" />
+                  <rect x="133" width="58" height="20" fill="#d97706" />
+                  <rect width="191" height="20" fill="url(#s)" />
+                </g>
+                <g
+                  fill="#fff"
+                  text-anchor="middle"
+                  font-family="Verdana,Geneva,DejaVu Sans,sans-serif"
+                  font-size="11"
+                >
+                  <text x="67" y="14">exposure integrity</text>
+                  <text x="162" y="14" font-weight="bold">60/100</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
 
-    <!-- 2. What this means -->
-    <h3>What this means</h3>
-    <div class="summary-box">XS-07 (Lost on exit) affected 40 of 40 audited sessions (100%, raw crawl count) for <code>paypal_button</code>. Exposure Integrity Score is 60/100, indicating experiment results are distorted until fixed. Fix: apply codemod CM-6 (<code>exposcope fix</code>) to repair exposure tracking with your approval.</div>
+        <!-- 1b. Split check vs exposure integrity -->
+        <div class="contrast">
+          <div class="contrast-cell">
+            <div class="k">Traffic split (SRM)</div>
+            <div class="big">✔ Balanced</div>
+            <div class="k">
+              χ² p = 1.000 (alarm below 0.01) · Flagsmith <code>srm_p_value</code>: null / not
+              computed
+            </div>
+          </div>
+          <div class="contrast-cell">
+            <div class="k">Exposure Integrity Score</div>
+            <div class="big score-warn">✘ 60/100</div>
+            <div class="k">100 − XS-07 0.4×100%=40.0 → 60</div>
+          </div>
+          <p class="contrast-cap">
+            Both arms are diluted equally, so the split looks healthy. Only checking what was on
+            screen reveals it.
+          </p>
+        </div>
 
-    <!-- 3. Findings table + 4. Evidence -->
-    <h3>Findings (1)</h3>
+        <!-- 2. What this means -->
+        <h3>What this means</h3>
+        <div class="summary-box">
+          XS-07 (Lost on exit) affected 40 of 40 audited sessions (100%, raw crawl count) for
+          <code>paypal_button</code>. Exposure Integrity Score is 60/100, indicating experiment
+          results are distorted until fixed. Fix: apply codemod CM-6 (<code>exposcope fix</code>) to
+          repair exposure tracking with your approval.
+        </div>
+
+        <!-- 3. Findings table + 4. Evidence -->
+        <h3>Findings (1)</h3>
         <table>
-      <thead>
-        <tr>
-          <th>Code</th><th>Finding</th><th>Severity</th><th>Rate</th><th>Fix</th>
-        </tr>
-      </thead>
-      <tbody>
-                <tr>
-          <td><code>XS-07</code></td>
-          <td>
-            <span class="status status-fail">FAIL</span> <strong>Lost on exit</strong>
-            <div class="measured">Measured 100% (40/40) of short visits lost their queued exposure on exit · fails above 0%</div>
-            <div style="font-size:0.84rem;margin-top:4px"><strong>Why Flagsmith miscounts it:</strong> <code>event-processor.ts</code> flushes every 10 s (<code>DEFAULT_FLUSH_INTERVAL = 10000</code>) with no unload flush, so short visits lose queued exposures.</div>
-            <div style="color:var(--muted);font-size:0.84rem;margin-top:2px">100% of short exit sessions lost their <code>$flag_exposure</code> before the SDK&#39;s 10s flush timer fired (no <code>pagehide</code>/<code>visibilitychange</code> <code>flushEvents()</code> wiring).</div>
-            <details style="margin-top:6px">
-              <summary style="cursor:pointer;color:var(--accent);font-size:0.82rem">Evidence &amp; Breakdown</summary>
-              <div style="margin-top:8px">
-                                  <div><strong>By variant:</strong> control: 100%, show-paypal: 100%</div>
-                                                  <div><strong>By profile:</strong> bounce-3s: 100%, no-scroll: 100%, full: 100%, mobile: 100%</div>
-                                                  <p style="font-size:0.84rem"><strong>Timeline:</strong> Page closed at ~3.0 s; SDK default flush scheduled at 10.0 s.</p>
-                                                  <div class="shots-grid">
-                                          <div class="shot-card">
-                        <img src="assets/screenshots/xs-paypal-tutorial-2-12-paypal_button-no-scroll-1-at-exposure.png" alt="xs-paypal-tutorial-2-12 (no-scroll) at exposure" />
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Finding</th>
+              <th>Severity</th>
+              <th>Rate</th>
+              <th>Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>XS-07</code></td>
+              <td>
+                <span class="status status-fail">FAIL</span> <strong>Lost on exit</strong>
+                <div class="measured">
+                  Measured 100% (40/40) of short visits lost their queued exposure on exit · fails
+                  above 0%
+                </div>
+                <div style="font-size: 0.84rem; margin-top: 4px">
+                  <strong>Why Flagsmith miscounts it:</strong>
+                  <code>event-processor.ts</code> flushes every 10 s (<code
+                    >DEFAULT_FLUSH_INTERVAL = 10000</code
+                  >) with no unload flush, so short visits lose queued exposures.
+                </div>
+                <div style="color: var(--muted); font-size: 0.84rem; margin-top: 2px">
+                  100% of short exit sessions lost their <code>$flag_exposure</code> before the
+                  SDK&#39;s 10s flush timer fired (no <code>pagehide</code>/<code
+                    >visibilitychange</code
+                  >
+                  <code>flushEvents()</code> wiring).
+                </div>
+                <details style="margin-top: 6px">
+                  <summary style="cursor: pointer; color: var(--accent); font-size: 0.82rem">
+                    Evidence &amp; Breakdown
+                  </summary>
+                  <div style="margin-top: 8px">
+                    <div><strong>By variant:</strong> control: 100%, show-paypal: 100%</div>
+                    <div>
+                      <strong>By profile:</strong> bounce-3s: 100%, no-scroll: 100%, full: 100%,
+                      mobile: 100%
+                    </div>
+                    <p style="font-size: 0.84rem">
+                      <strong>Timeline:</strong> Page closed at ~3.0 s; SDK default flush scheduled
+                      at 10.0 s.
+                    </p>
+                    <div class="shots-grid">
+                      <div class="shot-card">
+                        <img
+                          src="assets/screenshots/xs-paypal-tutorial-2-12-paypal_button-no-scroll-1-at-exposure.png"
+                          alt="xs-paypal-tutorial-2-12 (no-scroll) at exposure"
+                        />
                         <div class="shot-cap">xs-paypal-tutorial-2-12 (no-scroll) at exposure</div>
                       </div>
-                                          <div class="shot-card">
-                        <img src="assets/screenshots/xs-paypal-tutorial-2-12-paypal_button-no-scroll-1-full.png" alt="xs-paypal-tutorial-2-12 (no-scroll) full page X-ray" />
-                        <div class="shot-cap">xs-paypal-tutorial-2-12 (no-scroll) full page X-ray</div>
+                      <div class="shot-card">
+                        <img
+                          src="assets/screenshots/xs-paypal-tutorial-2-12-paypal_button-no-scroll-1-full.png"
+                          alt="xs-paypal-tutorial-2-12 (no-scroll) full page X-ray"
+                        />
+                        <div class="shot-cap">
+                          xs-paypal-tutorial-2-12 (no-scroll) full page X-ray
+                        </div>
                       </div>
-                                          <div class="shot-card">
-                        <img src="assets/screenshots/xs-paypal-tutorial-2-12-paypal_button-full-2-at-exposure.png" alt="xs-paypal-tutorial-2-12 (full) at exposure" />
+                      <div class="shot-card">
+                        <img
+                          src="assets/screenshots/xs-paypal-tutorial-2-12-paypal_button-full-2-at-exposure.png"
+                          alt="xs-paypal-tutorial-2-12 (full) at exposure"
+                        />
                         <div class="shot-cap">xs-paypal-tutorial-2-12 (full) at exposure</div>
                       </div>
-                                          <div class="shot-card">
-                        <img src="assets/screenshots/xs-paypal-tutorial-2-12-paypal_button-full-2-full.png" alt="xs-paypal-tutorial-2-12 (full) full page X-ray" />
+                      <div class="shot-card">
+                        <img
+                          src="assets/screenshots/xs-paypal-tutorial-2-12-paypal_button-full-2-full.png"
+                          alt="xs-paypal-tutorial-2-12 (full) full page X-ray"
+                        />
                         <div class="shot-cap">xs-paypal-tutorial-2-12 (full) full page X-ray</div>
                       </div>
-                                      </div>
-                                                                  <div style="font-size:0.8rem;color:var(--muted);margin-top:8px">Screencast · xs-paypal-tutorial-2-12 · no-scroll</div>
-                  <div class="frame-strip">
-                                          <figure class="film"><img src="assets/frames/xs-paypal-tutorial-2-12-paypal_button-no-scroll-1/474.png" alt="Frame at 0.5 s" /><figcaption>0.5 s</figcaption></figure>
-                                          <figure class="film"><img src="assets/frames/xs-paypal-tutorial-2-12-paypal_button-no-scroll-1/4399.png" alt="Frame at 4.4 s" /><figcaption>4.4 s</figcaption></figure>
-                                          <figure class="film"><img src="assets/frames/xs-paypal-tutorial-2-12-paypal_button-no-scroll-1/4497.png" alt="Frame at 4.5 s" /><figcaption>4.5 s</figcaption></figure>
-                                      </div>
-                  <div style="font-size:0.8rem;font-family:ui-monospace,monospace">t=0.5 s $flag_exposure sent · paypal_button never visible</div>
-                                                  <pre>{
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--muted); margin-top: 8px">
+                      Screencast · xs-paypal-tutorial-2-12 · no-scroll
+                    </div>
+                    <div class="frame-strip">
+                      <figure class="film">
+                        <img
+                          src="assets/frames/xs-paypal-tutorial-2-12-paypal_button-no-scroll-1/474.png"
+                          alt="Frame at 0.5 s"
+                        />
+                        <figcaption>0.5 s</figcaption>
+                      </figure>
+                      <figure class="film">
+                        <img
+                          src="assets/frames/xs-paypal-tutorial-2-12-paypal_button-no-scroll-1/4399.png"
+                          alt="Frame at 4.4 s"
+                        />
+                        <figcaption>4.4 s</figcaption>
+                      </figure>
+                      <figure class="film">
+                        <img
+                          src="assets/frames/xs-paypal-tutorial-2-12-paypal_button-no-scroll-1/4497.png"
+                          alt="Frame at 4.5 s"
+                        />
+                        <figcaption>4.5 s</figcaption>
+                      </figure>
+                    </div>
+                    <div style="font-size: 0.8rem; font-family: ui-monospace, monospace">
+                      t=0.5 s $flag_exposure sent · paypal_button never visible
+                    </div>
+                    <pre>
+{
   &quot;headers&quot;: {
     &quot;X-Environment-Key&quot;: &quot;[REDACTED]&quot;
   },
@@ -225,664 +647,1162 @@
     &quot;status&quot;: 202
   }
 }</pre>
-                              </div>
-            </details>
-          </td>
-          <td class="sev-high">⚠️ high</td>
-          <td>100% <span style="color:var(--muted);font-size:0.8rem">raw (40/40 sessions)</span></td>
-          <td><code>CM-6</code></td>
-        </tr>
-              </tbody>
-    </table>
-    
-    <!-- 5. Identity timeline -->
-    <h3>Identity Timelines</h3>
-    <div class="legend">
-      <span><span class="dot tick-fetch"></span>Flags fetch</span>
-      <span><span class="dot tick-paint"></span>First paint</span>
-      <span><span class="dot tick-vis"></span>Visible (&ge;50% 500ms)</span>
-      <span><span class="dot tick-exp-nat"></span>$flag_exposure (natural)</span>
-      <span><span class="dot tick-exp-flush"></span>$flag_exposure (flush)</span>
-      <span><span class="dot tick-conv"></span>Conversion metric</span>
-    </div>
-    <div class="tl-controls">
-      <select class="tl-filter-variant" data-feat="paypal_button" onchange="filterTimeline('paypal_button')">
-        <option value="">All variants</option>
-        <option value="control">control</option><option value="show-paypal">show-paypal</option>      </select>
-      <select class="tl-filter-profile" data-feat="paypal_button" onchange="filterTimeline('paypal_button')">
-        <option value="">All profiles</option>
-        <option value="no-scroll">no-scroll</option><option value="full">full</option><option value="bounce-3s">bounce-3s</option><option value="mobile">mobile</option>      </select>
-    </div>
-    <div id="tl-paypal_button">
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-paypal-tutorial-2-12</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (457ms) -&gt; Flags fetch (463ms) -&gt; $flag_exposure (flush, 454ms) -&gt; checkout_completed (1911ms)">
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (457ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (463ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:9%" title="$flag_exposure (flush, 454ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:38%" title="checkout_completed (1911ms)"></div>
                   </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-paypal-tutorial-2-12</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (463ms) -&gt; Flags fetch (506ms) -&gt; $flag_exposure (flush, 462ms) -&gt; checkout_completed (1916ms)">
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (463ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:10%" title="Flags fetch (506ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:9%" title="$flag_exposure (flush, 462ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:38%" title="checkout_completed (1916ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-paypal-tutorial-2-12</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (445ms) -&gt; Flags fetch (452ms)">
-                      <div class="tl-tick tick-fetch" style="left:8%" title="Flags fetch (445ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (452ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-paypal-tutorial-2-12</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (437ms) -&gt; Flags fetch (449ms) -&gt; $flag_exposure (flush, 438ms) -&gt; checkout_completed (1847ms)">
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (437ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (449ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:9%" title="$flag_exposure (flush, 438ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:37%" title="checkout_completed (1847ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-paypal-tutorial-2-28</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (280ms) -&gt; Flags fetch (280ms) -&gt; $flag_exposure (flush, 279ms) -&gt; checkout_completed (1507ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (280ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (280ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:6%" title="$flag_exposure (flush, 279ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:34%" title="checkout_completed (1507ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-paypal-tutorial-2-28</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (331ms) -&gt; Flags fetch (331ms) -&gt; $flag_exposure (flush, 331ms) -&gt; checkout_completed (1540ms)">
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (331ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (331ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:7%" title="$flag_exposure (flush, 331ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:35%" title="checkout_completed (1540ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-paypal-tutorial-2-28</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (338ms) -&gt; Flags fetch (340ms)">
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (338ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (340ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-paypal-tutorial-2-28</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (328ms) -&gt; Flags fetch (331ms) -&gt; $flag_exposure (flush, 327ms) -&gt; checkout_completed (1559ms)">
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (328ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (331ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:7%" title="$flag_exposure (flush, 327ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:35%" title="checkout_completed (1559ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-paypal-tutorial-2-50</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (221ms) -&gt; Flags fetch (226ms) -&gt; $flag_exposure (flush, 220ms) -&gt; checkout_completed (1460ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (221ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (226ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 220ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1460ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-paypal-tutorial-2-50</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (231ms) -&gt; Flags fetch (231ms) -&gt; $flag_exposure (flush, 229ms) -&gt; checkout_completed (1447ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (231ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (231ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 229ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1447ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-paypal-tutorial-2-50</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (202ms) -&gt; Flags fetch (203ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (202ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (203ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-paypal-tutorial-2-50</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (142ms) -&gt; Flags fetch (142ms) -&gt; $flag_exposure (flush, 142ms) -&gt; checkout_completed (1367ms)">
-                      <div class="tl-tick tick-fetch" style="left:3%" title="Flags fetch (142ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:3%" title="Flags fetch (142ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:3%" title="$flag_exposure (flush, 142ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:32%" title="checkout_completed (1367ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-paypal-tutorial-2-78</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (223ms) -&gt; Flags fetch (225ms) -&gt; $flag_exposure (flush, 221ms) -&gt; checkout_completed (1462ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (223ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (225ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 221ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1462ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-paypal-tutorial-2-78</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (237ms) -&gt; Flags fetch (237ms) -&gt; $flag_exposure (flush, 236ms) -&gt; checkout_completed (1439ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (237ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (237ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 236ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1439ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-paypal-tutorial-2-78</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (169ms) -&gt; Flags fetch (170ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (169ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (170ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-paypal-tutorial-2-78</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (146ms) -&gt; Flags fetch (147ms) -&gt; $flag_exposure (flush, 147ms) -&gt; checkout_completed (1368ms)">
-                      <div class="tl-tick tick-fetch" style="left:3%" title="Flags fetch (146ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:3%" title="Flags fetch (147ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:3%" title="$flag_exposure (flush, 147ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:32%" title="checkout_completed (1368ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-paypal-tutorial-2-149</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (205ms) -&gt; Flags fetch (206ms) -&gt; $flag_exposure (flush, 200ms) -&gt; checkout_completed (1452ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (205ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (206ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 200ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1452ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-paypal-tutorial-2-149</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (206ms) -&gt; Flags fetch (207ms) -&gt; $flag_exposure (flush, 204ms) -&gt; checkout_completed (1428ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (206ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (207ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 204ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1428ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-paypal-tutorial-2-149</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (182ms) -&gt; Flags fetch (183ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (182ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (183ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-paypal-tutorial-2-149</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (158ms) -&gt; Flags fetch (159ms) -&gt; $flag_exposure (flush, 156ms) -&gt; checkout_completed (1357ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (158ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (159ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:4%" title="$flag_exposure (flush, 156ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:31%" title="checkout_completed (1357ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="no-scroll">
-        <div>
-          <strong>xs-paypal-tutorial-2-33</strong><br/>
-          <span style="color:var(--muted)">show-paypal · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (234ms) -&gt; Flags fetch (234ms) -&gt; First paint (232ms) -&gt; Visible &gt;=50% (786ms) -&gt; $flag_exposure (flush, 286ms) -&gt; checkout_completed (1455ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (234ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (234ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (232ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:18%" title="Visible &gt;=50% (786ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:6%" title="$flag_exposure (flush, 286ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1455ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="full">
-        <div>
-          <strong>xs-paypal-tutorial-2-33</strong><br/>
-          <span style="color:var(--muted)">show-paypal · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (209ms) -&gt; Flags fetch (260ms) -&gt; First paint (206ms) -&gt; Visible &gt;=50% (760ms) -&gt; $flag_exposure (flush, 203ms) -&gt; checkout_completed (1445ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (209ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (260ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (206ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:17%" title="Visible &gt;=50% (760ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 203ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1445ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="bounce-3s">
-        <div>
-          <strong>xs-paypal-tutorial-2-33</strong><br/>
-          <span style="color:var(--muted)">show-paypal · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (166ms) -&gt; Flags fetch (166ms) -&gt; First paint (164ms) -&gt; Visible &gt;=50% (691ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (166ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (166ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:3%" title="First paint (164ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:15%" title="Visible &gt;=50% (691ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="mobile">
-        <div>
-          <strong>xs-paypal-tutorial-2-33</strong><br/>
-          <span style="color:var(--muted)">show-paypal · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (155ms) -&gt; Flags fetch (156ms) -&gt; First paint (153ms) -&gt; Visible &gt;=50% (682ms) -&gt; $flag_exposure (flush, 154ms) -&gt; checkout_completed (1384ms)">
-                      <div class="tl-tick tick-fetch" style="left:3%" title="Flags fetch (155ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (156ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:3%" title="First paint (153ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:15%" title="Visible &gt;=50% (682ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:3%" title="$flag_exposure (flush, 154ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:31%" title="checkout_completed (1384ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="no-scroll">
-        <div>
-          <strong>xs-paypal-tutorial-2-38</strong><br/>
-          <span style="color:var(--muted)">show-paypal · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (265ms) -&gt; Flags fetch (300ms) -&gt; First paint (263ms) -&gt; Visible &gt;=50% (794ms) -&gt; $flag_exposure (flush, 264ms) -&gt; checkout_completed (1529ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (265ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:7%" title="Flags fetch (300ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:6%" title="First paint (263ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:18%" title="Visible &gt;=50% (794ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:6%" title="$flag_exposure (flush, 264ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:34%" title="checkout_completed (1529ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="full">
-        <div>
-          <strong>xs-paypal-tutorial-2-38</strong><br/>
-          <span style="color:var(--muted)">show-paypal · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (245ms) -&gt; Flags fetch (283ms) -&gt; First paint (242ms) -&gt; Visible &gt;=50% (775ms) -&gt; $flag_exposure (flush, 243ms) -&gt; checkout_completed (1512ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (245ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (283ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (242ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:17%" title="Visible &gt;=50% (775ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 243ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:34%" title="checkout_completed (1512ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="bounce-3s">
-        <div>
-          <strong>xs-paypal-tutorial-2-38</strong><br/>
-          <span style="color:var(--muted)">show-paypal · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (206ms) -&gt; Flags fetch (253ms) -&gt; First paint (211ms) -&gt; Visible &gt;=50% (743ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (206ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (253ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (211ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:16%" title="Visible &gt;=50% (743ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="mobile">
-        <div>
-          <strong>xs-paypal-tutorial-2-38</strong><br/>
-          <span style="color:var(--muted)">show-paypal · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (191ms) -&gt; Flags fetch (225ms) -&gt; First paint (188ms) -&gt; Visible &gt;=50% (719ms) -&gt; $flag_exposure (flush, 190ms) -&gt; checkout_completed (1458ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (191ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (225ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:4%" title="First paint (188ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:16%" title="Visible &gt;=50% (719ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:4%" title="$flag_exposure (flush, 190ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1458ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="no-scroll">
-        <div>
-          <strong>xs-paypal-tutorial-2-94</strong><br/>
-          <span style="color:var(--muted)">show-paypal · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (228ms) -&gt; Flags fetch (228ms) -&gt; First paint (228ms) -&gt; Visible &gt;=50% (758ms) -&gt; $flag_exposure (flush, 227ms) -&gt; checkout_completed (1440ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (228ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (228ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (228ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:17%" title="Visible &gt;=50% (758ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 227ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1440ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="full">
-        <div>
-          <strong>xs-paypal-tutorial-2-94</strong><br/>
-          <span style="color:var(--muted)">show-paypal · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (237ms) -&gt; Flags fetch (238ms) -&gt; First paint (238ms) -&gt; Visible &gt;=50% (767ms) -&gt; $flag_exposure (flush, 233ms) -&gt; checkout_completed (1456ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (237ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (238ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (238ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:17%" title="Visible &gt;=50% (767ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 233ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1456ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="bounce-3s">
-        <div>
-          <strong>xs-paypal-tutorial-2-94</strong><br/>
-          <span style="color:var(--muted)">show-paypal · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (197ms) -&gt; Flags fetch (229ms) -&gt; First paint (193ms) -&gt; Visible &gt;=50% (727ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (197ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (229ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:4%" title="First paint (193ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:16%" title="Visible &gt;=50% (727ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="mobile">
-        <div>
-          <strong>xs-paypal-tutorial-2-94</strong><br/>
-          <span style="color:var(--muted)">show-paypal · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (160ms) -&gt; Flags fetch (160ms) -&gt; First paint (171ms) -&gt; Visible &gt;=50% (746ms) -&gt; $flag_exposure (flush, 159ms) -&gt; checkout_completed (1368ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (160ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (160ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:4%" title="First paint (171ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:17%" title="Visible &gt;=50% (746ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:4%" title="$flag_exposure (flush, 159ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:32%" title="checkout_completed (1368ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="no-scroll">
-        <div>
-          <strong>xs-paypal-tutorial-2-106</strong><br/>
-          <span style="color:var(--muted)">show-paypal · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (254ms) -&gt; Flags fetch (255ms) -&gt; First paint (251ms) -&gt; Visible &gt;=50% (783ms) -&gt; $flag_exposure (flush, 252ms) -&gt; checkout_completed (1481ms)">
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (254ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:6%" title="Flags fetch (255ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:6%" title="First paint (251ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:18%" title="Visible &gt;=50% (783ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:6%" title="$flag_exposure (flush, 252ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1481ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="full">
-        <div>
-          <strong>xs-paypal-tutorial-2-106</strong><br/>
-          <span style="color:var(--muted)">show-paypal · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (222ms) -&gt; Flags fetch (222ms) -&gt; First paint (219ms) -&gt; Visible &gt;=50% (748ms) -&gt; $flag_exposure (flush, 220ms) -&gt; checkout_completed (1442ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (222ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (222ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (219ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:17%" title="Visible &gt;=50% (748ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 220ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1442ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="bounce-3s">
-        <div>
-          <strong>xs-paypal-tutorial-2-106</strong><br/>
-          <span style="color:var(--muted)">show-paypal · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (219ms) -&gt; Flags fetch (221ms) -&gt; First paint (226ms) -&gt; Visible &gt;=50% (753ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (219ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (221ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (226ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:16%" title="Visible &gt;=50% (753ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="mobile">
-        <div>
-          <strong>xs-paypal-tutorial-2-106</strong><br/>
-          <span style="color:var(--muted)">show-paypal · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (206ms) -&gt; Flags fetch (206ms) -&gt; First paint (204ms) -&gt; Visible &gt;=50% (731ms) -&gt; $flag_exposure (flush, 205ms) -&gt; checkout_completed (1405ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (206ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (206ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (204ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:17%" title="Visible &gt;=50% (731ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 205ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:32%" title="checkout_completed (1405ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="no-scroll">
-        <div>
-          <strong>xs-paypal-tutorial-2-169</strong><br/>
-          <span style="color:var(--muted)">show-paypal · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (202ms) -&gt; Flags fetch (237ms) -&gt; First paint (199ms) -&gt; Visible &gt;=50% (731ms) -&gt; $flag_exposure (flush, 200ms) -&gt; checkout_completed (1458ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (202ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (237ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (199ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:17%" title="Visible &gt;=50% (731ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 200ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1458ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="full">
-        <div>
-          <strong>xs-paypal-tutorial-2-169</strong><br/>
-          <span style="color:var(--muted)">show-paypal · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (206ms) -&gt; Flags fetch (214ms) -&gt; First paint (214ms) -&gt; Visible &gt;=50% (745ms) -&gt; $flag_exposure (flush, 204ms) -&gt; checkout_completed (1444ms)">
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (206ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:5%" title="Flags fetch (214ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:5%" title="First paint (214ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:17%" title="Visible &gt;=50% (745ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:5%" title="$flag_exposure (flush, 204ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:33%" title="checkout_completed (1444ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="bounce-3s">
-        <div>
-          <strong>xs-paypal-tutorial-2-169</strong><br/>
-          <span style="color:var(--muted)">show-paypal · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (184ms) -&gt; Flags fetch (184ms) -&gt; First paint (181ms) -&gt; Visible &gt;=50% (712ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (184ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (184ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:4%" title="First paint (181ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:15%" title="Visible &gt;=50% (712ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="show-paypal" data-profile="mobile">
-        <div>
-          <strong>xs-paypal-tutorial-2-169</strong><br/>
-          <span style="color:var(--muted)">show-paypal · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (153ms) -&gt; Flags fetch (153ms) -&gt; First paint (150ms) -&gt; Visible &gt;=50% (673ms) -&gt; $flag_exposure (flush, 152ms) -&gt; checkout_completed (1362ms)">
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (153ms)"></div>
-                      <div class="tl-tick tick-fetch" style="left:4%" title="Flags fetch (153ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:4%" title="First paint (150ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:16%" title="Visible &gt;=50% (673ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:4%" title="$flag_exposure (flush, 152ms)"></div>
-                      <div class="tl-tick tick-conv" style="left:32%" title="checkout_completed (1362ms)"></div>
-                  </div>
-      </div>
-          </div>
+                </details>
+              </td>
+              <td class="sev-high">⚠️ high</td>
+              <td>
+                100%
+                <span style="color: var(--muted); font-size: 0.8rem">raw (40/40 sessions)</span>
+              </td>
+              <td><code>CM-6</code></td>
+            </tr>
+          </tbody>
+        </table>
 
-    <!-- 6. Flagsmith cross-check & Metric semantics -->
-    <h3>Flagsmith Cross-Check &amp; Metric Semantics</h3>
-    <table>
-      <thead><tr><th>Source</th><th>Counts / Status</th></tr></thead>
-      <tbody>
-        <tr><td>Crawl sent ($flag_exposure)</td><td>{&quot;control&quot;:15,&quot;show-paypal&quot;:15}</td></tr>
-        <tr><td>Flagsmith API /exposures/</td><td>Flagsmith exposures refresh pending or throttled (5-minute refresh interval).</td></tr>
-                        <tr><td>SRM Preview</td><td>Flagsmith&#39;s SRM check may return null when expected shares fall back to environment defaults (known open PR #8798). (crawl/API p=1, Flagsmith p=null)</td></tr>
-      </tbody>
-    </table>
-        <ul style="font-size:0.86rem;color:var(--muted)">
-              <li><strong>Checkout Completion</strong> (<code>checkout_completed</code>, occurrence): Occurrence: share of exposed identities with &gt;= 1 metric event at or after first_exposure (0 or 1 per identity).</li>
-          </ul>
-    
-    <!-- 6b. Exposure funnel per variant -->
-    <h3>Exposure Funnel per Variant</h3>
-    <div class="funnel-grid">
-            <div class="funnel-col">
-        <div style="display:flex;justify-content:space-between;font-size:0.85rem"><strong><code>control</code></strong><span style="color:var(--muted)">5 identities · seen rate 0%</span></div>
-                  <div class="f-row">
-            <span>Evaluated</span>
-            <span class="f-track"><span class="f-fill" style="width:100%"></span></span>
-            <span class="n">20</span>
-            <span class="drop"></span>
+        <!-- 5. Identity timeline -->
+        <h3>Identity Timelines</h3>
+        <div class="legend">
+          <span><span class="dot tick-fetch"></span>Flags fetch</span>
+          <span><span class="dot tick-paint"></span>First paint</span>
+          <span><span class="dot tick-vis"></span>Visible (&ge;50% 500ms)</span>
+          <span><span class="dot tick-exp-nat"></span>$flag_exposure (natural)</span>
+          <span><span class="dot tick-exp-flush"></span>$flag_exposure (flush)</span>
+          <span><span class="dot tick-conv"></span>Conversion metric</span>
+        </div>
+        <div class="tl-controls">
+          <select
+            class="tl-filter-variant"
+            data-feat="paypal_button"
+            onchange="filterTimeline('paypal_button')"
+          >
+            <option value="">All variants</option>
+            <option value="control">control</option>
+            <option value="show-paypal">show-paypal</option>
+          </select>
+          <select
+            class="tl-filter-profile"
+            data-feat="paypal_button"
+            onchange="filterTimeline('paypal_button')"
+          >
+            <option value="">All profiles</option>
+            <option value="no-scroll">no-scroll</option>
+            <option value="full">full</option>
+            <option value="bounce-3s">bounce-3s</option>
+            <option value="mobile">mobile</option>
+          </select>
+        </div>
+        <div id="tl-paypal_button">
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-paypal-tutorial-2-12</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (457ms) -&gt; Flags fetch (463ms) -&gt; $flag_exposure (flush, 454ms) -&gt; checkout_completed (1911ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (457ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (463ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 9%"
+                title="$flag_exposure (flush, 454ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 38%"
+                title="checkout_completed (1911ms)"
+              ></div>
+            </div>
           </div>
-                  <div class="f-row">
-            <span>Exposure sent</span>
-            <span class="f-track"><span class="f-fill" style="width:75%"></span></span>
-            <span class="n">15</span>
-            <span class="drop">−5</span>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-paypal-tutorial-2-12</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (463ms) -&gt; Flags fetch (506ms) -&gt; $flag_exposure (flush, 462ms) -&gt; checkout_completed (1916ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (463ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 10%" title="Flags fetch (506ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 9%"
+                title="$flag_exposure (flush, 462ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 38%"
+                title="checkout_completed (1916ms)"
+              ></div>
+            </div>
           </div>
-                  <div class="f-row">
-            <span>Received by Flagsmith</span>
-            <span class="f-track"><span class="f-fill" style="width:75%"></span></span>
-            <span class="n">15</span>
-            <span class="drop"></span>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-paypal-tutorial-2-12</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div class="tl-track" title="Flags fetch (445ms) -&gt; Flags fetch (452ms)">
+              <div class="tl-tick tick-fetch" style="left: 8%" title="Flags fetch (445ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (452ms)"></div>
+            </div>
           </div>
-                  <div class="f-row">
-            <span>Actually seen</span>
-            <span class="f-track"><span class="f-fill seen" style="width:0%"></span></span>
-            <span class="n">0</span>
-            <span class="drop">−15</span>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-paypal-tutorial-2-12</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (437ms) -&gt; Flags fetch (449ms) -&gt; $flag_exposure (flush, 438ms) -&gt; checkout_completed (1847ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (437ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (449ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 9%"
+                title="$flag_exposure (flush, 438ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 37%"
+                title="checkout_completed (1847ms)"
+              ></div>
+            </div>
           </div>
-                  <div class="f-row">
-            <span>Converted</span>
-            <span class="f-track"><span class="f-fill" style="width:0%"></span></span>
-            <span class="n">0</span>
-            <span class="drop"></span>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-paypal-tutorial-2-28</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (280ms) -&gt; Flags fetch (280ms) -&gt; $flag_exposure (flush, 279ms) -&gt; checkout_completed (1507ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (280ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (280ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 6%"
+                title="$flag_exposure (flush, 279ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 34%"
+                title="checkout_completed (1507ms)"
+              ></div>
+            </div>
           </div>
-                <div class="f-fs"><span>Flagsmith /exposures/ (environment-wide)</span><strong>not fetched</strong></div>
-      </div>
-            <div class="funnel-col">
-        <div style="display:flex;justify-content:space-between;font-size:0.85rem"><strong><code>show-paypal</code></strong><span style="color:var(--muted)">5 identities · seen rate 100%</span></div>
-                  <div class="f-row">
-            <span>Evaluated</span>
-            <span class="f-track"><span class="f-fill" style="width:100%"></span></span>
-            <span class="n">20</span>
-            <span class="drop"></span>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-paypal-tutorial-2-28</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (331ms) -&gt; Flags fetch (331ms) -&gt; $flag_exposure (flush, 331ms) -&gt; checkout_completed (1540ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (331ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (331ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 7%"
+                title="$flag_exposure (flush, 331ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 35%"
+                title="checkout_completed (1540ms)"
+              ></div>
+            </div>
           </div>
-                  <div class="f-row">
-            <span>Exposure sent</span>
-            <span class="f-track"><span class="f-fill" style="width:75%"></span></span>
-            <span class="n">15</span>
-            <span class="drop">−5</span>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-paypal-tutorial-2-28</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div class="tl-track" title="Flags fetch (338ms) -&gt; Flags fetch (340ms)">
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (338ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (340ms)"></div>
+            </div>
           </div>
-                  <div class="f-row">
-            <span>Received by Flagsmith</span>
-            <span class="f-track"><span class="f-fill" style="width:75%"></span></span>
-            <span class="n">15</span>
-            <span class="drop"></span>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-paypal-tutorial-2-28</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (328ms) -&gt; Flags fetch (331ms) -&gt; $flag_exposure (flush, 327ms) -&gt; checkout_completed (1559ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (328ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (331ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 7%"
+                title="$flag_exposure (flush, 327ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 35%"
+                title="checkout_completed (1559ms)"
+              ></div>
+            </div>
           </div>
-                  <div class="f-row">
-            <span>Actually seen</span>
-            <span class="f-track"><span class="f-fill seen" style="width:75%"></span></span>
-            <span class="n">15</span>
-            <span class="drop"></span>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-paypal-tutorial-2-50</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (221ms) -&gt; Flags fetch (226ms) -&gt; $flag_exposure (flush, 220ms) -&gt; checkout_completed (1460ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (221ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (226ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 220ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1460ms)"
+              ></div>
+            </div>
           </div>
-                  <div class="f-row">
-            <span>Converted</span>
-            <span class="f-track"><span class="f-fill" style="width:75%"></span></span>
-            <span class="n">15</span>
-            <span class="drop"></span>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-paypal-tutorial-2-50</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (231ms) -&gt; Flags fetch (231ms) -&gt; $flag_exposure (flush, 229ms) -&gt; checkout_completed (1447ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (231ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (231ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 229ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1447ms)"
+              ></div>
+            </div>
           </div>
-                <div class="f-fs"><span>Flagsmith /exposures/ (environment-wide)</span><strong>not fetched</strong></div>
-      </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-paypal-tutorial-2-50</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div class="tl-track" title="Flags fetch (202ms) -&gt; Flags fetch (203ms)">
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (202ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (203ms)"></div>
+            </div>
           </div>
-    <p style="font-size:0.86rem"><strong>Seen-rate gap between arms:</strong> 100 pp      <span style="color:var(--muted)">(from this crawl; install the Seen metric for real traffic). Raw crawl counts across all profiles; "Received" = HTTP 2xx from Flagsmith's events endpoint.</span></p>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-paypal-tutorial-2-50</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (142ms) -&gt; Flags fetch (142ms) -&gt; $flag_exposure (flush, 142ms) -&gt; checkout_completed (1367ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 3%" title="Flags fetch (142ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 3%" title="Flags fetch (142ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 3%"
+                title="$flag_exposure (flush, 142ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 32%"
+                title="checkout_completed (1367ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-paypal-tutorial-2-78</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (223ms) -&gt; Flags fetch (225ms) -&gt; $flag_exposure (flush, 221ms) -&gt; checkout_completed (1462ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (223ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (225ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 221ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1462ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-paypal-tutorial-2-78</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (237ms) -&gt; Flags fetch (237ms) -&gt; $flag_exposure (flush, 236ms) -&gt; checkout_completed (1439ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (237ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (237ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 236ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1439ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-paypal-tutorial-2-78</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div class="tl-track" title="Flags fetch (169ms) -&gt; Flags fetch (170ms)">
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (169ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (170ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-paypal-tutorial-2-78</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (146ms) -&gt; Flags fetch (147ms) -&gt; $flag_exposure (flush, 147ms) -&gt; checkout_completed (1368ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 3%" title="Flags fetch (146ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 3%" title="Flags fetch (147ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 3%"
+                title="$flag_exposure (flush, 147ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 32%"
+                title="checkout_completed (1368ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-paypal-tutorial-2-149</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (205ms) -&gt; Flags fetch (206ms) -&gt; $flag_exposure (flush, 200ms) -&gt; checkout_completed (1452ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (205ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (206ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 200ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1452ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-paypal-tutorial-2-149</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (206ms) -&gt; Flags fetch (207ms) -&gt; $flag_exposure (flush, 204ms) -&gt; checkout_completed (1428ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (206ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (207ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 204ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1428ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-paypal-tutorial-2-149</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div class="tl-track" title="Flags fetch (182ms) -&gt; Flags fetch (183ms)">
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (182ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (183ms)"></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-paypal-tutorial-2-149</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (158ms) -&gt; Flags fetch (159ms) -&gt; $flag_exposure (flush, 156ms) -&gt; checkout_completed (1357ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (158ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (159ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 4%"
+                title="$flag_exposure (flush, 156ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 31%"
+                title="checkout_completed (1357ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="no-scroll">
+            <div>
+              <strong>xs-paypal-tutorial-2-33</strong><br />
+              <span style="color: var(--muted)">show-paypal · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (234ms) -&gt; Flags fetch (234ms) -&gt; First paint (232ms) -&gt; Visible &gt;=50% (786ms) -&gt; $flag_exposure (flush, 286ms) -&gt; checkout_completed (1455ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (234ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (234ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (232ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 18%"
+                title="Visible &gt;=50% (786ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 6%"
+                title="$flag_exposure (flush, 286ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1455ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="full">
+            <div>
+              <strong>xs-paypal-tutorial-2-33</strong><br />
+              <span style="color: var(--muted)">show-paypal · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (209ms) -&gt; Flags fetch (260ms) -&gt; First paint (206ms) -&gt; Visible &gt;=50% (760ms) -&gt; $flag_exposure (flush, 203ms) -&gt; checkout_completed (1445ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (209ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (260ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (206ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 17%"
+                title="Visible &gt;=50% (760ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 203ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1445ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="bounce-3s">
+            <div>
+              <strong>xs-paypal-tutorial-2-33</strong><br />
+              <span style="color: var(--muted)">show-paypal · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (166ms) -&gt; Flags fetch (166ms) -&gt; First paint (164ms) -&gt; Visible &gt;=50% (691ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (166ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (166ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 3%" title="First paint (164ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 15%"
+                title="Visible &gt;=50% (691ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="mobile">
+            <div>
+              <strong>xs-paypal-tutorial-2-33</strong><br />
+              <span style="color: var(--muted)">show-paypal · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (155ms) -&gt; Flags fetch (156ms) -&gt; First paint (153ms) -&gt; Visible &gt;=50% (682ms) -&gt; $flag_exposure (flush, 154ms) -&gt; checkout_completed (1384ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 3%" title="Flags fetch (155ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (156ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 3%" title="First paint (153ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 15%"
+                title="Visible &gt;=50% (682ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 3%"
+                title="$flag_exposure (flush, 154ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 31%"
+                title="checkout_completed (1384ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="no-scroll">
+            <div>
+              <strong>xs-paypal-tutorial-2-38</strong><br />
+              <span style="color: var(--muted)">show-paypal · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (265ms) -&gt; Flags fetch (300ms) -&gt; First paint (263ms) -&gt; Visible &gt;=50% (794ms) -&gt; $flag_exposure (flush, 264ms) -&gt; checkout_completed (1529ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (265ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 7%" title="Flags fetch (300ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 6%" title="First paint (263ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 18%"
+                title="Visible &gt;=50% (794ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 6%"
+                title="$flag_exposure (flush, 264ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 34%"
+                title="checkout_completed (1529ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="full">
+            <div>
+              <strong>xs-paypal-tutorial-2-38</strong><br />
+              <span style="color: var(--muted)">show-paypal · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (245ms) -&gt; Flags fetch (283ms) -&gt; First paint (242ms) -&gt; Visible &gt;=50% (775ms) -&gt; $flag_exposure (flush, 243ms) -&gt; checkout_completed (1512ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (245ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (283ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (242ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 17%"
+                title="Visible &gt;=50% (775ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 243ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 34%"
+                title="checkout_completed (1512ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="bounce-3s">
+            <div>
+              <strong>xs-paypal-tutorial-2-38</strong><br />
+              <span style="color: var(--muted)">show-paypal · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (206ms) -&gt; Flags fetch (253ms) -&gt; First paint (211ms) -&gt; Visible &gt;=50% (743ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (206ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (253ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (211ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 16%"
+                title="Visible &gt;=50% (743ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="mobile">
+            <div>
+              <strong>xs-paypal-tutorial-2-38</strong><br />
+              <span style="color: var(--muted)">show-paypal · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (191ms) -&gt; Flags fetch (225ms) -&gt; First paint (188ms) -&gt; Visible &gt;=50% (719ms) -&gt; $flag_exposure (flush, 190ms) -&gt; checkout_completed (1458ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (191ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (225ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 4%" title="First paint (188ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 16%"
+                title="Visible &gt;=50% (719ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 4%"
+                title="$flag_exposure (flush, 190ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1458ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="no-scroll">
+            <div>
+              <strong>xs-paypal-tutorial-2-94</strong><br />
+              <span style="color: var(--muted)">show-paypal · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (228ms) -&gt; Flags fetch (228ms) -&gt; First paint (228ms) -&gt; Visible &gt;=50% (758ms) -&gt; $flag_exposure (flush, 227ms) -&gt; checkout_completed (1440ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (228ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (228ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (228ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 17%"
+                title="Visible &gt;=50% (758ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 227ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1440ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="full">
+            <div>
+              <strong>xs-paypal-tutorial-2-94</strong><br />
+              <span style="color: var(--muted)">show-paypal · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (237ms) -&gt; Flags fetch (238ms) -&gt; First paint (238ms) -&gt; Visible &gt;=50% (767ms) -&gt; $flag_exposure (flush, 233ms) -&gt; checkout_completed (1456ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (237ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (238ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (238ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 17%"
+                title="Visible &gt;=50% (767ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 233ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1456ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="bounce-3s">
+            <div>
+              <strong>xs-paypal-tutorial-2-94</strong><br />
+              <span style="color: var(--muted)">show-paypal · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (197ms) -&gt; Flags fetch (229ms) -&gt; First paint (193ms) -&gt; Visible &gt;=50% (727ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (197ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (229ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 4%" title="First paint (193ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 16%"
+                title="Visible &gt;=50% (727ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="mobile">
+            <div>
+              <strong>xs-paypal-tutorial-2-94</strong><br />
+              <span style="color: var(--muted)">show-paypal · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (160ms) -&gt; Flags fetch (160ms) -&gt; First paint (171ms) -&gt; Visible &gt;=50% (746ms) -&gt; $flag_exposure (flush, 159ms) -&gt; checkout_completed (1368ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (160ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (160ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 4%" title="First paint (171ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 17%"
+                title="Visible &gt;=50% (746ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 4%"
+                title="$flag_exposure (flush, 159ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 32%"
+                title="checkout_completed (1368ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="no-scroll">
+            <div>
+              <strong>xs-paypal-tutorial-2-106</strong><br />
+              <span style="color: var(--muted)">show-paypal · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (254ms) -&gt; Flags fetch (255ms) -&gt; First paint (251ms) -&gt; Visible &gt;=50% (783ms) -&gt; $flag_exposure (flush, 252ms) -&gt; checkout_completed (1481ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (254ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 6%" title="Flags fetch (255ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 6%" title="First paint (251ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 18%"
+                title="Visible &gt;=50% (783ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 6%"
+                title="$flag_exposure (flush, 252ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1481ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="full">
+            <div>
+              <strong>xs-paypal-tutorial-2-106</strong><br />
+              <span style="color: var(--muted)">show-paypal · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (222ms) -&gt; Flags fetch (222ms) -&gt; First paint (219ms) -&gt; Visible &gt;=50% (748ms) -&gt; $flag_exposure (flush, 220ms) -&gt; checkout_completed (1442ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (222ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (222ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (219ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 17%"
+                title="Visible &gt;=50% (748ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 220ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1442ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="bounce-3s">
+            <div>
+              <strong>xs-paypal-tutorial-2-106</strong><br />
+              <span style="color: var(--muted)">show-paypal · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (219ms) -&gt; Flags fetch (221ms) -&gt; First paint (226ms) -&gt; Visible &gt;=50% (753ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (219ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (221ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (226ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 16%"
+                title="Visible &gt;=50% (753ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="mobile">
+            <div>
+              <strong>xs-paypal-tutorial-2-106</strong><br />
+              <span style="color: var(--muted)">show-paypal · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (206ms) -&gt; Flags fetch (206ms) -&gt; First paint (204ms) -&gt; Visible &gt;=50% (731ms) -&gt; $flag_exposure (flush, 205ms) -&gt; checkout_completed (1405ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (206ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (206ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (204ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 17%"
+                title="Visible &gt;=50% (731ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 205ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 32%"
+                title="checkout_completed (1405ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="no-scroll">
+            <div>
+              <strong>xs-paypal-tutorial-2-169</strong><br />
+              <span style="color: var(--muted)">show-paypal · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (202ms) -&gt; Flags fetch (237ms) -&gt; First paint (199ms) -&gt; Visible &gt;=50% (731ms) -&gt; $flag_exposure (flush, 200ms) -&gt; checkout_completed (1458ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (202ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (237ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (199ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 17%"
+                title="Visible &gt;=50% (731ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 200ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1458ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="full">
+            <div>
+              <strong>xs-paypal-tutorial-2-169</strong><br />
+              <span style="color: var(--muted)">show-paypal · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (206ms) -&gt; Flags fetch (214ms) -&gt; First paint (214ms) -&gt; Visible &gt;=50% (745ms) -&gt; $flag_exposure (flush, 204ms) -&gt; checkout_completed (1444ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (206ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 5%" title="Flags fetch (214ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 5%" title="First paint (214ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 17%"
+                title="Visible &gt;=50% (745ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 5%"
+                title="$flag_exposure (flush, 204ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 33%"
+                title="checkout_completed (1444ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="bounce-3s">
+            <div>
+              <strong>xs-paypal-tutorial-2-169</strong><br />
+              <span style="color: var(--muted)">show-paypal · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (184ms) -&gt; Flags fetch (184ms) -&gt; First paint (181ms) -&gt; Visible &gt;=50% (712ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (184ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (184ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 4%" title="First paint (181ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 15%"
+                title="Visible &gt;=50% (712ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="show-paypal" data-profile="mobile">
+            <div>
+              <strong>xs-paypal-tutorial-2-169</strong><br />
+              <span style="color: var(--muted)">show-paypal · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (153ms) -&gt; Flags fetch (153ms) -&gt; First paint (150ms) -&gt; Visible &gt;=50% (673ms) -&gt; $flag_exposure (flush, 152ms) -&gt; checkout_completed (1362ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (153ms)"></div>
+              <div class="tl-tick tick-fetch" style="left: 4%" title="Flags fetch (153ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 4%" title="First paint (150ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 16%"
+                title="Visible &gt;=50% (673ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 4%"
+                title="$flag_exposure (flush, 152ms)"
+              ></div>
+              <div
+                class="tl-tick tick-conv"
+                style="left: 32%"
+                title="checkout_completed (1362ms)"
+              ></div>
+            </div>
+          </div>
+        </div>
 
-    <!-- 7. Bias arithmetic -->
-    <h3>Bias &amp; Dilution Arithmetic</h3>
-    <p style="font-size:0.9rem">Dilution by variant, <strong>weighted</strong> to a typical traffic mix (50% no-scroll, 50% full):
-      control 50% · show-paypal 0%.
-      <span style="color:var(--muted)">The findings table above shows <strong>raw</strong> crawl rates (affected / applicable sessions), so the two numbers differ.</span></p>
-              <p style="font-size:0.88rem;color:var(--muted)"><strong>Bounce-loss bias (ℓ):</strong> 100% (10/10). 100% of short (&lt;3s) sessions lost their $flag_exposure before the 10s flush timer fired. Flagsmith over-represents engaged visitors, inflating absolute conversion rates in both arms and risking non-generalizable lifts.</p>
+        <!-- 6. Flagsmith cross-check & Metric semantics -->
+        <h3>Flagsmith Cross-Check &amp; Metric Semantics</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Counts / Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Crawl sent ($flag_exposure)</td>
+              <td>{&quot;control&quot;:15,&quot;show-paypal&quot;:15}</td>
+            </tr>
+            <tr>
+              <td>Flagsmith API /exposures/</td>
+              <td>Flagsmith exposures refresh pending or throttled (5-minute refresh interval).</td>
+            </tr>
+            <tr>
+              <td>SRM Preview</td>
+              <td>
+                Flagsmith&#39;s SRM check may return null when expected shares fall back to
+                environment defaults (known open PR #8798). (crawl/API p=1, Flagsmith p=null)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <ul style="font-size: 0.86rem; color: var(--muted)">
+          <li>
+            <strong>Checkout Completion</strong> (<code>checkout_completed</code>, occurrence):
+            Occurrence: share of exposed identities with &gt;= 1 metric event at or after
+            first_exposure (0 or 1 per identity).
+          </li>
+        </ul>
+
+        <!-- 6b. Exposure funnel per variant -->
+        <h3>Exposure Funnel per Variant</h3>
+        <div class="funnel-grid">
+          <div class="funnel-col">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem">
+              <strong><code>control</code></strong
+              ><span style="color: var(--muted)">5 identities · seen rate 0%</span>
+            </div>
+            <div class="f-row">
+              <span>Evaluated</span>
+              <span class="f-track"><span class="f-fill" style="width: 100%"></span></span>
+              <span class="n">20</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Exposure sent</span>
+              <span class="f-track"><span class="f-fill" style="width: 75%"></span></span>
+              <span class="n">15</span>
+              <span class="drop">−5</span>
+            </div>
+            <div class="f-row">
+              <span>Received by Flagsmith</span>
+              <span class="f-track"><span class="f-fill" style="width: 75%"></span></span>
+              <span class="n">15</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Actually seen</span>
+              <span class="f-track"><span class="f-fill seen" style="width: 0%"></span></span>
+              <span class="n">0</span>
+              <span class="drop">−15</span>
+            </div>
+            <div class="f-row">
+              <span>Converted</span>
+              <span class="f-track"><span class="f-fill" style="width: 0%"></span></span>
+              <span class="n">0</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-fs">
+              <span>Flagsmith /exposures/ (environment-wide)</span><strong>not fetched</strong>
+            </div>
+          </div>
+          <div class="funnel-col">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem">
+              <strong><code>show-paypal</code></strong
+              ><span style="color: var(--muted)">5 identities · seen rate 100%</span>
+            </div>
+            <div class="f-row">
+              <span>Evaluated</span>
+              <span class="f-track"><span class="f-fill" style="width: 100%"></span></span>
+              <span class="n">20</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Exposure sent</span>
+              <span class="f-track"><span class="f-fill" style="width: 75%"></span></span>
+              <span class="n">15</span>
+              <span class="drop">−5</span>
+            </div>
+            <div class="f-row">
+              <span>Received by Flagsmith</span>
+              <span class="f-track"><span class="f-fill" style="width: 75%"></span></span>
+              <span class="n">15</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Actually seen</span>
+              <span class="f-track"><span class="f-fill seen" style="width: 75%"></span></span>
+              <span class="n">15</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-row">
+              <span>Converted</span>
+              <span class="f-track"><span class="f-fill" style="width: 75%"></span></span>
+              <span class="n">15</span>
+              <span class="drop"></span>
+            </div>
+            <div class="f-fs">
+              <span>Flagsmith /exposures/ (environment-wide)</span><strong>not fetched</strong>
+            </div>
+          </div>
+        </div>
+        <p style="font-size: 0.86rem">
+          <strong>Seen-rate gap between arms:</strong> 100 pp
+          <span style="color: var(--muted)"
+            >(from this crawl; install the Seen metric for real traffic). Raw crawl counts across
+            all profiles; "Received" = HTTP 2xx from Flagsmith's events endpoint.</span
+          >
+        </p>
+
+        <!-- 7. Bias arithmetic -->
+        <h3>Bias &amp; Dilution Arithmetic</h3>
+        <p style="font-size: 0.9rem">
+          Dilution by variant, <strong>weighted</strong> to a typical traffic mix (50% no-scroll,
+          50% full): control 50% · show-paypal 0%.
+          <span style="color: var(--muted)"
+            >The findings table above shows <strong>raw</strong> crawl rates (affected / applicable
+            sessions), so the two numbers differ.</span
+          >
+        </p>
+        <p style="font-size: 0.88rem; color: var(--muted)">
+          <strong>Bounce-loss bias (ℓ):</strong> 100% (10/10). 100% of short (&lt;3s) sessions lost
+          their $flag_exposure before the 10s flush timer fired. Flagsmith over-represents engaged
+          visitors, inflating absolute conversion rates in both arms and risking non-generalizable
+          lifts.
+        </p>
       </section>
-  
-  
-  <!-- 8. Fix section -->
-  <section class="card">
-    <h3>Fix &amp; Verification</h3>
-          <p style="color:var(--muted)">Run <code>exposcope fix --run paypal-tutorial-2</code> to apply deterministic codemods on a branch, re-crawl to verify, and open a draft PR with your approval.</p>
+
+      <!-- 8. Fix section -->
+      <section class="card">
+        <h3>Fix &amp; Verification</h3>
+        <p style="color: var(--muted)">
+          Run <code>exposcope fix --run paypal-tutorial-2</code> to apply deterministic codemods on
+          a branch, re-crawl to verify, and open a draft PR with your approval.
+        </p>
       </section>
 
-  <!-- 9. Appendix -->
-  <section class="card">
-    <h3>Appendix</h3>
-    <p style="font-size:0.85rem;color:var(--muted)">Thresholds: <code>{&quot;visibleRatio&quot;:0.5,&quot;visibleMs&quot;:500,&quot;flickerMs&quot;:100,&quot;failBelowScore&quot;:80,&quot;profileWeights&quot;:{&quot;no-scroll&quot;:0.5,&quot;full&quot;:0.5}}</code></p>
-    <details>
-      <summary style="cursor:pointer;font-size:0.85rem">Flagsmith CLI Calls Log (<code>.exposcope/flagsmith-calls.log</code>)</summary>
-      <pre>No CLI calls recorded yet.</pre>
-    </details>
-  </section>
-</div>
-<script>
-function toggleTheme() {
-  const cur = document.documentElement.getAttribute('data-theme');
-  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
-}
-function filterTimeline(feat) {
-  const v = document.querySelector('.tl-filter-variant[data-feat="' + feat + '"]').value;
-  const p = document.querySelector('.tl-filter-profile[data-feat="' + feat + '"]').value;
-  document.querySelectorAll('#tl-' + feat + ' .tl-row').forEach((row) => {
-    const mv = !v || row.getAttribute('data-variant') === v;
-    const mp = !p || row.getAttribute('data-profile') === p;
-    row.style.display = (mv && mp) ? 'grid' : 'none';
-  });
-}
-</script>
-</body>
+      <!-- 9. Appendix -->
+      <section class="card">
+        <h3>Appendix</h3>
+        <p style="font-size: 0.85rem; color: var(--muted)">
+          Thresholds:
+          <code
+            >{&quot;visibleRatio&quot;:0.5,&quot;visibleMs&quot;:500,&quot;flickerMs&quot;:100,&quot;failBelowScore&quot;:80,&quot;profileWeights&quot;:{&quot;no-scroll&quot;:0.5,&quot;full&quot;:0.5}}</code
+          >
+        </p>
+        <details>
+          <summary style="cursor: pointer; font-size: 0.85rem">
+            Flagsmith CLI Calls Log (<code>.exposcope/flagsmith-calls.log</code>)
+          </summary>
+          <pre>No CLI calls recorded yet.</pre>
+        </details>
+      </section>
+    </div>
+    <script>
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+      }
+      function filterTimeline(feat) {
+        const v = document.querySelector('.tl-filter-variant[data-feat="' + feat + '"]').value;
+        const p = document.querySelector('.tl-filter-profile[data-feat="' + feat + '"]').value;
+        document.querySelectorAll('#tl-' + feat + ' .tl-row').forEach((row) => {
+          const mv = !v || row.getAttribute('data-variant') === v;
+          const mp = !p || row.getAttribute('data-profile') === p;
+          row.style.display = mv && mp ? 'grid' : 'none';
+        });
+      }
+    </script>
+  </body>
 </html>

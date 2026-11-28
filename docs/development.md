@@ -46,15 +46,15 @@ After you change a package that another one imports, build again before you type
 
 ## The suites
 
-| Command | Covers | Needs |
-|---|---|---|
-| `pnpm test` | Every unit test file (`vitest.config.ts`: `packages/*/test`, `apps/*/test`, `bug-lab/**/*.test.ts`) | A build. No Docker, no keys, no network |
-| `pnpm vitest run packages/core/test/detect-b.test.ts` | One file | A build |
-| `pnpm vitest run packages/core` | One package's tests (vitest filters by path) | A build |
-| `pnpm typecheck` | `tsc --noEmit` in every workspace package and app | A build |
-| `pnpm lint` | ESLint over `packages`, `apps`, `bug-lab` (not `spikes/` or the injected browser script) | Nothing |
-| `EXPOSCOPE_LIVE_TEST=1 pnpm test` | Adds `packages/cli/test/integration.test.ts`: a real audit of Brewbox | Docker stack, Chromium |
-| `pnpm bug-lab` | All planted bugs and the clean build against real Flagsmith, scored by `bug-lab/score.ts` | Docker stack, Chromium |
+| Command                                               | Covers                                                                                              | Needs                                   |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `pnpm test`                                           | Every unit test file (`vitest.config.ts`: `packages/*/test`, `apps/*/test`, `bug-lab/**/*.test.ts`) | A build. No Docker, no keys, no network |
+| `pnpm vitest run packages/core/test/detect-b.test.ts` | One file                                                                                            | A build                                 |
+| `pnpm vitest run packages/core`                       | One package's tests (vitest filters by path)                                                        | A build                                 |
+| `pnpm typecheck`                                      | `tsc --noEmit` in every workspace package and app                                                   | A build                                 |
+| `pnpm lint`                                           | ESLint over `packages`, `apps`, `bug-lab` (not `spikes/` or the injected browser script)            | Nothing                                 |
+| `EXPOSCOPE_LIVE_TEST=1 pnpm test`                     | Adds `packages/cli/test/integration.test.ts`: a real audit of Brewbox                               | Docker stack, Chromium                  |
+| `pnpm bug-lab`                                        | All planted bugs and the clean build against real Flagsmith, scored by `bug-lab/score.ts`           | Docker stack, Chromium                  |
 
 Build, typecheck, lint and test must pass before merging: `.github/workflows/ci.yml` runs exactly those, plus a gitleaks scan of the full history. The bug-lab is not in CI. Run it yourself after any change to a detector, the crawler or the visibility script. The current counts and what each test file proves are in [TESTING.md](../TESTING.md#level-3-the-test-suite), and the bug-lab results in [bug-lab/RESULTS.md](../bug-lab/RESULTS.md).
 

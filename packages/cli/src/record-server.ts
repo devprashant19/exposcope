@@ -9,7 +9,12 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { parseEventBatchBody, redactKnownSecrets, toCapturedEvents, type CapturedEvent } from '@exposcope/core';
+import {
+  parseEventBatchBody,
+  redactKnownSecrets,
+  toCapturedEvents,
+  type CapturedEvent,
+} from '@exposcope/core';
 
 export interface RecordServerHandle {
   port: number;
@@ -35,12 +40,14 @@ export function loadRecordedServerEvents(ndjsonPath: string): CapturedEvent[] {
   return out;
 }
 
-export async function startRecordServer(opts: {
-  port?: number;
-  outPath?: string;
-  secrets?: string[];
-  forwardUrl?: string;
-} = {}): Promise<RecordServerHandle> {
+export async function startRecordServer(
+  opts: {
+    port?: number;
+    outPath?: string;
+    secrets?: string[];
+    forwardUrl?: string;
+  } = {},
+): Promise<RecordServerHandle> {
   const preferredPort = opts.port ?? 4792;
   const outPath = path.resolve(opts.outPath ?? path.join('.exposcope', 'server-events.ndjson'));
   const secrets = opts.secrets ?? [];

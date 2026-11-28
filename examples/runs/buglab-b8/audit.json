@@ -96,26 +96,12 @@
               "xs-buglab-b8-7-checkout_cta_copy-mobile-23",
               "xs-buglab-b8-7-checkout_cta_copy-repeat-visit-24"
             ],
-            "events": [
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1
-            ],
+            "events": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
             "details": {
               "mismatches": {
                 "Checkout_Completed": "checkout_completed"
               },
-              "expectedMetrics": [
-                "checkout_completed",
-                "checkout_error"
-              ]
+              "expectedMetrics": ["checkout_completed", "checkout_error"]
             }
           },
           "explanation": "Event `Checkout_Completed` does not exactly match Flagsmith metric `checkout_completed` (case-sensitive join drops conversions).",

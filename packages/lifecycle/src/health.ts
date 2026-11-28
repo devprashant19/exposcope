@@ -48,7 +48,9 @@ export function selectTopFinding(findings: Finding[]): Finding | undefined {
   if (findings.length === 0) return undefined;
   const nonInfo = findings.filter((f) => f.severity !== 'info');
   const pool = nonInfo.length > 0 ? nonInfo : findings;
-  return [...pool].sort((a, b) => (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9))[0];
+  return [...pool].sort(
+    (a, b) => (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9),
+  )[0];
 }
 
 export function buildFeatureHealthPayload(
@@ -67,11 +69,7 @@ export function buildFeatureHealthPayload(
     : unhealthy
       ? `Exposure Integrity Score ${exp.score}/100 is below threshold ${threshold}.`
       : `Passed exposure integrity checks (${exp.score}/100).`;
-  const text = unhealthy
-    ? topLine
-    : top
-      ? `Passed threshold (${topLine})`
-      : topLine;
+  const text = unhealthy ? topLine : top ? `Passed threshold (${topLine})` : topLine;
 
   return {
     payload: {
@@ -109,7 +107,9 @@ export async function reportFeatureHealth(
     );
   }
 
-  const prepared = opts.experiments.map((exp) => buildFeatureHealthPayload(exp, env.name, threshold));
+  const prepared = opts.experiments.map((exp) =>
+    buildFeatureHealthPayload(exp, env.name, threshold),
+  );
   if (prepared.length === 0) {
     return {
       executed: false,
@@ -148,7 +148,10 @@ export async function reportFeatureHealth(
     ciMode: opts.ciMode,
     nonInteractiveYes: opts.nonInteractiveYes,
     auditLogPath: opts.auditLogPath,
-    secrets: [client.environmentKey, ...(webhookProvider?.webhook_url ? [webhookProvider.webhook_url] : [])],
+    secrets: [
+      client.environmentKey,
+      ...(webhookProvider?.webhook_url ? [webhookProvider.webhook_url] : []),
+    ],
     promptFn: opts.promptFn,
   });
 
@@ -189,7 +192,11 @@ export async function reportFeatureHealth(
       action: 'flagsmith-feature-health',
       environment: env.name,
       projectId: env.project,
-      features: prepared.map(({ item }) => ({ feature: item.feature, status: item.status, score: item.score })),
+      features: prepared.map(({ item }) => ({
+        feature: item.feature,
+        status: item.status,
+        score: item.score,
+      })),
     },
     opts.auditLogPath,
     [client.environmentKey, webhookProvider.webhook_url],

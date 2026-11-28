@@ -110,7 +110,13 @@ export async function detectVariantSelectorMarkerless(params: {
 }): Promise<string | null> {
   const browser = await chromium.launch();
   try {
-    async function captureFull(id: string): Promise<{ png: PNG; pageHtmlInfo?: never; getSelectorAt: (cx: number, cy: number) => Promise<string | null> }> {
+    async function captureFull(
+      id: string,
+    ): Promise<{
+      png: PNG;
+      pageHtmlInfo?: never;
+      getSelectorAt: (cx: number, cy: number) => Promise<string | null>;
+    }> {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
       const page = await ctx.newPage();
       await page.addInitScript(() => {
@@ -118,7 +124,14 @@ export async function detectVariantSelectorMarkerless(params: {
         style.textContent = '* { animation: none !important; transition: none !important; }';
         (document.head || document.documentElement).appendChild(style);
       });
-      const url = await applyIdentityAdapter(ctx, page, params.cfg, params.route, id, params.queryExtra);
+      const url = await applyIdentityAdapter(
+        ctx,
+        page,
+        params.cfg,
+        params.route,
+        id,
+        params.queryExtra,
+      );
       await page.goto(url, { waitUntil: 'networkidle' });
       await page.waitForTimeout(500);
 
@@ -140,7 +153,10 @@ export async function detectVariantSelectorMarkerless(params: {
             const rectY = y - window.scrollY;
             const els = document.elementsFromPoint(x, rectY);
             const target = els.find(
-              (el) => el.tagName !== 'HTML' && el.tagName !== 'BODY' && el.getBoundingClientRect().height < 600,
+              (el) =>
+                el.tagName !== 'HTML' &&
+                el.tagName !== 'BODY' &&
+                el.getBoundingClientRect().height < 600,
             );
             if (!target) return null;
             if (target.id) return `#${target.id}`;

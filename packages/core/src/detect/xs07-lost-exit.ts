@@ -14,7 +14,12 @@
  */
 
 import { computeRates, type Detector } from './types.js';
-import { exposureAttempts, exposureEvents, sdkFlushIntervalMs, tracerAttached } from './sdk-trace.js';
+import {
+  exposureAttempts,
+  exposureEvents,
+  sdkFlushIntervalMs,
+  tracerAttached,
+} from './sdk-trace.js';
 
 /** Dwell of the `bounce-3s` profile before pagehide (crawl/profiles.ts: 2600 ms + 400 ms). */
 export const BOUNCE_WINDOW_MS = 3000;

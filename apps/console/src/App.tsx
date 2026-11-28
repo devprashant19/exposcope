@@ -12,7 +12,16 @@
  * Data source: pages fetch from the `exposcope ui` JSON API.
  */
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, type Variants } from 'motion/react';
-import { Component, Suspense, lazy, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import {
+  Component,
+  Suspense,
+  lazy,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { Shell } from './components/Shell';
 import { LoadingBlock } from './components/States';
@@ -52,7 +61,9 @@ class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean 
     return (
       <div className="container page" role="alert">
         <h1 className="app-title">This page did not load</h1>
-        <p className="app-lede">Something went wrong while loading it. Reloading usually fixes it.</p>
+        <p className="app-lede">
+          Something went wrong while loading it. Reloading usually fixes it.
+        </p>
         <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
           Reload
         </button>
@@ -93,7 +104,13 @@ const storyPage: Variants = {
   exit: { opacity: 0, transition: { duration: 0.16 } },
 };
 
-function Page({ children, kind = 'screen' }: { children: ReactNode; kind?: 'screen' | 'paper' | 'story' }) {
+function Page({
+  children,
+  kind = 'screen',
+}: {
+  children: ReactNode;
+  kind?: 'screen' | 'paper' | 'story';
+}) {
   const variants = kind === 'paper' ? paperPage : kind === 'story' ? storyPage : screenPage;
   return (
     <motion.div variants={variants} initial="initial" animate="enter" exit="exit">
@@ -134,22 +151,86 @@ export function App() {
   const routes = (
     <AnimatePresence mode="wait" initial={false}>
       <Routes location={loc} key={loc.pathname}>
-        <Route path="/" element={<Page key="home" kind="story"><HomePage /></Page>} />
-        <Route path="/audits" element={<Page key="audits"><AuditsPage /></Page>} />
-        <Route path="/audits/:runId" element={<Page key="audit" kind="paper"><AuditDetailPage /></Page>} />
-        <Route path="/live" element={<Page key="live"><LivePage /></Page>} />
-        <Route path="/lab" element={<Page key="lab"><LabPage /></Page>} />
-        <Route path="/how" element={<Page key="how"><HowPage /></Page>} />
-        <Route path="/demo/hero" element={<Page key="player"><HeroPlayerPage /></Page>} />
-        <Route path="*" element={<Page key="404"><NotFoundPage /></Page>} />
+        <Route
+          path="/"
+          element={
+            <Page key="home" kind="story">
+              <HomePage />
+            </Page>
+          }
+        />
+        <Route
+          path="/audits"
+          element={
+            <Page key="audits">
+              <AuditsPage />
+            </Page>
+          }
+        />
+        <Route
+          path="/audits/:runId"
+          element={
+            <Page key="audit" kind="paper">
+              <AuditDetailPage />
+            </Page>
+          }
+        />
+        <Route
+          path="/live"
+          element={
+            <Page key="live">
+              <LivePage />
+            </Page>
+          }
+        />
+        <Route
+          path="/lab"
+          element={
+            <Page key="lab">
+              <LabPage />
+            </Page>
+          }
+        />
+        <Route
+          path="/how"
+          element={
+            <Page key="how">
+              <HowPage />
+            </Page>
+          }
+        />
+        <Route
+          path="/demo/hero"
+          element={
+            <Page key="player">
+              <HeroPlayerPage />
+            </Page>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <Page key="404">
+              <NotFoundPage />
+            </Page>
+          }
+        />
       </Routes>
     </AnimatePresence>
   );
   return (
     <MotionConfig reducedMotion="user">
       <LayoutGroup>
-        {bare ? <main id="main" tabIndex={-1}>{routes}</main> : <Shell>{routes}</Shell>}
-        {sweeps > 0 && loc.pathname !== '/' && !loc.pathname.startsWith('/demo/') && <SceneSweep key={sweeps} />}
+        {bare ? (
+          <main id="main" tabIndex={-1}>
+            {routes}
+          </main>
+        ) : (
+          <Shell>{routes}</Shell>
+        )}
+        {sweeps > 0 && loc.pathname !== '/' && !loc.pathname.startsWith('/demo/') && (
+          <SceneSweep key={sweeps} />
+        )}
       </LayoutGroup>
     </MotionConfig>
   );

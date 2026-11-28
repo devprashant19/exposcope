@@ -30,7 +30,10 @@ export function SeverityChip({ severity }: { severity: Severity }) {
 export function XrayChip({ state, compact = false }: { state: XrayState; compact?: boolean }) {
   const tone = XRAY_TONE[state];
   return (
-    <span className={`chip ${tone === 'ghost' ? 'chip-ghost' : `chip-${tone}`}`} title={XRAY_LABEL[state]}>
+    <span
+      className={`chip ${tone === 'ghost' ? 'chip-ghost' : `chip-${tone}`}`}
+      title={XRAY_LABEL[state]}
+    >
       <span className="dot" aria-hidden />
       {compact ? XRAY_LABEL[state].split(' · ')[0] : XRAY_LABEL[state]}
     </span>

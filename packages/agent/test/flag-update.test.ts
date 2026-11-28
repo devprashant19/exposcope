@@ -36,7 +36,8 @@ describe('Fix agent Flagsmith flag updates via flagsmith flag update', () => {
     const auditLogPath = path.join(tmpDir, 'audit.log');
     const flagUpdate = vi.fn().mockResolvedValue({
       args: ['flag', 'update', 'free_shipping_banner', '--disable', '--yes'],
-      command: 'flagsmith flag update free_shipping_banner -e "$FLAGSMITH_ENVIRONMENT_KEY" --disable --yes',
+      command:
+        'flagsmith flag update free_shipping_banner -e "$FLAGSMITH_ENVIRONMENT_KEY" --disable --yes',
       stdout: 'Updated',
     });
     const flagGet = vi.fn().mockResolvedValue({
@@ -71,7 +72,9 @@ describe('Fix agent Flagsmith flag updates via flagsmith flag update', () => {
       expect(restFallback).not.toHaveBeenCalled();
 
       const printed = logSpy.mock.calls.flat().join('\n');
-      expect(printed).toContain('Undo command: flagsmith flag update free_shipping_banner -e "$FLAGSMITH_ENVIRONMENT_KEY" --enable --weight banner=50 --yes');
+      expect(printed).toContain(
+        'Undo command: flagsmith flag update free_shipping_banner -e "$FLAGSMITH_ENVIRONMENT_KEY" --enable --weight banner=50 --yes',
+      );
       expect(printed).not.toContain('secret-env-key-999');
 
       const auditLog = fs.readFileSync(auditLogPath, 'utf8');
@@ -139,7 +142,9 @@ describe('Fix agent Flagsmith flag updates via flagsmith flag update', () => {
         appliedFlagUpdates: res.appliedFlagUpdates,
       });
       expect(prBody).toContain('### Flagsmith Flag Updates');
-      expect(prBody).toContain('Undo: `flagsmith flag update free_shipping_banner -e "$FLAGSMITH_ENVIRONMENT_KEY" --disable --yes`');
+      expect(prBody).toContain(
+        'Undo: `flagsmith flag update free_shipping_banner -e "$FLAGSMITH_ENVIRONMENT_KEY" --disable --yes`',
+      );
     } finally {
       logSpy.mockRestore();
       fs.rmSync(tmpDir, { recursive: true, force: true });

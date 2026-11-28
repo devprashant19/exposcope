@@ -25,10 +25,16 @@ export function ScoreBreakdown({ exp }: { exp: ExperimentAudit }) {
   const capped = exp.scoreBreakdown.find((b) => b.cappedAt !== undefined);
   return (
     <div style={{ fontSize: 12.5 }}>
-      <div style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 6 }}>How {exp.score}/100 is computed</div>
+      <div style={{ color: 'var(--text)', fontWeight: 600, marginBottom: 6 }}>
+        How {exp.score}/100 is computed
+      </div>
       {exp.scoreBreakdown.length === 0 && <div>No penalties: every check passed.</div>}
       {exp.scoreBreakdown.map((b) => (
-        <div key={b.code} className="num" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+        <div
+          key={b.code}
+          className="num"
+          style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}
+        >
           <span>
             {b.code} · {b.weight} × {Math.round(b.rate * 100)}%
           </span>
@@ -36,12 +42,17 @@ export function ScoreBreakdown({ exp }: { exp: ExperimentAudit }) {
         </div>
       ))}
       {exp.scoreBreakdown.length > 0 && (
-        <div className="num" style={{ borderTop: '1px solid var(--line)', marginTop: 6, paddingTop: 6 }}>
+        <div
+          className="num"
+          style={{ borderTop: '1px solid var(--line)', marginTop: 6, paddingTop: 6 }}
+        >
           100 − {total.toFixed(1)}
           {capped ? `, capped at ${capped.cappedAt}` : ''} = <strong>{exp.score}</strong>
         </div>
       )}
-      <div style={{ marginTop: 6, color: 'var(--text-3)' }}>weight × rate × 100 per finding · XS-06 / critical XS-12 cap at 20</div>
+      <div style={{ marginTop: 6, color: 'var(--text-3)' }}>
+        weight × rate × 100 per finding · XS-06 / critical XS-12 cap at 20
+      </div>
     </div>
   );
 }
@@ -74,18 +85,24 @@ export function ContrastPanel({ exp, layoutId }: { exp: ExperimentAudit; layoutI
               <CircleX size={28} color="var(--crit)" aria-hidden />
             )}
             <div>
-              <div className="big">{c.balanced === null ? 'Not computed' : c.balanced ? 'Balanced' : 'Mismatch'}</div>
+              <div className="big">
+                {c.balanced === null ? 'Not computed' : c.balanced ? 'Balanced' : 'Mismatch'}
+              </div>
               <div className="muted num" style={{ fontSize: 13 }}>
                 χ² p = {fmtP(c.pValue)} <span className="faint">(alarm below {SRM_ALPHA})</span>
               </div>
             </div>
           </div>
           <div className="faint" style={{ fontSize: 12.5, marginTop: 10 }}>
-            Flagsmith <code className="inline">srm_p_value</code>: {c.flagsmithPValue === null ? 'null / not computed' : fmtP(c.flagsmithPValue)}
+            Flagsmith <code className="inline">srm_p_value</code>:{' '}
+            {c.flagsmithPValue === null ? 'null / not computed' : fmtP(c.flagsmithPValue)}
           </div>
           {exp.srm && (
             <div className="faint num" style={{ fontSize: 12, marginTop: 4 }}>
-              observed {Object.entries(exp.srm.observed).map(([k, v]) => `${k} ${v.toLocaleString('en-US')}`).join(' · ')}
+              observed{' '}
+              {Object.entries(exp.srm.observed)
+                .map(([k, v]) => `${k} ${v.toLocaleString('en-US')}`)
+                .join(' · ')}
             </div>
           )}
         </div>
@@ -107,13 +124,20 @@ export function ContrastPanel({ exp, layoutId }: { exp: ExperimentAudit; layoutI
             <ScoreRing score={exp.score} size={112} stroke={7} dial layoutId={layoutId} />
             <div>
               <div className="big" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                {pass ? <CircleCheck size={20} color="var(--seen)" aria-hidden /> : <CircleX size={20} color="var(--crit)" aria-hidden />}
+                {pass ? (
+                  <CircleCheck size={20} color="var(--seen)" aria-hidden />
+                ) : (
+                  <CircleX size={20} color="var(--crit)" aria-hidden />
+                )}
                 {pass ? 'Trustworthy' : 'Distorted'}
               </div>
               <div className="muted" style={{ fontSize: 13 }}>
-                fails below {failBelow} · {exp.findings.filter((f) => f.severity !== 'info').length} finding(s)
+                fails below {failBelow} · {exp.findings.filter((f) => f.severity !== 'info').length}{' '}
+                finding(s)
               </div>
-              <div className="faint" style={{ fontSize: 12, marginTop: 4 }}>hover or focus for the breakdown</div>
+              <div className="faint" style={{ fontSize: 12, marginTop: 4 }}>
+                hover or focus for the breakdown
+              </div>
             </div>
           </div>
           <AnimatePresence>
@@ -134,7 +158,12 @@ export function ContrastPanel({ exp, layoutId }: { exp: ExperimentAudit; layoutI
           </AnimatePresence>
         </div>
       </div>
-      <motion.p className="contrast-cap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ...VIEW, delay: 0.4 }}>
+      <motion.p
+        className="contrast-cap"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ ...VIEW, delay: 0.4 }}
+      >
         {c.caption}
       </motion.p>
     </section>

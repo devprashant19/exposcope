@@ -28,7 +28,15 @@ function WordsLayer() {
       </div>
       <ul className="words-orbit" aria-label="Demo numbers">
         {ORBIT.map((o) => (
-          <li key={o.t} className={`orb orb-${o.c}`} style={{ left: `calc(50% + ${o.x}vw)`, top: `calc(50% + ${o.y}vh)`, scale: String(o.z) }}>
+          <li
+            key={o.t}
+            className={`orb orb-${o.c}`}
+            style={{
+              left: `calc(50% + ${o.x}vw)`,
+              top: `calc(50% + ${o.y}vh)`,
+              scale: String(o.z),
+            }}
+          >
             <b>{o.t}</b>
             <span>{o.s}</span>
           </li>
@@ -49,19 +57,40 @@ export const wordsScene: StoryScene = {
   build: ({ tl, at, q, gl }) => {
     const [w1, w2, w3] = q('.w');
     tl.set([w2, w3], { autoAlpha: 0 }, 0);
-    tl.fromTo(w1!, { autoAlpha: 0, yPercent: 30, filter: 'blur(10px)' }, { autoAlpha: 1, yPercent: 0, filter: 'blur(0px)', duration: 0.25, ease: 'expo.out' }, at + 0.02);
+    tl.fromTo(
+      w1!,
+      { autoAlpha: 0, yPercent: 30, filter: 'blur(10px)' },
+      { autoAlpha: 1, yPercent: 0, filter: 'blur(0px)', duration: 0.25, ease: 'expo.out' },
+      at + 0.02,
+    );
     tl.fromTo(q('.words-kicker'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, at + 0.05);
     rollSwap(tl, w1!, w2!, at + 0.5);
     // the numbers orbit in around "SEEN?" at different depths, the warm glow rises
     tl.fromTo(
       q('.orb'),
       { autoAlpha: 0, scale: 0.7, filter: 'blur(8px)' },
-      { autoAlpha: 1, scale: (i: number) => ORBIT[i]!.z, filter: 'blur(0px)', duration: 0.3, stagger: 0.06, ease: 'expo.out' },
+      {
+        autoAlpha: 1,
+        scale: (i: number) => ORBIT[i]!.z,
+        filter: 'blur(0px)',
+        duration: 0.3,
+        stagger: 0.06,
+        ease: 'expo.out',
+      },
       at + 0.72,
     );
     tl.fromTo(q('.words-note'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, at + 0.9);
-    tl.fromTo(q('.words-glow'), { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out' }, at + 0.7);
-    tl.to(q('.orb'), { y: (i: number) => (i % 2 ? -40 : 40), duration: 0.9, ease: 'none' }, at + 0.9);
+    tl.fromTo(
+      q('.words-glow'),
+      { yPercent: 60, autoAlpha: 0 },
+      { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out' },
+      at + 0.7,
+    );
+    tl.to(
+      q('.orb'),
+      { y: (i: number) => (i % 2 ? -40 : 40), duration: 0.9, ease: 'none' },
+      at + 0.9,
+    );
     fadeOut(tl, q('.orb, .words-note'), at + 1.35, { dur: 0.25 });
     rollSwap(tl, w2!, w3!, at + 1.45);
     glTo(tl, gl, { dust: 0.04 }, at + 1.4, 0.4);

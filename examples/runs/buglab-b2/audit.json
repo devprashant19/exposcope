@@ -54,9 +54,7 @@
             "console": [],
             "screenshots": [],
             "details": {
-              "readOnlyCalls": [
-                "getValue"
-              ]
+              "readOnlyCalls": ["getValue"]
             }
           },
           "explanation": "50% of enrolled sessions with visible `free_shipping_banner` (>=500ms) emitted zero `$flag_exposure` events (even after forced flush). SDK call trace: the flag was read with `getValue()`, which never records an exposure.",

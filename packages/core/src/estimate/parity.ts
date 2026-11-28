@@ -60,13 +60,19 @@ export function computeExposureParity(params: {
 }): ExposureParityResult {
   const { feature } = params;
   const maxGap = params.maxGap ?? DEFAULT_MAX_EXPOSURE_GAP;
-  const sessions = params.sessions.filter((s) => s.identity.feature === feature && s.identity.enrolled !== false);
-  const arms = (params.arms?.length ? params.arms : [...new Set(sessions.map((s) => s.identity.expected))]).sort(
-    (a, b) => (a === 'control' ? -1 : b === 'control' ? 1 : a.localeCompare(b)),
+  const sessions = params.sessions.filter(
+    (s) => s.identity.feature === feature && s.identity.enrolled !== false,
   );
+  const arms = (
+    params.arms?.length ? params.arms : [...new Set(sessions.map((s) => s.identity.expected))]
+  ).sort((a, b) => (a === 'control' ? -1 : b === 'control' ? 1 : a.localeCompare(b)));
 
-  const profilesByArm = arms.map((arm) => new Set(sessions.filter((s) => s.identity.expected === arm).map((s) => s.profile)));
-  const profiles = [...(profilesByArm[0] ?? [])].filter((p) => profilesByArm.every((set) => set.has(p))).sort();
+  const profilesByArm = arms.map(
+    (arm) => new Set(sessions.filter((s) => s.identity.expected === arm).map((s) => s.profile)),
+  );
+  const profiles = [...(profilesByArm[0] ?? [])]
+    .filter((p) => profilesByArm.every((set) => set.has(p)))
+    .sort();
   const compared = sessions.filter((s) => profiles.includes(s.profile));
 
   const armStats: ExposureParityArm[] = arms.map((arm) => {
@@ -80,7 +86,10 @@ export function computeExposureParity(params: {
     byProfile[p] = {};
     for (const arm of arms) {
       const inCell = compared.filter((s) => s.profile === p && s.identity.expected === arm);
-      byProfile[p]![arm] = inCell.length ? Math.round((inCell.filter((s) => exposedFor(s, feature)).length / inCell.length) * 1000) / 1000 : 0;
+      byProfile[p]![arm] = inCell.length
+        ? Math.round((inCell.filter((s) => exposedFor(s, feature)).length / inCell.length) * 1000) /
+          1000
+        : 0;
     }
   }
 
@@ -104,7 +113,9 @@ export function computeExposureParity(params: {
   if (control && (control.rate === lo.rate || control.rate === hi.rate)) {
     first = control;
     const target = control.rate === lo.rate ? hi.rate : lo.rate;
-    second = armStats.find((a) => a !== control && a.rate === target) ?? armStats.find((a) => a !== control)!;
+    second =
+      armStats.find((a) => a !== control && a.rate === target) ??
+      armStats.find((a) => a !== control)!;
   } else if (lo === hi) {
     second = armStats.find((a) => a !== lo)!;
   }

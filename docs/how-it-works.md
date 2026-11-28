@@ -1,6 +1,6 @@
 # How Exposcope Works
 
-> **Rule R8 Compliance:** Every module in Exposcope starts with a file-level header explaining *what* it does, *why* it exists, and *which* Flagsmith source file or API contract it relies on. This document mirrors that architecture package by package.
+> **Rule R8 Compliance:** Every module in Exposcope starts with a file-level header explaining _what_ it does, _why_ it exists, and _which_ Flagsmith source file or API contract it relies on. This document mirrors that architecture package by package.
 
 Tagline: **"Exposure is a claim. Exposcope checks it."**
 
@@ -27,6 +27,7 @@ Tagline: **"Exposure is a claim. Exposcope checks it."**
 ## Package Reference
 
 ### `@exposcope/core` (`packages/core/src/`)
+
 - `model.ts`: Core schemas (`Session`, `Finding`, `ExperimentAudit`, `AuditRunOutput`, `CrossCheckSummary`, `SeenMetricComparison`).
 - `config.ts`: Zod validation and `${VAR:-default}` interpolation for `exposcope.yml` with field-named error examples. The same schema serves `exposcope.cloud.yml` (Flagsmith Cloud: `api.flagsmith.com`, `events.api.flagsmith.com`, no `databaseUrl`).
 - `redact.ts`: Scrubs `X-Environment-Key`, bearer tokens, and Postgres credentials before persisting or rendering any output.
@@ -44,17 +45,19 @@ Tagline: **"Exposure is a claim. Exposcope checks it."**
   - It also reads the app's SDK flush interval (`flagsmith.eventProcessor.flushInterval`) into `sdkTrace.flushIntervalMs`, so XS-07 knows whether the SDK's own timer delivers within a bounce.
   - The crawler stores the result as `Session.sdkTrace`. If the app never exposes `window.flagsmith`, `attached` is `false` and detectors fall back to timing evidence.
 - `detect/sdk-trace.ts`: Shared readers for the trace (`earlyExperimentFlagCalls`, `exposureAttempts`, `readOnlyCalls`), so XS-02, XS-03 and XS-07 interpret it the same way:
-  - **XS-03**: `getExperimentFlag` was called while the source was not `SERVER` (the SDK silently skipped it), *or* the variant painted from cache/defaults before the server response; in both cases no exposure was ever recorded. A late-but-recorded exposure is not XS-03.
+  - **XS-03**: `getExperimentFlag` was called while the source was not `SERVER` (the SDK silently skipped it), _or_ the variant painted from cache/defaults before the server response; in both cases no exposure was ever recorded. A late-but-recorded exposure is not XS-03.
   - **XS-02**: server flags, enrolled, visible, and no exposure was ever requested (the trace names `getValue()`/`hasFeature()` when that's the cause).
   - **XS-07**: a bounce session counts as "lost" only if an exposure was actually queued (`trackExposureEvent` in the trace) or the variant produces exposures elsewhere. Forced-flush-only exposures count only when no bounce session proves that exit flushing works, and not at all when the traced flush interval is ≤ the 3 s bounce window (judged by each exposure's first send attempt, so SDK retries don't count).
 - `detect/xs01-diluted.ts` … `xs14-coexposure.ts`: Independent guarded detectors (`XS-01`–`XS-14`).
 - `estimate/score.ts`, `estimate/bias.ts`, `estimate/stats.ts`: Score weighting + critical caps (`XS-06`, critical `XS-12`), `Δ / (1 - d)` dilution arithmetic, chi-squared SRM p-value, and readout-date sizing.
 
 ### `@exposcope/report` (`packages/report/src/`)
+
 - `terminal.ts`, `json.ts`, `markdown.ts`, `sarif.ts`: Redacted console table, versioned `audit.json`, `< 25`-line PR comment, and SARIF 2.1.0 with clickable source locations.
 - `html.ts`: Self-contained offline HTML report (`index.html` + `assets/`) with light/dark theme toggle, SVG badges, X-ray image comparisons, and per-identity timeline explorer.
 
 ### `@exposcope/agent` & `@exposcope/lifecycle`
+
 - `agent/approve.ts`: Mandatory confirmation gate (`type-yes` / `type-name`), CI hard-refusal, default `No`, SHA-256 preview hashing, and `.exposcope/audit.log` persistence.
 - `agent/locator.ts`: Combines `ripgrep` + `ts-morph` AST traversal to map SDK calls (`getExperimentFlag`, `getValue`, `trackEvent`, etc.) and JSX `[data-flag]` markers.
 - `agent/codemods/transforms.ts`, `exposure-anchor.ts` & `templates.ts`: Deterministic codemods `CM-1`–`CM-8` (compilable `useRef` + imports, variant-independent `<ExposureSlot>` anchors, `// EXPOSCOPE:` manual-step markers) and canonical `useExposureOnView.ts` / `ExposureSlot.tsx` / `observeExposureOnView.ts` / `events.ts` generators.
@@ -69,7 +72,7 @@ Tagline: **"Exposure is a claim. Exposcope checks it."**
 
 The pipeline is the same on Cloud; only configuration and the cross-check source change.
 
-1. **Env file.** `packages/cli/src/env.ts` normally loads `infra/flagsmith.env` (self-hosted). `EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env` loads that file *instead*, so the self-hosted Api-Key and Postgres URL never reach a Cloud run. Already-set shell variables still win.
+1. **Env file.** `packages/cli/src/env.ts` normally loads `infra/flagsmith.env` (self-hosted). `EXPOSCOPE_ENV_FILE=infra/flagsmith.cloud.env` loads that file _instead_, so the self-hosted Api-Key and Postgres URL never reach a Cloud run. Already-set shell variables still win.
 2. **Config.** `exposcope.cloud.yml` points `flagsmith.apiUrl` at `https://api.flagsmith.com/api/v1/`, `eventsApiUrl` at `https://events.api.flagsmith.com/` and `app.baseUrl` at a second Brewbox on `:5175` (`vite --mode cloud`, which reads `apps/brewbox/.env.cloud.local` written by `setup-cloud.sh`). The crawler's route interception (`**/v1/events`, `**/api/v1/identities/**`) matches the Cloud hosts unchanged.
 3. **Auth.** With only a personal token, `FlagsmithRestClient` sends `Authorization: Token <EXPOSCOPE_USER_TOKEN>`; planning still uses `flagsmith evaluate -e <client key>`, which needs no admin credential.
 4. **Graceful cross-check.** No `databaseUrl` → `crossCheckWarehouse()` returns `api-only` and the report shows Flagsmith's `/exposures/` counts (or the "refresh pending" note) without a warehouse row. Cloud computes `/exposures/` and `/results/` asynchronously; `scripts/check-cloud-results.mjs` re-reads them later.

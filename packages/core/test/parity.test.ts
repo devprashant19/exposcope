@@ -9,7 +9,13 @@ import type { ProfileName, Session } from '../src/model.js';
 
 const F = 'free_shipping_banner';
 
-function s(id: string, arm: string, profile: ProfileName, exposed: boolean, enrolled = true): Session {
+function s(
+  id: string,
+  arm: string,
+  profile: ProfileName,
+  exposed: boolean,
+  enrolled = true,
+): Session {
   return {
     sessionId: id,
     runId: 'verify',
@@ -19,7 +25,20 @@ function s(id: string, arm: string, profile: ProfileName, exposed: boolean, enro
     flagsSource: 'server',
     flagsFetches: [],
     events: exposed
-      ? [{ event: '$flag_exposure', feature_name: F, identifier: id, value: arm, traits: null, metadata: null, timestamp: 1, sentAt: 2, phase: 'natural', delivered: true }]
+      ? [
+          {
+            event: '$flag_exposure',
+            feature_name: F,
+            identifier: id,
+            value: arm,
+            traits: null,
+            metadata: null,
+            timestamp: 1,
+            sentAt: 2,
+            phase: 'natural',
+            delivered: true,
+          },
+        ]
       : [],
     visibility: [],
     frames: [],
@@ -31,13 +50,22 @@ function s(id: string, arm: string, profile: ProfileName, exposed: boolean, enro
 }
 
 /** `pattern` per arm: one char per session, 'x' = exposed, '.' = not; profiles cycle through `profiles`. */
-function arm(name: string, pattern: string, profiles: ProfileName[] = ['no-scroll', 'half', 'full', 'bounce-3s']): Session[] {
-  return [...pattern].map((c, i) => s(`${name}-${i}`, name, profiles[i % profiles.length]!, c === 'x'));
+function arm(
+  name: string,
+  pattern: string,
+  profiles: ProfileName[] = ['no-scroll', 'half', 'full', 'bounce-3s'],
+): Session[] {
+  return [...pattern].map((c, i) =>
+    s(`${name}-${i}`, name, profiles[i % profiles.length]!, c === 'x'),
+  );
 }
 
 describe('computeExposureParity fails on asymmetric (SRM-causing) exposure', () => {
   it('treatment-only anchor: control can never be seen', () => {
-    const r = computeExposureParity({ sessions: [...arm('control', '....'), ...arm('banner', '.xxx')], feature: F });
+    const r = computeExposureParity({
+      sessions: [...arm('control', '....'), ...arm('banner', '.xxx')],
+      feature: F,
+    });
     expect(r.status).toBe('fail');
     expect(r.gap).toBe(0.75);
     expect(r.message).toBe(
@@ -46,7 +74,10 @@ describe('computeExposureParity fails on asymmetric (SRM-causing) exposure', () 
   });
 
   it('control over-exposed relative to treatment (control listed first)', () => {
-    const r = computeExposureParity({ sessions: [...arm('control', 'xxxxxxxx'), ...arm('banner', '..xx..xx')], feature: F });
+    const r = computeExposureParity({
+      sessions: [...arm('control', 'xxxxxxxx'), ...arm('banner', '..xx..xx')],
+      feature: F,
+    });
     expect(r.status).toBe('fail');
     expect(r.message).toContain('control 100% vs treatment (banner) 50%');
   });
@@ -70,16 +101,24 @@ describe('computeExposureParity fails on asymmetric (SRM-causing) exposure', () 
 
 describe('computeExposureParity passes on symmetric exposure', () => {
   it('identical rates in both arms', () => {
-    const r = computeExposureParity({ sessions: [...arm('control', '.x.x'), ...arm('banner', '.x.x')], feature: F });
+    const r = computeExposureParity({
+      sessions: [...arm('control', '.x.x'), ...arm('banner', '.x.x')],
+      feature: F,
+    });
     expect(r.status).toBe('pass');
     expect(r.gap).toBe(0);
-    expect(r.message).toBe('SRM-safe: per-arm exposure rates within 10 pts (control 50% vs treatment (banner) 50%, gap 0 pts)');
+    expect(r.message).toBe(
+      'SRM-safe: per-arm exposure rates within 10 pts (control 50% vs treatment (banner) 50%, gap 0 pts)',
+    );
     expect(r.byProfile['half']).toEqual({ control: 1, banner: 1 });
   });
 
   it('small gap within threshold', () => {
     const r = computeExposureParity({
-      sessions: [...arm('control', 'xxxxxxxxxxxxxxxxxxx.'), ...arm('banner', 'xxxxxxxxxxxxxxxxxx..')],
+      sessions: [
+        ...arm('control', 'xxxxxxxxxxxxxxxxxxx.'),
+        ...arm('banner', 'xxxxxxxxxxxxxxxxxx..'),
+      ],
       feature: F,
     });
     expect(r.status).toBe('pass');
@@ -102,7 +141,10 @@ describe('computeExposureParity passes on symmetric exposure', () => {
       ...arm('control', 'x.'),
       ...arm('banner', 'x.'),
       s('out', 'banner', 'half', false, false),
-      { ...s('other', 'banner', 'half', true), identity: { id: 'other', feature: 'checkout_cta_copy', expected: 'banner' } },
+      {
+        ...s('other', 'banner', 'half', true),
+        identity: { id: 'other', feature: 'checkout_cta_copy', expected: 'banner' },
+      },
     ];
     const r = computeExposureParity({ sessions, feature: F });
     expect(r.status).toBe('pass');
@@ -112,13 +154,20 @@ describe('computeExposureParity passes on symmetric exposure', () => {
 
 describe('computeExposureParity is inconclusive without evidence', () => {
   it('no exposures in any arm', () => {
-    const r = computeExposureParity({ sessions: [...arm('control', '..'), ...arm('banner', '..')], feature: F });
+    const r = computeExposureParity({
+      sessions: [...arm('control', '..'), ...arm('banner', '..')],
+      feature: F,
+    });
     expect(r.status).toBe('inconclusive');
     expect(r.message).toContain('no exposures recorded in any arm');
   });
 
   it('only one arm re-crawled', () => {
-    const r = computeExposureParity({ sessions: arm('banner', 'xx'), feature: F, arms: ['control', 'banner'] });
+    const r = computeExposureParity({
+      sessions: arm('banner', 'xx'),
+      feature: F,
+      arms: ['control', 'banner'],
+    });
     expect(r.status).toBe('inconclusive');
   });
 

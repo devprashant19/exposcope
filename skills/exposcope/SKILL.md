@@ -47,6 +47,7 @@ exposcope metrics install <feature>
 ## MCP Server (Read-Only for Coding Agents)
 
 Start `exposcope-mcp` (`exposcope mcp`) to expose four read-only tools:
+
 - `exposcope_list_runs`
 - `exposcope_get_audit`
 - `exposcope_explain_finding` (`XS-01`..`XS-14`)

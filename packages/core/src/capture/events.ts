@@ -56,7 +56,9 @@ export function toCapturedEvents(
 export function parseFlagsPayload(payload: unknown): Record<string, ServerFlagState> {
   const list: unknown[] = Array.isArray(payload)
     ? payload
-    : payload && typeof payload === 'object' && Array.isArray((payload as { flags?: unknown }).flags)
+    : payload &&
+        typeof payload === 'object' &&
+        Array.isArray((payload as { flags?: unknown }).flags)
       ? (payload as { flags: unknown[] }).flags
       : [];
 

@@ -50,7 +50,8 @@ describe('@exposcope/react', () => {
           flagsmith: client,
           testId: 'cta-box',
         },
-        ({ variant }) => React.createElement('button', null, variant === 'urgent' ? 'Order now!' : 'Checkout'),
+        ({ variant }) =>
+          React.createElement('button', null, variant === 'urgent' ? 'Order now!' : 'Checkout'),
       ),
     );
     expect(html).toContain('data-flag="checkout_cta_copy"');

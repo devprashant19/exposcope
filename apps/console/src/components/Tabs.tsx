@@ -59,7 +59,9 @@ export function Tabs({
             tabIndex={isTabs && !selected ? -1 : 0}
             onClick={() => onChange(it.id)}
           >
-            {selected && <motion.span className="seg-bg" layoutId={`seg-${layout}`} transition={TWEEN} />}
+            {selected && (
+              <motion.span className="seg-bg" layoutId={`seg-${layout}`} transition={TWEEN} />
+            )}
             <span className="seg-label">{it.label}</span>
           </button>
         );

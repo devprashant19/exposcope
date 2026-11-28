@@ -8,7 +8,15 @@
  */
 import { BarChart3, Table2 } from 'lucide-react';
 
-export function ViewToggle({ table, onChange, label }: { table: boolean; onChange: (table: boolean) => void; label: string }) {
+export function ViewToggle({
+  table,
+  onChange,
+  label,
+}: {
+  table: boolean;
+  onChange: (table: boolean) => void;
+  label: string;
+}) {
   return (
     <button
       type="button"

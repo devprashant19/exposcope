@@ -57,7 +57,13 @@ export function ScoreRing({
       role="img"
       aria-label={`${label ?? 'Exposure Integrity Score'}: ${score} out of 100`}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden style={{ display: 'block' }}>
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        aria-hidden
+        style={{ display: 'block' }}
+      >
         {ticks.map((t) => (
           <motion.line
             key={t.i}
@@ -73,7 +79,14 @@ export function ScoreRing({
             transition={{ delay: reduce ? 0 : 0.1 + t.i * 0.01, duration: 0.18 }}
           />
         ))}
-        <circle cx={c} cy={c} r={r} fill="none" stroke="var(--ring-track, rgba(255,255,255,0.08))" strokeWidth={stroke} />
+        <circle
+          cx={c}
+          cy={c}
+          r={r}
+          fill="none"
+          stroke="var(--ring-track, rgba(255,255,255,0.08))"
+          strokeWidth={stroke}
+        />
         <motion.circle
           cx={c}
           cy={c}
@@ -86,13 +99,29 @@ export function ScoreRing({
           style={{ pathLength: draw }}
         />
       </svg>
-      <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center', lineHeight: 1 }}>
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          display: 'grid',
+          placeItems: 'center',
+          textAlign: 'center',
+          lineHeight: 1,
+        }}
+      >
         <div>
           <span style={{ fontSize: numSize, fontWeight: 600, color: 'var(--text)' }}>
             <CountUp value={score} format="score" duration={1.0} />
           </span>
           {dial && (
-            <div className="mono" style={{ marginTop: 6, fontSize: Math.max(10, Math.round(size * 0.07)), color: 'var(--text-3)' }}>
+            <div
+              className="mono"
+              style={{
+                marginTop: 6,
+                fontSize: Math.max(10, Math.round(size * 0.07)),
+                color: 'var(--text-3)',
+              }}
+            >
               / 100
             </div>
           )}

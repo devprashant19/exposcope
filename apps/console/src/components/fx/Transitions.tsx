@@ -16,7 +16,13 @@ export function SceneSweep() {
   const reduce = useReducedMotion();
   if (reduce) return null;
   return (
-    <motion.div className="scene-sweep" aria-hidden initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.25, delay: 0.55 }}>
+    <motion.div
+      className="scene-sweep"
+      aria-hidden
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 0 }}
+      transition={{ duration: 0.25, delay: 0.55 }}
+    >
       <motion.div
         className="scene-sweep-line"
         initial={{ scaleX: 0 }}
@@ -43,7 +49,15 @@ function markOn(id: string) {
   }
 }
 
-export function PowerOn({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
+export function PowerOn({
+  id,
+  children,
+  className,
+}: {
+  id: string;
+  children: ReactNode;
+  className?: string;
+}) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '0px 0px -8% 0px' });

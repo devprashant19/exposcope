@@ -85,7 +85,10 @@ export interface RunPipelineResult {
 }
 
 export function makeRunId(): string {
-  const iso = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
+  const iso = new Date()
+    .toISOString()
+    .replace(/[-:T.Z]/g, '')
+    .slice(0, 14);
   const rand = Math.random().toString(36).slice(2, 6);
   return `${iso}-${rand}`;
 }
@@ -253,7 +256,9 @@ export async function ensureAppServerRunning(
       process.env.VITE_FLAGSMITH_ENVIRONMENT_KEY ?? cfg.flagsmith.environment,
     VITE_FLAGSMITH_API_URL: process.env.VITE_FLAGSMITH_API_URL ?? cfg.flagsmith.apiUrl,
     VITE_FLAGSMITH_EVENTS_URL:
-      process.env.VITE_FLAGSMITH_EVENTS_URL ?? cfg.flagsmith.eventsApiUrl ?? 'http://localhost:8000/api/',
+      process.env.VITE_FLAGSMITH_EVENTS_URL ??
+      cfg.flagsmith.eventsApiUrl ??
+      'http://localhost:8000/api/',
   };
 
   const child: ResultPromise = execa(cfg.app.start, {
@@ -383,7 +388,9 @@ export async function runAuditPipeline(opts: RunPipelineOptions = {}): Promise<R
         continue;
       }
       const ctrlId = planned.find((p) => p.feature === exp.feature && p.expected === 'control')?.id;
-      const treatId = planned.find((p) => p.feature === exp.feature && p.expected !== 'control')?.id;
+      const treatId = planned.find(
+        (p) => p.feature === exp.feature && p.expected !== 'control',
+      )?.id;
       if (ctrlId && treatId) {
         const found = await detectVariantSelectorMarkerless({
           cfg,
@@ -437,7 +444,9 @@ export async function runAuditPipeline(opts: RunPipelineOptions = {}): Promise<R
   // Build Flagsmith snapshots + optional PostgreSQL warehouse verification
   const snapshotsByFeature: Record<string, FlagsmithMetricsSnapshot> = {};
   for (const exp of experiments) {
-    const snap = await rest.buildSnapshot(exp.experimentId).catch(() => ({} as FlagsmithMetricsSnapshot));
+    const snap = await rest
+      .buildSnapshot(exp.experimentId)
+      .catch(() => ({}) as FlagsmithMetricsSnapshot);
     // Optional SQL cross-check; Flagsmith Cloud has no direct Postgres, so this degrades to the API.
     const wh = await crossCheckWarehouse({
       databaseUrl: cfg.flagsmith.databaseUrl,
@@ -471,7 +480,9 @@ export async function runAuditPipeline(opts: RunPipelineOptions = {}): Promise<R
   const customSummaryByFeature: Record<string, string> = {};
   if (!opts.noLlm && !opts.ciMode) {
     for (const expAudit of audit.experiments) {
-      const summary = await explainFindingsWithLlm(expAudit, { noLlm: opts.noLlm }).catch(() => null);
+      const summary = await explainFindingsWithLlm(expAudit, { noLlm: opts.noLlm }).catch(
+        () => null,
+      );
       if (summary) customSummaryByFeature[expAudit.feature] = summary;
     }
   }
@@ -503,11 +514,7 @@ export async function runAuditPipeline(opts: RunPipelineOptions = {}): Promise<R
     );
   }
   if (opts.markdownPath) {
-    writeOutputFile(
-      path.resolve(cwd, opts.markdownPath),
-      buildMarkdownSummary(audit),
-      secrets,
-    );
+    writeOutputFile(path.resolve(cwd, opts.markdownPath), buildMarkdownSummary(audit), secrets);
   }
   if (opts.jsonPath) {
     writeOutputFile(path.resolve(cwd, opts.jsonPath), serializeAuditJson(audit, secrets), secrets);
@@ -605,13 +612,21 @@ export async function runDiagnoseFromRunDir(opts: {
   });
 
   if (opts.sarifPath) {
-    writeOutputFile(path.resolve(baseCwd, opts.sarifPath), JSON.stringify(buildSarif(audit), null, 2), secrets);
+    writeOutputFile(
+      path.resolve(baseCwd, opts.sarifPath),
+      JSON.stringify(buildSarif(audit), null, 2),
+      secrets,
+    );
   }
   if (opts.markdownPath) {
     writeOutputFile(path.resolve(baseCwd, opts.markdownPath), buildMarkdownSummary(audit), secrets);
   }
   if (opts.jsonPath) {
-    writeOutputFile(path.resolve(baseCwd, opts.jsonPath), serializeAuditJson(audit, secrets), secrets);
+    writeOutputFile(
+      path.resolve(baseCwd, opts.jsonPath),
+      serializeAuditJson(audit, secrets),
+      secrets,
+    );
   }
 
   return {
@@ -634,7 +649,12 @@ export async function runPlanOnly(opts: {
   runId?: string;
   feature?: string;
   identitiesPerVariant?: number;
-}): Promise<{ runId: string; planPath: string; planned: PlannedIdentity[]; experiments: ExperimentContext[] }> {
+}): Promise<{
+  runId: string;
+  planPath: string;
+  planned: PlannedIdentity[];
+  experiments: ExperimentContext[];
+}> {
   const runId = opts.runId ?? makeRunId();
   const baseCwd = path.resolve(opts.cwd ?? process.cwd());
   const runDir = path.join(baseCwd, '.exposcope', 'runs', runId);
@@ -646,7 +666,12 @@ export async function runPlanOnly(opts: {
     cliLogPath: path.join(runDir, 'cli-calls.log'),
   });
 
-  const experiments = await loadTargetExperiments({ cfg, rest, feature: opts.feature, all: !opts.feature });
+  const experiments = await loadTargetExperiments({
+    cfg,
+    rest,
+    feature: opts.feature,
+    all: !opts.feature,
+  });
   const planned = await planIdentities({
     cli,
     rest,

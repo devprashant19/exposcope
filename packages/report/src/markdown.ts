@@ -28,7 +28,9 @@ export function buildMarkdownSummary(
     .slice(0, 5);
 
   if (topFindings.length === 0) {
-    lines.push('All audited Flagsmith experiment exposures matched visible DOM state with 0 errors.');
+    lines.push(
+      'All audited Flagsmith experiment exposures matched visible DOM state with 0 errors.',
+    );
   } else {
     lines.push('| Code | Feature | Severity | Rate | Summary |');
     lines.push('|---|---|---|---|---|');

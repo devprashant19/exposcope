@@ -20,10 +20,16 @@ const envKey = cfg.envKey;
 const projectId = cfg.projectId || '1';
 const headers = {
   'Content-Type': 'application/json',
-  ...(cfg.apiKey ? { Authorization: `Api-Key ${cfg.apiKey}` } : cfg.userToken ? { Authorization: `Token ${cfg.userToken}` } : {}),
+  ...(cfg.apiKey
+    ? { Authorization: `Api-Key ${cfg.apiKey}` }
+    : cfg.userToken
+      ? { Authorization: `Token ${cfg.userToken}` }
+      : {}),
 };
 if (!/localhost|127\.0\.0\.1/.test(api)) {
-  throw new Error(`Refusing to run against ${api}: this script only targets the local self-hosted Flagsmith.`);
+  throw new Error(
+    `Refusing to run against ${api}: this script only targets the local self-hosted Flagsmith.`,
+  );
 }
 
 async function req(p, method = 'GET', body) {
@@ -45,7 +51,9 @@ const HYPOTHESIS =
   'Offering PayPal at checkout will increase checkout completion by at least 10% within 30 days.';
 
 // 1. Flag
-let feat = list(await req(`projects/${projectId}/features/`)).find((f) => f.name === 'paypal_button');
+let feat = list(await req(`projects/${projectId}/features/`)).find(
+  (f) => f.name === 'paypal_button',
+);
 if (!feat) {
   feat = await req(`projects/${projectId}/features/`, 'POST', {
     name: 'paypal_button',
@@ -61,7 +69,9 @@ const isTutorialSetup = (e) =>
   e.experiment_rollout?.rollout_percentage === ROLLOUT &&
   (e.feature?.multivariate_options ?? []).some((o) => o.key === VARIATION);
 const active = list(await req(`environments/${envKey}/experiments/`)).filter(
-  (e) => (e.feature?.id ?? e.feature) === feat.id && ['running', 'paused', 'created', 'draft'].includes(e.status),
+  (e) =>
+    (e.feature?.id ?? e.feature) === feat.id &&
+    ['running', 'paused', 'created', 'draft'].includes(e.status),
 );
 let exp = null;
 for (const e of active) {
@@ -71,7 +81,9 @@ for (const e of active) {
     continue;
   }
   if (full.status === 'running' || full.status === 'paused') {
-    await req(`environments/${envKey}/experiments/${e.id}/complete/`, 'POST', { rollout_decision: 'control' });
+    await req(`environments/${envKey}/experiments/${e.id}/complete/`, 'POST', {
+      rollout_decision: 'control',
+    });
     console.error(`completed old experiment #${e.id} (${full.name}) with rollout_decision=control`);
   }
 }
@@ -80,7 +92,13 @@ if (!exp) {
   // 1b. Exactly one variation, keyed `show-paypal`; non-experiment traffic keeps the control behaviour
   const fullFeat = await req(`projects/${projectId}/features/${feat.id}/`);
   const opts = fullFeat.multivariate_options ?? [];
-  const body = { feature: feat.id, type: 'unicode', string_value: VARIATION, key: VARIATION, default_percentage_allocation: 0 };
+  const body = {
+    feature: feat.id,
+    type: 'unicode',
+    string_value: VARIATION,
+    key: VARIATION,
+    default_percentage_allocation: 0,
+  };
   let mvId;
   if (opts.length === 0) {
     mvId = (await req(`projects/${projectId}/features/${feat.id}/mv-options/`, 'POST', body)).id;
@@ -115,7 +133,9 @@ if (!exp) {
       enabled: true,
       rollout_percentage: ROLLOUT,
       feature_state_value: { type: 'string', value: 'control' },
-      multivariate_feature_state_values: [{ multivariate_feature_option: mvId, percentage_allocation: 50 }],
+      multivariate_feature_state_values: [
+        { multivariate_feature_option: mvId, percentage_allocation: 50 },
+      ],
     },
   });
   await req(`environments/${envKey}/experiments/${exp.id}/start/`, 'POST', {});

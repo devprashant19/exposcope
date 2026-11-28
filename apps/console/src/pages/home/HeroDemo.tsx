@@ -18,7 +18,17 @@
  */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Lock, MousePointer2, Pause, Play, RotateCcw, ShoppingBag, Truck } from 'lucide-react';
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import { ScopeScreen, SCOPE, type ScopeChannel } from '../../components/fx/Scope';
 import { VIEW } from '../../lib/motion';
 import {
@@ -54,10 +64,30 @@ const EXPOSE_X = T.exposure - T.nav;
 const SEEN_X = T.seen - T.nav;
 
 const PRODUCTS = [
-  { meta: 'Gedeb, Ethiopia · Light', name: 'Ethiopia Yirgacheffe', price: '$18', art: 'var(--store-art-1)' },
-  { meta: 'Huila, Colombia · Medium', name: 'Colombia Pink Bourbon', price: '$20', art: 'var(--store-art-2)' },
-  { meta: 'Aceh, Indonesia · Dark', name: 'Sumatra Mandheling', price: '$17', art: 'var(--store-art-3)' },
-  { meta: 'Rotating origins', name: 'Discovery Box (3×250g)', price: '$42', art: 'var(--store-art-4)' },
+  {
+    meta: 'Gedeb, Ethiopia · Light',
+    name: 'Ethiopia Yirgacheffe',
+    price: '$18',
+    art: 'var(--store-art-1)',
+  },
+  {
+    meta: 'Huila, Colombia · Medium',
+    name: 'Colombia Pink Bourbon',
+    price: '$20',
+    art: 'var(--store-art-2)',
+  },
+  {
+    meta: 'Aceh, Indonesia · Dark',
+    name: 'Sumatra Mandheling',
+    price: '$17',
+    art: 'var(--store-art-3)',
+  },
+  {
+    meta: 'Rotating origins',
+    name: 'Discovery Box (3×250g)',
+    price: '$42',
+    art: 'var(--store-art-4)',
+  },
 ];
 
 const fmtInt = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -106,7 +136,9 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
   useEffect(() => {
     let cancelled = false;
     const fontsReady = document.fonts?.ready ?? Promise.resolve();
-    const firstPaint = new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+    const firstPaint = new Promise<void>((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => r())),
+    );
     void Promise.all([fontsReady, firstPaint]).then(() => {
       window.setTimeout(() => {
         if (cancelled) return;
@@ -129,7 +161,9 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOffscreen(!(e?.isIntersecting ?? true)), { threshold: 0.2 });
+    const io = new IntersectionObserver(([e]) => setOffscreen(!(e?.isIntersecting ?? true)), {
+      threshold: 0.2,
+    });
     io.observe(el);
     const onVis = () => setTabHidden(document.visibilityState === 'hidden');
     document.addEventListener('visibilitychange', onVis);
@@ -193,7 +227,11 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
     const bottom = Math.min(br.bottom, vr.bottom);
     setRatio(br.height ? Math.max(0, bottom - top) / br.height : 0);
     const total = vp.scrollHeight;
-    setMini({ top: vp.scrollTop / total, size: vp.clientHeight / total, banner: (bn.offsetTop + bn.offsetHeight / 2) / total });
+    setMini({
+      top: vp.scrollTop / total,
+      size: vp.clientHeight / total,
+      banner: (bn.offsetTop + bn.offsetHeight / 2) / total,
+    });
   }, []);
 
   useLayoutEffect(() => {
@@ -277,7 +315,12 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
   const channels: ScopeChannel[] = useMemo(
     () => [
       { id: 'ch1', color: SCOPE.claim, y: heroCh1, width: 2 },
-      { id: 'ch2', color: SCOPE.seen, y: mode === 'manual' && !manualSeen ? () => 0 : heroCh2, width: 2 },
+      {
+        id: 'ch2',
+        color: SCOPE.seen,
+        y: mode === 'manual' && !manualSeen ? () => 0 : heroCh2,
+        width: 2,
+      },
     ],
     [mode, manualSeen],
   );
@@ -286,16 +329,24 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
   const ch2Now = mode === 'auto' ? heroCh2(beamX) : frame.seenCount;
   const markers = [
     { x: EXPOSE_X, color: SCOPE.claim, reveal: reveal(beamX, EXPOSE_X, 0.5) },
-    { x: SEEN_X, color: SCOPE.seen, reveal: mode === 'manual' ? (manualSeen ? 1 : 0) : reveal(beamX, SEEN_X, 0.5) },
+    {
+      x: SEEN_X,
+      color: SCOPE.seen,
+      reveal: mode === 'manual' ? (manualSeen ? 1 : 0) : reveal(beamX, SEEN_X, 0.5),
+    },
   ];
-  const bracket = frame.bracket > 0 ? { x: frame.cursor.x, from: HERO_DEMO.exposed, to: HERO_SEEN, reveal: frame.bracket } : null;
+  const bracket =
+    frame.bracket > 0
+      ? { x: frame.cursor.x, from: HERO_DEMO.exposed, to: HERO_SEEN, reveal: frame.bracket }
+      : null;
 
   const seen = frame.chip === 'seen';
   const sharePct = Math.round(frame.seenShare * 100);
   const progress = (mode === 'auto' ? frame.t : HERO_FINAL_T) / HERO_DURATION;
   const chapter = CHAPTERS.find((c) => c.id === frame.chapter)!;
   const armed = mode === 'auto' && !frame.navigated;
-  const typedUrl = frame.navigated || mode === 'manual' ? URL : URL.slice(0, Math.round(frame.typed * URL.length));
+  const typedUrl =
+    frame.navigated || mode === 'manual' ? URL : URL.slice(0, Math.round(frame.typed * URL.length));
   const loadBar = mode === 'auto' ? reveal(frame.t, T.nav, T.revealEnd - T.nav) : 1;
 
   // ---- scrubber: click, drag, keys ------------------------------------------------------------
@@ -317,12 +368,21 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
     e.preventDefault();
   };
 
-  const chipText = seen ? 'Seen · exposed' : frame.chip === 'qualifying' ? 'In view ≥50% · holding 500 ms' : 'Exposed · not seen';
+  const chipText = seen
+    ? 'Seen · exposed'
+    : frame.chip === 'qualifying'
+      ? 'In view ≥50% · holding 500 ms'
+      : 'Exposed · not seen';
   const chipTone = seen ? 'seen' : 'claim';
   const inViewPct = Math.round(Math.min(1, ratio) * 100);
 
   return (
-    <div ref={wrapRef} className={`xs-hero size-${size}`} data-mode={mode} style={{ ['--fade' as string]: mode === 'auto' ? frame.fade : 1 }}>
+    <div
+      ref={wrapRef}
+      className={`xs-hero size-${size}`}
+      data-mode={mode}
+      style={{ ['--fade' as string]: mode === 'auto' ? frame.fade : 1 }}
+    >
       <div className="xs-rack">
         <div className="xs-rack-head readout">
           <span className="xs-brand">Exposcope</span>
@@ -336,8 +396,17 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
           <span className="xs-hide-sm">
             rule <b>≥50% · ≥500 ms</b>
           </span>
-          <span className={`xs-trig ${armed ? 'is-armed' : 'is-trig'}`}>{armed ? 'Armed · waits for navigationStart' : mode === 'manual' ? 'Manual · you scroll' : "Trig'd · navigationStart"}</span>
-          <span className="xs-demo" title="Scripted numbers for this demo; real audits are on /audits">
+          <span className={`xs-trig ${armed ? 'is-armed' : 'is-trig'}`}>
+            {armed
+              ? 'Armed · waits for navigationStart'
+              : mode === 'manual'
+                ? 'Manual · you scroll'
+                : "Trig'd · navigationStart"}
+          </span>
+          <span
+            className="xs-demo"
+            title="Scripted numbers for this demo; real audits are on /audits"
+          >
             demo data
           </span>
         </div>
@@ -358,10 +427,20 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
                   {!frame.navigated && mode === 'auto' && <span className="xs-caret" aria-hidden />}
                 </span>
               </div>
-              <span className="xs-overlay-tag" title="The Exposcope overlay marks the flagged element and its exposure state">
+              <span
+                className="xs-overlay-tag"
+                title="The Exposcope overlay marks the flagged element and its exposure state"
+              >
                 overlay
               </span>
-              <span className="xs-loadbar" aria-hidden style={{ transform: `scaleX(${loadBar})`, opacity: loadBar > 0 && loadBar < 1 ? 1 : 0 }} />
+              <span
+                className="xs-loadbar"
+                aria-hidden
+                style={{
+                  transform: `scaleX(${loadBar})`,
+                  opacity: loadBar > 0 && loadBar < 1 ? 1 : 0,
+                }}
+              />
             </div>
 
             <div className="store-stage">
@@ -373,7 +452,12 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
                 onPointerDown={toManual}
                 onTouchStart={toManual}
                 onKeyDown={(e) => {
-                  if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) toManual();
+                  if (
+                    ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(
+                      e.key,
+                    )
+                  )
+                    toManual();
                 }}
                 onFocus={() => setFocusInside(true)}
                 onBlur={() => setFocusInside(false)}
@@ -393,8 +477,13 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
                     </div>
                   </div>
                   <div className="store-hero">
-                    <div className="store-h1">Small-batch coffee, roasted the morning it ships.</div>
-                    <p>Single origins from Gedeb, Huila and Aceh. Nitrogen-flushed, stamped with the roast minute.</p>
+                    <div className="store-h1">
+                      Small-batch coffee, roasted the morning it ships.
+                    </div>
+                    <p>
+                      Single origins from Gedeb, Huila and Aceh. Nitrogen-flushed, stamped with the
+                      roast minute.
+                    </p>
                     <span className="store-btn">Shop roasts</span>
                   </div>
                   <div className="store-h2">Featured roasts</div>
@@ -413,8 +502,8 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
                   </div>
                   <div className="store-story">
                     <div className="store-h3">From farm to cup in 48 hours</div>
-                    We partner directly with washing stations and roast every bag to order in Portland. Most visitors never scroll this far, which is
-                    exactly the point.
+                    We partner directly with washing stations and roast every bag to order in
+                    Portland. Most visitors never scroll this far, which is exactly the point.
                   </div>
                   <div ref={bannerRef} className="store-banner" data-flag="free_shipping_banner">
                     <span className={`xs-outline tone-${chipTone}`} aria-hidden />
@@ -428,14 +517,19 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
                         <span
                           className="xs-chip-pulse"
                           aria-hidden
-                          style={{ transform: `scale(${1 + frame.pulse * 0.3}, ${1 + frame.pulse * 0.8})`, opacity: frame.pulse < 1 ? 0.8 * (1 - frame.pulse) : 0 }}
+                          style={{
+                            transform: `scale(${1 + frame.pulse * 0.3}, ${1 + frame.pulse * 0.8})`,
+                            opacity: frame.pulse < 1 ? 0.8 * (1 - frame.pulse) : 0,
+                          }}
                         />
                       )}
                       <span className="xs-chip-ch">{seen ? 'CH2' : 'CH1'}</span>
                       <span>{chipText}</span>
                     </span>
                   </div>
-                  <div className="store-footer">© Brewbox Coffee Co. · Portland, OR · Demo storefront rendered by the console</div>
+                  <div className="store-footer">
+                    © Brewbox Coffee Co. · Portland, OR · Demo storefront rendered by the console
+                  </div>
                 </div>
                 {frame.navigated && frame.skeleton > 0.01 && (
                   <div className="store-skeleton" aria-hidden style={{ opacity: frame.skeleton }}>
@@ -467,14 +561,25 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
                     <span>
                       <b>$flag_exposure</b> sent · t = 0.1 s
                     </span>
-                    <span className="xs-toast-sub">getExperimentFlag at page load, banner below the fold</span>
+                    <span className="xs-toast-sub">
+                      getExperimentFlag at page load, banner below the fold
+                    </span>
                   </motion.div>
                 )}
               </AnimatePresence>
 
               <div className="minimap" aria-hidden>
-                <div className="thumb" style={{ top: `${mini.top * 100}%`, height: `${mini.size * 100}%` }} />
-                <div className="mark" style={{ top: `${mini.banner * 100}%`, background: seen ? 'var(--trace-seen)' : 'var(--trace-claim)' }} />
+                <div
+                  className="thumb"
+                  style={{ top: `${mini.top * 100}%`, height: `${mini.size * 100}%` }}
+                />
+                <div
+                  className="mark"
+                  style={{
+                    top: `${mini.banner * 100}%`,
+                    background: seen ? 'var(--trace-seen)' : 'var(--trace-claim)',
+                  }}
+                />
               </div>
 
               <div
@@ -521,23 +626,38 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
 
             {/* labels that ride on the plot (positioned in the plot's own coordinates) */}
             <div className="xs-plot" aria-hidden>
-              <span className="xs-mk xs-mk-claim" style={{ left: pctX(EXPOSE_X), opacity: markers[0]!.reveal }}>
+              <span
+                className="xs-mk xs-mk-claim"
+                style={{ left: pctX(EXPOSE_X), opacity: markers[0]!.reveal }}
+              >
                 TRIG · $flag_exposure · 0.1 s
               </span>
-              <span className="xs-mk xs-mk-seen" style={{ left: pctX(SEEN_X), opacity: markers[1]!.reveal }}>
+              <span
+                className="xs-mk xs-mk-seen"
+                style={{ left: pctX(SEEN_X), opacity: markers[1]!.reveal }}
+              >
                 this visitor seen · {SEEN_X.toFixed(1)} s
               </span>
               {(mode === 'manual' || frame.beam > 0) && (
                 <>
-                  <span className="xs-tag ch-claim" style={{ left: pctX(beamX), top: pctY(ch1Now) }}>
+                  <span
+                    className="xs-tag ch-claim"
+                    style={{ left: pctX(beamX), top: pctY(ch1Now) }}
+                  >
                     CH1
                   </span>
-                  <span className="xs-tag xs-tag-low ch-seen" style={{ left: pctX(beamX), top: pctY(ch2Now) }}>
+                  <span
+                    className="xs-tag xs-tag-low ch-seen"
+                    style={{ left: pctX(beamX), top: pctY(ch2Now) }}
+                  >
                     CH2
                   </span>
                 </>
               )}
-              <span className="xs-cursor" style={{ left: pctX(frame.cursor.x), opacity: frame.cursor.opacity }}>
+              <span
+                className="xs-cursor"
+                style={{ left: pctX(frame.cursor.x), opacity: frame.cursor.opacity }}
+              >
                 <span className="xs-cursor-tag">cursor · Δy</span>
               </span>
               <span
@@ -575,10 +695,15 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
               </span>
             </div>
             <div className="xs-odo-box poster-num">
-              {frame.odo > 0 ? <RollNumber from={HERO_DEMO.exposed} to={HERO_SEEN} p={frame.odo} /> : <RollNumber from={frame.exposedCount} to={frame.exposedCount} p={1} />}
+              {frame.odo > 0 ? (
+                <RollNumber from={HERO_DEMO.exposed} to={HERO_SEEN} p={frame.odo} />
+              ) : (
+                <RollNumber from={frame.exposedCount} to={frame.exposedCount} p={1} />
+              )}
             </div>
             <p className="sr-only">
-              Demo data: Flagsmith counted {fmtInt(HERO_DEMO.exposed)} as exposed; {fmtInt(HERO_SEEN)} ({pct(HERO_SEEN / HERO_DEMO.exposed)}) actually saw it.
+              Demo data: Flagsmith counted {fmtInt(HERO_DEMO.exposed)} as exposed;{' '}
+              {fmtInt(HERO_SEEN)} ({pct(HERO_SEEN / HERO_DEMO.exposed)}) actually saw it.
             </p>
           </div>
 
@@ -592,10 +717,20 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
               </span>
             </div>
             <div className="xs-bar" aria-hidden>
-              <span className="xs-bar-claim" style={{ transform: `scaleX(${frame.exposedCount / HERO_DEMO.exposed})` }} />
+              <span
+                className="xs-bar-claim"
+                style={{ transform: `scaleX(${frame.exposedCount / HERO_DEMO.exposed})` }}
+              />
               <span className="xs-bar-seen" style={{ transform: `scaleX(${frame.seenShare})` }} />
             </div>
-            <div className="xs-never" aria-hidden style={{ opacity: frame.never, transform: `translateX(${(1 - frame.never) * 36}px) skewX(${(1 - frame.never) * -12}deg)` }}>
+            <div
+              className="xs-never"
+              aria-hidden
+              style={{
+                opacity: frame.never,
+                transform: `translateX(${(1 - frame.never) * 36}px) skewX(${(1 - frame.never) * -12}deg)`,
+              }}
+            >
               <strong className="poster-num">58%</strong>
               <em>never saw it</em>
             </div>
@@ -604,13 +739,25 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
           <div className="xs-lift">
             <AnimatePresence mode="wait" initial={false}>
               {frame.lift === 'seen' ? (
-                <motion.p key="seen" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.16 } }} transition={VIEW}>
+                <motion.p
+                  key="seen"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6, transition: { duration: 0.16 } }}
+                  transition={VIEW}
+                >
                   <span className="xs-lift-k">Among people who saw it</span>
                   <span className="xs-lift-v ch-seen">≈ +{(HERO_SEEN_LIFT * 100).toFixed(1)}%</span>
                   <span className="xs-lift-n">estimate · +3.1% ÷ (1 − 0.58)</span>
                 </motion.p>
               ) : (
-                <motion.p key="fs" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.16 } }} transition={VIEW}>
+                <motion.p
+                  key="fs"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6, transition: { duration: 0.16 } }}
+                  transition={VIEW}
+                >
                   <span className="xs-lift-k">Flagsmith reports</span>
                   <span className="xs-lift-v">+3.1%</span>
                   <span className="xs-lift-n">inconclusive · counted on all 12,480</span>
@@ -670,7 +817,12 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
             onPointerUp={() => (dragging.current = false)}
             onPointerCancel={() => (dragging.current = false)}
           >
-            <svg className="xs-scrub-trace" viewBox="0 0 1000 38" preserveAspectRatio="none" aria-hidden>
+            <svg
+              className="xs-scrub-trace"
+              viewBox="0 0 1000 38"
+              preserveAspectRatio="none"
+              aria-hidden
+            >
               <defs>
                 <clipPath id={`played-${clipId}`}>
                   <rect x="0" y="0" height="38" width={progress * 1000} />
@@ -708,7 +860,10 @@ export function HeroDemo({ size = 'hero' }: { size?: 'hero' | 'large' }) {
         {announce}
       </p>
       {reduce && !playing && mode === 'auto' && (
-        <p className="xs-reduced">Autoplay is off because your system prefers reduced motion. This is the final frame: press Play to run the demo, or scroll the store yourself.</p>
+        <p className="xs-reduced">
+          Autoplay is off because your system prefers reduced motion. This is the final frame: press
+          Play to run the demo, or scroll the store yourself.
+        </p>
       )}
     </div>
   );

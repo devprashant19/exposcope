@@ -15,7 +15,10 @@ import { loadLocalEnvFiles, collectSecretsFromEnv } from '../packages/cli/dist/e
 import { resolveConfigAndClients } from '../packages/cli/dist/pipeline.js';
 import { redactKnownSecrets } from '../packages/core/dist/index.js';
 import { buildSarif, buildMarkdownSummary } from '../packages/report/dist/index.js';
-import { applyCm2ReadWithExposure, USE_EXPOSURE_ON_VIEW_TEMPLATE } from '../packages/agent/dist/index.js';
+import {
+  applyCm2ReadWithExposure,
+  USE_EXPOSURE_ON_VIEW_TEMPLATE,
+} from '../packages/agent/dist/index.js';
 import { installSeenMetric, safeRestartExperiment } from '../packages/lifecycle/dist/index.js';
 
 async function main() {
@@ -79,17 +82,27 @@ async function main() {
   try {
     if (fs.existsSync(reportHtmlPath)) {
       const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
-      await page.goto(`file:///${reportHtmlPath.replace(/\\/g, '/')}`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`file:///${reportHtmlPath.replace(/\\/g, '/')}`, {
+        waitUntil: 'domcontentloaded',
+      });
       await page.waitForTimeout(500);
-      await page.screenshot({ path: path.join(rootDir, 'docs/evidence/phase-04/report-light.png'), fullPage: false });
-      const themeToggle = page.locator('#theme-toggle, button:has-text("Dark"), button:has-text("Theme")').first();
+      await page.screenshot({
+        path: path.join(rootDir, 'docs/evidence/phase-04/report-light.png'),
+        fullPage: false,
+      });
+      const themeToggle = page
+        .locator('#theme-toggle, button:has-text("Dark"), button:has-text("Theme")')
+        .first();
       if (await themeToggle.isVisible({ timeout: 1000 }).catch(() => false)) {
         await themeToggle.click();
         await page.waitForTimeout(300);
       } else {
         await page.evaluate(() => document.documentElement.classList.toggle('dark'));
       }
-      await page.screenshot({ path: path.join(rootDir, 'docs/evidence/phase-04/report-dark.png'), fullPage: false });
+      await page.screenshot({
+        path: path.join(rootDir, 'docs/evidence/phase-04/report-dark.png'),
+        fullPage: false,
+      });
       await page.close();
     }
 
@@ -102,10 +115,16 @@ async function main() {
       fs.copyFileSync(path.join(sdir, hit), path.join(rootDir, destRel));
       return true;
     };
-    copyFirstMatch('buglab-b1', 'docs/evidence/phase-08/xray-b1-no-scroll.png', 'no-scroll-13-full.png') ||
-      copyFirstMatch('buglab-b1', 'docs/evidence/phase-08/xray-b1-no-scroll.png');
-    copyFirstMatch('buglab-none', 'docs/evidence/phase-08/xray-clean-full.png', 'full-15-full.png') ||
-      copyFirstMatch('buglab-none', 'docs/evidence/phase-08/xray-clean-full.png');
+    copyFirstMatch(
+      'buglab-b1',
+      'docs/evidence/phase-08/xray-b1-no-scroll.png',
+      'no-scroll-13-full.png',
+    ) || copyFirstMatch('buglab-b1', 'docs/evidence/phase-08/xray-b1-no-scroll.png');
+    copyFirstMatch(
+      'buglab-none',
+      'docs/evidence/phase-08/xray-clean-full.png',
+      'full-15-full.png',
+    ) || copyFirstMatch('buglab-none', 'docs/evidence/phase-08/xray-clean-full.png');
     if (fs.existsSync(path.join(rootDir, 'docs/evidence/phase-08/xray-b1-no-scroll.png'))) {
       fs.copyFileSync(
         path.join(rootDir, 'docs/evidence/phase-08/xray-b1-no-scroll.png'),
@@ -114,7 +133,10 @@ async function main() {
     }
 
     // 4. Phase 6: Safe Restart DRY-RUN plan + install informational `Seen: free_shipping_banner` metric on E1
-    const { cfg, cli, rest } = resolveConfigAndClients({ cwd: rootDir, configPath: path.join(rootDir, 'exposcope.yml') });
+    const { cfg, cli, rest } = resolveConfigAndClients({
+      cwd: rootDir,
+      configPath: path.join(rootDir, 'exposcope.yml'),
+    });
     const restartDryRun = await safeRestartExperiment(
       { cli, rest, environmentKey: cfg.flagsmith.environment, apiUrl: cfg.flagsmith.apiUrl },
       {
@@ -194,34 +216,55 @@ async function main() {
     });
 
     // Trigger results refresh & wait for Flagsmith worker before screenshot
-    await fetch(`${fsEnv.apiUrl.replace(/\/+$/, '')}/environments/${fsEnv.envKey}/experiments/2/results/refresh/`, {
-      method: 'POST',
-      headers: fsEnv.apiKey ? { Authorization: `Api-Key ${fsEnv.apiKey}` } : { Authorization: `Token ${fsEnv.userToken}` },
-    }).catch(() => undefined);
+    await fetch(
+      `${fsEnv.apiUrl.replace(/\/+$/, '')}/environments/${fsEnv.envKey}/experiments/2/results/refresh/`,
+      {
+        method: 'POST',
+        headers: fsEnv.apiKey
+          ? { Authorization: `Api-Key ${fsEnv.apiKey}` }
+          : { Authorization: `Token ${fsEnv.userToken}` },
+      },
+    ).catch(() => undefined);
 
     const fsPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await fsPage.goto('http://localhost:8000/login', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await fsPage.goto('http://localhost:8000/login', {
+      waitUntil: 'domcontentloaded',
+      timeout: 15000,
+    });
     await fsPage.waitForSelector('input[name="email"], input[type="email"]', { timeout: 10000 });
     await fsPage.fill('input[name="email"], input[type="email"]', 'admin@exposcope.local');
     await fsPage.fill('input[type="password"]', 'ExposcopeDevPassword!2026');
     await fsPage.click('button[type="submit"]');
     await fsPage.waitForTimeout(2500);
-    await fsPage.goto(`http://localhost:8000/project/${fsEnv.projectId || 1}/environment/${fsEnv.envKey}/experiments/2`, {
-      waitUntil: 'domcontentloaded',
-      timeout: 15000,
-    });
+    await fsPage.goto(
+      `http://localhost:8000/project/${fsEnv.projectId || 1}/environment/${fsEnv.envKey}/experiments/2`,
+      {
+        waitUntil: 'domcontentloaded',
+        timeout: 15000,
+      },
+    );
     await fsPage.waitForTimeout(3000);
     const seenTab = fsPage.locator('text=/Seen:\\s*free_shipping_banner/i').first();
     if (await seenTab.isVisible({ timeout: 3000 }).catch(() => false)) {
       await seenTab.click();
       await fsPage.waitForTimeout(1500);
     }
-    await fsPage.screenshot({ path: path.join(rootDir, 'docs/evidence/phase-08/flagsmith-seen-results.png'), fullPage: true });
+    await fsPage.screenshot({
+      path: path.join(rootDir, 'docs/evidence/phase-08/flagsmith-seen-results.png'),
+      fullPage: true,
+    });
     await fsPage.close();
 
     // 5. Phase 5: record deterministic CM-2 codemod output on unmodified Flagsmith PayPal docs app
-    const paypalSrc = fs.readFileSync(path.join(rootDir, 'apps/paypal-example/src/main.ts'), 'utf8');
-    const cm2Out = applyCm2ReadWithExposure({ code: paypalSrc, filePath: 'main.ts', feature: 'paypal_button' });
+    const paypalSrc = fs.readFileSync(
+      path.join(rootDir, 'apps/paypal-example/src/main.ts'),
+      'utf8',
+    );
+    const cm2Out = applyCm2ReadWithExposure({
+      code: paypalSrc,
+      filePath: 'main.ts',
+      feature: 'paypal_button',
+    });
     fs.writeFileSync(
       path.join(rootDir, 'docs/evidence/phase-05/codemod-preview.txt'),
       `CM-2 changed=${cm2Out.changed}\n${cm2Out.description}\n---\n${cm2Out.code}\n---\nTemplate size=${USE_EXPOSURE_ON_VIEW_TEMPLATE.length} bytes\n`,
@@ -232,7 +275,10 @@ async function main() {
   }
 
   // 5. Phase 5: capture CLI help screenshot / text verification cleanly
-  const helpOut = execFileSync('node', ['packages/cli/dist/index.js', '--help'], { cwd: rootDir, encoding: 'utf8' });
+  const helpOut = execFileSync('node', ['packages/cli/dist/index.js', '--help'], {
+    cwd: rootDir,
+    encoding: 'utf8',
+  });
   fs.writeFileSync(path.join(rootDir, 'docs/evidence/phase-07/cli-help.txt'), helpOut, 'utf8');
   console.log('Evidence bundle updated cleanly under docs/evidence/.');
 }

@@ -93,9 +93,17 @@ export class StageGL {
     this.ptr.ty = (e.clientY / window.innerHeight) * 2 - 1;
   };
 
-  constructor(private canvas: HTMLCanvasElement, private state: GLState) {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    private state: GLState,
+  ) {
     const small = window.innerWidth < 768;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, alpha: false, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: !small,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.92;
@@ -132,7 +140,8 @@ export class StageGL {
 
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(canvas);
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.addEventListener('pointermove', this.onPointer, { passive: true });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      window.addEventListener('pointermove', this.onPointer, { passive: true });
     this.resize();
     this.loop();
   }
@@ -155,7 +164,10 @@ export class StageGL {
         .replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vObj;\nuniform float uReveal;\nuniform float uTime;\n${NOISE}`)
+        .replace(
+          '#include <common>',
+          `#include <common>\nvarying vec3 vObj;\nuniform float uReveal;\nuniform float uTime;\n${NOISE}`,
+        )
         .replace(
           '#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>
@@ -212,9 +224,13 @@ export class StageGL {
     const ARMS = 3;
     for (let i = 0; i < n; i++) {
       const core = Math.random() < 0.16;
-      const r = core ? Math.pow(Math.random(), 1.6) * 1.6 : 1.2 + Math.pow(Math.random(), 0.85) * 8.8;
+      const r = core
+        ? Math.pow(Math.random(), 1.6) * 1.6
+        : 1.2 + Math.pow(Math.random(), 0.85) * 8.8;
       const arm = (i % ARMS) * ((Math.PI * 2) / ARMS);
-      const spread = core ? Math.random() * Math.PI * 2 : (Math.random() - 0.5) * (0.35 + r * 0.025);
+      const spread = core
+        ? Math.random() * Math.PI * 2
+        : (Math.random() - 0.5) * (0.35 + r * 0.025);
       const ang = arm + Math.log(r + 1) * 2.4 + spread;
       const h = (Math.random() - 0.5) * (core ? 0.5 : 0.18) * (1 + r * 0.04);
       scatter.set([r, ang, h], i * 3);
@@ -302,7 +318,12 @@ export class StageGL {
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
-      uniforms: { uColor: { value: color }, uAlpha: { value: 1 }, uTime: { value: 0 }, uWidth: { value: width } },
+      uniforms: {
+        uColor: { value: color },
+        uAlpha: { value: 1 },
+        uTime: { value: 0 },
+        uWidth: { value: width },
+      },
       vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
       fragmentShader: `${NOISE} varying vec2 vUv; uniform vec3 uColor; uniform float uAlpha; uniform float uTime; uniform float uWidth;
         void main(){ float edge = sin(vUv.x*3.14159); edge = pow(edge, 2.0);
@@ -343,7 +364,11 @@ export class StageGL {
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uAlpha: { value: 1 }, uSize: { value: 40 * this.renderer.getPixelRatio() } },
+      uniforms: {
+        uTime: { value: 0 },
+        uAlpha: { value: 1 },
+        uSize: { value: 40 * this.renderer.getPixelRatio() },
+      },
       vertexShader: `attribute float aAng; attribute float aLife; uniform float uTime; uniform float uSize; varying float vL;
         void main(){ float l = fract(aLife + uTime*0.22); vL = l;
           float burst = step(0.6, fract(aAng*3.1 + floor((aLife+uTime*0.22))*0.37));
@@ -363,7 +388,12 @@ export class StageGL {
   private buildTunnel() {
     const count = 340;
     const geo = new THREE.BoxGeometry(0.05, 1, 0.05);
-    this.tunnelMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff7a1a'), transparent: true, opacity: 1, fog: true });
+    this.tunnelMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color('#ff7a1a'),
+      transparent: true,
+      opacity: 1,
+      fog: true,
+    });
     const mesh = new THREE.InstancedMesh(geo, this.tunnelMat, count);
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
@@ -376,15 +406,24 @@ export class StageGL {
       const y = -2.6 + h / 2;
       m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, h, 1));
       mesh.setMatrixAt(i, m);
-      const c = new THREE.Color().lerpColors(EMBER, AMBER, Math.random()).multiplyScalar(0.18 + Math.pow(Math.random(), 2) * 0.75);
+      const c = new THREE.Color()
+        .lerpColors(EMBER, AMBER, Math.random())
+        .multiplyScalar(0.18 + Math.pow(Math.random(), 2) * 0.75);
       colors.set([c.r, c.g, c.b], i * 3);
     }
     mesh.instanceColor = new THREE.InstancedBufferAttribute(colors, 3);
     this.tunnel.add(mesh);
     // floor glow lines
-    const lineMat = new THREE.LineBasicMaterial({ color: '#ff5a10', transparent: true, opacity: 0.35 });
+    const lineMat = new THREE.LineBasicMaterial({
+      color: '#ff5a10',
+      transparent: true,
+      opacity: 0.35,
+    });
     for (let k = -3; k <= 3; k++) {
-      const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(k * 1.4, -2.6, 2), new THREE.Vector3(k * 0.2, -2.6, -70)]);
+      const g = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(k * 1.4, -2.6, 2),
+        new THREE.Vector3(k * 0.2, -2.6, -70),
+      ]);
       this.tunnel.add(new THREE.Line(g, lineMat));
     }
     this.scene.add(this.tunnel);
@@ -393,14 +432,22 @@ export class StageGL {
   private buildDust() {
     const n = 700;
     const pos = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) pos.set([(Math.random() - 0.5) * 24, (Math.random() - 0.5) * 14, -Math.random() * 30 + 4], i * 3);
+    for (let i = 0; i < n; i++)
+      pos.set(
+        [(Math.random() - 0.5) * 24, (Math.random() - 0.5) * 14, -Math.random() * 30 + 4],
+        i * 3,
+      );
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const mat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uAlpha: { value: 0 }, uSize: { value: 9 * this.renderer.getPixelRatio() } },
+      uniforms: {
+        uTime: { value: 0 },
+        uAlpha: { value: 0 },
+        uSize: { value: 9 * this.renderer.getPixelRatio() },
+      },
       vertexShader: `uniform float uTime; uniform float uSize; varying float vF;
         void main(){ vec3 p=position; p.y += sin(uTime*0.2 + p.x)*0.3; p.x += cos(uTime*0.15+p.z)*0.3;
           vec4 mv=modelViewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mv; vF = clamp(1.0 + mv.z/30.0, 0.0, 1.0);
@@ -508,7 +555,11 @@ export class StageGL {
     const idleYaw = t * 0.1;
     this.lens.position.set(s.lensX, s.lensY + Math.sin(t * 1.5) * 0.04, 0);
     this.lens.scale.setScalar(s.lensScale);
-    this.lens.rotation.set(0.32 + Math.sin(t * 0.4) * 0.05 + this.ptr.y * 0.18, -0.55 + idleYaw + this.ptr.x * 0.3, 0.12);
+    this.lens.rotation.set(
+      0.32 + Math.sin(t * 0.4) * 0.05 + this.ptr.y * 0.18,
+      -0.55 + idleYaw + this.ptr.x * 0.3,
+      0.12,
+    );
 
     const beamA = s.beam * solid;
     this.beamIn.material.uniforms.uAlpha!.value = beamA;

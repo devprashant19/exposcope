@@ -6,7 +6,12 @@
  * Flagsmith source: `api/experimentation/` (`results_query.py`, `stats.py`, `views.py`).
  */
 
-import { computeDilutionByVariant, estimateBounceLoss, estimateCorrectedEffect, buildMetricSemanticsNotes } from '../estimate/bias.js';
+import {
+  computeDilutionByVariant,
+  estimateBounceLoss,
+  estimateCorrectedEffect,
+  buildMetricSemanticsNotes,
+} from '../estimate/bias.js';
 import { computeExposureScore } from '../estimate/score.js';
 import { srmPValue } from '../estimate/stats.js';
 import { rateGap } from '../estimate/parity.js';
@@ -140,7 +145,9 @@ export function diagnoseExperiment(params: {
   const totalWeight = variantKeys.reduce((acc, k) => acc + (exp.expectedWeights[k] ?? 0), 0);
   const observedCounts = variantKeys.map((k) => srmSourceCounts[k] ?? 0);
   const expectedShares = variantKeys.map((k) =>
-    totalWeight > 0 ? (exp.expectedWeights[k] ?? 0) / totalWeight : 1 / Math.max(1, variantKeys.length),
+    totalWeight > 0
+      ? (exp.expectedWeights[k] ?? 0) / totalWeight
+      : 1 / Math.max(1, variantKeys.length),
   );
   const srmObservedMap: Record<string, number> = {};
   const srmExpectedMap: Record<string, number> = {};
@@ -221,7 +228,9 @@ export function diagnoseRun(params: {
   // Only score experiments this run actually crawled. An experiment with zero sessions would otherwise get a perfect
   // 100 ("claims hold") from having no findings, e.g. when a saved single-feature run is re-diagnosed with a config
   // that lists more experiments. (A run with no sessions at all keeps every experiment, as before.)
-  const crawled = params.experiments.filter((exp) => params.sessions.some((s) => s.identity.feature === exp.feature));
+  const crawled = params.experiments.filter((exp) =>
+    params.sessions.some((s) => s.identity.feature === exp.feature),
+  );
   const experiments = params.sessions.length > 0 ? crawled : params.experiments;
   const audits = experiments.map((exp) =>
     diagnoseExperiment({

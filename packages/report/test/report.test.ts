@@ -3,7 +3,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AuditRunOutput, Session } from '@exposcope/core';
-import { buildMarkdownSummary, buildSarif, generateHtmlReport, serializeAuditJson } from '../src/index.js';
+import {
+  buildMarkdownSummary,
+  buildSarif,
+  generateHtmlReport,
+  serializeAuditJson,
+} from '../src/index.js';
 
 const SECRET_ENV_KEY = 'ser.SuperSecretEnvKey999';
 
@@ -84,7 +89,15 @@ function makeFixture(): { run: AuditRunOutput; sessions: Session[] } {
       profile: 'no-scroll',
       route: '/',
       flagsSource: 'server',
-      flagsFetches: [{ t: 100, url: 'http://localhost:8000/api/v1/identities/', status: 200, source: 'server', flags: {} }],
+      flagsFetches: [
+        {
+          t: 100,
+          url: 'http://localhost:8000/api/v1/identities/',
+          status: 200,
+          source: 'server',
+          flags: {},
+        },
+      ],
       events: [
         {
           event: '$flag_exposure',
@@ -99,7 +112,16 @@ function makeFixture(): { run: AuditRunOutput; sessions: Session[] } {
           delivered: true,
         },
       ],
-      visibility: [{ feature: 'free_shipping_banner', variant: 'banner', firstPaint: 140, inViewMs: 0, maxRatio: 0, existsInDom: true }],
+      visibility: [
+        {
+          feature: 'free_shipping_banner',
+          variant: 'banner',
+          firstPaint: 140,
+          inViewMs: 0,
+          maxRatio: 0,
+          existsInDom: true,
+        },
+      ],
       frames: [],
       console: [],
       startedAt: 1000,

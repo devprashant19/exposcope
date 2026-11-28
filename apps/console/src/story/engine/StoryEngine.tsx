@@ -12,7 +12,15 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { useReducedMotion } from 'motion/react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { GL_DEFAULTS, type GLState, type StoryScene } from './types';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -59,7 +67,12 @@ export function StoryEngine({
   // Smooth scroll (Lenis) wired into GSAP's ticker so ScrollTrigger reads the smoothed position.
   useEffect(() => {
     if (reduce) return;
-    const lenis = new Lenis({ lerp: 0.07, smoothWheel: true, wheelMultiplier: 0.8, touchMultiplier: 1.4 });
+    const lenis = new Lenis({
+      lerp: 0.07,
+      smoothWheel: true,
+      wheelMultiplier: 0.8,
+      touchMultiplier: 1.4,
+    });
     lenisRef.current = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     const raf = (t: number) => lenis.raf(t * 1000);
@@ -76,7 +89,9 @@ export function StoryEngine({
     if (reduce || !spacerRef.current) return;
     Object.assign(gl, GL_DEFAULTS);
     const ctx = gsap.context(() => {
-      const snapPoints = scenes.flatMap((s, i) => s.rests.map((r) => (spans[i]!.at + r * s.length) / total));
+      const snapPoints = scenes.flatMap((s, i) =>
+        s.rests.map((r) => (spans[i]!.at + r * s.length) / total),
+      );
       const dirSnap = ScrollTrigger.snapDirectional(snapPoints);
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
@@ -87,7 +102,8 @@ export function StoryEngine({
           scrub: 0.6,
           snap: {
             // directional snap to scene rests, but never while a nav jump is gliding to its own target
-            snapTo: (v: number, self?: ScrollTrigger) => (jumpingRef.current ? v : dirSnap(v, self?.direction ?? 0)),
+            snapTo: (v: number, self?: ScrollTrigger) =>
+              jumpingRef.current ? v : dirSnap(v, self?.direction ?? 0),
             inertia: false,
             duration: { min: 0.45, max: 1.0 },
             delay: 0.25,
@@ -134,7 +150,9 @@ export function StoryEngine({
       const span = spans[i]!;
       const scene = scenes[i]!;
       if (reduce) {
-        document.getElementById(`story-${id}`)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        document
+          .getElementById(`story-${id}`)
+          ?.scrollIntoView({ behavior: 'auto', block: 'start' });
         return;
       }
       const spacer = spacerRef.current;
@@ -172,7 +190,12 @@ export function StoryEngine({
       <div className="story story-static">
         {renderChrome(api)}
         {scenes.map((s) => (
-          <section key={s.id} id={`story-${s.id}`} className={`story-static-scene scene-${s.id}`} aria-label={s.title}>
+          <section
+            key={s.id}
+            id={`story-${s.id}`}
+            className={`story-static-scene scene-${s.id}`}
+            aria-label={s.title}
+          >
             <s.Layer />
           </section>
         ))}

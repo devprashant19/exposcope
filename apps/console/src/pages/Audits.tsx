@@ -54,7 +54,16 @@ function RunScreen({ run, trend }: { run: RunSummary; trend: RunsResponse['trend
   const codes = [...new Set(run.experiments.flatMap((e) => e.issueCodes))];
   const pass = run.overallScore >= PASS_LINE;
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !main) return;
+    if (
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey ||
+      !main
+    )
+      return;
     const plot = e.currentTarget.querySelector<HTMLElement>('[data-trace-plot]');
     if (plot && series.length > 0) startHandoff(run.runId, main.feature, plot, normPoints(series));
   };
@@ -88,7 +97,9 @@ function RunScreen({ run, trend }: { run: RunSummary; trend: RunsResponse['trend
             {run.overallScore}
             <small>/100</small>
           </span>
-          <span className={`sc-verdict ${pass ? 'ok' : 'bad'}`}>{pass ? 'Pass' : `Below ${PASS_LINE}`}</span>
+          <span className={`sc-verdict ${pass ? 'ok' : 'bad'}`}>
+            {pass ? 'Pass' : `Below ${PASS_LINE}`}
+          </span>
         </div>
         <div className="sc-plot">
           {main && series.length > 0 ? (
@@ -97,21 +108,27 @@ function RunScreen({ run, trend }: { run: RunSummary; trend: RunsResponse['trend
             <div className="ph-trace ph-empty">No history yet</div>
           )}
           <p className="sc-cap">
-            <span className="mono">{main?.feature ?? 'no experiment'}</span> across {series.length} run{series.length === 1 ? '' : 's'}
+            <span className="mono">{main?.feature ?? 'no experiment'}</span> across {series.length}{' '}
+            run{series.length === 1 ? '' : 's'}
           </p>
         </div>
         <div className="sc-labels">
           {more > 0 &&
             run.experiments.map((e) => (
               <span key={e.feature} className="sc-tag" title={e.experimentName}>
-                <span className="mono">{e.feature}</span> <b className={e.score >= PASS_LINE ? 'ch-seen' : 'ch-gap'}>{e.score}</b>
+                <span className="mono">{e.feature}</span>{' '}
+                <b className={e.score >= PASS_LINE ? 'ch-seen' : 'ch-gap'}>{e.score}</b>
               </span>
             ))}
           {codes.length === 0 ? (
             <span className="sc-tag sc-tag-ok">No findings</span>
           ) : (
             codes.map((c) => (
-              <span key={c} className={`sc-tag sc-code sev-${findingMeta(c).severity}`} title={`${c} · ${findingMeta(c).name}`}>
+              <span
+                key={c}
+                className={`sc-tag sc-code sev-${findingMeta(c).severity}`}
+                title={`${c} · ${findingMeta(c).name}`}
+              >
                 {c}
               </span>
             ))
@@ -161,7 +178,9 @@ export function AuditsPage() {
 
   const kinds = useMemo(() => {
     const set = new Set((data?.runs ?? []).map((r) => r.kind));
-    return (['bug-lab', 'e2e', 'verify', 'benchmark', 'smoke', 'run'] as RunKind[]).filter((k) => set.has(k));
+    return (['bug-lab', 'e2e', 'verify', 'benchmark', 'smoke', 'run'] as RunKind[]).filter((k) =>
+      set.has(k),
+    );
   }, [data]);
 
   const filtered = useMemo(() => {
@@ -171,7 +190,12 @@ export function AuditsPage() {
       if (health === 'failing' && r.overallScore >= PASS_LINE) return false;
       if (health === 'passing' && r.overallScore < PASS_LINE) return false;
       if (!needle) return true;
-      const hay = [r.runId, ...r.experiments.flatMap((e) => [e.feature, e.experimentName, ...e.codes])].join(' ').toLowerCase();
+      const hay = [
+        r.runId,
+        ...r.experiments.flatMap((e) => [e.feature, e.experimentName, ...e.codes]),
+      ]
+        .join(' ')
+        .toLowerCase();
       return hay.includes(needle);
     });
   }, [data, q, kind, health]);
@@ -187,8 +211,9 @@ export function AuditsPage() {
         <span className="eyebrow">Audits</span>
         <h1 className="app-title">Every run, every claim checked.</h1>
         <p className="app-lede">
-          One card per crawl of your app. The amber line is that experiment&rsquo;s score across runs: the bright point is
-          this run and the dashed line is the {PASS_LINE} pass mark. The chips are the findings that cost points.
+          One card per crawl of your app. The amber line is that experiment&rsquo;s score across
+          runs: the bright point is this run and the dashed line is the {PASS_LINE} pass mark. The
+          chips are the findings that cost points.
         </p>
       </header>
 
@@ -242,14 +267,22 @@ export function AuditsPage() {
           <label className="search">
             <Search size={18} aria-hidden />
             <span className="sr-only">Search runs</span>
-            <input className="input" placeholder="Search a run, feature or code (e.g. XS-01)" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input
+              className="input"
+              placeholder="Search a run, feature or code (e.g. XS-01)"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
           </label>
           <Tabs
             role="group"
             ariaLabel="Run kind"
             value={kind}
             onChange={(v) => setKind(v as 'all' | RunKind)}
-            items={[{ id: 'all', label: 'All kinds' }, ...kinds.map((k) => ({ id: k, label: KIND_LABEL[k] }))]}
+            items={[
+              { id: 'all', label: 'All kinds' },
+              ...kinds.map((k) => ({ id: k, label: KIND_LABEL[k] })),
+            ]}
           />
           <Tabs
             role="group"
@@ -271,7 +304,17 @@ export function AuditsPage() {
             ))}
           </div>
         )}
-        {error && <ErrorState title="Could not load runs" detail={<>The console reads runs through <code className="inline">exposcope ui</code>. ({error})</>} />}
+        {error && (
+          <ErrorState
+            title="Could not load runs"
+            detail={
+              <>
+                The console reads runs through <code className="inline">exposcope ui</code>. (
+                {error})
+              </>
+            }
+          />
+        )}
         {data && (
           <div className="sc-grid">
             <AnimatePresence initial={false} mode="popLayout">
@@ -280,7 +323,11 @@ export function AuditsPage() {
                   key={r.runId}
                   layout={reduce ? false : 'position'}
                   initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0, transition: { duration: DUR.move, ease: EASE_OUT_EXPO, delay: staggerDelay(i) } }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: DUR.move, ease: EASE_OUT_EXPO, delay: staggerDelay(i) },
+                  }}
                   exit={{ opacity: 0, transition: EXIT }}
                   transition={{ layout: { duration: DUR.move, ease: EASE_OUT_EXPO } }}
                 >
@@ -292,7 +339,8 @@ export function AuditsPage() {
             </AnimatePresence>
             {filtered.length === 0 && (
               <div className="glass sc-empty">
-                No runs match. Clear the search or run <code className="inline">exposcope run --all</code>.
+                No runs match. Clear the search or run{' '}
+                <code className="inline">exposcope run --all</code>.
               </div>
             )}
           </div>

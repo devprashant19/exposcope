@@ -39,7 +39,13 @@ function makeFinding(code: Finding['code'], severity: Finding['severity']): Find
 }
 
 function makeAudit(feature: string, score: number, findings: Finding[]): ExperimentAudit {
-  return { feature, experimentName: feature, experimentId: 1, score, findings } as unknown as ExperimentAudit;
+  return {
+    feature,
+    experimentName: feature,
+    experimentId: 1,
+    score,
+    findings,
+  } as unknown as ExperimentAudit;
 }
 
 function setup(envName: string, providers: RawFeatureHealthProvider[] = []) {
@@ -63,7 +69,10 @@ function setup(envName: string, providers: RawFeatureHealthProvider[] = []) {
 }
 
 const experiments = [
-  makeAudit('free_shipping_banner', 55, [makeFinding('XS-05', 'medium'), makeFinding('XS-01', 'high')]),
+  makeAudit('free_shipping_banner', 55, [
+    makeFinding('XS-05', 'medium'),
+    makeFinding('XS-01', 'high'),
+  ]),
   makeAudit('checkout_cta_copy', 100, []),
 ];
 
@@ -113,9 +122,17 @@ describe('Feature Health reporting (run --report-health)', () => {
   });
 
   it('reuses an existing Webhook provider without creating one', async () => {
-    const existing: RawFeatureHealthProvider = { name: 'Webhook', project: 7, webhook_url: WEBHOOK_URL };
+    const existing: RawFeatureHealthProvider = {
+      name: 'Webhook',
+      project: 7,
+      webhook_url: WEBHOOK_URL,
+    };
     const { client, createSpy, postSpy, auditLogPath } = setup('Development', [existing]);
-    const res = await reportFeatureHealth(client, { experiments, auditLogPath, promptFn: async () => 'yes' });
+    const res = await reportFeatureHealth(client, {
+      experiments,
+      auditLogPath,
+      promptFn: async () => 'yes',
+    });
 
     expect(res.executed).toBe(true);
     expect(res.providerCreated).toBe(false);

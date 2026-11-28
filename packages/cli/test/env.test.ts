@@ -40,7 +40,11 @@ describe('loadLocalEnvFiles', () => {
     );
     fs.writeFileSync(
       path.join(dir, 'infra', 'flagsmith.cloud.env'),
-      ['export FLAGSMITH_ENVIRONMENT_KEY=cloud-env', 'export EXPOSCOPE_USER_TOKEN=cloud-token', 'export FLAGSMITH_API_KEY='].join('\n'),
+      [
+        'export FLAGSMITH_ENVIRONMENT_KEY=cloud-env',
+        'export EXPOSCOPE_USER_TOKEN=cloud-token',
+        'export FLAGSMITH_API_KEY=',
+      ].join('\n'),
     );
   });
 
@@ -76,6 +80,8 @@ describe('loadLocalEnvFiles', () => {
   });
 
   it('throws a clear error when the explicit env file is missing', () => {
-    expect(() => loadLocalEnvFiles(dir, 'infra/missing.env')).toThrow(/EXPOSCOPE_ENV_FILE points at/);
+    expect(() => loadLocalEnvFiles(dir, 'infra/missing.env')).toThrow(
+      /EXPOSCOPE_ENV_FILE points at/,
+    );
   });
 });

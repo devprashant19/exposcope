@@ -18,7 +18,13 @@ export function Spotlight({ className, children, ...rest }: HTMLAttributes<HTMLD
   };
   const onLeave = () => ref.current?.style.setProperty('--spot', '0');
   return (
-    <div ref={ref} className={`spotlight ${className ?? ''}`} onPointerMove={onMove} onPointerLeave={onLeave} {...rest}>
+    <div
+      ref={ref}
+      className={`spotlight ${className ?? ''}`}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      {...rest}
+    >
       {children}
     </div>
   );

@@ -30,7 +30,14 @@ const LIT = [['playwright', 'cli'], ['tracer'], ['pr']];
 function Check() {
   return (
     <svg viewBox="0 0 12 12" aria-hidden>
-      <path d="M2.5 6.2l2.2 2.2 4.8-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M2.5 6.2l2.2 2.2 4.8-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -38,7 +45,12 @@ function Check() {
 function MediaCrawl() {
   return (
     <div className="steps-media media-crawl">
-      <img src="/story/store-at-exposure.png" alt="The Brewbox store as a crawled Flagsmith identity sees it" loading="eager" decoding="async" />
+      <img
+        src="/story/store-at-exposure.png"
+        alt="The Brewbox store as a crawled Flagsmith identity sees it"
+        loading="eager"
+        decoding="async"
+      />
       <ul className="media-ids" aria-label="Identities used by the crawl">
         <li>
           <code>xs-run-1</code>
@@ -61,7 +73,12 @@ function MediaCompare() {
   return (
     <div className="steps-media media-compare">
       <div className="media-page">
-        <img src="/story/store-full.png" alt="Full page of the store: the banner sits far below the first screen" loading="eager" decoding="async" />
+        <img
+          src="/story/store-full.png"
+          alt="Full page of the store: the banner sits far below the first screen"
+          loading="eager"
+          decoding="async"
+        />
         <span className="media-viewport">
           <em>viewport</em>
         </span>
@@ -97,7 +114,9 @@ function MediaFix() {
     <div className="steps-media media-fix">
       <pre className="media-diff">
         <code>
-          <span className="del">{'- useEffect(() => { flagsmith.getExperimentFlag(FLAG) }, [])'}</span>
+          <span className="del">
+            {'- useEffect(() => { flagsmith.getExperimentFlag(FLAG) }, [])'}
+          </span>
           <span className="add">{'+ useExposureOnView(flagsmith, FLAG, bannerRef)'}</span>
         </code>
       </pre>
@@ -152,7 +171,9 @@ function StepsLayer() {
           <span>Crawl. Compare.</span>
           <span>Fix.</span>
         </h2>
-        <p className="steps-lede">Three steps, run against your real Flagsmith project. You stay in charge of every change.</p>
+        <p className="steps-lede">
+          Three steps, run against your real Flagsmith project. You stay in charge of every change.
+        </p>
         <div className="steps-progress" aria-hidden>
           <span className="steps-count">
             <span className="steps-count-roll">
@@ -186,7 +207,11 @@ function StepsLayer() {
                   <div className="steps-copy">
                     <span className="steps-n">{s.n}</span>
                     <h3 className="steps-title-card">
-                      {s.title.split('$flag_exposure').flatMap((part, k) => (k === 0 ? [part] : [<code key={k}>$flag_exposure</code>, part]))}
+                      {s.title
+                        .split('$flag_exposure')
+                        .flatMap((part, k) =>
+                          k === 0 ? [part] : [<code key={k}>$flag_exposure</code>, part],
+                        )}
                     </h3>
                     <p className="steps-body">{s.body}</p>
                     <pre className="steps-code">
@@ -240,30 +265,83 @@ export const stepsScene: StoryScene = {
 
     // text first, then the beam falls and a pool of light forms where it meets the card
     revealIn(tl, q('.steps-text > *'), at + 0.04, { dur: 0.36, blur: 14, y: 34, stagger: 0.07 });
-    tl.fromTo(q('.steps-beam-core'), { scaleY: 0 }, { scaleY: 1, duration: 0.34, ease: 'power2.out' }, at + 0.04);
-    tl.fromTo(q('.steps-beam-pool'), { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'expo.out' }, at + 0.26);
+    tl.fromTo(
+      q('.steps-beam-core'),
+      { scaleY: 0 },
+      { scaleY: 1, duration: 0.34, ease: 'power2.out' },
+      at + 0.04,
+    );
+    tl.fromTo(
+      q('.steps-beam-pool'),
+      { autoAlpha: 0, scale: 0.4 },
+      { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'expo.out' },
+      at + 0.26,
+    );
 
     // card 01 rises into the light; 02 and 03 settle behind it as a stack (origin bottom so their edges peek out)
-    tl.fromTo(cards[0]!, { y: '60vh', autoAlpha: 0, rotationX: -14 }, { y: 0, autoAlpha: 1, rotationX: 0, duration: 0.4, ease: 'expo.out' }, at + T_CARD);
-    tl.fromTo(cards.slice(1), { y: '60vh', autoAlpha: 0, scale: (i: number) => 0.94 - i * 0.06 }, { y: (i: number) => 16 + i * 16, autoAlpha: 1, scale: (i: number) => 0.94 - i * 0.06, duration: 0.4, ease: 'expo.out' }, at + T_CARD + 0.08);
-    tl.fromTo(chips, { autoAlpha: 0 }, { autoAlpha: litOpacity(0), duration: 0.3 }, at + T_CARD + 0.2);
-    tl.fromTo(segs[0]!, { scaleX: 0 }, { scaleX: 1, duration: 0.24, ease: 'power2.out' }, at + T_CARD + 0.2);
+    tl.fromTo(
+      cards[0]!,
+      { y: '60vh', autoAlpha: 0, rotationX: -14 },
+      { y: 0, autoAlpha: 1, rotationX: 0, duration: 0.4, ease: 'expo.out' },
+      at + T_CARD,
+    );
+    tl.fromTo(
+      cards.slice(1),
+      { y: '60vh', autoAlpha: 0, scale: (i: number) => 0.94 - i * 0.06 },
+      {
+        y: (i: number) => 16 + i * 16,
+        autoAlpha: 1,
+        scale: (i: number) => 0.94 - i * 0.06,
+        duration: 0.4,
+        ease: 'expo.out',
+      },
+      at + T_CARD + 0.08,
+    );
+    tl.fromTo(
+      chips,
+      { autoAlpha: 0 },
+      { autoAlpha: litOpacity(0), duration: 0.3 },
+      at + T_CARD + 0.2,
+    );
+    tl.fromTo(
+      segs[0]!,
+      { scaleX: 0 },
+      { scaleX: 1, duration: 0.24, ease: 'power2.out' },
+      at + T_CARD + 0.2,
+    );
 
     // the stack flip, twice
     T_FLIP.forEach((t, k) => {
       const f = at + t;
-      tl.to(cards[k]!, { rotationX: 35, y: '-60vh', autoAlpha: 0, duration: FLIP, ease: 'power2.in' }, f);
+      tl.to(
+        cards[k]!,
+        { rotationX: 35, y: '-60vh', autoAlpha: 0, duration: FLIP, ease: 'power2.in' },
+        f,
+      );
       tl.to(cards[k + 1]!, { y: 0, scale: 1, duration: FLIP, ease: 'power2.inOut' }, f + 0.06);
       tl.to(inners[k + 1]!, { autoAlpha: 1, duration: 0.18 }, f + 0.18);
-      if (cards[k + 2]) tl.to(cards[k + 2]!, { y: 16, scale: 0.94, duration: FLIP, ease: 'power2.inOut' }, f + 0.1);
+      if (cards[k + 2])
+        tl.to(cards[k + 2]!, { y: 16, scale: 0.94, duration: FLIP, ease: 'power2.inOut' }, f + 0.1);
       rollSwap(tl, nums[k]!, nums[k + 1]!, f + 0.08, 0.28);
-      tl.fromTo(segs[k + 1]!, { scaleX: 0 }, { scaleX: 1, duration: 0.24, ease: 'power2.out' }, f + 0.12);
+      tl.fromTo(
+        segs[k + 1]!,
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.24, ease: 'power2.out' },
+        f + 0.12,
+      );
       tl.to(chips, { opacity: litOpacity(k + 1), duration: 0.18 }, f + 0.16);
     });
 
     // leave: blur everything out, the beam retracts upward
-    fadeOut(tl, q('.steps-text, .steps-stack, .steps-chips'), at + T_LEAVE, { dur: 0.26, blur: 12 });
+    fadeOut(tl, q('.steps-text, .steps-stack, .steps-chips'), at + T_LEAVE, {
+      dur: 0.26,
+      blur: 12,
+    });
     tl.to(q('.steps-beam-pool'), { autoAlpha: 0, duration: 0.15 }, at + T_LEAVE);
-    tl.to(q('.steps-beam-core'), { scaleY: 0, transformOrigin: '50% 0%', duration: 0.24, ease: 'power2.in' }, at + T_LEAVE + 0.04);
+    tl.to(
+      q('.steps-beam-core'),
+      { scaleY: 0, transformOrigin: '50% 0%', duration: 0.24, ease: 'power2.in' },
+      at + T_LEAVE + 0.04,
+    );
   },
 };

@@ -72,15 +72,15 @@ graph TB
     RUN -.->|"fix, restart, start: after approve()"| LOG
 ```
 
-| Process | Entry file | Port | Owns |
-| :--- | :--- | :--- | :--- |
-| `exposcope run` (also `plan`, `crawl`, `diagnose`, `fix`, `restart`, `start`, `pause`) | `packages/cli/src/index.ts` | none | The pipeline, the run folder, the approval prompts |
-| Watch stream, inside `run --watch` | `packages/cli/src/watch.ts` | 4790, `127.0.0.1` only | The last 500 `start` / `session` / `audit` events, replayed to each new client |
-| `exposcope ui` | `packages/cli/src/ui.ts` | 4791, falls back to any free port | Serving `apps/console/dist`, the read-only JSON API, run artifacts |
-| `exposcope record-server` | `packages/cli/src/record-server.ts` | 4792 | Server-side SDK event batches, into `.exposcope/server-events.ndjson` |
-| `exposcope mcp` | `packages/mcp/src/server.ts` | stdio | Four read-only MCP tools over the runs folder |
-| Console dev server | `apps/console/vite.config.ts` | 4793 | Hot reload; proxies `/api` and `/runs` to `EXPOSCOPE_UI_URL` (default port 4791) |
-| Hosted demo | `scripts/build-static-site.mjs`, `vercel.json` | static host | The same API answers, written as files at build time |
+| Process                                                                                | Entry file                                     | Port                              | Owns                                                                             |
+| :------------------------------------------------------------------------------------- | :--------------------------------------------- | :-------------------------------- | :------------------------------------------------------------------------------- |
+| `exposcope run` (also `plan`, `crawl`, `diagnose`, `fix`, `restart`, `start`, `pause`) | `packages/cli/src/index.ts`                    | none                              | The pipeline, the run folder, the approval prompts                               |
+| Watch stream, inside `run --watch`                                                     | `packages/cli/src/watch.ts`                    | 4790, `127.0.0.1` only            | The last 500 `start` / `session` / `audit` events, replayed to each new client   |
+| `exposcope ui`                                                                         | `packages/cli/src/ui.ts`                       | 4791, falls back to any free port | Serving `apps/console/dist`, the read-only JSON API, run artifacts               |
+| `exposcope record-server`                                                              | `packages/cli/src/record-server.ts`            | 4792                              | Server-side SDK event batches, into `.exposcope/server-events.ndjson`            |
+| `exposcope mcp`                                                                        | `packages/mcp/src/server.ts`                   | stdio                             | Four read-only MCP tools over the runs folder                                    |
+| Console dev server                                                                     | `apps/console/vite.config.ts`                  | 4793                              | Hot reload; proxies `/api` and `/runs` to `EXPOSCOPE_UI_URL` (default port 4791) |
+| Hosted demo                                                                            | `scripts/build-static-site.mjs`, `vercel.json` | static host                       | The same API answers, written as files at build time                             |
 
 The target app is started for you only when it is not already answering and `app.start` is set in `exposcope.yml`. The pipeline then waits up to 25 s for `app.readyUrl` and stops the process afterwards (`packages/cli/src/pipeline.ts:187-248`).
 
@@ -158,10 +158,10 @@ Turns one `AuditRunOutput` into the terminal table, `audit.json`, a self-contain
 
 One function that every remote or destructive write calls first. It takes a kind (`open-pr`, `push-branch`, `flagsmith-write`), a title, a risk line, a full preview and a confirmation style:
 
-| Style | Approves when | Used for |
-| :--- | :--- | :--- |
-| `type-yes` | The answer, trimmed and lower-cased, is `yes` | Push, open PR, install the Seen metric, annotate |
-| `type-name` | The answer is exactly the experiment's name | Complete (Safe Restart step 1), create and start v2 (step 2), gated start, pause |
+| Style       | Approves when                                 | Used for                                                                         |
+| :---------- | :-------------------------------------------- | :------------------------------------------------------------------------------- |
+| `type-yes`  | The answer, trimmed and lower-cased, is `yes` | Push, open PR, install the Seen metric, annotate                                 |
+| `type-name` | The answer is exactly the experiment's name   | Complete (Safe Restart step 1), create and start v2 (step 2), gated start, pause |
 
 The order of refusals, from `approve.ts:69-142`:
 
@@ -180,12 +180,12 @@ The Flagsmith experiment operations: `safeRestartExperiment` (`exposcope restart
 
 `ui.ts` is a Node `http` server with no framework. It accepts `GET` and `HEAD` only (anything else gets `405`) and serves four things:
 
-| Path | Answer |
-| :--- | :--- |
-| `/api/health`, `/api/runs`, `/api/runs/:runId`, `/api/runs/:runId/sessions?limit=`, `/api/lab`, `/api/live/status` | JSON from `console-api.ts`, `Cache-Control: no-store` |
-| `/api/live/events` | The watch server's SSE stream, relayed so the console stays same-origin; `503` when no `--watch` run is up |
-| `/runs/<runId>/…` | Files from the runs folder: screenshots, frames, the static report. A path that resolves outside the folder gets `403` |
-| Anything else | The built console, with an SPA fallback for paths that have no extension. `/legacy`, or `/` when the console is not built, is a plain HTML table |
+| Path                                                                                                               | Answer                                                                                                                                           |
+| :----------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/health`, `/api/runs`, `/api/runs/:runId`, `/api/runs/:runId/sessions?limit=`, `/api/lab`, `/api/live/status` | JSON from `console-api.ts`, `Cache-Control: no-store`                                                                                            |
+| `/api/live/events`                                                                                                 | The watch server's SSE stream, relayed so the console stays same-origin; `503` when no `--watch` run is up                                       |
+| `/runs/<runId>/…`                                                                                                  | Files from the runs folder: screenshots, frames, the static report. A path that resolves outside the folder gets `403`                           |
+| Anything else                                                                                                      | The built console, with an SPA fallback for paths that have no extension. `/legacy`, or `/` when the console is not built, is a plain HTML table |
 
 `console-api.ts` holds the mapping functions, with no HTTP in them, so they can be unit-tested and reused by the static build. Run ids from the URL go through `isValidRunId()` before they touch the file system. The response shapes are in [`docs/data-model.md`](docs/data-model.md#console-api-responses).
 
@@ -366,16 +366,16 @@ sequenceDiagram
 
 ## 5. State and persistence
 
-| State | Where | Survives a crash? | Readable by hand |
-| :--- | :--- | :--- | :--- |
-| Every run: plan, sessions, frames, screenshots, audit, report | `.exposcope/runs/<runId>/` | Partly: see [the run lifecycle](docs/data-model.md#the-run-lifecycle) | Yes: JSON, NDJSON, PNG, HTML |
-| The last audit from `run` | `.exposcope/latest-audit.json` | Yes, overwritten by the next `run` | Yes |
-| Every approval decision and fix verification | `.exposcope/audit.log`, append-only JSON lines | Yes, each line is appended as it happens | Yes |
-| Flagsmith CLI calls, redacted | `cli-calls.log` in the run folder, `.exposcope/flagsmith-calls.log` | Yes | Yes |
-| Server-side SDK events | `.exposcope/server-events.ndjson`, from `record-server` | Yes | Yes |
-| The bundled demo runs | `examples/runs/`, written by `scripts/pack-demo-runs.mjs` | Committed | Yes |
-| The console's fetched data | In-memory cache in `apps/console/src/lib/api.ts` | No, gone on reload | No |
-| Experiments, metrics, variants | Flagsmith | Flagsmith's concern | Through Flagsmith |
+| State                                                         | Where                                                               | Survives a crash?                                                     | Readable by hand             |
+| :------------------------------------------------------------ | :------------------------------------------------------------------ | :-------------------------------------------------------------------- | :--------------------------- |
+| Every run: plan, sessions, frames, screenshots, audit, report | `.exposcope/runs/<runId>/`                                          | Partly: see [the run lifecycle](docs/data-model.md#the-run-lifecycle) | Yes: JSON, NDJSON, PNG, HTML |
+| The last audit from `run`                                     | `.exposcope/latest-audit.json`                                      | Yes, overwritten by the next `run`                                    | Yes                          |
+| Every approval decision and fix verification                  | `.exposcope/audit.log`, append-only JSON lines                      | Yes, each line is appended as it happens                              | Yes                          |
+| Flagsmith CLI calls, redacted                                 | `cli-calls.log` in the run folder, `.exposcope/flagsmith-calls.log` | Yes                                                                   | Yes                          |
+| Server-side SDK events                                        | `.exposcope/server-events.ndjson`, from `record-server`             | Yes                                                                   | Yes                          |
+| The bundled demo runs                                         | `examples/runs/`, written by `scripts/pack-demo-runs.mjs`           | Committed                                                             | Yes                          |
+| The console's fetched data                                    | In-memory cache in `apps/console/src/lib/api.ts`                    | No, gone on reload                                                    | No                           |
+| Experiments, metrics, variants                                | Flagsmith                                                           | Flagsmith's concern                                                   | Through Flagsmith            |
 
 `.exposcope/` is git-ignored. Nothing in Exposcope keeps state in memory between commands, so restarting `exposcope ui` loses nothing.
 
@@ -419,14 +419,14 @@ stateDiagram-v2
 
 ### 6.3 Observability
 
-| To find out | Look at |
-| :--- | :--- |
-| Whether the console server is up, and which runs folder it reads | `GET /api/health`: `{ ok, runsDir, console }` |
-| Whether a crawl is streaming | `GET /api/live/status`: `{ active, watchUrl, command }`. The Live pill in the header polls it every 5 s |
-| What was sent to Flagsmith's CLI, and how long it took | `cli-calls.log` in the run folder: one JSON line per call with `cmd`, `ok`, `durationMs` |
-| Who approved what | `.exposcope/audit.log` |
-| Why a session was scored the way it was | `sessions.ndjson` (events with `phase`, `visibility`, `sdkTrace`) and the identity timeline on the audit page |
-| A run that never appears in the console | Its folder has no readable `audit.json`: the crawl or the diagnosis did not finish |
+| To find out                                                      | Look at                                                                                                       |
+| :--------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| Whether the console server is up, and which runs folder it reads | `GET /api/health`: `{ ok, runsDir, console }`                                                                 |
+| Whether a crawl is streaming                                     | `GET /api/live/status`: `{ active, watchUrl, command }`. The Live pill in the header polls it every 5 s       |
+| What was sent to Flagsmith's CLI, and how long it took           | `cli-calls.log` in the run folder: one JSON line per call with `cmd`, `ok`, `durationMs`                      |
+| Who approved what                                                | `.exposcope/audit.log`                                                                                        |
+| Why a session was scored the way it was                          | `sessions.ndjson` (events with `phase`, `visibility`, `sdkTrace`) and the identity timeline on the audit page |
+| A run that never appears in the console                          | Its folder has no readable `audit.json`: the crawl or the diagnosis did not finish                            |
 
 ---
 
@@ -434,16 +434,16 @@ stateDiagram-v2
 
 The results of these commands live in the README and the pages it links to, and are not repeated here.
 
-| Subsystem | Command | Covers |
-| :--- | :--- | :--- |
-| Detectors, score, estimators, parity | `pnpm test` (`packages/core/test/`) | Each XS rule, the SDK-trace guards (`detect-trace.test.ts`), scoring caps, dilution, per-arm parity, redaction, config, the Cloud fallbacks |
-| Approval gate, codemods, locator | `pnpm test` (`packages/agent/test/`) | Each CM codemod, refusal of unapproved and CI writes with every decision logged, the exposure anchor in every arm, LLM prose that invents numbers being rejected |
-| Lifecycle | `pnpm test` (`packages/lifecycle/test/`) | Safe Restart refusals and the dual-approval sequence, gated start blocking and passing, the Seen metric behind approval |
-| Console API and server | `pnpm test` (`packages/cli/test/console-api.test.ts`) | Run id validation, run listing and trend, the session cap and redaction, the lab scoring rule, traversal refused |
-| Console data mapping | `pnpm test` (`apps/console/test/console-lib.test.ts`) | X-ray states, timelines, the dilution lens, number labelling, checks |
-| Reports, MCP, Action, Seen, React, matchers | `pnpm test` (each package's `test/`) | Output formats; the read-only MCP tools over an in-memory transport |
-| The whole pipeline against real Flagsmith | `pnpm bug-lab` (needs the self-hosted stack) | Each planted bug against its expected finding; results in [`bug-lab/RESULTS.md`](bug-lab/RESULTS.md) |
-| Against Flagsmith Cloud | The steps in [`docs/flagsmith.md`](docs/flagsmith.md#flagsmith-cloud) | Results in [`docs/evidence/cloud/`](docs/evidence/cloud/README.md) |
-| Run time | `node scripts/benchmark.mjs` | Results in [`docs/benchmark.md`](docs/benchmark.md) |
+| Subsystem                                   | Command                                                               | Covers                                                                                                                                                           |
+| :------------------------------------------ | :-------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Detectors, score, estimators, parity        | `pnpm test` (`packages/core/test/`)                                   | Each XS rule, the SDK-trace guards (`detect-trace.test.ts`), scoring caps, dilution, per-arm parity, redaction, config, the Cloud fallbacks                      |
+| Approval gate, codemods, locator            | `pnpm test` (`packages/agent/test/`)                                  | Each CM codemod, refusal of unapproved and CI writes with every decision logged, the exposure anchor in every arm, LLM prose that invents numbers being rejected |
+| Lifecycle                                   | `pnpm test` (`packages/lifecycle/test/`)                              | Safe Restart refusals and the dual-approval sequence, gated start blocking and passing, the Seen metric behind approval                                          |
+| Console API and server                      | `pnpm test` (`packages/cli/test/console-api.test.ts`)                 | Run id validation, run listing and trend, the session cap and redaction, the lab scoring rule, traversal refused                                                 |
+| Console data mapping                        | `pnpm test` (`apps/console/test/console-lib.test.ts`)                 | X-ray states, timelines, the dilution lens, number labelling, checks                                                                                             |
+| Reports, MCP, Action, Seen, React, matchers | `pnpm test` (each package's `test/`)                                  | Output formats; the read-only MCP tools over an in-memory transport                                                                                              |
+| The whole pipeline against real Flagsmith   | `pnpm bug-lab` (needs the self-hosted stack)                          | Each planted bug against its expected finding; results in [`bug-lab/RESULTS.md`](bug-lab/RESULTS.md)                                                             |
+| Against Flagsmith Cloud                     | The steps in [`docs/flagsmith.md`](docs/flagsmith.md#flagsmith-cloud) | Results in [`docs/evidence/cloud/`](docs/evidence/cloud/README.md)                                                                                               |
+| Run time                                    | `node scripts/benchmark.mjs`                                          | Results in [`docs/benchmark.md`](docs/benchmark.md)                                                                                                              |
 
 No test covers the story home page and its WebGL stage, the static site build, the Vite proxy, or the relay of `/api/live/events` under a real `--watch` run. I did not run any of the commands in this table while writing this page; the table says what each one is written to cover, from reading the test files.

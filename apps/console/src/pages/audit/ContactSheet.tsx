@@ -30,7 +30,11 @@ export interface SheetFrame {
   height?: number;
 }
 
-export type OpenFrames = (items: LightboxItem[], index: number, origin: (i: number) => HTMLElement | null) => void;
+export type OpenFrames = (
+  items: LightboxItem[],
+  index: number,
+  origin: (i: number) => HTMLElement | null,
+) => void;
 
 export function ContactSheet({
   frames,
@@ -50,7 +54,11 @@ export function ContactSheet({
   const origin = useCallback((i: number) => refs.current[i] ?? null, []);
   const items: LightboxItem[] = frames.map((f) => ({ src: f.src, alt: f.alt, caption: f.caption }));
   return (
-    <ol className={`cs ${className ?? ''}`} aria-label={ariaLabel} style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${min}px, 100%), 1fr))` }}>
+    <ol
+      className={`cs ${className ?? ''}`}
+      aria-label={ariaLabel}
+      style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${min}px, 100%), 1fr))` }}
+    >
       {frames.map((f, i) => (
         <li key={`${f.src}-${i}`} className={`cs-cell${f.marked ? ' marked' : ''}`}>
           {f.ruler && (
@@ -67,7 +75,14 @@ export function ContactSheet({
             onClick={() => onOpen(items, i, origin)}
             aria-label={`Open ${f.alt} in the frame viewer`}
           >
-            <img src={f.src} alt="" loading="lazy" decoding="async" width={f.width ?? 320} height={f.height ?? 200} />
+            <img
+              src={f.src}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width={f.width ?? 320}
+              height={f.height ?? 200}
+            />
             {f.tag && <span className="cs-tag">{f.tag}</span>}
           </button>
           <span className="cs-edge mono">

@@ -23,7 +23,12 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
     };
     const raw = parseEventBatchBody(wrapped);
     expect(raw).toHaveLength(1);
-    const captured = toCapturedEvents(raw, { sentAt: 1795678525000, phase: 'natural', delivered: true, status: 202 });
+    const captured = toCapturedEvents(raw, {
+      sentAt: 1795678525000,
+      phase: 'natural',
+      delivered: true,
+      status: 202,
+    });
     expect(captured[0]?.feature_name).toBe('free_shipping_banner');
     expect(captured[0]?.phase).toBe('natural');
     expect(parseEventBatchBody([wrapped.events[0]!])).toHaveLength(1);
@@ -55,7 +60,13 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
   });
 
   it('builds identity adapter URLs cleanly', () => {
-    const url = buildIdentityUrl('http://localhost:5173', '/checkout', 'fs_identity', 'xs-1-2', 'lab=B3');
+    const url = buildIdentityUrl(
+      'http://localhost:5173',
+      '/checkout',
+      'fs_identity',
+      'xs-1-2',
+      'lab=B3',
+    );
     expect(url).toBe('http://localhost:5173/checkout?fs_identity=xs-1-2&lab=B3');
   });
 
@@ -69,7 +80,10 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
       return { name: feature, enabled: true, value: variant, variant };
     });
 
-    const rest = new FlagsmithRestClient({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
+    const rest = new FlagsmithRestClient({
+      apiUrl: 'http://localhost:8000',
+      environmentKey: 'env_1',
+    });
     vi.spyOn(rest, 'evaluateIdentitySdk').mockRejectedValue(new Error('offline'));
     const exp: ExperimentContext = {
       experimentId: 2,
@@ -85,7 +99,13 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
     const planned = await planIdentities({
       cli,
       rest,
-      options: { runId: 'unit1', experiments: [exp], identitiesPerVariant: 3, concurrency: 2, cacheDir: 'G:\\exposcope\\.exposcope\\test-cache' },
+      options: {
+        runId: 'unit1',
+        experiments: [exp],
+        identitiesPerVariant: 3,
+        concurrency: 2,
+        cacheDir: 'G:\\exposcope\\.exposcope\\test-cache',
+      },
     });
     expect(planned.filter((p) => p.expected === 'control')).toHaveLength(3);
     expect(planned.filter((p) => p.expected === 'banner')).toHaveLength(3);
@@ -101,7 +121,10 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
       const variant = n % 10 === 0 && n % 20 === 0 ? 'show-paypal' : 'control';
       return { name: feature, enabled: true, value: variant, variant };
     });
-    const rest = new FlagsmithRestClient({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
+    const rest = new FlagsmithRestClient({
+      apiUrl: 'http://localhost:8000',
+      environmentKey: 'env_1',
+    });
     vi.spyOn(rest, 'evaluateIdentitySdk').mockImplementation(async (id) => ({
       paypal_button: {
         enabled: true,
@@ -138,7 +161,11 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
   });
 
   it('parses real Flagsmith 2.295.2 results & exposures payloads including Seen metric', async () => {
-    const rest = new FlagsmithRestClient({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1', apiKey: 'k' });
+    const rest = new FlagsmithRestClient({
+      apiUrl: 'http://localhost:8000',
+      environmentKey: 'env_1',
+      apiKey: 'k',
+    });
     vi.spyOn(rest, 'getExposures').mockResolvedValue({
       exposures: {
         as_of: '2026-11-26T07:43:47Z',
@@ -153,12 +180,20 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
           metrics: [
             {
               metric_id: 2,
-              variants: { control: { n: 1781, sum: 192, sum_squares: 192 }, banner: { n: 1793, sum: 234, sum_squares: 234 } },
-              inference: { banner: { lift: 0.2106, ci_low: -0.0064, ci_high: 0.4276, chance_to_win: 0.971 } },
+              variants: {
+                control: { n: 1781, sum: 192, sum_squares: 192 },
+                banner: { n: 1793, sum: 234, sum_squares: 234 },
+              },
+              inference: {
+                banner: { lift: 0.2106, ci_low: -0.0064, ci_high: 0.4276, chance_to_win: 0.971 },
+              },
             },
             {
               metric_id: 9,
-              variants: { control: { n: 100, sum: 98, sum_squares: 98 }, banner: { n: 100, sum: 97, sum_squares: 97 } },
+              variants: {
+                control: { n: 100, sum: 98, sum_squares: 98 },
+                banner: { n: 100, sum: 97, sum_squares: 97 },
+              },
             },
           ],
         },
@@ -166,8 +201,20 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
     });
 
     const snap = await rest.buildSnapshot(2, undefined, [
-      { id: 2, name: 'Checkout Completed', aggregation: 'occurrence', direction: 'up', definition: { version: 1, event: 'checkout_completed' } },
-      { id: 9, name: 'Seen: free_shipping_banner', aggregation: 'occurrence', direction: 'informational', definition: { version: 1, event: 'seen_free_shipping_banner' } },
+      {
+        id: 2,
+        name: 'Checkout Completed',
+        aggregation: 'occurrence',
+        direction: 'up',
+        definition: { version: 1, event: 'checkout_completed' },
+      },
+      {
+        id: 9,
+        name: 'Seen: free_shipping_banner',
+        aggregation: 'occurrence',
+        direction: 'informational',
+        definition: { version: 1, event: 'seen_free_shipping_banner' },
+      },
     ]);
 
     expect(snap.exposureCountsByVariant).toEqual({ control: 1781, banner: 1793 });

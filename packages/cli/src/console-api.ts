@@ -11,7 +11,12 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { redactKnownSecrets, type AuditRunOutput, type ExperimentAudit, type Session } from '@exposcope/core';
+import {
+  redactKnownSecrets,
+  type AuditRunOutput,
+  type ExperimentAudit,
+  type Session,
+} from '@exposcope/core';
 
 /** Run ids are directory names; anything else (slashes, dots-only, encoded traversal) is rejected. */
 const RUN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
@@ -171,7 +176,11 @@ function countLines(file: string): number {
 }
 
 /** Reads and parses one run's audit.json, or null when missing/invalid. Output is redacted. */
-export function readAudit(runsDir: string, runId: string, secrets: string[] = []): AuditRunOutput | null {
+export function readAudit(
+  runsDir: string,
+  runId: string,
+  secrets: string[] = [],
+): AuditRunOutput | null {
   if (!isValidRunId(runId)) return null;
   const p = path.join(path.resolve(runsDir), runId, 'audit.json');
   if (!fs.existsSync(p)) return null;
@@ -221,7 +230,11 @@ export function buildFeatureTrend(runs: RunSummary[]): Record<string, TrendPoint
   const asc = [...runs].sort((a, b) => a.generatedAt.localeCompare(b.generatedAt));
   for (const r of asc) {
     for (const e of r.experiments) {
-      (trend[e.feature] ??= []).push({ runId: r.runId, generatedAt: r.generatedAt, score: e.score });
+      (trend[e.feature] ??= []).push({
+        runId: r.runId,
+        generatedAt: r.generatedAt,
+        score: e.score,
+      });
     }
   }
   return trend;
@@ -253,7 +266,13 @@ export function readSessions(
       // skip malformed line
     }
   }
-  return { runId, total: lines.length, returned: sessions.length, truncated: lines.length > limit, sessions };
+  return {
+    runId,
+    total: lines.length,
+    returned: sessions.length,
+    truncated: lines.length > limit,
+    sessions,
+  };
 }
 
 /**
@@ -328,7 +347,9 @@ export function buildLab(
   groundTruth: { app?: string; cases: LabCase[] },
   getAudit: (runId: string) => AuditRunOutput | null,
 ): LabResponse {
-  const rows = groundTruth.cases.map((c) => scoreLabCase(c, getAudit(`buglab-${c.lab.toLowerCase()}`)));
+  const rows = groundTruth.cases.map((c) =>
+    scoreLabCase(c, getAudit(`buglab-${c.lab.toLowerCase()}`)),
+  );
   const tp = rows.reduce((s, r) => s + r.tp, 0);
   const fn = rows.reduce((s, r) => s + r.fn, 0);
   const fp = rows.reduce((s, r) => s + r.fp, 0);
@@ -360,7 +381,11 @@ export function resolveGroundTruthPath(runsDir: string, explicit?: string): stri
   return candidates.find((p) => fs.existsSync(p)) ?? null;
 }
 
-export function loadLab(runsDir: string, groundTruthPath?: string, secrets: string[] = []): LabResponse | null {
+export function loadLab(
+  runsDir: string,
+  groundTruthPath?: string,
+  secrets: string[] = [],
+): LabResponse | null {
   const gtPath = resolveGroundTruthPath(runsDir, groundTruthPath);
   if (!gtPath) return null;
   const gt = JSON.parse(fs.readFileSync(gtPath, 'utf8')) as { app?: string; cases: LabCase[] };

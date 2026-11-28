@@ -55,7 +55,9 @@ export function useExposureOnView(
     if (requireServerSource && currentSource !== 'SERVER') return;
 
     const resolvedVariant =
-      variantKey ?? flag.variant ?? (flag.value !== undefined && flag.value !== null ? String(flag.value) : null);
+      variantKey ??
+      flag.variant ??
+      (flag.value !== undefined && flag.value !== null ? String(flag.value) : null);
     const resolvedExpId = experimentId ?? flag.experiment.id;
     const sessionSignature = `${currentIdentity}:${feature}:${resolvedVariant}`;
     if (firedRef.current === sessionSignature) return;
@@ -90,5 +92,18 @@ export function useExposureOnView(
       if (timer !== null) clearTimeout(timer);
       observer.disconnect();
     };
-  }, [enabled, feature, ref, ratio, ms, requireServerSource, source, variantKey, experimentId, identity, flagsmith, onExposed]);
+  }, [
+    enabled,
+    feature,
+    ref,
+    ratio,
+    ms,
+    requireServerSource,
+    source,
+    variantKey,
+    experimentId,
+    identity,
+    flagsmith,
+    onExposed,
+  ]);
 }

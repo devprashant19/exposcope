@@ -12,7 +12,7 @@ This document summarizes the exact **Flagsmith** contracts, quirks, and verified
 ## Verified API & SDK Behaviors
 
 1. **CLI URL Requirement (`FLAGSMITH_API_URL`)**
-   - `flagsmith evaluate` and `flagsmith api` expect the **host root** (e.g. `http://localhost:8000`), *without* `/api/v1/`.
+   - `flagsmith evaluate` and `flagsmith api` expect the **host root** (e.g. `http://localhost:8000`), _without_ `/api/v1/`.
    - `flagsmith evaluate <feature> --identity <id> -e <environment_key> --json` must pass `-e` explicitly (or `FLAGSMITH_ENVIRONMENT_KEY_<host_slug>`).
    - `flagsmith api` accepts paths starting with `api/v1/...`.
 
@@ -42,12 +42,14 @@ This document summarizes the exact **Flagsmith** contracts, quirks, and verified
    - Exposcope never performs any Flagsmith write without explicit human confirmation via `approve()` (default: No; CI mode always refuses).
 
 ### Feature Health Reporting
+
 `exposcope run --report-health` ([`packages/lifecycle/src/health.ts`](../packages/lifecycle/src/health.ts))
-   - `GET .../projects/{id}/feature-health/providers/` lists providers; if there is no `Webhook` provider, `POST .../projects/{id}/feature-health/providers/` with `{ "name": "Webhook" }` creates one and returns its `webhook_url`.
-   - Each audited feature is then posted to the provider's signed `/api/v1/feature-health/...` webhook as `{ feature, environment, status, reason }`. `status` is `unhealthy` when the score is below `thresholds.failBelowScore`, `healthy` otherwise. `reason.text_blocks` carries the score, the threshold and the highest-severity finding (for example `XS-01 (high)`).
-   - Enforced in code: only the `Development` environment is accepted. Any other environment makes the command fail before any provider or webhook call.
-   - Every write goes through `approve()`. The audit log redacts the environment key and the webhook URL.
-   - Evidence: [flagsmith-feature-health-unhealthy.png](evidence/feature-health/flagsmith-feature-health-unhealthy.png).
+
+- `GET .../projects/{id}/feature-health/providers/` lists providers; if there is no `Webhook` provider, `POST .../projects/{id}/feature-health/providers/` with `{ "name": "Webhook" }` creates one and returns its `webhook_url`.
+- Each audited feature is then posted to the provider's signed `/api/v1/feature-health/...` webhook as `{ feature, environment, status, reason }`. `status` is `unhealthy` when the score is below `thresholds.failBelowScore`, `healthy` otherwise. `reason.text_blocks` carries the score, the threshold and the highest-severity finding (for example `XS-01 (high)`).
+- Enforced in code: only the `Development` environment is accepted. Any other environment makes the command fail before any provider or webhook call.
+- Every write goes through `approve()`. The audit log redacts the environment key and the webhook URL.
+- Evidence: [flagsmith-feature-health-unhealthy.png](evidence/feature-health/flagsmith-feature-health-unhealthy.png).
 
 ## Flagsmith Cloud
 
@@ -55,12 +57,12 @@ Exposcope also runs against Flagsmith Cloud. Everything below was verified on 20
 
 ### Endpoints
 
-| Purpose | Cloud URL | Notes |
-|---|---|---|
-| Admin REST (experiments, metrics, `/exposures/`, `/results/`) | `https://api.flagsmith.com/api/v1/` | `flagsmith.apiUrl` in `exposcope.cloud.yml` |
-| Browser SDK flags (`/identities/`) | `https://edge.api.flagsmith.com/api/v1/` | Edge API; `api.flagsmith.com/api/v1/` also works |
-| Events (`$flag_exposure`, `trackEvent`) | `https://events.api.flagsmith.com/` | JS and Python SDKs append `v1/events`; returned `202` for every crawl batch |
-| CLI (`flagsmith evaluate`) | `FLAGSMITH_API_URL=https://api.flagsmith.com` | Host root, as on self-hosted (the CLI default) |
+| Purpose                                                       | Cloud URL                                     | Notes                                                                       |
+| ------------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------- |
+| Admin REST (experiments, metrics, `/exposures/`, `/results/`) | `https://api.flagsmith.com/api/v1/`           | `flagsmith.apiUrl` in `exposcope.cloud.yml`                                 |
+| Browser SDK flags (`/identities/`)                            | `https://edge.api.flagsmith.com/api/v1/`      | Edge API; `api.flagsmith.com/api/v1/` also works                            |
+| Events (`$flag_exposure`, `trackEvent`)                       | `https://events.api.flagsmith.com/`           | JS and Python SDKs append `v1/events`; returned `202` for every crawl batch |
+| CLI (`flagsmith evaluate`)                                    | `FLAGSMITH_API_URL=https://api.flagsmith.com` | Host root, as on self-hosted (the CLI default)                              |
 
 ### Authentication: personal token vs Api-Key
 

@@ -85,15 +85,28 @@ export interface SessionTimeline {
   marks: TimelineMark[];
 }
 
-export function sessionTimeline(session: Session, feature = session.identity.feature): SessionTimeline {
+export function sessionTimeline(
+  session: Session,
+  feature = session.identity.feature,
+): SessionTimeline {
   const marks: TimelineMark[] = [];
   const nav = session.navigationStartMs;
   for (const f of session.flagsFetches) {
-    marks.push({ kind: 'fetch', t: f.t, label: 'Flags fetch', detail: `${f.source} · HTTP ${f.status}` });
+    marks.push({
+      kind: 'fetch',
+      t: f.t,
+      label: 'Flags fetch',
+      detail: `${f.source} · HTTP ${f.status}`,
+    });
   }
   const vis = session.visibility.find((v) => v.feature === feature);
   if (vis?.firstPaint !== undefined) {
-    marks.push({ kind: 'paint', t: vis.firstPaint, label: 'First paint', detail: vis.variant ? `variant ${vis.variant}` : undefined });
+    marks.push({
+      kind: 'paint',
+      t: vis.firstPaint,
+      label: 'First paint',
+      detail: vis.variant ? `variant ${vis.variant}` : undefined,
+    });
   }
   if (vis?.firstQualifyingVisMs !== undefined) {
     marks.push({
@@ -113,7 +126,12 @@ export function sessionTimeline(session: Session, feature = session.identity.fea
         detail: `value ${ev.value ?? 'null'} · ${ev.delivered ? `delivered ${ev.status ?? ''}`.trim() : `lost${ev.error ? `: ${ev.error}` : ''}`}`,
       });
     } else {
-      marks.push({ kind: 'conversion', t, label: ev.event, detail: ev.delivered ? 'delivered' : 'not delivered' });
+      marks.push({
+        kind: 'conversion',
+        t,
+        label: ev.event,
+        detail: ev.delivered ? 'delivered' : 'not delivered',
+      });
     }
   }
   for (const c of session.sdkTrace?.calls ?? []) {
@@ -163,7 +181,15 @@ export function dilutionLens(sessions: Session[], feature: string): LensRow[] {
     const v = s.identity.expected;
     const row =
       byVariant.get(v) ??
-      ({ variant: v, sessions: 0, exposed: 0, seen: 0, exposedNotSeen: 0, seenNotExposed: 0, rawDilution: 0 } as LensRow);
+      ({
+        variant: v,
+        sessions: 0,
+        exposed: 0,
+        seen: 0,
+        exposedNotSeen: 0,
+        seenNotExposed: 0,
+        rawDilution: 0,
+      } as LensRow);
     row.sessions += 1;
     const st = xrayState(s, feature);
     if (st === 'seen-exposed') {
@@ -180,7 +206,9 @@ export function dilutionLens(sessions: Session[], feature: string): LensRow[] {
   const rows = [...byVariant.values()];
   for (const r of rows) r.rawDilution = r.exposed > 0 ? r.exposedNotSeen / r.exposed : 0;
   // control first, then alphabetical: colour/position follow the variant, not its rank
-  return rows.sort((a, b) => (a.variant === 'control' ? -1 : b.variant === 'control' ? 1 : a.variant.localeCompare(b.variant)));
+  return rows.sort((a, b) =>
+    a.variant === 'control' ? -1 : b.variant === 'control' ? 1 : a.variant.localeCompare(b.variant),
+  );
 }
 
 export interface LiveTile {
@@ -242,7 +270,14 @@ export interface LiveTally {
 }
 
 export function tallyTiles(tiles: LiveTile[]): LiveTally {
-  const t: LiveTally = { total: tiles.length, seenExposed: 0, exposedNotSeen: 0, seenNotExposed: 0, neither: 0, agreement: 100 };
+  const t: LiveTally = {
+    total: tiles.length,
+    seenExposed: 0,
+    exposedNotSeen: 0,
+    seenNotExposed: 0,
+    neither: 0,
+    agreement: 100,
+  };
   for (const x of tiles) {
     if (x.state === 'seen-exposed') t.seenExposed += 1;
     else if (x.state === 'exposed-not-seen') t.exposedNotSeen += 1;
@@ -255,15 +290,42 @@ export function tallyTiles(tiles: LiveTile[]): LiveTally {
 
 /** Screenshot list for the evidence gallery: one entry per session that has an image. */
 export function evidenceShots(sessions: Session[], feature: string, affected: Set<string>) {
-  const shots: { src: string; sessionId: string; identity: string; profile: string; variant: string; kind: 'at-exposure' | 'full'; state: XrayState; affected: boolean }[] = [];
+  const shots: {
+    src: string;
+    sessionId: string;
+    identity: string;
+    profile: string;
+    variant: string;
+    kind: 'at-exposure' | 'full';
+    state: XrayState;
+    affected: boolean;
+  }[] = [];
   for (const s of sessions) {
     if (s.identity.feature !== feature) continue;
     const st = xrayState(s, feature);
     const isAffected = affected.has(s.sessionId);
     if (s.screenshots?.atExposure) {
-      shots.push({ src: s.screenshots.atExposure, sessionId: s.sessionId, identity: s.identity.id, profile: s.profile, variant: s.identity.expected, kind: 'at-exposure', state: st, affected: isAffected });
+      shots.push({
+        src: s.screenshots.atExposure,
+        sessionId: s.sessionId,
+        identity: s.identity.id,
+        profile: s.profile,
+        variant: s.identity.expected,
+        kind: 'at-exposure',
+        state: st,
+        affected: isAffected,
+      });
     } else if (s.screenshots?.fullPage) {
-      shots.push({ src: s.screenshots.fullPage, sessionId: s.sessionId, identity: s.identity.id, profile: s.profile, variant: s.identity.expected, kind: 'full', state: st, affected: isAffected });
+      shots.push({
+        src: s.screenshots.fullPage,
+        sessionId: s.sessionId,
+        identity: s.identity.id,
+        profile: s.profile,
+        variant: s.identity.expected,
+        kind: 'full',
+        state: st,
+        affected: isAffected,
+      });
     }
   }
   // affected sessions first so the gallery opens on evidence

@@ -8,16 +8,16 @@ The README explains what it is for, and [ARCHITECTURE.md](ARCHITECTURE.md) how i
 
 ## Processes and ports
 
-| Process | Entry | Port | Owns |
-|---|---|---|---|
-| CLI (`exposcope run`, `fix`, `restart`, ...) | `packages/cli/src/index.ts` | none | Plan, crawl, diagnose, reports, approvals |
-| Live stream for `run --watch` | `packages/cli/src/watch.ts` | 4790 | Server-sent events relayed to `/live` |
-| Console server (`exposcope ui`) | `packages/cli/src/ui.ts` | 4791 | JSON API over a runs folder, run artifacts, the SPA |
-| Console dev server | `apps/console/vite.config.ts` | 4793 | Vite; proxies `/api` and `/runs` to 4791 |
-| SSR event intake (`exposcope record-server`) | `packages/cli/src/record-server.ts` | 4792 | Records server-side SDK batches to NDJSON |
-| Brewbox demo store | `apps/brewbox` | 5173 (Cloud mode 5175) | The planted bugs `?lab=B1`..`B10`, and `?lab=none` |
-| PayPal tutorial rebuild | `apps/paypal-example` | 5174 | Third-party validation target |
-| Self-hosted Flagsmith | `infra/docker-compose.yml` | 8000, task processor 8001, Postgres 5432 | Pinned 2.295.2 |
+| Process                                      | Entry                               | Port                                     | Owns                                                |
+| -------------------------------------------- | ----------------------------------- | ---------------------------------------- | --------------------------------------------------- |
+| CLI (`exposcope run`, `fix`, `restart`, ...) | `packages/cli/src/index.ts`         | none                                     | Plan, crawl, diagnose, reports, approvals           |
+| Live stream for `run --watch`                | `packages/cli/src/watch.ts`         | 4790                                     | Server-sent events relayed to `/live`               |
+| Console server (`exposcope ui`)              | `packages/cli/src/ui.ts`            | 4791                                     | JSON API over a runs folder, run artifacts, the SPA |
+| Console dev server                           | `apps/console/vite.config.ts`       | 4793                                     | Vite; proxies `/api` and `/runs` to 4791            |
+| SSR event intake (`exposcope record-server`) | `packages/cli/src/record-server.ts` | 4792                                     | Records server-side SDK batches to NDJSON           |
+| Brewbox demo store                           | `apps/brewbox`                      | 5173 (Cloud mode 5175)                   | The planted bugs `?lab=B1`..`B10`, and `?lab=none`  |
+| PayPal tutorial rebuild                      | `apps/paypal-example`               | 5174                                     | Third-party validation target                       |
+| Self-hosted Flagsmith                        | `infra/docker-compose.yml`          | 8000, task processor 8001, Postgres 5432 | Pinned 2.295.2                                      |
 
 The CLI talks to Flagsmith through the Flagsmith CLI v2 and REST, drives Chromium through Playwright, and writes everything under `.exposcope/` (git-ignored). The console only reads what is in a runs folder.
 

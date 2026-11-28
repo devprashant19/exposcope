@@ -64,7 +64,9 @@ ${
 `;
 
   fs.writeFileSync(docPath, md, 'utf8');
-  console.log(`Saved ${docPath} (score=${res.audit.overallScore}, findings=${findingsList.map((f) => f.code).join(',')})`);
+  console.log(
+    `Saved ${docPath} (score=${res.audit.overallScore}, findings=${findingsList.map((f) => f.code).join(',')})`,
+  );
 }
 
 main().catch((err) => {

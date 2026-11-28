@@ -25,20 +25,75 @@ function sampled(f: (u: number) => Pt, n = 24): Pt[] {
 /** waveforms in a 88×100 box: x deflects around the centre line while the signal travels down */
 const WAVES: Pt[][] = [
   // 01 Plan: identities bucketed evenly per variant, a staircase out and back
-  [[MID, 0], [MID, 30], [56, 30], [56, 40], [68, 40], [68, 50], [56, 50], [56, 60], [MID, 60], [MID, 100]],
+  [
+    [MID, 0],
+    [MID, 30],
+    [56, 30],
+    [56, 40],
+    [68, 40],
+    [68, 50],
+    [56, 50],
+    [56, 60],
+    [MID, 60],
+    [MID, 100],
+  ],
   // 02 Crawl: one pulse per behaviour profile
-  [[MID, 0], [MID, 26], [64, 26], [64, 32], [MID, 32], [MID, 40], [64, 40], [64, 46], [MID, 46], [MID, 54], [64, 54], [64, 60], [MID, 60], [MID, 100]],
+  [
+    [MID, 0],
+    [MID, 26],
+    [64, 26],
+    [64, 32],
+    [MID, 32],
+    [MID, 40],
+    [64, 40],
+    [64, 46],
+    [MID, 46],
+    [MID, 54],
+    [64, 54],
+    [64, 60],
+    [MID, 60],
+    [MID, 100],
+  ],
   // 03 See: the visibility ratio rising as the element enters the viewport
-  [[MID, 0], [MID, 24], ...sampled((u) => [MID + 28 * (u * u * (3 - 2 * u)), 24 + u * 34]), [72, 66], ...sampled((u) => [72 - 28 * u, 66 + u * 16], 6), [MID, 100]],
+  [
+    [MID, 0],
+    [MID, 24],
+    ...sampled((u) => [MID + 28 * (u * u * (3 - 2 * u)), 24 + u * 34]),
+    [72, 66],
+    ...sampled((u) => [72 - 28 * u, 66 + u * 16], 6),
+    [MID, 100],
+  ],
   // 04 Diagnose: claim level vs seen level, the gap between them
-  [[MID, 0], [MID, 28], [72, 28], [72, 42], [58, 42], [58, 60], [MID, 60], [MID, 100]],
+  [
+    [MID, 0],
+    [MID, 28],
+    [72, 28],
+    [72, 42],
+    [58, 42],
+    [58, 60],
+    [MID, 60],
+    [MID, 100],
+  ],
   // 05 Fix: a damped correction back onto the line
-  [[MID, 0], [MID, 28], ...sampled((u) => [MID + 24 * Math.exp(-3 * u) * Math.sin(u * Math.PI * 4), 28 + u * 40], 32), [MID, 100]],
+  [
+    [MID, 0],
+    [MID, 28],
+    ...sampled((u) => [MID + 24 * Math.exp(-3 * u) * Math.sin(u * Math.PI * 4), 28 + u * 40], 32),
+    [MID, 100],
+  ],
   // 06 Restart: reset, then a clean v2 level
-  [[MID, 0], [MID, 28], [24, 28], [24, 44], [64, 44], [64, 100]],
+  [
+    [MID, 0],
+    [MID, 28],
+    [24, 28],
+    [24, 44],
+    [64, 44],
+    [64, 100],
+  ],
 ];
 
-const toPath = (pts: Pt[]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
+const toPath = (pts: Pt[]) =>
+  pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
 
 /** x of the waveform where it first reaches depth y (the beam head position) */
 function xAt(pts: Pt[], y: number): number {
@@ -77,11 +132,18 @@ export function SignalPath() {
               <svg viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none">
                 <path d={d} className="bed" />
               </svg>
-              <svg viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none" style={{ clipPath: `inset(0 0 ${(1 - local) * 100}% 0)` }}>
+              <svg
+                viewBox={`0 0 ${VB_W} ${VB_H}`}
+                preserveAspectRatio="none"
+                style={{ clipPath: `inset(0 0 ${(1 - local) * 100}% 0)` }}
+              >
                 <path d={d} className="ink" />
               </svg>
               {local > 0 && local < 1 && (
-                <span className="xs-beamhead" style={{ left: `${(xAt(wave, headY) / VB_W) * 100}%`, top: `${local * 100}%` }} />
+                <span
+                  className="xs-beamhead"
+                  style={{ left: `${(xAt(wave, headY) / VB_W) * 100}%`, top: `${local * 100}%` }}
+                />
               )}
               <span className="xs-node">0{s.n}</span>
             </div>

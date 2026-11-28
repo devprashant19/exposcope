@@ -11,7 +11,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export function loadLocalEnvFiles(cwd = process.cwd(), envFile = process.env.EXPOSCOPE_ENV_FILE): void {
+export function loadLocalEnvFiles(
+  cwd = process.cwd(),
+  envFile = process.env.EXPOSCOPE_ENV_FILE,
+): void {
   const explicit = envFile?.trim() ? path.resolve(cwd, envFile.trim()) : null;
   if (explicit && !fs.existsSync(explicit)) {
     throw new Error(`EXPOSCOPE_ENV_FILE points at "${explicit}", which does not exist.`);
@@ -33,7 +36,10 @@ export function loadLocalEnvFiles(cwd = process.cwd(), envFile = process.env.EXP
       const eq = clean.indexOf('=');
       if (eq === -1) continue;
       const key = clean.slice(0, eq).trim();
-      const val = clean.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '');
+      const val = clean
+        .slice(eq + 1)
+        .trim()
+        .replace(/^['"]|['"]$/g, '');
       if (key && !process.env[key]) {
         process.env[key] = val;
       }

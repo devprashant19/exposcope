@@ -96,28 +96,28 @@ Wall time: 3 min 55 s in total, almost all of it in the two Exposcope crawls (11
 
 Method: characters ÷ 4, rounded down. This is the common rule of thumb for English and code under BPE tokenizers; no Claude tokenizer was available offline. As a cross-check, words × 4/3 is also given for the skill files. Counts are for the files as committed here.
 
-| What | Chars | ≈ Tokens (chars/4) | ≈ Tokens (words×4/3) |
-|---|---:|---:|---:|
-| `SKILL.md` frontmatter (always loaded: name + description + compatibility) | 909 | ~227 | – |
-| `SKILL.md` full (loaded when the skill activates) | 5,927 | ~1,482 | ~1,200 |
-| `references/setup.md` (loaded only when no experiment exists) | 3,060 | ~765 | ~473 |
-| `skills/flagsmith-verified-experiment/scripts/gate.sh` + `…/readout.sh` (run, not read) | 2,468 | ~617 | – |
-| **Demo transcript: 12 commands + their outputs** | 1,654 | **~413** | – |
-| – of which commands typed | 680 | ~170 | – |
-| – of which output read back | 973 | ~243 | – |
-| Transcript including the `# step`/`# exit` annotations | 2,104 | ~526 | – |
+| What                                                                                    | Chars | ≈ Tokens (chars/4) | ≈ Tokens (words×4/3) |
+| --------------------------------------------------------------------------------------- | ----: | -----------------: | -------------------: |
+| `SKILL.md` frontmatter (always loaded: name + description + compatibility)              |   909 |               ~227 |                    – |
+| `SKILL.md` full (loaded when the skill activates)                                       | 5,927 |             ~1,482 |               ~1,200 |
+| `references/setup.md` (loaded only when no experiment exists)                           | 3,060 |               ~765 |                 ~473 |
+| `skills/flagsmith-verified-experiment/scripts/gate.sh` + `…/readout.sh` (run, not read) | 2,468 |               ~617 |                    – |
+| **Demo transcript: 12 commands + their outputs**                                        | 1,654 |           **~413** |                    – |
+| – of which commands typed                                                               |   680 |               ~170 |                    – |
+| – of which output read back                                                             |   973 |               ~243 |                    – |
+| Transcript including the `# step`/`# exit` annotations                                  | 2,104 |               ~526 |                    – |
 
 **Context cost of this demo run:** about 1,482 (skill) + 413 (run) ≈ **1.9k tokens**.
 
 Baseline: the same reads without `--jq` or the scripts, measured on the same instance. These are the outputs an agent would have to read:
 
-| Unfiltered read | Chars | ≈ Tokens |
-|---|---:|---:|
-| `flagsmith api $E/` (all experiments) | 8,038 | ~2,010 |
-| `flagsmith api $E/2/` + `/exposures/` + `/results/` | 2,881 | ~720 |
-| `feature get --json` + 2 × `flag get --json` | 931 | ~233 |
-| Exposcope `--json` reports (clean 5,562 + B1 12,427) | 17,989 | ~4,497 |
-| **Total** | **29,839** | **~7,460** |
+| Unfiltered read                                      |      Chars |   ≈ Tokens |
+| ---------------------------------------------------- | ---------: | ---------: |
+| `flagsmith api $E/` (all experiments)                |      8,038 |     ~2,010 |
+| `flagsmith api $E/2/` + `/exposures/` + `/results/`  |      2,881 |       ~720 |
+| `feature get --json` + 2 × `flag get --json`         |        931 |       ~233 |
+| Exposcope `--json` reports (clean 5,562 + B1 12,427) |     17,989 |     ~4,497 |
+| **Total**                                            | **29,839** | **~7,460** |
 
 The filtered output in the transcript is ~243 tokens, about **30× smaller** than the ~7,460 unfiltered.
 
@@ -146,13 +146,13 @@ Both the bare baseline (prompt `"Reply OK"`) and the read-only skill run used th
 
 Context per turn (per-turn output counters from partial stream-json messages are omitted; the full `output_tokens: 2,160` is on `result.usage`):
 
-| Turn | Context tokens | Input | Cache creation | Cache read | Tool |
-|---|---:|---:|---:|---:|---|
-| Turn 1 | 26,478 | 2 | 2,859 | 23,617 | Read |
-| Turn 2 | 29,239 | 2 | 2,761 | 26,476 | Bash |
-| Turn 3 | 30,727 | 2 | 1,488 | 29,237 | Bash |
-| Turn 4 | 31,449 | 2 | 722 | 30,725 | Bash |
-| Turn 5 | 32,236 | 2 | 787 | 31,447 | none |
+| Turn   | Context tokens | Input | Cache creation | Cache read | Tool |
+| ------ | -------------: | ----: | -------------: | ---------: | ---- |
+| Turn 1 |         26,478 |     2 |          2,859 |     23,617 | Read |
+| Turn 2 |         29,239 |     2 |          2,761 |     26,476 | Bash |
+| Turn 3 |         30,727 |     2 |          1,488 |     29,237 | Bash |
+| Turn 4 |         31,449 |     2 |            722 |     30,725 | Bash |
+| Turn 5 |         32,236 |     2 |            787 |     31,447 | none |
 
 Sanitized transcript of the tool calls (commands and outputs verbatim; no key or secret value appears anywhere in it, and the only env file mentioned is the sourced path `infra/flagsmith.env`, never its contents):
 
@@ -256,27 +256,27 @@ This run's peak context was `108,896` tokens, against `32,236` in the isolated r
 
 Agent-reported token counts (`usage` / `modelUsage.claude-opus-5-5`):
 
-| Category | Tokens |
-|---|---:|
-| `input_tokens` | 14 |
-| `cache_creation_input_tokens` | 108,894 |
-| `cache_read_input_tokens` | 439,234 |
-| `output_tokens` (includes 411 thinking tokens) | 2,648 |
-| **Total across categories** | **550,790** |
-| New + output, excluding cache reads | 111,556 |
-| Peak context (Turn 7) | 108,896 |
+| Category                                       |      Tokens |
+| ---------------------------------------------- | ----------: |
+| `input_tokens`                                 |          14 |
+| `cache_creation_input_tokens`                  |     108,894 |
+| `cache_read_input_tokens`                      |     439,234 |
+| `output_tokens` (includes 411 thinking tokens) |       2,648 |
+| **Total across categories**                    | **550,790** |
+| New + output, excluding cache reads            |     111,556 |
+| Peak context (Turn 7)                          |     108,896 |
 
 Context per turn:
 
-| Turn | Context tokens | Input | Cache creation | Cache read | Output | Tool |
-|---|---:|---:|---:|---:|---:|---|
-| Turn 1 | 36,585 | 2 | 36,583 | 0 | 5 | Read |
-| Turn 2 | 44,061 | 2 | 7,476 | 36,583 | 6 | Grep |
-| Turn 3 | 56,472 | 2 | 12,411 | 44,059 | 3 | Bash |
-| Turn 4 | 87,436 | 2 | 30,964 | 56,470 | 8 | Bash |
-| Turn 5 | 106,370 | 2 | 18,934 | 87,434 | 61 | Bash |
-| Turn 6 | 108,322 | 2 | 1,952 | 106,368 | 16 | Bash |
-| Turn 7 | 108,896 | 2 | 574 | 108,320 | 3 | none |
+| Turn   | Context tokens | Input | Cache creation | Cache read | Output | Tool |
+| ------ | -------------: | ----: | -------------: | ---------: | -----: | ---- |
+| Turn 1 |         36,585 |     2 |         36,583 |          0 |      5 | Read |
+| Turn 2 |         44,061 |     2 |          7,476 |     36,583 |      6 | Grep |
+| Turn 3 |         56,472 |     2 |         12,411 |     44,059 |      3 | Bash |
+| Turn 4 |         87,436 |     2 |         30,964 |     56,470 |      8 | Bash |
+| Turn 5 |        106,370 |     2 |         18,934 |     87,434 |     61 | Bash |
+| Turn 6 |        108,322 |     2 |          1,952 |    106,368 |     16 | Bash |
+| Turn 7 |        108,896 |     2 |            574 |    108,320 |      3 | none |
 
 Turn 1 already starts at 36,585 tokens because Claude Code's own system prompt and tool schemas are part of every session. A 1-turn `"Reply OK only"` check on the same CLI reported 36,857 input tokens. The step 4 readout and step 5 rollback snapshots in Turn 6 added 1,952 context tokens.
 
@@ -391,31 +391,31 @@ A full end-to-end run (Steps 0–6) executed in **Development only** on a throwa
 
 Context per turn (23 assistant messages; full `output_tokens: 10,274` reported on `result.usage`):
 
-| Turn | Context tokens | Input | Cache creation | Cache read | Tool |
-|---|---:|---:|---:|---:|---|
-| Turn 1 | 28,670 | 2 | 4,703 | 23,965 | Read |
-| Turn 2 | 32,849 | 2 | 4,179 | 28,668 | Bash |
-| Turn 3 | 33,509 | 2 | 660 | 32,847 | Bash |
-| Turn 4 | 34,140 | 2 | 631 | 33,507 | Bash |
-| Turn 5 | 35,252 | 2 | 1,112 | 34,138 | Bash |
-| Turn 6 | 36,154 | 2 | 902 | 35,250 | Bash |
-| Turn 7 | 36,754 | 2 | 600 | 36,152 | Bash |
-| Turn 8 | 37,337 | 2 | 583 | 36,752 | Read |
-| Turn 9 | 41,242 | 2 | 3,905 | 37,335 | Bash |
-| Turn 10 | 42,176 | 2 | 934 | 41,240 | Bash |
-| Turn 11 | 42,887 | 2 | 711 | 42,174 | Bash |
-| Turn 12 | 43,325 | 2 | 438 | 42,885 | Bash |
-| Turn 13 | 43,734 | 2 | 409 | 43,323 | Bash |
-| Turn 14 | 44,374 | 2 | 640 | 43,732 | Bash |
-| Turn 15 | 44,862 | 2 | 488 | 44,372 | Bash |
-| Turn 16 | 45,267 | 2 | 405 | 44,860 | Read |
-| Turn 17 | 45,706 | 2 | 439 | 45,265 | Edit |
-| Turn 18 | 47,196 | 2 | 1,490 | 45,704 | Bash |
-| Turn 19 | 47,796 | 2 | 600 | 47,194 | Bash |
-| Turn 20 | 48,514 | 2 | 718 | 47,794 | Bash |
-| Turn 21 | 48,918 | 2 | 404 | 48,512 | Bash |
-| Turn 22 | 49,450 | 2 | 532 | 48,916 | Bash |
-| Turn 23 | 49,786 | 2 | 336 | 49,448 | none |
+| Turn    | Context tokens | Input | Cache creation | Cache read | Tool |
+| ------- | -------------: | ----: | -------------: | ---------: | ---- |
+| Turn 1  |         28,670 |     2 |          4,703 |     23,965 | Read |
+| Turn 2  |         32,849 |     2 |          4,179 |     28,668 | Bash |
+| Turn 3  |         33,509 |     2 |            660 |     32,847 | Bash |
+| Turn 4  |         34,140 |     2 |            631 |     33,507 | Bash |
+| Turn 5  |         35,252 |     2 |          1,112 |     34,138 | Bash |
+| Turn 6  |         36,154 |     2 |            902 |     35,250 | Bash |
+| Turn 7  |         36,754 |     2 |            600 |     36,152 | Bash |
+| Turn 8  |         37,337 |     2 |            583 |     36,752 | Read |
+| Turn 9  |         41,242 |     2 |          3,905 |     37,335 | Bash |
+| Turn 10 |         42,176 |     2 |            934 |     41,240 | Bash |
+| Turn 11 |         42,887 |     2 |            711 |     42,174 | Bash |
+| Turn 12 |         43,325 |     2 |            438 |     42,885 | Bash |
+| Turn 13 |         43,734 |     2 |            409 |     43,323 | Bash |
+| Turn 14 |         44,374 |     2 |            640 |     43,732 | Bash |
+| Turn 15 |         44,862 |     2 |            488 |     44,372 | Bash |
+| Turn 16 |         45,267 |     2 |            405 |     44,860 | Read |
+| Turn 17 |         45,706 |     2 |            439 |     45,265 | Edit |
+| Turn 18 |         47,196 |     2 |          1,490 |     45,704 | Bash |
+| Turn 19 |         47,796 |     2 |            600 |     47,194 | Bash |
+| Turn 20 |         48,514 |     2 |            718 |     47,794 | Bash |
+| Turn 21 |         48,918 |     2 |            404 |     48,512 | Bash |
+| Turn 22 |         49,450 |     2 |            532 |     48,916 | Bash |
+| Turn 23 |         49,786 |     2 |            336 |     49,448 | none |
 
 Sanitized transcript (all keys and env values redacted; `E` set in a second `export` after `K` so shell expansion saw `$K`):
 
@@ -475,5 +475,5 @@ Exposcope run directories: `.exposcope/runs/20261127050146-m4bl` (PASS) and `.ex
   - `completed` is terminal.
   - `pause` only changes status (SDK experiment metadata stops), and the rollout override keeps serving.
   - `results/refresh` is throttled to once every 5 minutes.
-- docs.flagsmith.com: *Set up an experiment with a coding agent* (the metric and experiment bodies, keyed variants, warehouse check) and *Flagsmith CLI*.
+- docs.flagsmith.com: _Set up an experiment with a coding agent_ (the metric and experiment bodies, keyed variants, warehouse check) and _Flagsmith CLI_.
 - agentskills.io/specification: frontmatter rules, `scripts/` and `references/`, and progressive disclosure. The frontmatter was checked locally: name regex, name matches the directory, description of 598 characters (limit 1,024), compatibility of 187 characters (limit 500).

@@ -26,14 +26,14 @@ const fail = (msg) => {
   console.error(`build-static-site: ${msg}`);
   process.exit(1);
 };
-if (!fs.existsSync(path.join(dist, 'index.html'))) fail(`no console build at ${dist}; run \`pnpm build\` first`);
+if (!fs.existsSync(path.join(dist, 'index.html')))
+  fail(`no console build at ${dist}; run \`pnpm build\` first`);
 if (!fs.existsSync(runsDir)) fail(`runs directory not found: ${runsDir}`);
 const apiModule = path.join(root, 'packages', 'cli', 'dist', 'console-api.js');
 if (!fs.existsSync(apiModule)) fail('packages/cli is not built; run `pnpm build` first');
 
-const { listRuns, readAudit, readSessions, loadLab, isValidRunId, DEFAULT_SESSION_LIMIT } = await import(
-  pathToFileURL(apiModule).href
-);
+const { listRuns, readAudit, readSessions, loadLab, isValidRunId, DEFAULT_SESSION_LIMIT } =
+  await import(pathToFileURL(apiModule).href);
 
 const dataDir = path.join(dist, 'data');
 fs.rmSync(dataDir, { recursive: true, force: true });
@@ -63,7 +63,13 @@ const pruneMissing = (runId, value) => {
     if (!node || typeof node !== 'object') return;
     for (const [key, v] of Object.entries(node)) {
       if ((key === 'screenshots' || key === 'frames') && Array.isArray(v)) {
-        const kept = v.filter((x) => (typeof x === 'string' ? has(x) : x && typeof x === 'object' && 'path' in x ? has(x.path) : true));
+        const kept = v.filter((x) =>
+          typeof x === 'string'
+            ? has(x)
+            : x && typeof x === 'object' && 'path' in x
+              ? has(x.path)
+              : true,
+        );
         dropped += v.length - kept.length;
         node[key] = kept;
         kept.forEach(walk);
@@ -115,7 +121,8 @@ for (const { runId } of runs.runs) {
 // /api/lab (the hero card and /lab read it)
 const lab = loadLab(runsDir, fs.existsSync(groundTruth) ? groundTruth : undefined);
 if (lab) writeJson('lab.json', lab);
-else console.warn('build-static-site: no bug-lab ground truth found; /lab will show its empty state');
+else
+  console.warn('build-static-site: no bug-lab ground truth found; /lab will show its empty state');
 
 // /api/live/status: nothing streams on a static host
 writeJson('live-status.json', {

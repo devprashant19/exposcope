@@ -10,7 +10,14 @@
  * Data source: Flagsmith JS SDK behaviour as documented in docs/findings.md (`flagsmith-core.ts`,
  *              `event-processor.ts`); scenes are illustrative timelines, not run data.
  */
-import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+} from 'motion/react';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { Tabs } from '../components/Tabs';
@@ -70,9 +77,7 @@ const SCENES: Scene[] = [
     lanes: ['user scroll', 'banner on screen', '$flag_exposure'],
     buggy: {
       code: `// HomePage.tsx: evaluated at mount\nconst banner = flagsmith.getExperimentFlag('free_shipping_banner');\n// ...rendered 1,400 px below the fold`,
-      spans: [
-        { lane: 0, from: 0.05, to: 0.4, tone: 'muted', label: 'reads the hero, leaves' },
-      ],
+      spans: [{ lane: 0, from: 0.05, to: 0.4, tone: 'muted', label: 'reads the hero, leaves' }],
       marks: [{ lane: 2, t: 0.04, tone: 'warn', label: 'sent at load', shape: 'diamond' }],
       verdict: { counted: true, saw: false, text: 'Counted as exposed, never saw the banner.' },
     },
@@ -167,7 +172,11 @@ const SCENES: Scene[] = [
         { lane: 1, t: 0.25, tone: 'crit', label: 'queue lost', shape: 'x' },
         { lane: 2, t: 0.83, tone: 'muted', label: 'flush @10 s never runs', shape: 'dot' },
       ],
-      verdict: { counted: false, saw: true, text: 'Saw it for 3 s; the exposure never left the browser.' },
+      verdict: {
+        counted: false,
+        saw: true,
+        text: 'Saw it for 3 s; the exposure never left the browser.',
+      },
     },
     fixed: {
       code: `flagsmith.init({ ..., fetch: (u, o) => fetch(u, { ...o, keepalive: true }) });\naddEventListener('pagehide', () => flagsmith.flushEvents());\ndocument.addEventListener('visibilitychange', flushIfHidden);`,
@@ -189,8 +198,14 @@ function MarkView({ m, progress }: { m: Mark; progress: MotionValue<number> }) {
   const scale = useTransform(progress, [m.t - 0.005, m.t + 0.04], [0.4, 1]);
   const color = TONE[m.tone];
   return (
-    <motion.div className={`h-mark ${m.t > 0.66 ? 'flip' : ''}`} style={{ left: `${m.t * 100}%`, opacity }}>
-      <motion.span className={`h-glyph ${m.shape ?? 'dot'}`} style={{ scale, background: m.shape === 'x' ? 'transparent' : color, color }}>
+    <motion.div
+      className={`h-mark ${m.t > 0.66 ? 'flip' : ''}`}
+      style={{ left: `${m.t * 100}%`, opacity }}
+    >
+      <motion.span
+        className={`h-glyph ${m.shape ?? 'dot'}`}
+        style={{ scale, background: m.shape === 'x' ? 'transparent' : color, color }}
+      >
         {m.shape === 'x' ? <X size={12} strokeWidth={3} aria-hidden /> : null}
       </motion.span>
       <span className="h-label" style={{ color: m.tone === 'muted' ? 'var(--text-2)' : color }}>
@@ -203,7 +218,10 @@ function MarkView({ m, progress }: { m: Mark; progress: MotionValue<number> }) {
 function SpanView({ s, progress }: { s: Span; progress: MotionValue<number> }) {
   const scaleX = useTransform(progress, [s.from, s.to], [0, 1]);
   return (
-    <div className="h-span" style={{ left: `${s.from * 100}%`, width: `${(s.to - s.from) * 100}%` }}>
+    <div
+      className="h-span"
+      style={{ left: `${s.from * 100}%`, width: `${(s.to - s.from) * 100}%` }}
+    >
       <motion.span className="h-span-fill" style={{ scaleX, background: TONE[s.tone] }} />
       {s.label && <span className="h-span-label">{s.label}</span>}
     </div>
@@ -223,7 +241,13 @@ function SceneView({ scene, index }: { scene: Scene; index: number }) {
       return;
     }
     progress.set(0);
-    const controls = animate(progress, [0, 1, 1], { duration: 4.2, times: [0, 0.82, 1], ease: 'linear', repeat: Infinity, repeatDelay: 0.4 });
+    const controls = animate(progress, [0, 1, 1], {
+      duration: 4.2,
+      times: [0, 0.82, 1],
+      ease: 'linear',
+      repeat: Infinity,
+      repeatDelay: 0.4,
+    });
     return () => controls.stop();
   }, [mode, reduce, progress]);
 
@@ -262,12 +286,16 @@ function SceneView({ scene, index }: { scene: Scene; index: number }) {
               <div key={lane} className="lane">
                 <span className="lane-label">{lane}</span>
                 <div className="lane-track">
-                  {v.spans.filter((s) => s.lane === li).map((s, i) => (
-                    <SpanView key={`${mode}-${i}`} s={s} progress={progress} />
-                  ))}
-                  {v.marks.filter((m) => m.lane === li).map((m, i) => (
-                    <MarkView key={`${mode}-${i}`} m={m} progress={progress} />
-                  ))}
+                  {v.spans
+                    .filter((s) => s.lane === li)
+                    .map((s, i) => (
+                      <SpanView key={`${mode}-${i}`} s={s} progress={progress} />
+                    ))}
+                  {v.marks
+                    .filter((m) => m.lane === li)
+                    .map((m, i) => (
+                      <MarkView key={`${mode}-${i}`} m={m} progress={progress} />
+                    ))}
                 </div>
               </div>
             ))}
@@ -309,8 +337,8 @@ export function HowPage() {
         <span className="eyebrow">How it breaks</span>
         <h1 className="app-title">Four SDK facts that quietly bias results.</h1>
         <p className="app-lede">
-          None of these throw an error. Each one changes who Flagsmith counts as exposed. Toggle <strong>Buggy</strong> and{' '}
-          <strong>Fixed</strong> to see the timeline change.
+          None of these throw an error. Each one changes who Flagsmith counts as exposed. Toggle{' '}
+          <strong>Buggy</strong> and <strong>Fixed</strong> to see the timeline change.
         </p>
       </header>
       <div className="scenes">

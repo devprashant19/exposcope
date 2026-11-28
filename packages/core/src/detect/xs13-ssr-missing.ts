@@ -26,11 +26,17 @@ export const xs13SsrMissing: Detector = {
     if (applicable.length === 0) return null;
 
     const affected = new Set<string>();
-    const details: { sessionId: string; serverVariant: string | null; browserVariant: string | null; existsInDom: boolean }[] = [];
+    const details: {
+      sessionId: string;
+      serverVariant: string | null;
+      browserVariant: string | null;
+      existsInDom: boolean;
+    }[] = [];
 
     for (const s of applicable) {
       const serverExp = s.events.find(
-        (e) => e.event === '$flag_exposure' && e.feature_name === exp.feature && e.phase === 'server',
+        (e) =>
+          e.event === '$flag_exposure' && e.feature_name === exp.feature && e.phase === 'server',
       );
       const vis = s.visibility.find((v) => v.feature === exp.feature);
       const notDelivered =

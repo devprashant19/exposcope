@@ -54,23 +54,21 @@ export function exposureFunnel(exp: ExperimentAudit, sessions: Session[]): Funne
   for (const s of sessions) {
     if (s.identity.feature !== feature) continue;
     const v = s.identity.expected;
-    const row =
-      rows.get(v) ??
-      {
-        variant: v,
-        identities: 0,
-        ids: new Set<string>(),
-        stages: [
-          { key: 'evaluated', label: 'Evaluated', count: 0 },
-          { key: 'sent', label: 'Exposure sent', count: 0 },
-          { key: 'received', label: 'Received by Flagsmith', count: 0 },
-          { key: 'seen', label: 'Actually seen', count: 0 },
-          { key: 'converted', label: 'Converted', count: 0 },
-        ],
-        flagsmithCounted: exp.crossCheck?.flagsmithCountedByVariant?.[v] ?? null,
-        warehouseRows: exp.crossCheck?.warehouseRowsByVariant?.[v] ?? null,
-        seenRate: 0,
-      };
+    const row = rows.get(v) ?? {
+      variant: v,
+      identities: 0,
+      ids: new Set<string>(),
+      stages: [
+        { key: 'evaluated', label: 'Evaluated', count: 0 },
+        { key: 'sent', label: 'Exposure sent', count: 0 },
+        { key: 'received', label: 'Received by Flagsmith', count: 0 },
+        { key: 'seen', label: 'Actually seen', count: 0 },
+        { key: 'converted', label: 'Converted', count: 0 },
+      ],
+      flagsmithCounted: exp.crossCheck?.flagsmithCountedByVariant?.[v] ?? null,
+      warehouseRows: exp.crossCheck?.warehouseRowsByVariant?.[v] ?? null,
+      seenRate: 0,
+    };
     row.ids.add(s.identity.id);
     const exps = s.events.filter((e) => e.event === '$flag_exposure' && e.feature_name === feature);
     const sent = exps.length > 0;
@@ -79,7 +77,9 @@ export function exposureFunnel(exp: ExperimentAudit, sessions: Session[]): Funne
     const converted =
       seen &&
       s.events.some((e) =>
-        convNames.size > 0 ? convNames.has(e.event) : e.event !== '$flag_exposure' && !e.event.startsWith('seen_'),
+        convNames.size > 0
+          ? convNames.has(e.event)
+          : e.event !== '$flag_exposure' && !e.event.startsWith('seen_'),
       );
     const st = row.stages;
     st[0]!.count += 1;
@@ -90,15 +90,28 @@ export function exposureFunnel(exp: ExperimentAudit, sessions: Session[]): Funne
     rows.set(v, row);
   }
   return [...rows.values()]
-    .map(({ ids, ...r }) => ({ ...r, identities: ids.size, seenRate: r.stages[1]!.count > 0 ? r.stages[3]!.count / r.stages[1]!.count : 0 }))
-    .sort((a, b) => (a.variant === 'control' ? -1 : b.variant === 'control' ? 1 : a.variant.localeCompare(b.variant)));
+    .map(({ ids, ...r }) => ({
+      ...r,
+      identities: ids.size,
+      seenRate: r.stages[1]!.count > 0 ? r.stages[3]!.count / r.stages[1]!.count : 0,
+    }))
+    .sort((a, b) =>
+      a.variant === 'control'
+        ? -1
+        : b.variant === 'control'
+          ? 1
+          : a.variant.localeCompare(b.variant),
+    );
 }
 
 /**
  * Seen-rate gap between arms. Prefers Flagsmith's own `Seen: <feature>` metric
  * (`seenComparison.differentialDilutionGap`, real traffic) and falls back to the crawl.
  */
-export function seenRateGap(exp: ExperimentAudit, funnel: FunnelRow[]): { gap: number | null; source: 'flagsmith-seen-metric' | 'crawl' } {
+export function seenRateGap(
+  exp: ExperimentAudit,
+  funnel: FunnelRow[],
+): { gap: number | null; source: 'flagsmith-seen-metric' | 'crawl' } {
   const fsGap = exp.seenComparison?.differentialDilutionGap;
   if (typeof fsGap === 'number') return { gap: fsGap, source: 'flagsmith-seen-metric' };
   const rates = funnel.filter((r) => r.stages[1]!.count > 0).map((r) => r.seenRate);
@@ -131,7 +144,14 @@ export function srmContrast(exp: ExperimentAudit): SrmContrast {
       : failing
         ? 'The split check cannot tell you whether users saw the variant; the integrity score can.'
         : 'Split is balanced and exposures match the screen: results can be read as-is.';
-  return { pValue: p, flagsmithPValue: exp.srm?.flagsmithSrmPValue ?? null, balanced, score: exp.score, hiddenByBalance: hidden, caption };
+  return {
+    pValue: p,
+    flagsmithPValue: exp.srm?.flagsmithSrmPValue ?? null,
+    balanced,
+    score: exp.score,
+    hiddenByBalance: hidden,
+    caption,
+  };
 }
 
 export type CheckStatus = 'pass' | 'warn' | 'fail';
@@ -176,22 +196,40 @@ export function measuredVsThreshold(f: Finding, exp: ExperimentAudit): string {
   }
 }
 
-export function engineerMessage(f: Finding, exp: ExperimentAudit, runId: string, sessions: Session[]): string {
+export function engineerMessage(
+  f: Finding,
+  exp: ExperimentAudit,
+  runId: string,
+  sessions: Session[],
+): string {
   const meta = findingMeta(f.code);
   const sample = sessions.find((s) => f.affectedSessions.includes(s.sessionId));
   const shot = sample?.screenshots?.atExposure ?? sample?.screenshots?.fullPage;
-  const locs = (f.locations ?? []).slice(0, 3).map((l) => `  - ${l.file}:${l.line} (${l.kind}${l.enclosingComponent ? ` in ${l.enclosingComponent}` : ''})`);
+  const locs = (f.locations ?? [])
+    .slice(0, 3)
+    .map(
+      (l) =>
+        `  - ${l.file}:${l.line} (${l.kind}${l.enclosingComponent ? ` in ${l.enclosingComponent}` : ''})`,
+    );
   const lines = [
     `[Exposcope] ${f.code} ${f.title} in \`${exp.feature}\` (Flagsmith experiment #${exp.experimentId}, run ${runId})`,
     `Status: ${checkStatus(f).toUpperCase()} · ${measuredVsThreshold(f, exp)}`,
     `Why Flagsmith miscounts it: ${meta.why.replace(/`/g, '')}`,
     `Evidence: ${f.affectedSessions.length} affected session(s), e.g. ${f.affectedSessions[0] ?? 'n/a'}${shot ? `; screenshot .exposcope/runs/${runId}/${shot}` : ''}`,
   ];
-  if (f.ratesByVariant) lines.push(`By variant: ${Object.entries(f.ratesByVariant).map(([k, v]) => `${k} ${pctS(v)}`).join(', ')}`);
+  if (f.ratesByVariant)
+    lines.push(
+      `By variant: ${Object.entries(f.ratesByVariant)
+        .map(([k, v]) => `${k} ${pctS(v)}`)
+        .join(', ')}`,
+    );
   if (locs.length > 0) lines.push('Code:', ...locs);
   const fix = f.fixHint ?? 'Review';
   lines.push(`Fix: ${fix}${CODEMODS[fix] ? ` · ${CODEMODS[fix]}` : ''}`);
-  if (fix.startsWith('CM-')) lines.push(`Run: exposcope fix ${exp.feature} --run ${runId}   (asks for approval before any change)`);
+  if (fix.startsWith('CM-'))
+    lines.push(
+      `Run: exposcope fix ${exp.feature} --run ${runId}   (asks for approval before any change)`,
+    );
   return lines.join('\n');
 }
 
@@ -218,7 +256,9 @@ export function filmstripFor(f: Finding, sessions: Session[], max = 6): Filmstri
   const sorted = [...s.frames].sort((a, b) => a.t - b.t);
   const pick: typeof sorted = [];
   if (sorted.length <= max) pick.push(...sorted);
-  else for (let i = 0; i < max; i++) pick.push(sorted[Math.round((i * (sorted.length - 1)) / (max - 1))]!);
+  else
+    for (let i = 0; i < max; i++)
+      pick.push(sorted[Math.round((i * (sorted.length - 1)) / (max - 1))]!);
   const exp = s.events.find((e) => e.event === '$flag_exposure' && e.feature_name === f.feature);
   const exposureT = exp ? Math.max(0, exp.timestamp - s.navigationStartMs) : null;
   const vis = s.visibility.find((v) => v.feature === f.feature);

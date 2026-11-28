@@ -10,14 +10,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+const root = path.resolve(
+  path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')),
+  '..',
+);
 const src = path.join(root, '.exposcope', 'runs');
 const dest = path.join(root, 'examples', 'runs');
 
 /** Runs shipped with sessions, report and evidence images (shown on /audits and in Live replay). */
 const FULL = ['buglab-b1', 'buglab-b7-v2', 'paypal-tutorial-2', 'cloud-b1', 'cloud-clean-v2'];
 /** Bug-lab cases shipped as audit.json only (enough for the /lab scorecard). */
-const LAB = ['none', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10'].map((l) => `buglab-${l}`);
+const LAB = ['none', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10'].map(
+  (l) => `buglab-${l}`,
+);
 /** Evidence sessions copied per finding, and sessions kept per clean run for the gallery. */
 const PER_FINDING = 6;
 const CLEAN_SAMPLE = 2;
@@ -46,9 +51,11 @@ for (const run of new Set([...LAB, ...FULL])) {
   copy(path.join(from, 'audit.json'), path.join(to, 'audit.json'));
   if (FULL.includes(run)) {
     for (const f of fs.readdirSync(from)) {
-      if (/^plan.*\.json$/.test(f) || f === 'sessions.ndjson') copy(path.join(from, f), path.join(to, f));
+      if (/^plan.*\.json$/.test(f) || f === 'sessions.ndjson')
+        copy(path.join(from, f), path.join(to, f));
     }
-    if (fs.existsSync(path.join(from, 'report'))) copyDir(path.join(from, 'report'), path.join(to, 'report'));
+    if (fs.existsSync(path.join(from, 'report')))
+      copyDir(path.join(from, 'report'), path.join(to, 'report'));
 
     const audit = JSON.parse(fs.readFileSync(path.join(from, 'audit.json'), 'utf8'));
     const sessions = fs
@@ -58,15 +65,21 @@ for (const run of new Set([...LAB, ...FULL])) {
       .map((l) => JSON.parse(l));
     const wanted = new Set(
       audit.experiments.flatMap((e) =>
-        e.findings.flatMap((f) => (f.evidence?.sessions ?? f.affectedSessions ?? []).slice(0, PER_FINDING)),
+        e.findings.flatMap((f) =>
+          (f.evidence?.sessions ?? f.affectedSessions ?? []).slice(0, PER_FINDING),
+        ),
       ),
     );
     if (wanted.size === 0) {
-      for (const s of sessions.filter((x) => x.profile === 'no-scroll').slice(0, CLEAN_SAMPLE)) wanted.add(s.sessionId);
+      for (const s of sessions.filter((x) => x.profile === 'no-scroll').slice(0, CLEAN_SAMPLE))
+        wanted.add(s.sessionId);
     }
     for (const s of sessions) {
       if (!wanted.has(s.sessionId)) continue;
-      const files = [...Object.values(s.screenshots ?? {}), ...(s.frames ?? []).map((fr) => fr.path)];
+      const files = [
+        ...Object.values(s.screenshots ?? {}),
+        ...(s.frames ?? []).map((fr) => fr.path),
+      ];
       for (const rel of new Set(files.filter(Boolean))) {
         const abs = path.join(from, rel);
         if (fs.existsSync(abs)) copy(abs, path.join(to, rel));

@@ -43,98 +43,169 @@ export function DilutionLens({ exp, lens }: { exp: ExperimentAudit; lens: LensRo
         </h3>
         <ViewToggle table={table} onChange={setTable} label="dilution lens" />
       </div>
-      <p className="panel-sub">Exposed sessions per variant, split by whether the element was ever on screen. Raw crawl counts, all profiles.</p>
+      <p className="panel-sub">
+        Exposed sessions per variant, split by whether the element was ever on screen. Raw crawl
+        counts, all profiles.
+      </p>
       <div className="lens-legend" aria-hidden>
-        <span><i style={{ background: 'var(--seen)' }} /> Seen · exposed</span>
-        <span><i className="seg-ens" style={{ background: 'var(--warn)' }} /> Exposed · never seen</span>
-        <span><i style={{ background: 'var(--crit)' }} /> Seen · no exposure</span>
+        <span>
+          <i style={{ background: 'var(--seen)' }} /> Seen · exposed
+        </span>
+        <span>
+          <i className="seg-ens" style={{ background: 'var(--warn)' }} /> Exposed · never seen
+        </span>
+        <span>
+          <i style={{ background: 'var(--crit)' }} /> Seen · no exposure
+        </span>
       </div>
       {table ? (
         <div className="table-wrap" style={{ marginTop: 12 }}>
           <table className="table">
-            <caption className="sr-only">Dilution lens: exposed and seen sessions per variant</caption>
+            <caption className="sr-only">
+              Dilution lens: exposed and seen sessions per variant
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Variant</th>
-                <th scope="col" className="n">Sessions</th>
-                <th scope="col" className="n">Exposed</th>
-                <th scope="col" className="n">Seen · exposed</th>
-                <th scope="col" className="n">Exposed · never seen</th>
-                <th scope="col" className="n">Seen · no exposure</th>
-                <th scope="col" className="n">Raw dilution</th>
-                <th scope="col" className="n">Weighted</th>
+                <th scope="col" className="n">
+                  Sessions
+                </th>
+                <th scope="col" className="n">
+                  Exposed
+                </th>
+                <th scope="col" className="n">
+                  Seen · exposed
+                </th>
+                <th scope="col" className="n">
+                  Exposed · never seen
+                </th>
+                <th scope="col" className="n">
+                  Seen · no exposure
+                </th>
+                <th scope="col" className="n">
+                  Raw dilution
+                </th>
+                <th scope="col" className="n">
+                  Weighted
+                </th>
               </tr>
             </thead>
             <tbody>
               {lens.map((r) => (
                 <tr key={r.variant}>
-                  <th scope="row" className="mono" style={{ fontWeight: 500 }}>{r.variant}</th>
+                  <th scope="row" className="mono" style={{ fontWeight: 500 }}>
+                    {r.variant}
+                  </th>
                   <td className="n">{r.sessions}</td>
                   <td className="n">{r.exposed}</td>
                   <td className="n">{r.seen}</td>
                   <td className="n">{r.exposedNotSeen}</td>
                   <td className="n">{r.seenNotExposed}</td>
                   <td className="n">{Math.round(r.rawDilution * 100)}%</td>
-                  <td className="n">{exp.dilution[r.variant] !== undefined ? `${Math.round(exp.dilution[r.variant]! * 100)}%` : '—'}</td>
+                  <td className="n">
+                    {exp.dilution[r.variant] !== undefined
+                      ? `${Math.round(exp.dilution[r.variant]! * 100)}%`
+                      : '—'}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       ) : (
-      <div style={{ display: 'grid', gap: 18, marginTop: 14 }}>
-        {lens.map((r, i) => {
-          const segs = [
-            { key: 'seen', n: r.seen, color: 'var(--seen)', label: 'seen and exposed' },
-            { key: 'ens', n: r.exposedNotSeen, color: 'var(--warn)', label: 'exposed but never seen' },
-            { key: 'sne', n: r.seenNotExposed, color: 'var(--crit)', label: 'seen with no exposure' },
-          ].filter((s) => s.n > 0);
-          const weighted = exp.dilution[r.variant];
-          return (
-            <div key={r.variant}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13.5, marginBottom: 6 }}>
-                <span>
-                  <span className="mono" style={{ color: 'var(--text)' }}>{r.variant}</span>{' '}
-                  <span className="faint">· {r.sessions} sessions</span>
-                </span>
-                <span className="muted">
-                  <span className="num" style={{ color: 'var(--text)' }}>{r.seen}</span> of <span className="num">{r.exposed}</span> exposed saw it
-                </span>
+        <div style={{ display: 'grid', gap: 18, marginTop: 14 }}>
+          {lens.map((r, i) => {
+            const segs = [
+              { key: 'seen', n: r.seen, color: 'var(--seen)', label: 'seen and exposed' },
+              {
+                key: 'ens',
+                n: r.exposedNotSeen,
+                color: 'var(--warn)',
+                label: 'exposed but never seen',
+              },
+              {
+                key: 'sne',
+                n: r.seenNotExposed,
+                color: 'var(--crit)',
+                label: 'seen with no exposure',
+              },
+            ].filter((s) => s.n > 0);
+            const weighted = exp.dilution[r.variant];
+            return (
+              <div key={r.variant}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    fontSize: 13.5,
+                    marginBottom: 6,
+                  }}
+                >
+                  <span>
+                    <span className="mono" style={{ color: 'var(--text)' }}>
+                      {r.variant}
+                    </span>{' '}
+                    <span className="faint">· {r.sessions} sessions</span>
+                  </span>
+                  <span className="muted">
+                    <span className="num" style={{ color: 'var(--text)' }}>
+                      {r.seen}
+                    </span>{' '}
+                    of <span className="num">{r.exposed}</span> exposed saw it
+                  </span>
+                </div>
+                <div
+                  className="lens-track"
+                  role="img"
+                  aria-label={`${r.variant}: ${segs.map((s) => `${s.n} ${s.label}`).join(', ')}`}
+                >
+                  {segs.map((s, j) => (
+                    <motion.div
+                      key={s.key}
+                      className={`lens-seg seg-${s.key}`}
+                      style={{
+                        width: `calc(${(s.n / max) * 100}% - 2px)`,
+                        background: s.color,
+                        opacity: hover && hover !== `${r.variant}-${s.key}` ? 0.45 : 1,
+                      }}
+                      {...grow(0.1 + i * 0.12 + j * 0.08, reduce)}
+                      onPointerEnter={() => setHover(`${r.variant}-${s.key}`)}
+                      onPointerLeave={() => setHover(null)}
+                      title={`${s.n} ${s.label}`}
+                    >
+                      {(s.n / max) * 100 > 9 && <span className="lens-lbl">{s.n}</span>}
+                    </motion.div>
+                  ))}
+                </div>
+                <div className="faint" style={{ fontSize: 12.5, marginTop: 6 }}>
+                  Raw, all profiles: <span className="num">{Math.round(r.rawDilution * 100)}%</span>{' '}
+                  of exposed sessions never saw it
+                  {weighted !== undefined && (
+                    <>
+                      {' · '}Weighted to traffic mix:{' '}
+                      <span className="num" style={{ color: 'var(--text-2)' }}>
+                        {Math.round(weighted * 100)}%
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="lens-track" role="img" aria-label={`${r.variant}: ${segs.map((s) => `${s.n} ${s.label}`).join(', ')}`}>
-                {segs.map((s, j) => (
-                  <motion.div
-                    key={s.key}
-                    className={`lens-seg seg-${s.key}`}
-                    style={{ width: `calc(${(s.n / max) * 100}% - 2px)`, background: s.color, opacity: hover && hover !== `${r.variant}-${s.key}` ? 0.45 : 1 }}
-                    {...grow(0.1 + i * 0.12 + j * 0.08, reduce)}
-                    onPointerEnter={() => setHover(`${r.variant}-${s.key}`)}
-                    onPointerLeave={() => setHover(null)}
-                    title={`${s.n} ${s.label}`}
-                  >
-                    {(s.n / max) * 100 > 9 && <span className="lens-lbl">{s.n}</span>}
-                  </motion.div>
-                ))}
-              </div>
-              <div className="faint" style={{ fontSize: 12.5, marginTop: 6 }}>
-                Raw, all profiles: <span className="num">{Math.round(r.rawDilution * 100)}%</span> of exposed sessions never saw it
-                {weighted !== undefined && (
-                  <>
-                    {' · '}Weighted to traffic mix: <span className="num" style={{ color: 'var(--text-2)' }}>{Math.round(weighted * 100)}%</span>
-                  </>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
       )}
       <p className="faint" style={{ fontSize: 12, margin: '14px 0 0' }}>
-        Weighted = crawl rates re-weighted to {describeProfileMix(exp.thresholdsUsed?.profileWeights)}; that is the number used for the estimate.
+        Weighted = crawl rates re-weighted to{' '}
+        {describeProfileMix(exp.thresholdsUsed?.profileWeights)}; that is the number used for the
+        estimate.
         {xs01 && (
           <>
-            {' '}The XS-01 check counts only {xs01.applicableSessions} exposed sessions (it leaves out the full-scroll control and 3-second bounce profiles), so its
-            raw rate is {Math.round(xs01.rate * 100)}% ({xs01.affectedSessions.length}/{xs01.applicableSessions}).
+            {' '}
+            The XS-01 check counts only {xs01.applicableSessions} exposed sessions (it leaves out
+            the full-scroll control and 3-second bounce profiles), so its raw rate is{' '}
+            {Math.round(xs01.rate * 100)}% ({xs01.affectedSessions.length}/{xs01.applicableSessions}
+            ).
           </>
         )}
       </p>
@@ -156,21 +227,36 @@ export function Funnel({ exp, funnel }: { exp: ExperimentAudit; funnel: FunnelRo
   const [table, setTable] = useState(false);
   return (
     <section className="ds-panel" aria-labelledby="funnel-title">
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          gap: 16,
+          flexWrap: 'wrap',
+          alignItems: 'flex-start',
+        }}
+      >
         <div>
           <h3 className="panel-title" id="funnel-title">
             Exposure funnel per variant
           </h3>
-          <p className="panel-sub">Crawled sessions from evaluation to conversion. Each step shows how many survived and how many dropped.</p>
+          <p className="panel-sub">
+            Crawled sessions from evaluation to conversion. Each step shows how many survived and
+            how many dropped.
+          </p>
           <div style={{ marginTop: 8 }}>
             <ViewToggle table={table} onChange={setTable} label="exposure funnel" />
           </div>
         </div>
         <div className="gap-tile">
           <div className="k">Seen-rate gap between arms</div>
-          <div className="v num">{gap.gap === null ? 'n/a' : `${Math.round(gap.gap * 100)} pp`}</div>
+          <div className="v num">
+            {gap.gap === null ? 'n/a' : `${Math.round(gap.gap * 100)} pp`}
+          </div>
           <div className="faint" style={{ fontSize: 12.5 }}>
-            {gap.source === 'flagsmith-seen-metric' ? 'from Flagsmith "Seen" metric (real traffic)' : 'from this crawl; install the Seen metric for real traffic'}
+            {gap.source === 'flagsmith-seen-metric'
+              ? 'from Flagsmith "Seen" metric (real traffic)'
+              : 'from this crawl; install the Seen metric for real traffic'}
           </div>
         </div>
       </div>
@@ -186,70 +272,113 @@ export function Funnel({ exp, funnel }: { exp: ExperimentAudit; funnel: FunnelRo
                     {st.label}
                   </th>
                 ))}
-                <th scope="col" className="n">Seen rate</th>
-                <th scope="col" className="n">Flagsmith /exposures/</th>
+                <th scope="col" className="n">
+                  Seen rate
+                </th>
+                <th scope="col" className="n">
+                  Flagsmith /exposures/
+                </th>
               </tr>
             </thead>
             <tbody>
               {funnel.map((row) => (
                 <tr key={row.variant}>
-                  <th scope="row" className="mono" style={{ fontWeight: 500 }}>{row.variant}</th>
+                  <th scope="row" className="mono" style={{ fontWeight: 500 }}>
+                    {row.variant}
+                  </th>
                   {row.stages.map((st) => (
-                    <td key={st.key} className="n">{st.count}</td>
+                    <td key={st.key} className="n">
+                      {st.count}
+                    </td>
                   ))}
                   <td className="n">{Math.round(row.seenRate * 100)}%</td>
-                  <td className="n">{row.flagsmithCounted === null ? '—' : row.flagsmithCounted.toLocaleString('en-US')}</td>
+                  <td className="n">
+                    {row.flagsmithCounted === null
+                      ? '—'
+                      : row.flagsmithCounted.toLocaleString('en-US')}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       ) : (
-      <div className="funnel-grid">
-        {funnel.map((row, ri) => {
-          const base = Math.max(1, row.stages[0]!.count);
-          return (
-            <div key={row.variant} className="funnel-col">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10, gap: 8 }}>
-                <span className="mono" style={{ color: 'var(--text)', fontSize: 13.5 }}>{row.variant}</span>
-                <span className="faint" style={{ fontSize: 12 }}>
-                  {row.identities} identities · seen rate <span className="num" style={{ color: 'var(--text-2)' }}>{Math.round(row.seenRate * 100)}%</span>
-                </span>
-              </div>
-              {row.stages.map((st, si) => {
-                const prev = si > 0 ? row.stages[si - 1]!.count : null;
-                const drop = prev !== null ? prev - st.count : 0;
-                const color = st.key === 'seen' ? 'var(--seen)' : st.key === 'converted' ? 'var(--info)' : 'var(--accent)';
-                return (
-                  <div key={st.key} className="f-row">
-                    <span className="f-label" title={st.label}>{st.label}</span>
-                    <div className="f-track">
-                      <motion.div className="f-fill" style={{ width: `${(st.count / base) * 100}%`, background: color }} {...grow(0.08 + ri * 0.1 + si * 0.07, reduce)} />
-                    </div>
-                    <span className="f-n num">{st.count}</span>
-                    <span className="f-drop num">{drop > 0 ? `−${drop}` : ''}</span>
-                  </div>
-                );
-              })}
-              <div className="f-fs">
-                <span>Flagsmith /exposures/ count</span>
-                <span className="num" style={{ color: 'var(--text)' }}>
-                  {row.flagsmithCounted === null ? 'not fetched' : <CountUp value={row.flagsmithCounted} />}
-                </span>
-              </div>
-              {row.warehouseRows !== null && (
-                <div className="f-fs" style={{ marginTop: 2 }}>
-                  <span>Warehouse rows, this run's identities</span>
-                  <span className="num" style={{ color: 'var(--text)' }}>{row.warehouseRows}</span>
+        <div className="funnel-grid">
+          {funnel.map((row, ri) => {
+            const base = Math.max(1, row.stages[0]!.count);
+            return (
+              <div key={row.variant} className="funnel-col">
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    marginBottom: 10,
+                    gap: 8,
+                  }}
+                >
+                  <span className="mono" style={{ color: 'var(--text)', fontSize: 13.5 }}>
+                    {row.variant}
+                  </span>
+                  <span className="faint" style={{ fontSize: 12 }}>
+                    {row.identities} identities · seen rate{' '}
+                    <span className="num" style={{ color: 'var(--text-2)' }}>
+                      {Math.round(row.seenRate * 100)}%
+                    </span>
+                  </span>
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+                {row.stages.map((st, si) => {
+                  const prev = si > 0 ? row.stages[si - 1]!.count : null;
+                  const drop = prev !== null ? prev - st.count : 0;
+                  const color =
+                    st.key === 'seen'
+                      ? 'var(--seen)'
+                      : st.key === 'converted'
+                        ? 'var(--info)'
+                        : 'var(--accent)';
+                  return (
+                    <div key={st.key} className="f-row">
+                      <span className="f-label" title={st.label}>
+                        {st.label}
+                      </span>
+                      <div className="f-track">
+                        <motion.div
+                          className="f-fill"
+                          style={{ width: `${(st.count / base) * 100}%`, background: color }}
+                          {...grow(0.08 + ri * 0.1 + si * 0.07, reduce)}
+                        />
+                      </div>
+                      <span className="f-n num">{st.count}</span>
+                      <span className="f-drop num">{drop > 0 ? `−${drop}` : ''}</span>
+                    </div>
+                  );
+                })}
+                <div className="f-fs">
+                  <span>Flagsmith /exposures/ count</span>
+                  <span className="num" style={{ color: 'var(--text)' }}>
+                    {row.flagsmithCounted === null ? (
+                      'not fetched'
+                    ) : (
+                      <CountUp value={row.flagsmithCounted} />
+                    )}
+                  </span>
+                </div>
+                {row.warehouseRows !== null && (
+                  <div className="f-fs" style={{ marginTop: 2 }}>
+                    <span>Warehouse rows, this run's identities</span>
+                    <span className="num" style={{ color: 'var(--text)' }}>
+                      {row.warehouseRows}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
       <p className="faint" style={{ fontSize: 12, margin: '12px 0 0' }}>
-        "Received" = Flagsmith answered the events POST (HTTP 2xx). Flagsmith's count is environment-wide and all-time, so it is shown beside the funnel, not on its scale.
+        "Received" = Flagsmith answered the events POST (HTTP 2xx). Flagsmith's count is
+        environment-wide and all-time, so it is shown beside the funnel, not on its scale.
       </p>
       <style>{`
         .gap-tile { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 200px; }
@@ -269,7 +398,23 @@ export function Funnel({ exp, funnel }: { exp: ExperimentAudit; funnel: FunnelRo
   );
 }
 
-function RangeBar({ low, high, point, min, max, color, label }: { low: number; high: number; point: number; min: number; max: number; color: string; label: string }) {
+function RangeBar({
+  low,
+  high,
+  point,
+  min,
+  max,
+  color,
+  label,
+}: {
+  low: number;
+  high: number;
+  point: number;
+  min: number;
+  max: number;
+  color: string;
+  label: string;
+}) {
   const reduce = useReducedMotion();
   const x = (v: number) => `${((v - min) / (max - min)) * 100}%`;
   return (
@@ -317,18 +462,38 @@ export function EffectExplainer({ exp }: { exp: ExperimentAudit }) {
             ? 'Flagsmith returned no lift for this experiment yet, so there is nothing to re-scale. Once results arrive the estimate appears here.'
             : 'No dilution was measured, so Flagsmith’s number already describes people who saw the variant. Nothing to correct.'}
         </p>
-        <pre className="code" style={{ marginTop: 12 }}>Δ_seen ≈ Δ_measured ÷ (1 − d)   with d = {Math.round(Math.max(0, ...Object.values(exp.dilution)) * 100)}%</pre>
+        <pre className="code" style={{ marginTop: 12 }}>
+          Δ_seen ≈ Δ_measured ÷ (1 − d) with d ={' '}
+          {Math.round(Math.max(0, ...Object.values(exp.dilution)) * 100)}%
+        </pre>
       </section>
     );
   }
   const v = correctedEffectView(ce);
-  const hasCi = ce.ciLow !== undefined && ce.ciHigh !== undefined && v.low !== null && v.high !== null;
-  const vals = [v.measured, v.corrected ?? 0, ce.ciLow ?? 0, ce.ciHigh ?? 0, v.low ?? 0, v.high ?? 0, 0];
+  const hasCi =
+    ce.ciLow !== undefined && ce.ciHigh !== undefined && v.low !== null && v.high !== null;
+  const vals = [
+    v.measured,
+    v.corrected ?? 0,
+    ce.ciLow ?? 0,
+    ce.ciHigh ?? 0,
+    v.low ?? 0,
+    v.high ?? 0,
+    0,
+  ];
   const min = Math.min(...vals) - 0.1;
   const max = Math.max(...vals) + 0.1;
   return (
     <section className="ds-panel" aria-labelledby="effect-title">
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          gap: 10,
+          flexWrap: 'wrap',
+          alignItems: 'center',
+        }}
+      >
         <h3 className="panel-title" id="effect-title">
           Effect among people who saw it
         </h3>
@@ -340,13 +505,33 @@ export function EffectExplainer({ exp }: { exp: ExperimentAudit }) {
       {v.corrected !== null && (
         <div style={{ marginTop: 14, display: 'grid', gap: 12 }}>
           {hasCi && (
-            <RangeBar label="Flagsmith reports (interval)" low={ce.ciLow!} high={ce.ciHigh!} point={v.measured} min={min} max={max} color="var(--text-2)" />
+            <RangeBar
+              label="Flagsmith reports (interval)"
+              low={ce.ciLow!}
+              high={ce.ciHigh!}
+              point={v.measured}
+              min={min}
+              max={max}
+              color="var(--text-2)"
+            />
           )}
-          {hasCi && <RangeBar label="Same scaling, among people who saw it" low={v.low!} high={v.high!} point={v.corrected} min={min} max={max} color="var(--warn)" />}
+          {hasCi && (
+            <RangeBar
+              label="Same scaling, among people who saw it"
+              low={v.low!}
+              high={v.high!}
+              point={v.corrected}
+              min={min}
+              max={max}
+              color="var(--warn)"
+            />
+          )}
           {v.ifLessDiluted !== null && v.ifMoreDiluted !== null && (
             <p className="muted" style={{ fontSize: 13, margin: 0 }}>
-              If dilution were 10 pp lower or higher, the point estimate would move to <span className="num">{fmt(v.ifLessDiluted)}</span> or{' '}
-              <span className="num">{fmt(v.ifMoreDiluted)}</span>. Read it as a direction, not a result.
+              If dilution were 10 pp lower or higher, the point estimate would move to{' '}
+              <span className="num">{fmt(v.ifLessDiluted)}</span> or{' '}
+              <span className="num">{fmt(v.ifMoreDiluted)}</span>. Read it as a direction, not a
+              result.
             </p>
           )}
         </div>

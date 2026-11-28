@@ -74,8 +74,13 @@ function escapeHtml(text: string): string {
  * Splits a check line ("Measured 75% (12/16) of exposed sessions never visible … · fails above 0%") into the
  * Blacklight-style statement next to the big numeral and the baseline it is compared with.
  */
-export function splitMeasured(measured: string, fallback: string): { statement: string; baseline: string | null } {
-  const m = /^Measured\s+\S+(?:\s+\([^)]*\))?\s+(.*?)(?:\s+·\s+(fails (?:above|below) .*))?$/.exec(measured);
+export function splitMeasured(
+  measured: string,
+  fallback: string,
+): { statement: string; baseline: string | null } {
+  const m = /^Measured\s+\S+(?:\s+\([^)]*\))?\s+(.*?)(?:\s+·\s+(fails (?:above|below) .*))?$/.exec(
+    measured,
+  );
   if (!m || !m[1]) return { statement: fallback, baseline: null };
   // lower-case on purpose: it reads on from the big numeral ("75%  of exposed sessions never visible …")
   return { statement: `${m[1]}.`, baseline: m[2] ?? null };
@@ -100,7 +105,11 @@ function severityIcon(sev: Finding['severity']): string {
 const REPORT_FONTS = [
   { file: 'ibm-plex-sans-latin-400-normal.woff2', family: 'IBM Plex Sans', weight: 400 },
   { file: 'ibm-plex-sans-latin-600-normal.woff2', family: 'IBM Plex Sans', weight: 600 },
-  { file: 'ibm-plex-sans-condensed-latin-700-normal.woff2', family: 'IBM Plex Sans Condensed', weight: 700 },
+  {
+    file: 'ibm-plex-sans-condensed-latin-700-normal.woff2',
+    family: 'IBM Plex Sans Condensed',
+    weight: 700,
+  },
   { file: 'ibm-plex-mono-latin-400-normal.woff2', family: 'IBM Plex Mono', weight: 400 },
   { file: 'ibm-plex-mono-latin-600-normal.woff2', family: 'IBM Plex Mono', weight: 600 },
   { file: 'newsreader-latin-400-normal.woff2', family: 'Newsreader', weight: 400 },
@@ -135,7 +144,8 @@ function copyReportFonts(reportDir: string): string {
       `@font-face { font-family: '${f.family}'; font-style: normal; font-weight: ${f.weight}; font-display: swap; src: url('assets/fonts/${f.file}') format('woff2'); }`,
     );
   }
-  for (const lic of fs.readdirSync(src).filter((n) => n.endsWith('.txt'))) fs.copyFileSync(path.join(src, lic), path.join(dest, lic));
+  for (const lic of fs.readdirSync(src).filter((n) => n.endsWith('.txt')))
+    fs.copyFileSync(path.join(src, lic), path.join(dest, lic));
   return faces.join('\n');
 }
 
@@ -173,7 +183,9 @@ export interface CorrectedEffectView {
  * confident number: it scales Flagsmith's own interval by the same factor and shows how sensitive the
  * point estimate is to a ±10 pp error in the estimated dilution.
  */
-export function correctedEffectView(ce: NonNullable<ExperimentAudit['correctedEffect']>): CorrectedEffectView {
+export function correctedEffectView(
+  ce: NonNullable<ExperimentAudit['correctedEffect']>,
+): CorrectedEffectView {
   const scale = (d: number): number | null => (1 - d > 0.05 ? 1 / (1 - d) : null);
   const k = scale(ce.dilutionRate);
   const kLess = scale(Math.max(0, ce.dilutionRate - 0.1));
@@ -199,8 +211,10 @@ export function effectFormulaLines(ce: NonNullable<ExperimentAudit['correctedEff
     `d          = ${p0(v.dilution)}   (weighted dilution)`,
     `Δ_seen     ≈ Δ_measured / (1 - d) ${v.corrected === null ? '= not estimable (d too close to 100%)' : `≈ ${p0(v.corrected)}`}`,
   ];
-  if (v.low !== null && v.high !== null) lines.push(`Same scaling of Flagsmith's interval: ${p0(v.low)} to ${p0(v.high)}`);
-  if (v.ifLessDiluted !== null && v.ifMoreDiluted !== null) lines.push(`If d were ±10 pp off: ${p0(v.ifLessDiluted)} … ${p0(v.ifMoreDiluted)}`);
+  if (v.low !== null && v.high !== null)
+    lines.push(`Same scaling of Flagsmith's interval: ${p0(v.low)} to ${p0(v.high)}`);
+  if (v.ifLessDiluted !== null && v.ifMoreDiluted !== null)
+    lines.push(`If d were ±10 pp off: ${p0(v.ifLessDiluted)} … ${p0(v.ifMoreDiluted)}`);
   return lines;
 }
 
@@ -806,9 +820,17 @@ export function generateHtmlReport(opts: HtmlReportOptions): string {
       const evidenceShots: { src: string; caption: string }[] = [];
       for (const s of affectedSessionObjs.slice(0, 2)) {
         const atExp = copyAssetIfExists(opts.runDir, reportDir, s.screenshots?.atExposure);
-        if (atExp) evidenceShots.push({ src: atExp, caption: `${s.identity.id} (${s.profile}) at exposure` });
+        if (atExp)
+          evidenceShots.push({
+            src: atExp,
+            caption: `${s.identity.id} (${s.profile}) at exposure`,
+          });
         const full = copyAssetIfExists(opts.runDir, reportDir, s.screenshots?.fullPage);
-        if (full) evidenceShots.push({ src: full, caption: `${s.identity.id} (${s.profile}) full page X-ray` });
+        if (full)
+          evidenceShots.push({
+            src: full,
+            caption: `${s.identity.id} (${s.profile}) full page X-ray`,
+          });
       }
       const evidenceFrames: string[] = [];
       for (const frPath of (f.evidence.frames ?? []).slice(0, 6)) {
@@ -823,10 +845,14 @@ export function generateHtmlReport(opts: HtmlReportOptions): string {
             .map((fr) => ({ t: fr.t, src: copyAssetIfExists(opts.runDir, reportDir, fr.path) }))
             .filter((fr): fr is { t: number; src: string } => fr.src !== null)
         : [];
-      const filmView = strip && filmFrames.length > 0 ? { label: strip.label, caption: strip.caption, frames: filmFrames } : null;
+      const filmView =
+        strip && filmFrames.length > 0
+          ? { label: strip.label, caption: strip.caption, frames: filmFrames }
+          : null;
 
       const sampleSess = affectedSessionObjs[0] ?? expSessions[0];
-      const sampleEv = sampleSess?.events.find((e) => e.event === '$flag_exposure') ?? sampleSess?.events[0];
+      const sampleEv =
+        sampleSess?.events.find((e) => e.event === '$flag_exposure') ?? sampleSess?.events[0];
       const sampleEventJson = sampleEv
         ? redactKnownSecrets(
             JSON.stringify(
@@ -865,10 +891,18 @@ export function generateHtmlReport(opts: HtmlReportOptions): string {
       }
       const vis = s.visibility.find((v) => v.feature === exp.feature);
       if (vis?.firstPaint !== undefined) {
-        ticks.push({ cls: 'tick-paint', pct: pct(vis.firstPaint), label: `First paint (${vis.firstPaint}ms)` });
+        ticks.push({
+          cls: 'tick-paint',
+          pct: pct(vis.firstPaint),
+          label: `First paint (${vis.firstPaint}ms)`,
+        });
       }
       if (vis?.firstQualifyingVisMs !== undefined) {
-        ticks.push({ cls: 'tick-vis', pct: pct(vis.firstQualifyingVisMs), label: `Visible >=50% (${vis.firstQualifyingVisMs}ms)` });
+        ticks.push({
+          cls: 'tick-vis',
+          pct: pct(vis.firstQualifyingVisMs),
+          label: `Visible >=50% (${vis.firstQualifyingVisMs}ms)`,
+        });
       }
       for (const ev of s.events) {
         const rel = Math.max(0, ev.timestamp - s.navigationStartMs);
@@ -895,7 +929,9 @@ export function generateHtmlReport(opts: HtmlReportOptions): string {
     const funnel = exposureFunnel(exp, expSessions);
     const threshold = exp.thresholdsUsed?.failBelowScore ?? 80;
     const top = exp.findings.find((f) => f.severity !== 'info');
-    const issueCodes = [...new Set(exp.findings.filter((f) => f.severity !== 'info').map((f) => f.code))];
+    const issueCodes = [
+      ...new Set(exp.findings.filter((f) => f.severity !== 'info').map((f) => f.code)),
+    ];
 
     return {
       ...exp,
@@ -918,7 +954,11 @@ export function generateHtmlReport(opts: HtmlReportOptions): string {
       verdict:
         exp.score >= threshold
           ? { pass: true, title: 'Claims hold', sub: `score ${exp.score} ≥ ${threshold}` }
-          : { pass: false, title: 'Claim not supported', sub: top ? `${top.code} · ${top.title}` : `score ${exp.score} < ${threshold}` },
+          : {
+              pass: false,
+              title: 'Claim not supported',
+              sub: top ? `${top.code} · ${top.title}` : `score ${exp.score} < ${threshold}`,
+            },
       identityCount: identities.size,
       profileCount: profiles.length,
       variants,
@@ -936,7 +976,9 @@ export function generateHtmlReport(opts: HtmlReportOptions): string {
       ),
       profileMix: describeProfileMix(exp.thresholdsUsed?.profileWeights),
       effectView: exp.correctedEffect ? correctedEffectView(exp.correctedEffect) : null,
-      effectText: exp.correctedEffect ? effectFormulaLines(exp.correctedEffect).join(String.fromCharCode(10)) : '',
+      effectText: exp.correctedEffect
+        ? effectFormulaLines(exp.correctedEffect).join(String.fromCharCode(10))
+        : '',
       findings: findingsView,
       timelines,
     };
@@ -956,9 +998,14 @@ export function generateHtmlReport(opts: HtmlReportOptions): string {
     ? opts.run.generatedAt
     : `${genDate.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 
-  const firstStart = opts.sessions.reduce((m, s) => (s.startedAt > 0 && s.startedAt < m ? s.startedAt : m), Number.POSITIVE_INFINITY);
+  const firstStart = opts.sessions.reduce(
+    (m, s) => (s.startedAt > 0 && s.startedAt < m ? s.startedAt : m),
+    Number.POSITIVE_INFINITY,
+  );
   const crawlDate = Number.isFinite(firstStart) ? new Date(firstStart) : genDate;
-  const crawlDay = Number.isNaN(crawlDate.getTime()) ? opts.run.generatedAt : crawlDate.toISOString().slice(0, 10);
+  const crawlDay = Number.isNaN(crawlDate.getTime())
+    ? opts.run.generatedAt
+    : crawlDate.toISOString().slice(0, 10);
   const nProfiles = new Set(opts.sessions.map((s) => s.profile)).size;
   const nIdentities = new Set(opts.sessions.map((s) => s.identity.id)).size;
   const provenance = `Crawled ${opts.run.appBaseUrl} on ${crawlDay} with a headless browser (Chromium via Playwright): ${opts.sessions.length} session${opts.sessions.length === 1 ? '' : 's'}, ${nIdentities} Flagsmith identit${nIdentities === 1 ? 'y' : 'ies'}, ${nProfiles} scroll profile${nProfiles === 1 ? '' : 's'}.`;
@@ -970,8 +1017,16 @@ export function generateHtmlReport(opts: HtmlReportOptions): string {
     generatedLabel,
     overallVerdict:
       failing === 0
-        ? { pass: true, title: 'Claims hold', sub: `${total} experiment${total === 1 ? '' : 's'} at or above threshold` }
-        : { pass: false, title: 'Claim not supported', sub: `${failing} of ${total} experiment${total === 1 ? '' : 's'} below threshold` },
+        ? {
+            pass: true,
+            title: 'Claims hold',
+            sub: `${total} experiment${total === 1 ? '' : 's'} at or above threshold`,
+          }
+        : {
+            pass: false,
+            title: 'Claim not supported',
+            sub: `${failing} of ${total} experiment${total === 1 ? '' : 's'} below threshold`,
+          },
     experiments: experimentsView,
     coExposureFindings: opts.run.coExposureFindings,
     fixDetails: opts.fixDetails ?? null,

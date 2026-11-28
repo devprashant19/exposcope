@@ -18,7 +18,15 @@ const EXP: ExperimentContext = {
   status: 'running',
   variants: ['control', 'urgent'],
   expectedWeights: { control: 50, urgent: 50 },
-  metrics: [{ id: 1, name: 'Checkout Completed', eventName: 'checkout_completed', aggregation: 'occurrence', direction: 'up' }],
+  metrics: [
+    {
+      id: 1,
+      name: 'Checkout Completed',
+      eventName: 'checkout_completed',
+      aggregation: 'occurrence',
+      direction: 'up',
+    },
+  ],
   route: '/checkout',
 };
 
@@ -34,13 +42,28 @@ function makeSession(overrides: Partial<Session> = {}): Session {
   return {
     sessionId: overrides.sessionId ?? 's1',
     runId: 'r1',
-    identity: { id: overrides.identity?.id ?? 'xs-r1-1', feature: 'checkout_cta_copy', expected: 'urgent', enrolled: true, ...overrides.identity },
+    identity: {
+      id: overrides.identity?.id ?? 'xs-r1-1',
+      feature: 'checkout_cta_copy',
+      expected: 'urgent',
+      enrolled: true,
+      ...overrides.identity,
+    },
     profile: 'half',
     route: '/checkout',
     flagsSource: 'server',
     flagsFetches: [],
     events: [],
-    visibility: [{ feature: 'checkout_cta_copy', variant: 'urgent', inViewMs: 1200, maxRatio: 1, existsInDom: true, firstQualifyingVisMs: 200 }],
+    visibility: [
+      {
+        feature: 'checkout_cta_copy',
+        variant: 'urgent',
+        inViewMs: 1200,
+        maxRatio: 1,
+        existsInDom: true,
+        firstQualifyingVisMs: 200,
+      },
+    ],
     frames: [],
     console: [],
     startedAt: 1000,
@@ -55,32 +78,124 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
     const pos1 = makeSession({
       sessionId: 'p1',
       events: [
-        { event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'bb_1', value: 'urgent', traits: null, metadata: null, timestamp: 1100, sentAt: 1200, phase: 'natural', delivered: true },
-        { event: 'checkout_completed', feature_name: null, identifier: 'u@example.com', value: null, traits: null, metadata: null, timestamp: 1500, sentAt: 1600, phase: 'natural', delivered: true },
+        {
+          event: '$flag_exposure',
+          feature_name: 'checkout_cta_copy',
+          identifier: 'bb_1',
+          value: 'urgent',
+          traits: null,
+          metadata: null,
+          timestamp: 1100,
+          sentAt: 1200,
+          phase: 'natural',
+          delivered: true,
+        },
+        {
+          event: 'checkout_completed',
+          feature_name: null,
+          identifier: 'u@example.com',
+          value: null,
+          traits: null,
+          metadata: null,
+          timestamp: 1500,
+          sentAt: 1600,
+          phase: 'natural',
+          delivered: true,
+        },
       ],
     });
     const pos2 = makeSession({
       sessionId: 'p2',
       events: [
-        { event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'bb_2', value: 'urgent', traits: null, metadata: null, timestamp: 1100, sentAt: 1200, phase: 'natural', delivered: true },
-        { event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'user_2', value: 'urgent', traits: null, metadata: null, timestamp: 1400, sentAt: 1500, phase: 'natural', delivered: true },
+        {
+          event: '$flag_exposure',
+          feature_name: 'checkout_cta_copy',
+          identifier: 'bb_2',
+          value: 'urgent',
+          traits: null,
+          metadata: null,
+          timestamp: 1100,
+          sentAt: 1200,
+          phase: 'natural',
+          delivered: true,
+        },
+        {
+          event: '$flag_exposure',
+          feature_name: 'checkout_cta_copy',
+          identifier: 'user_2',
+          value: 'urgent',
+          traits: null,
+          metadata: null,
+          timestamp: 1400,
+          sentAt: 1500,
+          phase: 'natural',
+          delivered: true,
+        },
       ],
     });
     const pos3 = makeSession({
       sessionId: 'p3',
       events: [
-        { event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'bb_3', value: 'control', traits: null, metadata: null, timestamp: 1100, sentAt: 1200, phase: 'natural', delivered: true },
-        { event: 'checkout_completed', feature_name: null, identifier: 'other_3', value: null, traits: null, metadata: null, timestamp: 1800, sentAt: 1900, phase: 'natural', delivered: true },
+        {
+          event: '$flag_exposure',
+          feature_name: 'checkout_cta_copy',
+          identifier: 'bb_3',
+          value: 'control',
+          traits: null,
+          metadata: null,
+          timestamp: 1100,
+          sentAt: 1200,
+          phase: 'natural',
+          delivered: true,
+        },
+        {
+          event: 'checkout_completed',
+          feature_name: null,
+          identifier: 'other_3',
+          value: null,
+          traits: null,
+          metadata: null,
+          timestamp: 1800,
+          sentAt: 1900,
+          phase: 'natural',
+          delivered: true,
+        },
       ],
     });
-    expect(xs05Identity.evaluate([pos1, pos2, pos3], EXP, THRESHOLDS)?.affectedSessions).toEqual(['p1', 'p2', 'p3']);
+    expect(xs05Identity.evaluate([pos1, pos2, pos3], EXP, THRESHOLDS)?.affectedSessions).toEqual([
+      'p1',
+      'p2',
+      'p3',
+    ]);
 
     const negMatching = [1, 2, 3].map((i) =>
       makeSession({
         sessionId: `n${i}`,
         events: [
-          { event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: `xs-${i}`, value: 'urgent', traits: null, metadata: null, timestamp: 1100, sentAt: 1200, phase: 'natural', delivered: true },
-          { event: 'checkout_completed', feature_name: null, identifier: `xs-${i}`, value: null, traits: null, metadata: null, timestamp: 1500, sentAt: 1600, phase: 'natural', delivered: true },
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: `xs-${i}`,
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1100,
+            sentAt: 1200,
+            phase: 'natural',
+            delivered: true,
+          },
+          {
+            event: 'checkout_completed',
+            feature_name: null,
+            identifier: `xs-${i}`,
+            value: null,
+            traits: null,
+            metadata: null,
+            timestamp: 1500,
+            sentAt: 1600,
+            phase: 'natural',
+            delivered: true,
+          },
         ],
       }),
     );
@@ -91,7 +206,20 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
     const pos = [null, '', 'unlisted_key'].map((val, idx) =>
       makeSession({
         sessionId: `p${idx}`,
-        events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: `xs-${idx}`, value: val, traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: `xs-${idx}`,
+            value: val,
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: true,
+          },
+        ],
       }),
     );
     expect(xs06Unattributable.evaluate(pos, EXP, THRESHOLDS)?.affectedSessions).toHaveLength(3);
@@ -99,7 +227,20 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
     const neg = ['control', 'urgent', 'control'].map((val, idx) =>
       makeSession({
         sessionId: `n${idx}`,
-        events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: `xs-${idx}`, value: val, traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: `xs-${idx}`,
+            value: val,
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: true,
+          },
+        ],
       }),
     );
     expect(xs06Unattributable.evaluate(neg, EXP, THRESHOLDS)).toBeNull();
@@ -117,9 +258,24 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
     const capable = makeSession({
       sessionId: 'cap1',
       profile: 'half',
-      events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'xs-c', value: 'urgent', traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true }],
+      events: [
+        {
+          event: '$flag_exposure',
+          feature_name: 'checkout_cta_copy',
+          identifier: 'xs-c',
+          value: 'urgent',
+          traits: null,
+          metadata: null,
+          timestamp: 1200,
+          sentAt: 1300,
+          phase: 'natural',
+          delivered: true,
+        },
+      ],
     });
-    expect(xs07LostExit.evaluate([...bounceLost, capable], EXP, THRESHOLDS)?.affectedSessions).toHaveLength(3);
+    expect(
+      xs07LostExit.evaluate([...bounceLost, capable], EXP, THRESHOLDS)?.affectedSessions,
+    ).toHaveLength(3);
 
     // Same bounce sessions, but the app never generates exposures for this variant → XS-02/XS-03 territory, not exit loss
     expect(xs07LostExit.evaluate(bounceLost, EXP, THRESHOLDS)).toBeNull();
@@ -128,7 +284,20 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
       makeSession({
         sessionId: `bok${i}`,
         profile: 'bounce-3s',
-        events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: `xs-${i}`, value: 'urgent', traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: `xs-${i}`,
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: true,
+          },
+        ],
       }),
     );
     expect(xs07LostExit.evaluate(bounceOk, EXP, THRESHOLDS)).toBeNull();
@@ -138,12 +307,24 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
     const wrong = [1, 2, 3].map((i) =>
       makeSession({
         sessionId: `w${i}`,
-        visibility: [{ feature: 'checkout_cta_copy', variant: 'control', inViewMs: 1000, maxRatio: 1, existsInDom: true }],
+        visibility: [
+          {
+            feature: 'checkout_cta_copy',
+            variant: 'control',
+            inViewMs: 1000,
+            maxRatio: 1,
+            existsInDom: true,
+          },
+        ],
       }),
     );
     expect(xs08WrongVariant.evaluate(wrong, EXP, THRESHOLDS)?.affectedSessions).toHaveLength(3);
 
-    const guardedByRolloutUpdate = xs08WrongVariant.evaluate(wrong, { ...EXP, rolloutUpdatedAt: new Date(2000).toISOString() }, THRESHOLDS);
+    const guardedByRolloutUpdate = xs08WrongVariant.evaluate(
+      wrong,
+      { ...EXP, rolloutUpdatedAt: new Date(2000).toISOString() },
+      THRESHOLDS,
+    );
     expect(guardedByRolloutUpdate).toBeNull();
 
     const right = [1, 2, 3].map((i) => makeSession({ sessionId: `r${i}` }));
@@ -155,8 +336,30 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
       makeSession({
         sessionId: `c${i}`,
         events: [
-          { event: 'checkout_completed', feature_name: null, identifier: `xs-${i}`, value: null, traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true },
-          { event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: `xs-${i}`, value: 'urgent', traits: null, metadata: null, timestamp: 1500, sentAt: 1600, phase: 'natural', delivered: true },
+          {
+            event: 'checkout_completed',
+            feature_name: null,
+            identifier: `xs-${i}`,
+            value: null,
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: true,
+          },
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: `xs-${i}`,
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1500,
+            sentAt: 1600,
+            phase: 'natural',
+            delivered: true,
+          },
         ],
       }),
     );
@@ -166,8 +369,30 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
       makeSession({
         sessionId: `ok${i}`,
         events: [
-          { event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: `xs-${i}`, value: 'urgent', traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true },
-          { event: 'checkout_completed', feature_name: null, identifier: `xs-${i}`, value: null, traits: null, metadata: null, timestamp: 1500, sentAt: 1600, phase: 'natural', delivered: true },
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: `xs-${i}`,
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: true,
+          },
+          {
+            event: 'checkout_completed',
+            feature_name: null,
+            identifier: `xs-${i}`,
+            value: null,
+            traits: null,
+            metadata: null,
+            timestamp: 1500,
+            sentAt: 1600,
+            phase: 'natural',
+            delivered: true,
+          },
         ],
       }),
     );
@@ -176,16 +401,77 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
 
   it('XS-10 catches blocked/403/CSP event requests', () => {
     const pos = [
-      makeSession({ sessionId: 'b1', events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'xs-1', value: 'urgent', traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: false, status: 403 }] }),
-      makeSession({ sessionId: 'b2', events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'xs-2', value: 'urgent', traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: false, error: 'net::ERR_BLOCKED_BY_CLIENT' }] }),
-      makeSession({ sessionId: 'b3', console: [{ t: 200, level: 'error', text: 'Refused to connect to https://events.api.flagsmith.com' }] }),
+      makeSession({
+        sessionId: 'b1',
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: 'xs-1',
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: false,
+            status: 403,
+          },
+        ],
+      }),
+      makeSession({
+        sessionId: 'b2',
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: 'xs-2',
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: false,
+            error: 'net::ERR_BLOCKED_BY_CLIENT',
+          },
+        ],
+      }),
+      makeSession({
+        sessionId: 'b3',
+        console: [
+          {
+            t: 200,
+            level: 'error',
+            text: 'Refused to connect to https://events.api.flagsmith.com',
+          },
+        ],
+      }),
     ];
-    expect(xs10Blocked.evaluate(pos, EXP, THRESHOLDS)?.affectedSessions).toEqual(['b1', 'b2', 'b3']);
+    expect(xs10Blocked.evaluate(pos, EXP, THRESHOLDS)?.affectedSessions).toEqual([
+      'b1',
+      'b2',
+      'b3',
+    ]);
 
     const neg = [1, 2, 3].map((i) =>
       makeSession({
         sessionId: `ok${i}`,
-        events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: `xs-${i}`, value: 'urgent', traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true, status: 202 }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: `xs-${i}`,
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: true,
+            status: 202,
+          },
+        ],
       }),
     );
     expect(xs10Blocked.evaluate(neg, EXP, THRESHOLDS)).toBeNull();
@@ -196,18 +482,60 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
       makeSession({
         sessionId: 'f1',
         identity: { id: 'xs-flip-1', feature: 'checkout_cta_copy', expected: 'urgent' },
-        events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'xs-flip-1', value: 'urgent', traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: 'xs-flip-1',
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: true,
+          },
+        ],
       }),
       makeSession({
         sessionId: 'f2',
         identity: { id: 'xs-flip-1', feature: 'checkout_cta_copy', expected: 'urgent' },
-        events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'xs-flip-1', value: 'control', traits: null, metadata: null, timestamp: 2200, sentAt: 2300, phase: 'natural', delivered: true }],
-        visibility: [{ feature: 'checkout_cta_copy', variant: 'control', inViewMs: 1000, maxRatio: 1, existsInDom: true }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: 'xs-flip-1',
+            value: 'control',
+            traits: null,
+            metadata: null,
+            timestamp: 2200,
+            sentAt: 2300,
+            phase: 'natural',
+            delivered: true,
+          },
+        ],
+        visibility: [
+          {
+            feature: 'checkout_cta_copy',
+            variant: 'control',
+            inViewMs: 1000,
+            maxRatio: 1,
+            existsInDom: true,
+          },
+        ],
       }),
       makeSession({
         sessionId: 'f3',
         identity: { id: 'xs-flip-1', feature: 'checkout_cta_copy', expected: 'urgent' },
-        visibility: [{ feature: 'checkout_cta_copy', variant: 'control', inViewMs: 1000, maxRatio: 1, existsInDom: true }],
+        visibility: [
+          {
+            feature: 'checkout_cta_copy',
+            variant: 'control',
+            inViewMs: 1000,
+            maxRatio: 1,
+            existsInDom: true,
+          },
+        ],
       }),
     ];
     expect(xs11Flip.evaluate(pos, EXP, THRESHOLDS)?.affectedSessions).toHaveLength(3);
@@ -216,7 +544,20 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
       makeSession({
         sessionId: `ok${i}`,
         identity: { id: 'xs-stable-1', feature: 'checkout_cta_copy', expected: 'urgent' },
-        events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'xs-stable-1', value: 'urgent', traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: 'xs-stable-1',
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: true,
+          },
+        ],
       }),
     );
     expect(xs11Flip.evaluate(neg, EXP, THRESHOLDS)).toBeNull();
@@ -226,7 +567,20 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
     const pos = [1, 2, 3].map((i) =>
       makeSession({
         sessionId: `e${i}`,
-        events: [{ event: 'Checkout_Completed', feature_name: null, identifier: `xs-${i}`, value: null, traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true }],
+        events: [
+          {
+            event: 'Checkout_Completed',
+            feature_name: null,
+            identifier: `xs-${i}`,
+            value: null,
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: true,
+          },
+        ],
       }),
     );
     const f = evaluateXs12All(pos, EXP);
@@ -237,8 +591,30 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
       makeSession({
         sessionId: `ok${i}`,
         events: [
-          { event: 'checkout_completed', feature_name: null, identifier: `xs-${i}`, value: null, traits: null, metadata: null, timestamp: 1200, sentAt: 1300, phase: 'natural', delivered: true },
-          { event: 'seen_checkout_cta_copy', feature_name: null, identifier: `xs-${i}`, value: null, traits: null, metadata: null, timestamp: 1300, sentAt: 1400, phase: 'natural', delivered: true },
+          {
+            event: 'checkout_completed',
+            feature_name: null,
+            identifier: `xs-${i}`,
+            value: null,
+            traits: null,
+            metadata: null,
+            timestamp: 1200,
+            sentAt: 1300,
+            phase: 'natural',
+            delivered: true,
+          },
+          {
+            event: 'seen_checkout_cta_copy',
+            feature_name: null,
+            identifier: `xs-${i}`,
+            value: null,
+            traits: null,
+            metadata: null,
+            timestamp: 1300,
+            sentAt: 1400,
+            phase: 'natural',
+            delivered: true,
+          },
         ],
       }),
     );
@@ -249,8 +625,29 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
     const pos = [1, 2, 3].map((i) =>
       makeSession({
         sessionId: `ssr${i}`,
-        events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: `xs-${i}`, value: 'urgent', traits: null, metadata: null, timestamp: 1000, sentAt: 1000, phase: 'server', delivered: true }],
-        visibility: [{ feature: 'checkout_cta_copy', variant: 'control', inViewMs: 1000, maxRatio: 1, existsInDom: false }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: `xs-${i}`,
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1000,
+            sentAt: 1000,
+            phase: 'server',
+            delivered: true,
+          },
+        ],
+        visibility: [
+          {
+            feature: 'checkout_cta_copy',
+            variant: 'control',
+            inViewMs: 1000,
+            maxRatio: 1,
+            existsInDom: false,
+          },
+        ],
       }),
     );
     expect(xs13SsrMissing.evaluate(pos, EXP, THRESHOLDS)?.affectedSessions).toHaveLength(3);
@@ -258,7 +655,20 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
     const neg = [1, 2, 3].map((i) =>
       makeSession({
         sessionId: `ssrok${i}`,
-        events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: `xs-${i}`, value: 'urgent', traits: null, metadata: null, timestamp: 1000, sentAt: 1000, phase: 'server', delivered: true }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: `xs-${i}`,
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1000,
+            sentAt: 1000,
+            phase: 'server',
+            delivered: true,
+          },
+        ],
       }),
     );
     expect(xs13SsrMissing.evaluate(neg, EXP, THRESHOLDS)).toBeNull();
@@ -270,12 +680,38 @@ describe('detectors XS-05..XS-14 (positive and negative fixtures)', () => {
       makeSession({
         sessionId: 'a1',
         identity: { id: 'shared-1', feature: 'free_shipping_banner', expected: 'banner' },
-        events: [{ event: '$flag_exposure', feature_name: 'free_shipping_banner', identifier: 'shared-1', value: 'banner', traits: null, metadata: null, timestamp: 1000, sentAt: 1100, phase: 'natural', delivered: true }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'free_shipping_banner',
+            identifier: 'shared-1',
+            value: 'banner',
+            traits: null,
+            metadata: null,
+            timestamp: 1000,
+            sentAt: 1100,
+            phase: 'natural',
+            delivered: true,
+          },
+        ],
       }),
       makeSession({
         sessionId: 'a2',
         identity: { id: 'shared-1', feature: 'checkout_cta_copy', expected: 'urgent' },
-        events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'shared-1', value: 'urgent', traits: null, metadata: null, timestamp: 1500, sentAt: 1600, phase: 'natural', delivered: true }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'checkout_cta_copy',
+            identifier: 'shared-1',
+            value: 'urgent',
+            traits: null,
+            metadata: null,
+            timestamp: 1500,
+            sentAt: 1600,
+            phase: 'natural',
+            delivered: true,
+          },
+        ],
       }),
     ];
     const co = detectCoExposureSharedMetric(sessions, [exp1, EXP]);

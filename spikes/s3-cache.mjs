@@ -41,8 +41,12 @@ export async function runSpikeS3() {
 
     // First visit: populates localStorage cache
     await page.goto(harness.url);
-    await page.waitForFunction(() => (window.__events || []).some((e) => e.loadingState?.source === 'SERVER'));
-    const cacheKeys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('FLAGSMITH_DB_')));
+    await page.waitForFunction(() =>
+      (window.__events || []).some((e) => e.loadingState?.source === 'SERVER'),
+    );
+    const cacheKeys = await page.evaluate(() =>
+      Object.keys(localStorage).filter((k) => k.startsWith('FLAGSMITH_DB_')),
+    );
 
     // Second visit: delay flags/identities fetch by 2500ms, track when exposure POST arrives
     const posts = [];
@@ -69,9 +73,12 @@ export async function runSpikeS3() {
     };
 
     // Wait for server response + flush
-    await page.waitForFunction(() => (window.__events || []).some((e) => e.loadingState?.source === 'SERVER'), {
-      timeout: 8000,
-    });
+    await page.waitForFunction(
+      () => (window.__events || []).some((e) => e.loadingState?.source === 'SERVER'),
+      {
+        timeout: 8000,
+      },
+    );
     await page.waitForTimeout(600);
 
     const afterServer = {
@@ -80,9 +87,12 @@ export async function runSpikeS3() {
       firstPostMs: posts[0]?.elapsedMs ?? null,
     };
 
-    const cacheRenderOccurred = beforeServer.renders.some((r) => r.loadingState?.source === 'CACHE');
+    const cacheRenderOccurred = beforeServer.renders.some(
+      (r) => r.loadingState?.source === 'CACHE',
+    );
     const exposureSkippedOnCache = beforeServer.postsSoFar === 0;
-    const exposureSentAfterServer = afterServer.postsTotal >= 1 && (afterServer.firstPostMs ?? 0) >= 2400;
+    const exposureSentAfterServer =
+      afterServer.postsTotal >= 1 && (afterServer.firstPostMs ?? 0) >= 2400;
 
     return {
       spike: 'S3',

@@ -37,7 +37,11 @@ describe('Flagsmith Cloud: warehouse cross-check degrades to the API', () => {
     const nullQuery = vi.fn().mockResolvedValue(null);
     const throwing = vi.fn().mockRejectedValue(new Error('ECONNREFUSED'));
     for (const query of [nullQuery, throwing]) {
-      const res = await crossCheckWarehouse({ ...base, databaseUrl: 'postgresql://x@localhost/db', query });
+      const res = await crossCheckWarehouse({
+        ...base,
+        databaseUrl: 'postgresql://x@localhost/db',
+        query,
+      });
       expect(res).toEqual({ source: 'api-only', note: WAREHOUSE_UNREACHABLE_NOTE });
     }
     expect(nullQuery).toHaveBeenCalledWith({
@@ -102,7 +106,10 @@ describe('Flagsmith Cloud: warehouse cross-check degrades to the API', () => {
 
 describe('Flagsmith Cloud: config and auth', () => {
   it('parses exposcope.cloud.yml with no databaseUrl and Cloud defaults', () => {
-    const yamlText = fs.readFileSync(fileURLToPath(new URL('../../../exposcope.cloud.yml', import.meta.url)), 'utf8');
+    const yamlText = fs.readFileSync(
+      fileURLToPath(new URL('../../../exposcope.cloud.yml', import.meta.url)),
+      'utf8',
+    );
     const cfg = parseConfigYaml(yamlText, { FLAGSMITH_ENVIRONMENT_KEY: 'env-key' });
     expect(cfg.flagsmith.apiUrl).toBe('https://api.flagsmith.com/api/v1/');
     expect(cfg.flagsmith.eventsApiUrl).toBe('https://events.api.flagsmith.com/');

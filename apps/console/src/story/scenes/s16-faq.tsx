@@ -25,8 +25,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Does it need Flagsmith?',
     a: (
       <>
-        Yes. Exposcope audits <b>Flagsmith Experimentation</b>: it plans identities with the Flagsmith CLI, traces the SDK&rsquo;s{' '}
-        <code>$flag_exposure</code> calls, and cross-checks Flagsmith&rsquo;s own exposures and results.
+        Yes. Exposcope audits <b>Flagsmith Experimentation</b>: it plans identities with the
+        Flagsmith CLI, traces the SDK&rsquo;s <code>$flag_exposure</code> calls, and cross-checks
+        Flagsmith&rsquo;s own exposures and results.
       </>
     ),
   },
@@ -34,8 +35,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Does it work on Flagsmith Cloud?',
     a: (
       <>
-        Yes, on <b>Cloud and self-hosted</b>. On Cloud the cross-check uses the <code>/exposures/</code> API; self-hosted can also
-        read the warehouse rows. In the Cloud evidence run Flagsmith matched the planned identities exactly, 190 per arm.
+        Yes, on <b>Cloud and self-hosted</b>. On Cloud the cross-check uses the{' '}
+        <code>/exposures/</code> API; self-hosted can also read the warehouse rows. In the Cloud
+        evidence run Flagsmith matched the planned identities exactly, 190 per arm.
       </>
     ),
   },
@@ -43,9 +45,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Does it change my experiments or push code?',
     a: (
       <>
-        Never without a <b>typed approval</b>. Every git push, pull request and Flagsmith change goes through an{' '}
-        <code>approve()</code> gate that previews the payload and defaults to No. In CI it is read-only: the GitHub Action and
-        the MCP server never write.
+        Never without a <b>typed approval</b>. Every git push, pull request and Flagsmith change
+        goes through an <code>approve()</code> gate that previews the payload and defaults to No. In
+        CI it is read-only: the GitHub Action and the MCP server never write.
       </>
     ),
   },
@@ -53,8 +55,8 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Are the corrected numbers statistically significant?',
     a: (
       <>
-        No. The corrected lift <code>Δ / (1 − d)</code> is labelled an <b>estimate</b> of the effect among people who actually saw
-        the variant, not a significance-tested result.
+        No. The corrected lift <code>Δ / (1 − d)</code> is labelled an <b>estimate</b> of the effect
+        among people who actually saw the variant, not a significance-tested result.
       </>
     ),
   },
@@ -62,8 +64,8 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Does it use real user data?',
     a: (
       <>
-        No. It crawls with <b>synthetic identities only</b> (<code>xs-&lt;run&gt;-&lt;n&gt;</code>) and refuses email-like IDs.
-        Keys are masked in every report, log and MCP response.
+        No. It crawls with <b>synthetic identities only</b> (<code>xs-&lt;run&gt;-&lt;n&gt;</code>)
+        and refuses email-like IDs. Keys are masked in every report, log and MCP response.
       </>
     ),
   },
@@ -121,7 +123,12 @@ function Accordion() {
                 <span className="faq-icon" aria-hidden />
               </button>
             </h3>
-            <div id={`${base}-a${i}`} role="region" aria-labelledby={`${base}-q${i}`} className="faq-a">
+            <div
+              id={`${base}-a${i}`}
+              role="region"
+              aria-labelledby={`${base}-q${i}`}
+              className="faq-a"
+            >
               <div>
                 <p>{f.a}</p>
               </div>
@@ -160,7 +167,10 @@ function Footer() {
             <Mark size={30} />
             Exposcope
           </span>
-          <p>Exposure audits for Flagsmith Experimentation. Every counted exposure, checked against what a real browser showed.</p>
+          <p>
+            Exposure audits for Flagsmith Experimentation. Every counted exposure, checked against
+            what a real browser showed.
+          </p>
           <div className="ft-ctas">
             <Link to="/audits" className="s-btn">
               Open the console
@@ -201,12 +211,22 @@ function Footer() {
       </div>
       <div className="ft-bottom">
         <p>
-          © 2026 Exposcope · MIT License · Built for Toggle Wars, the Flagsmith Experimentation hackathon · Uses Flagsmith
-          (BSD-3-Clause)
+          © 2026 Exposcope · MIT License · Built for Toggle Wars, the Flagsmith Experimentation
+          hackathon · Uses Flagsmith (BSD-3-Clause)
         </p>
-        <button type="button" className="ft-top-btn" onClick={() => window.dispatchEvent(new CustomEvent('story:jump', { detail: 'hero' }))} aria-label="Back to top">
+        <button
+          type="button"
+          className="ft-top-btn"
+          onClick={() => window.dispatchEvent(new CustomEvent('story:jump', { detail: 'hero' }))}
+          aria-label="Back to top"
+        >
           <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden>
-            <path d="M7 15V2M1.5 7.5L7 2l5.5 5.5" stroke="currentColor" strokeWidth="1.6" fill="none" />
+            <path
+              d="M7 15V2M1.5 7.5L7 2l5.5 5.5"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              fill="none"
+            />
           </svg>
         </button>
       </div>
@@ -223,12 +243,15 @@ function FaqLayer() {
           <div className="faq-text">
             <p className="s-label fq-rv">Questions</p>
             <h2 className="s-display s-l fq-rv">
-              Before you{' '}
-              <br />
+              Before you <br />
               ask
             </h2>
             <p className="s-body fq-rv">
-              What judges and teams ask first. More in the <a href={DOC('docs/faq.md')} target="_blank" rel="noreferrer">FAQ</a>.
+              What judges and teams ask first. More in the{' '}
+              <a href={DOC('docs/faq.md')} target="_blank" rel="noreferrer">
+                FAQ
+              </a>
+              .
             </p>
           </div>
           <Accordion />
@@ -246,17 +269,47 @@ export const faqScene: StoryScene = {
   rests: [0.22, 1],
   Layer: FaqLayer,
   build: ({ tl, at, q }) => {
-    tl.fromTo(q('.faq-bg'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'power1.out' }, at);
+    tl.fromTo(
+      q('.faq-bg'),
+      { autoAlpha: 0 },
+      { autoAlpha: 1, duration: 0.5, ease: 'power1.out' },
+      at,
+    );
     revealIn(tl, q('.fq-rv'), at + 0.04, { dur: 0.45, stagger: 0.06 });
     // rows stagger in 60 ms apart (≈ 0.045 units)
-    tl.fromTo(q('.faq-row'), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.045, ease: 'power3.out' }, at + 0.1);
+    tl.fromTo(
+      q('.faq-row'),
+      { autoAlpha: 0, y: 30 },
+      { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.045, ease: 'power3.out' },
+      at + 0.1,
+    );
 
     // the footer rises into view
     tl.to(q('.faq-track'), { yPercent: -50, duration: 0.8, ease: 'power2.inOut' }, at + 0.95);
     revealIn(tl, q('.ft-rv'), at + 1.3, { dur: 0.45, stagger: 0.06 });
-    tl.fromTo(q('.ft-bloom'), { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.8, ease: 'power2.out' }, at + 1.1);
-    tl.fromTo(q('.ft-line-1'), { xPercent: -8 }, { xPercent: 0, duration: 0.9, ease: 'power2.out' }, at + 1.1);
-    tl.fromTo(q('.ft-line-2'), { xPercent: 10 }, { xPercent: 3, duration: 0.9, ease: 'power2.out' }, at + 1.1);
-    tl.fromTo(q('.ft-line-3'), { xPercent: -14 }, { xPercent: 6, duration: 0.9, ease: 'power2.out' }, at + 1.1);
+    tl.fromTo(
+      q('.ft-bloom'),
+      { autoAlpha: 0, scale: 0.6 },
+      { autoAlpha: 1, scale: 1, duration: 0.8, ease: 'power2.out' },
+      at + 1.1,
+    );
+    tl.fromTo(
+      q('.ft-line-1'),
+      { xPercent: -8 },
+      { xPercent: 0, duration: 0.9, ease: 'power2.out' },
+      at + 1.1,
+    );
+    tl.fromTo(
+      q('.ft-line-2'),
+      { xPercent: 10 },
+      { xPercent: 3, duration: 0.9, ease: 'power2.out' },
+      at + 1.1,
+    );
+    tl.fromTo(
+      q('.ft-line-3'),
+      { xPercent: -14 },
+      { xPercent: 6, duration: 0.9, ease: 'power2.out' },
+      at + 1.1,
+    );
   },
 };

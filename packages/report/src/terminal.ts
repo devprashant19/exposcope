@@ -37,12 +37,18 @@ export function formatSignedPct(v: number): string {
   return v >= 0 ? `+${pct}%` : `${pct}%`;
 }
 
-export function formatExperimentTerminal(audit: ExperimentAudit, identityCount: number, profileCount: number, reportPath?: string): string {
+export function formatExperimentTerminal(
+  audit: ExperimentAudit,
+  identityCount: number,
+  profileCount: number,
+  reportPath?: string,
+): string {
   const lines: string[] = [];
   const header = `Exposcope · ${c('1', audit.feature)} (experiment ${audit.experimentId}) · ${identityCount} identities × ${profileCount} profiles`;
   lines.push(header);
 
-  const scoreIcon = audit.score >= 80 ? c('32', '✔') : audit.score >= 50 ? c('33', '▲') : c('31', '✖');
+  const scoreIcon =
+    audit.score >= 80 ? c('32', '✔') : audit.score >= 50 ? c('33', '▲') : c('31', '✖');
   const scoreColor = audit.score >= 80 ? '32;1' : audit.score >= 50 ? '33;1' : '31;1';
   lines.push(`Exposure Integrity Score: ${c(scoreColor, `${audit.score}/100`)}  ${scoreIcon}`);
   lines.push('');
@@ -55,7 +61,9 @@ export function formatExperimentTerminal(audit: ExperimentAudit, identityCount: 
       const titleCol = f.title.slice(0, 26).padEnd(27);
       const sevCol = sevBadge(f.severity);
       const rateCol = `${formatPct(f.rate)} of sessions`.padEnd(18);
-      lines.push(`  ${codeCol} ${titleCol} ${sevCol}  ${rateCol}  ${f.explanation.replace(/`/g, '')}`);
+      lines.push(
+        `  ${codeCol} ${titleCol} ${sevCol}  ${rateCol}  ${f.explanation.replace(/`/g, '')}`,
+      );
     }
   }
 
@@ -66,7 +74,8 @@ export function formatExperimentTerminal(audit: ExperimentAudit, identityCount: 
       ce.ciLow !== undefined && ce.ciHigh !== undefined
         ? ` [${formatSignedPct(ce.ciLow)}, ${formatSignedPct(ce.ciHigh)}]`
         : '';
-    const ctw = ce.chanceToWin !== undefined ? `, ${Math.round(ce.chanceToWin * 100)}% chance to win` : '';
+    const ctw =
+      ce.chanceToWin !== undefined ? `, ${Math.round(ce.chanceToWin * 100)}% chance to win` : '';
     lines.push(
       `Flagsmith says ${formatSignedPct(ce.measuredLift)}${ci}${ctw}. Among users who saw it: ≈ ${c('1', formatSignedPct(ce.correctedLift))} (d=${formatPct(ce.dilutionRate)}, not tested for significance).`,
     );
@@ -81,12 +90,18 @@ export function formatExperimentTerminal(audit: ExperimentAudit, identityCount: 
     lines.push(`Report: ${c('36', reportPath)}`);
   }
   if (audit.findings.some((f) => f.severity !== 'info')) {
-    lines.push(`Next:   exposcope fix --run ${audit.runId}     (opens a draft PR after your approval)`);
+    lines.push(
+      `Next:   exposcope fix --run ${audit.runId}     (opens a draft PR after your approval)`,
+    );
   }
   return lines.join('\n');
 }
 
-export function formatRunTerminal(run: AuditRunOutput, sessionsPerExp: Record<string, { identities: number; profiles: number }>, reportPath?: string): string {
+export function formatRunTerminal(
+  run: AuditRunOutput,
+  sessionsPerExp: Record<string, { identities: number; profiles: number }>,
+  reportPath?: string,
+): string {
   const blocks = run.experiments.map((exp) => {
     const meta = sessionsPerExp[exp.feature] ?? { identities: 0, profiles: 0 };
     return formatExperimentTerminal(exp, meta.identities, meta.profiles, reportPath);

@@ -36,7 +36,7 @@ async function main() {
   // 2. Ensure `spike_flag` exists cleanly in Project 1 for isolated lifecycle E2E test
   const projectId = fsEnv.projectId || '1';
   const featsResp = await rest.request(`projects/${projectId}/features/`);
-  const featList = Array.isArray(featsResp) ? featsResp : featsResp.results ?? [];
+  const featList = Array.isArray(featsResp) ? featsResp : (featsResp.results ?? []);
   let spikeFeat = featList.find((f) => f.name === 'spike_flag');
   if (!spikeFeat) {
     spikeFeat = await rest.request(`projects/${projectId}/features/`, 'POST', {
@@ -57,13 +57,17 @@ async function main() {
       default_percentage_allocation: 50,
     });
   } else if (!mv.key) {
-    mv = await rest.request(`projects/${projectId}/features/${spikeFeat.id}/mv-options/${mv.id}/`, 'PATCH', {
-      feature: spikeFeat.id,
-      type: 'unicode',
-      string_value: mv.string_value || 'variant_b',
-      key: mv.string_value || 'variant_b',
-      default_percentage_allocation: 50,
-    });
+    mv = await rest.request(
+      `projects/${projectId}/features/${spikeFeat.id}/mv-options/${mv.id}/`,
+      'PATCH',
+      {
+        feature: spikeFeat.id,
+        type: 'unicode',
+        string_value: mv.string_value || 'variant_b',
+        key: mv.string_value || 'variant_b',
+        default_percentage_allocation: 50,
+      },
+    );
   }
 
   // Create a fresh `created` experiment on spike_flag
@@ -73,12 +77,16 @@ async function main() {
     name: `Exposcope Lifecycle Verify ${Date.now()}`,
     feature: spikeFeat.id,
     hypothesis: 'Live verification of gated start + safe restart against Flagsmith 2.295.2.',
-    ...(primaryMetric ? { metrics: [{ metric: primaryMetric.id, expected_direction: 'increase' }] } : {}),
+    ...(primaryMetric
+      ? { metrics: [{ metric: primaryMetric.id, expected_direction: 'increase' }] }
+      : {}),
     experiment_rollout: {
       enabled: true,
       rollout_percentage: 100,
       feature_state_value: { type: 'string', value: 'control' },
-      multivariate_feature_state_values: [{ multivariate_feature_option: mv.id, percentage_allocation: 50 }],
+      multivariate_feature_state_values: [
+        { multivariate_feature_option: mv.id, percentage_allocation: 50 },
+      ],
     },
   });
 
@@ -118,11 +126,13 @@ async function main() {
 
   // Clean up: complete the synthetic v2 sandbox experiment as control so E1/E2 remain the primary showcase
   if (restarted.newExperimentId) {
-    await rest.request(
-      `environments/${fsEnv.envKey}/experiments/${restarted.newExperimentId}/complete/`,
-      'POST',
-      { rollout_decision: 'control' },
-    ).catch(() => undefined);
+    await rest
+      .request(
+        `environments/${fsEnv.envKey}/experiments/${restarted.newExperimentId}/complete/`,
+        'POST',
+        { rollout_decision: 'control' },
+      )
+      .catch(() => undefined);
   }
 
   const report = { createdExperimentId: createdExp.id, blocked, started, restarted };
@@ -131,7 +141,14 @@ async function main() {
     redactKnownSecrets(JSON.stringify(report, null, 2), secrets),
     'utf8',
   );
-  console.log(JSON.stringify({ blockedStart: blocked.started, gatedStart: started.started, safeRestartExecuted: restarted.executed, newV2Id: restarted.newExperimentId }));
+  console.log(
+    JSON.stringify({
+      blockedStart: blocked.started,
+      gatedStart: started.started,
+      safeRestartExecuted: restarted.executed,
+      newV2Id: restarted.newExperimentId,
+    }),
+  );
 }
 
 main().catch((err) => {

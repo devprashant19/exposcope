@@ -16,7 +16,9 @@ export const xs06Unattributable: Detector = {
 
   appliesTo(session: Session, exp: ExperimentContext): boolean {
     if (session.identity.feature !== exp.feature) return false;
-    return session.events.some((e) => e.event === '$flag_exposure' && e.feature_name === exp.feature);
+    return session.events.some(
+      (e) => e.event === '$flag_exposure' && e.feature_name === exp.feature,
+    );
   },
 
   evaluate(sessions: Session[], exp: ExperimentContext, _cfg: Thresholds): Finding | null {

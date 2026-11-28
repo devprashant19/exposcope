@@ -7,7 +7,16 @@
  * Flagsmith source: Targets `@flagsmith/flagsmith` SDK APIs verified in `03-flagsmith-integration-reference.md`.
  */
 
-import { IndentationText, Node, Project, QuoteKind, SyntaxKind, type CallExpression, type SourceFile, type Statement } from 'ts-morph';
+import {
+  IndentationText,
+  Node,
+  Project,
+  QuoteKind,
+  SyntaxKind,
+  type CallExpression,
+  type SourceFile,
+  type Statement,
+} from 'ts-morph';
 import {
   anchorMarker,
   EXPOSCOPE_HOOK_ALIAS,
@@ -62,7 +71,10 @@ function createMemoryFile(code: string, filePath = 'Component.tsx'): SourceFile 
   const project = new Project({
     useInMemoryFileSystem: true,
     compilerOptions: { allowJs: true, jsx: 4 },
-    manipulationSettings: { indentationText: detectIndentation(code), quoteKind: detectQuoteKind(code) },
+    manipulationSettings: {
+      indentationText: detectIndentation(code),
+      quoteKind: detectQuoteKind(code),
+    },
   });
   return project.createSourceFile(filePath, code);
 }
@@ -80,7 +92,9 @@ function calleeName(call: CallExpression): string {
 
 /** The statement that directly contains `node` inside a statement list (Block / SourceFile / case clause). */
 function containingListStatement(node: Node): Statement | undefined {
-  const stmt = node.getFirstAncestor((a) => Node.isStatement(a) && !!a.getParent() && Node.isStatemented(a.getParent()!));
+  const stmt = node.getFirstAncestor(
+    (a) => Node.isStatement(a) && !!a.getParent() && Node.isStatemented(a.getParent()!),
+  );
   return stmt as Statement | undefined;
 }
 
@@ -99,7 +113,12 @@ interface ExposureTarget {
   clientExpr: string;
 }
 
-function findReadCalls(sf: SourceFile, names: string[], feature: string | undefined, requireLiteral: boolean): ExposureTarget[] {
+function findReadCalls(
+  sf: SourceFile,
+  names: string[],
+  feature: string | undefined,
+  requireLiteral: boolean,
+): ExposureTarget[] {
   const out: ExposureTarget[] = [];
   for (const call of sf.getDescendantsOfKind(SyntaxKind.CallExpression)) {
     if (!names.includes(calleeName(call))) continue;
@@ -140,7 +159,8 @@ function moveExposureToView(
   for (const t of targets) {
     if (t.call.wasForgotten()) continue;
     const parent = t.call.getParent();
-    const isEagerStatement = removeEagerStatements && !!parent && Node.isExpressionStatement(parent);
+    const isEagerStatement =
+      removeEagerStatements && !!parent && Node.isExpressionStatement(parent);
     const varDecl = parent && Node.isVariableDeclaration(parent) ? parent : undefined;
 
     if (react) {
@@ -153,7 +173,8 @@ function moveExposureToView(
         continue;
       }
       const entry = components.get(comp) ?? { t, flagVars: new Set<string>() };
-      if (varDecl && Node.isIdentifier(varDecl.getNameNode())) entry.flagVars.add(varDecl.getName());
+      if (varDecl && Node.isIdentifier(varDecl.getNameNode()))
+        entry.flagVars.add(varDecl.getName());
       components.set(comp, entry);
       if (isEagerStatement) {
         const stmt = parent!;
@@ -204,11 +225,13 @@ function moveExposureToView(
     if (name !== 'observeExposureOnView') {
       // Aliased import: point the generated calls at the alias.
       for (const c of sf.getDescendantsOfKind(SyntaxKind.CallExpression)) {
-        if (c.getExpression().getText() === 'observeExposureOnView') c.getExpression().replaceWithText(name);
+        if (c.getExpression().getText() === 'observeExposureOnView')
+          c.getExpression().replaceWithText(name);
       }
     }
     const root = targets[0]?.clientExpr.split(/[.?([]/)[0] ?? 'flagsmith';
-    if (!isBound(sf, root)) sf.insertStatements(sf.getImportDeclarations().length, [FLAGSMITH_SCOPE_MARKER]);
+    if (!isBound(sf, root))
+      sf.insertStatements(sf.getImportDeclarations().length, [FLAGSMITH_SCOPE_MARKER]);
   }
   return { emptyArmRefs };
 }
@@ -228,7 +251,11 @@ export function applyCm1ExposureOnView(input: CodemodInput): CodemodOutput {
   const sf = createMemoryFile(input.code, filePath);
   const targets = findReadCalls(sf, ['getExperimentFlag', 'useExperiment'], input.feature, false);
   if (targets.length === 0) {
-    return { changed: false, code: input.code, description: 'No eager getExperimentFlag/useExperiment found (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'No eager getExperimentFlag/useExperiment found (no-op)',
+    };
   }
 
   const { emptyArmRefs } = moveExposureToView(
@@ -240,7 +267,12 @@ export function applyCm1ExposureOnView(input: CodemodInput): CodemodOutput {
   );
   const code = sf.getFullText();
   if (code === input.code) {
-    return { changed: false, code: input.code, description: 'Already marked for a manual exposure fix (no-op)', manualSteps: collectManualSteps(code, filePath) };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'Already marked for a manual exposure fix (no-op)',
+      manualSteps: collectManualSteps(code, filePath),
+    };
   }
   const manualSteps = collectManualSteps(code, filePath, emptyArmRefs);
   return {
@@ -265,7 +297,11 @@ export function applyCm2ReadWithExposure(input: CodemodInput): CodemodOutput {
   const sf = createMemoryFile(input.code, filePath);
   const targets = findReadCalls(sf, ['getValue', 'hasFeature'], input.feature, true);
   if (targets.length === 0) {
-    return { changed: false, code: input.code, description: 'No exposure-less getValue/hasFeature for feature (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'No exposure-less getValue/hasFeature for feature (no-op)',
+    };
   }
 
   const { emptyArmRefs } = moveExposureToView(
@@ -280,7 +316,12 @@ export function applyCm2ReadWithExposure(input: CodemodInput): CodemodOutput {
   );
   const code = sf.getFullText();
   if (code === input.code) {
-    return { changed: false, code: input.code, description: 'Already marked for a manual exposure fix (no-op)', manualSteps: collectManualSteps(code, filePath) };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'Already marked for a manual exposure fix (no-op)',
+      manualSteps: collectManualSteps(code, filePath),
+    };
   }
   return {
     changed: true,
@@ -296,7 +337,11 @@ export function applyCm2ReadWithExposure(input: CodemodInput): CodemodOutput {
  */
 export function applyCm3ServerSourceGate(input: CodemodInput): CodemodOutput {
   if (input.code.includes("source === 'SERVER'") || input.code.includes('source === "SERVER"')) {
-    return { changed: false, code: input.code, description: 'Already gated on SERVER loadingState (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'Already gated on SERVER loadingState (no-op)',
+    };
   }
   const sf = createMemoryFile(input.code, input.filePath);
   let changed = false;
@@ -314,7 +359,11 @@ export function applyCm3ServerSourceGate(input: CodemodInput): CodemodOutput {
   }
 
   if (!changed) {
-    return { changed: false, code: input.code, description: 'No unguarded exposure call found (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'No unguarded exposure call found (no-op)',
+    };
   }
   return {
     changed: true,
@@ -328,7 +377,11 @@ export function applyCm3ServerSourceGate(input: CodemodInput): CodemodOutput {
  */
 export function applyCm4FlickerGuard(input: CodemodInput): CodemodOutput {
   if (input.code.includes('loadingState?.isLoading') || input.code.includes('cta-skeleton')) {
-    return { changed: false, code: input.code, description: 'Loading skeleton guard already present (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'Loading skeleton guard already present (no-op)',
+    };
   }
   const sf = createMemoryFile(input.code, input.filePath);
   let changed = false;
@@ -346,12 +399,17 @@ export function applyCm4FlickerGuard(input: CodemodInput): CodemodOutput {
   }
 
   if (!changed) {
-    return { changed: false, code: input.code, description: 'No unguarded data-flag JSX return found (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'No unguarded data-flag JSX return found (no-op)',
+    };
   }
   return {
     changed: true,
     code: sf.getFullText(),
-    description: 'Added neutral loading placeholder while flagsmith.loadingState?.isLoading is true',
+    description:
+      'Added neutral loading placeholder while flagsmith.loadingState?.isLoading is true',
   };
 }
 
@@ -381,12 +439,17 @@ export function applyCm5IdentityUnify(input: CodemodInput): CodemodOutput {
   }
 
   if (!changed) {
-    return { changed: false, code: input.code, description: 'No explicit trackEvent identifier override found (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'No explicit trackEvent identifier override found (no-op)',
+    };
   }
   return {
     changed: true,
     code: sf.getFullText(),
-    description: 'Removed explicit identifier override from trackEvent() so Flagsmith joins on context identity',
+    description:
+      'Removed explicit identifier override from trackEvent() so Flagsmith joins on context identity',
   };
 }
 
@@ -396,10 +459,15 @@ export function applyCm5IdentityUnify(input: CodemodInput): CodemodOutput {
  */
 export function applyCm6FlushOnExit(input: CodemodInput): CodemodOutput {
   const hasPagehide = input.code.includes("'pagehide'") || input.code.includes('"pagehide"');
-  const hasVis = input.code.includes("'visibilitychange'") || input.code.includes('"visibilitychange"');
+  const hasVis =
+    input.code.includes("'visibilitychange'") || input.code.includes('"visibilitychange"');
   const hasFlush = input.code.includes('flushEvents()');
   if (hasPagehide && hasVis && hasFlush) {
-    return { changed: false, code: input.code, description: 'Exit flush handlers already attached (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'Exit flush handlers already attached (no-op)',
+    };
   }
 
   const sf = createMemoryFile(input.code, input.filePath);
@@ -421,7 +489,10 @@ export function applyCm6FlushOnExit(input: CodemodInput): CodemodOutput {
           fi.setInitializer(String(input.flushIntervalMs ?? 2000));
           changed = true;
         } else {
-          init.addPropertyAssignment({ name: 'flushInterval', initializer: String(input.flushIntervalMs ?? 2000) });
+          init.addPropertyAssignment({
+            name: 'flushInterval',
+            initializer: String(input.flushIntervalMs ?? 2000),
+          });
           changed = true;
         }
       }
@@ -446,12 +517,17 @@ export function applyCm6FlushOnExit(input: CodemodInput): CodemodOutput {
   }
 
   if (!changed) {
-    return { changed: false, code: input.code, description: 'No flagsmith.init call found (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'No flagsmith.init call found (no-op)',
+    };
   }
   return {
     changed: true,
     code: sf.getFullText(),
-    description: 'Added pagehide + visibilitychange flushEvents() with keepalive fetch and lowered flushInterval',
+    description:
+      'Added pagehide + visibilitychange flushEvents() with keepalive fetch and lowered flushInterval',
   };
 }
 
@@ -483,7 +559,11 @@ export function applyCm7EventNameConstants(input: CodemodInput): CodemodOutput {
   }
 
   if (!changed) {
-    return { changed: false, code: input.code, description: 'All trackEvent names already match Flagsmith metrics (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'All trackEvent names already match Flagsmith metrics (no-op)',
+    };
   }
   sf.insertImportDeclaration(0, {
     namedImports: ['EXPOSCOPE_EVENTS'],
@@ -492,7 +572,8 @@ export function applyCm7EventNameConstants(input: CodemodInput): CodemodOutput {
   return {
     changed: true,
     code: sf.getFullText(),
-    description: 'Replaced mismatched trackEvent literals with canonical EXPOSCOPE_EVENTS constants',
+    description:
+      'Replaced mismatched trackEvent literals with canonical EXPOSCOPE_EVENTS constants',
   };
 }
 
@@ -504,7 +585,11 @@ export function applyCm7EventNameConstants(input: CodemodInput): CodemodOutput {
  */
 export function applyCm8AddSeenTracking(input: CodemodInput): CodemodOutput {
   if (input.code.includes('withSeen: true') || input.code.includes('trackSeen(')) {
-    return { changed: false, code: input.code, description: 'Seen tracking already enabled (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'Seen tracking already enabled (no-op)',
+    };
   }
   const filePath = input.filePath ?? 'Component.tsx';
   const sf = createMemoryFile(input.code, filePath);
@@ -536,7 +621,9 @@ export function applyCm8AddSeenTracking(input: CodemodInput): CodemodOutput {
       if (!stmt || hasMarker(stmt)) continue;
       if (findEnclosingComponent(call)) {
         const useRefExpr = ensureUseRef(sf);
-        const init = isTypeScriptFile(filePath) ? `${useRefExpr}<HTMLElement | null>(null)` : `${useRefExpr}(null)`;
+        const init = isTypeScriptFile(filePath)
+          ? `${useRefExpr}<HTMLElement | null>(null)`
+          : `${useRefExpr}(null)`;
         insertBesideStatement(stmt, [anchorMarker(ref), `const ${ref} = ${init};`], 0);
       } else {
         insertBesideStatement(stmt, [NO_COMPONENT_MARKER], 0);
@@ -545,12 +632,21 @@ export function applyCm8AddSeenTracking(input: CodemodInput): CodemodOutput {
   }
 
   if (!changed) {
-    return { changed: false, code: input.code, description: 'No Exposcope useExposureOnView call found to augment (no-op)' };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'No Exposcope useExposureOnView call found to augment (no-op)',
+    };
   }
   if (needsImport) ensureExposcopeImport(sf, filePath, 'useExposureOnView');
   const code = sf.getFullText();
   if (code === input.code) {
-    return { changed: false, code: input.code, description: 'Already marked for a manual exposure fix (no-op)', manualSteps: collectManualSteps(code, filePath) };
+    return {
+      changed: false,
+      code: input.code,
+      description: 'Already marked for a manual exposure fix (no-op)',
+      manualSteps: collectManualSteps(code, filePath),
+    };
   }
   return {
     changed: true,

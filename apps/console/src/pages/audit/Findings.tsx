@@ -10,14 +10,27 @@
  * Data source: `ExperimentAudit.findings` + sessions (frames under `/runs/<id>/frames/...`).
  */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Check, ChevronDown, CircleCheck, CircleX, ClipboardCopy, TriangleAlert } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  CircleCheck,
+  CircleX,
+  ClipboardCopy,
+  TriangleAlert,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CodeChip, SeverityChip } from '../../components/Chips';
 import { Prose } from '../../components/Prose';
 import { artifactUrl } from '../../lib/api';
 import { CODEMODS, FINDINGS, findingMeta } from '../../lib/catalog';
-import { checkStatus, engineerMessage, filmstripFor, measuredVsThreshold, type CheckStatus } from '../../lib/checks';
+import {
+  checkStatus,
+  engineerMessage,
+  filmstripFor,
+  measuredVsThreshold,
+  type CheckStatus,
+} from '../../lib/checks';
 import { DUR, EASE_OUT_EXPO, EXIT, VIEW } from '../../lib/motion';
 import type { ExperimentAudit, Finding, Session } from '../../lib/types';
 import { ContactSheet, type OpenFrames } from './ContactSheet';
@@ -36,7 +49,9 @@ function RateBars({ title, rates }: { title: string; rates: Record<string, numbe
   if (entries.length === 0) return null;
   return (
     <div>
-      <div className="label" style={{ marginBottom: 8 }}>{title}</div>
+      <div className="label" style={{ marginBottom: 8 }}>
+        {title}
+      </div>
       <div className="rate-bars">
         {entries.map(([k, v], i) => (
           <div key={k} className="rate-bar">
@@ -51,7 +66,9 @@ function RateBars({ title, rates }: { title: string; rates: Record<string, numbe
                 transition={{ duration: 0.6, ease: EASE_OUT_EXPO, delay: Math.min(i, 8) * 0.03 }}
               />
             </div>
-            <span className="num" style={{ textAlign: 'right', fontSize: 12.5 }}>{Math.round(v * 100)}%</span>
+            <span className="num" style={{ textAlign: 'right', fontSize: 12.5 }}>
+              {Math.round(v * 100)}%
+            </span>
           </div>
         ))}
       </div>
@@ -59,11 +76,33 @@ function RateBars({ title, rates }: { title: string; rates: Record<string, numbe
   );
 }
 
-function Frames({ f, sessions, runId, onOpen }: { f: Finding; sessions: Session[]; runId: string; onOpen: OpenFrames }) {
+function Frames({
+  f,
+  sessions,
+  runId,
+  onOpen,
+}: {
+  f: Finding;
+  sessions: Session[];
+  runId: string;
+  onOpen: OpenFrames;
+}) {
   const strip = filmstripFor(f, sessions);
   if (!strip) return null;
-  const span = Math.max(...strip.frames.map((x) => x.t), strip.exposureT ?? 0, strip.visibleT ?? 0, 1);
-  const nearest = strip.exposureT === null ? -1 : strip.frames.reduce((b, fr, i, a) => (Math.abs(fr.t - strip.exposureT!) < Math.abs(a[b]!.t - strip.exposureT!) ? i : b), 0);
+  const span = Math.max(
+    ...strip.frames.map((x) => x.t),
+    strip.exposureT ?? 0,
+    strip.visibleT ?? 0,
+    1,
+  );
+  const nearest =
+    strip.exposureT === null
+      ? -1
+      : strip.frames.reduce(
+          (b, fr, i, a) =>
+            Math.abs(fr.t - strip.exposureT!) < Math.abs(a[b]!.t - strip.exposureT!) ? i : b,
+          0,
+        );
   const sec = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
   return (
     <div>
@@ -87,15 +126,33 @@ function Frames({ f, sessions, runId, onOpen }: { f: Finding; sessions: Session[
         onOpen={onOpen}
       />
       <div className="film-axis" aria-hidden>
-        {strip.exposureT !== null && <span className="film-mark exp" style={{ left: `${(strip.exposureT / span) * 100}%` }} title="$flag_exposure" />}
-        {strip.visibleT !== null && <span className="film-mark vis" style={{ left: `${(strip.visibleT / span) * 100}%` }} title="visible" />}
+        {strip.exposureT !== null && (
+          <span
+            className="film-mark exp"
+            style={{ left: `${(strip.exposureT / span) * 100}%` }}
+            title="$flag_exposure"
+          />
+        )}
+        {strip.visibleT !== null && (
+          <span
+            className="film-mark vis"
+            style={{ left: `${(strip.visibleT / span) * 100}%` }}
+            title="visible"
+          />
+        )}
       </div>
       <div className="film-cap">
         <span>
-          <span className="film-key exp" aria-hidden /> {strip.exposureT !== null ? `$flag_exposure t = ${sec(strip.exposureT)}` : 'no $flag_exposure'}
+          <span className="film-key exp" aria-hidden />{' '}
+          {strip.exposureT !== null
+            ? `$flag_exposure t = ${sec(strip.exposureT)}`
+            : 'no $flag_exposure'}
         </span>
         <span>
-          <span className="film-key vis" aria-hidden /> {strip.visibleT !== null ? `visible t = ${sec(strip.visibleT)}` : `${f.feature} never visible`}
+          <span className="film-key vis" aria-hidden />{' '}
+          {strip.visibleT !== null
+            ? `visible t = ${sec(strip.visibleT)}`
+            : `${f.feature} never visible`}
         </span>
       </div>
     </div>
@@ -136,8 +193,19 @@ export function FindingCard({
       .catch(() => undefined);
   };
   return (
-    <motion.article layout="position" className={`exhibit${open ? ' is-open' : ''}`} transition={VIEW} aria-labelledby={`${id}-title`}>
-      <button type="button" className="exhibit-head" aria-expanded={open} aria-controls={`${id}-body`} onClick={onToggle}>
+    <motion.article
+      layout="position"
+      className={`exhibit${open ? ' is-open' : ''}`}
+      transition={VIEW}
+      aria-labelledby={`${id}-title`}
+    >
+      <button
+        type="button"
+        className="exhibit-head"
+        aria-expanded={open}
+        aria-controls={`${id}-body`}
+        onClick={onToggle}
+      >
         <span className="exhibit-tag" aria-hidden>
           <small>Exhibit</small>
           {letter}
@@ -161,7 +229,11 @@ export function FindingCard({
             <SeverityChip severity={f.severity} />
           </span>
         </span>
-        <motion.span className="exhibit-chev" animate={{ rotate: open ? 180 : 0 }} transition={{ duration: DUR.snap * 1.5 }}>
+        <motion.span
+          className="exhibit-chev"
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: DUR.snap * 1.5 }}
+        >
           <ChevronDown size={18} aria-hidden />
         </motion.span>
       </button>
@@ -190,8 +262,12 @@ export function FindingCard({
                       <Prose text={f.explanation} />
                     </p>
                   </div>
-                  {f.ratesByVariant && <RateBars title="Rate by variant" rates={f.ratesByVariant} />}
-                  {f.ratesByProfile && <RateBars title="Rate by profile" rates={f.ratesByProfile} />}
+                  {f.ratesByVariant && (
+                    <RateBars title="Rate by variant" rates={f.ratesByVariant} />
+                  )}
+                  {f.ratesByProfile && (
+                    <RateBars title="Rate by profile" rates={f.ratesByProfile} />
+                  )}
                   {f.locations && f.locations.length > 0 && (
                     <div>
                       <div className="label">Code locations</div>
@@ -211,21 +287,30 @@ export function FindingCard({
                   <div className="fix-slip">
                     <div className="label">Fix</div>
                     <div className="fix-name">
-                      <span className="mono">{f.fixHint ?? 'review'}</span> · {CODEMODS[f.fixHint ?? ''] ?? meta.fix}
+                      <span className="mono">{f.fixHint ?? 'review'}</span> ·{' '}
+                      {CODEMODS[f.fixHint ?? ''] ?? meta.fix}
                     </div>
                     {f.fixHint?.startsWith('CM-') && (
-                      <code className="inline" style={{ display: 'inline-block', marginTop: 8, whiteSpace: 'normal' }}>
+                      <code
+                        className="inline"
+                        style={{ display: 'inline-block', marginTop: 8, whiteSpace: 'normal' }}
+                      >
                         exposcope fix {exp.feature} --run {runId}
                       </code>
                     )}
                   </div>
                   <div className="fb-actions">
                     <button type="button" className="btn btn-sm" onClick={copy}>
-                      {copied ? <Check size={14} aria-hidden /> : <ClipboardCopy size={14} aria-hidden />}
+                      {copied ? (
+                        <Check size={14} aria-hidden />
+                      ) : (
+                        <ClipboardCopy size={14} aria-hidden />
+                      )}
                       {copied ? 'Copied' : 'Copy message for engineer'}
                     </button>
                     <span className="faint" style={{ fontSize: 14 }}>
-                      {f.affectedSessions.length} affected · {f.applicableSessions} applicable sessions
+                      {f.affectedSessions.length} affected · {f.applicableSessions} applicable
+                      sessions
                     </span>
                   </div>
                 </div>
@@ -254,7 +339,11 @@ export function FindingsSection({
 }) {
   const [params, setParams] = useSearchParams();
   const openParam = params.get('open');
-  const openSet = new Set(openParam === null ? exp.findings.slice(0, 1).map((f) => f.code) : openParam.split(',').filter(Boolean));
+  const openSet = new Set(
+    openParam === null
+      ? exp.findings.slice(0, 1).map((f) => f.code)
+      : openParam.split(',').filter(Boolean),
+  );
   const toggle = (code: string) => {
     const next = new Set(openSet);
     if (next.has(code)) next.delete(code);
@@ -273,9 +362,13 @@ export function FindingsSection({
   return (
     <section aria-labelledby="findings-title" className="ds-findings">
       <div className="ds-sec-head">
-        <span className="label">Checks · {exp.findings.length} failed · {passed.length} passed</span>
+        <span className="label">
+          Checks · {exp.findings.length} failed · {passed.length} passed
+        </span>
         <h2 id="findings-title" className="ds-h2">
-          {exp.findings.length === 0 ? 'Every check passed' : `${exp.findings.length} check${exp.findings.length === 1 ? '' : 's'} failed`}
+          {exp.findings.length === 0
+            ? 'Every check passed'
+            : `${exp.findings.length} check${exp.findings.length === 1 ? '' : 's'} failed`}
         </h2>
       </div>
       <div className="exhibits">
@@ -294,9 +387,15 @@ export function FindingsSection({
         ))}
       </div>
       <div className="passed-row" aria-label="Passed checks">
-        <span className="label" style={{ marginRight: 4 }}>Passed</span>
+        <span className="label" style={{ marginRight: 4 }}>
+          Passed
+        </span>
         {passed.map((c) => (
-          <span key={c} className="chip chip-ghost mono" title={`${c} · ${findingMeta(c).name}: no affected sessions`}>
+          <span
+            key={c}
+            className="chip chip-ghost mono"
+            title={`${c} · ${findingMeta(c).name}: no affected sessions`}
+          >
             <CircleCheck size={12} aria-hidden />
             {c}
           </span>

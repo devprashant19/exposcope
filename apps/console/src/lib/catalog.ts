@@ -134,9 +134,7 @@ export const FINDINGS: Record<string, FindingMeta> = {
 };
 
 export function findingMeta(code: string): FindingMeta {
-  return (
-    FINDINGS[code] ?? { code, name: code, severity: 'info', short: '', why: '', fix: '' }
-  );
+  return FINDINGS[code] ?? { code, name: code, severity: 'info', short: '', why: '', fix: '' };
 }
 
 export const CODEMODS: Record<string, string> = {

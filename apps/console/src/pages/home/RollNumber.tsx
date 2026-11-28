@@ -16,7 +16,17 @@ const idx = (c: string) => (c === ' ' ? 10 : Number(c));
 const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 const STAGGER = 0.09;
 
-export function RollNumber({ from, to, p, className }: { from: number; to: number; p: number; className?: string }) {
+export function RollNumber({
+  from,
+  to,
+  p,
+  className,
+}: {
+  from: number;
+  to: number;
+  p: number;
+  className?: string;
+}) {
   const b0 = fmt(to);
   // once settled, drop leading blank columns (the box is right-aligned, so nothing moves)
   const a0 = p >= 1 ? b0 : fmt(from);

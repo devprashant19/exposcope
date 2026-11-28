@@ -96,26 +96,10 @@
               "xs-buglab-b6-4-checkout_cta_copy-mobile-23",
               "xs-buglab-b6-4-checkout_cta_copy-repeat-visit-24"
             ],
-            "events": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
+            "events": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             "details": {
-              "invalidValues": [
-                "<empty/null>"
-              ],
-              "expectedKeys": [
-                "control",
-                "urgent"
-              ]
+              "invalidValues": ["<empty/null>"],
+              "expectedKeys": ["control", "urgent"]
             }
           },
           "explanation": "Recorded `$flag_exposure` with unattributable variation key(s): <empty/null>. Every multivariate option must have a non-empty key matching the experiment.",

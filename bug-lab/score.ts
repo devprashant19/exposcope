@@ -44,19 +44,28 @@ interface CaseScoreRow {
   notes: string[];
 }
 
-const DEFAULT_PROFILES: ProfileName[] = ['no-scroll', 'half', 'full', 'bounce-3s', 'mobile', 'repeat-visit'];
+const DEFAULT_PROFILES: ProfileName[] = [
+  'no-scroll',
+  'half',
+  'full',
+  'bounce-3s',
+  'mobile',
+  'repeat-visit',
+];
 
 async function main() {
   const rootDir = fs.existsSync(path.join(process.cwd(), 'bug-lab', 'ground-truth.json'))
     ? process.cwd()
     : path.resolve(__dirname, '..');
-  const { ensureAppServerRunning, resolveConfigAndClients, runAuditPipeline } = await import(
-    '../packages/cli/dist/pipeline.js'
-  );
+  const { ensureAppServerRunning, resolveConfigAndClients, runAuditPipeline } =
+    await import('../packages/cli/dist/pipeline.js');
   const gtPath = path.join(rootDir, 'bug-lab', 'ground-truth.json');
   const gt = JSON.parse(fs.readFileSync(gtPath, 'utf8')) as GroundTruthFile;
 
-  const { cfg } = resolveConfigAndClients({ cwd: rootDir, configPath: path.join(rootDir, 'exposcope.yml') });
+  const { cfg } = resolveConfigAndClients({
+    cwd: rootDir,
+    configPath: path.join(rootDir, 'exposcope.yml'),
+  });
   const appServer = await ensureAppServerRunning(cfg, rootDir, false);
 
   const rows: CaseScoreRow[] = [];
@@ -68,7 +77,10 @@ async function main() {
   let currentGitBranch = 'main';
   try {
     currentGitBranch =
-      execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: rootDir, encoding: 'utf8' }).trim() || 'main';
+      execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+        cwd: rootDir,
+        encoding: 'utf8',
+      }).trim() || 'main';
   } catch {
     // ignore
   }
@@ -76,9 +88,10 @@ async function main() {
   try {
     for (const c of gt.cases) {
       const started = Date.now();
-      const targetFeatures = c.expect.length > 0
-        ? Array.from(new Set(c.expect.map((e) => e.feature)))
-        : cfg.experiments.map((e) => e.feature);
+      const targetFeatures =
+        c.expect.length > 0
+          ? Array.from(new Set(c.expect.map((e) => e.feature)))
+          : cfg.experiments.map((e) => e.feature);
 
       const singleFeature = targetFeatures.length === 1 ? targetFeatures[0] : undefined;
       const runRes = await runAuditPipeline({
@@ -107,11 +120,15 @@ async function main() {
       const notes: string[] = [];
 
       for (const expItem of c.expect) {
-        const hit = nonInfoFindings.find((f) => f.code === expItem.code && f.feature === expItem.feature);
+        const hit = nonInfoFindings.find(
+          (f) => f.code === expItem.code && f.feature === expItem.feature,
+        );
         if (hit) {
           if (expItem.minRate !== undefined && hit.rate < expItem.minRate) {
             fn += 1;
-            notes.push(`Rate too low for ${expItem.code} on ${expItem.feature}: ${hit.rate} < ${expItem.minRate}`);
+            notes.push(
+              `Rate too low for ${expItem.code} on ${expItem.feature}: ${hit.rate} < ${expItem.minRate}`,
+            );
           } else {
             tp += 1;
           }
@@ -192,7 +209,9 @@ async function main() {
   const resultsPath = path.join(rootDir, 'bug-lab', 'RESULTS.md');
   fs.writeFileSync(resultsPath, lines.join('\n'), 'utf8');
   console.log(`\nSaved ${resultsPath}`);
-  console.log(`Recall=${(recall * 100).toFixed(1)}% Precision=${(precision * 100).toFixed(1)}% CleanFP=${totalFpClean}`);
+  console.log(
+    `Recall=${(recall * 100).toFixed(1)}% Precision=${(precision * 100).toFixed(1)}% CleanFP=${totalFpClean}`,
+  );
 
   if (totalFn > 0 || totalFpClean > 0) {
     process.exitCode = 1;

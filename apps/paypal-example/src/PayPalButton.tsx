@@ -8,7 +8,12 @@ export function PayPalButton({ onConfirmed }: { onConfirmed: () => void }) {
   return (
     <div className="paypal-wrap">
       <p className="or">or</p>
-      <button type="button" className="paypal-button" data-testid="paypal-button" onClick={onConfirmed}>
+      <button
+        type="button"
+        className="paypal-button"
+        data-testid="paypal-button"
+        onClick={onConfirmed}
+      >
         Pay with PayPal
       </button>
     </div>

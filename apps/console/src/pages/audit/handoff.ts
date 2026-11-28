@@ -36,9 +36,13 @@ interface Pending {
 
 let pending: Pending | null = null;
 
-const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function pathIn(r: { left: number; top: number; width: number; height: number }, pts: [number, number][]): string {
+function pathIn(
+  r: { left: number; top: number; width: number; height: number },
+  pts: [number, number][],
+): string {
   const [px, py] = TRACE_PAD;
   const X = (nx: number) => r.left + r.width * (px + (1 - 2 * px) * nx);
   const Y = (ny: number) => r.top + r.height * (py + (1 - 2 * py) * ny);
@@ -46,7 +50,9 @@ function pathIn(r: { left: number; top: number; width: number; height: number },
     const [nx, ny] = pts[0]!;
     return `M${X(nx) - r.width * 0.06},${Y(ny)} L${X(nx) + r.width * 0.06},${Y(ny)}`;
   }
-  return pts.map(([nx, ny], i) => `${i === 0 ? 'M' : 'L'}${X(nx).toFixed(1)},${Y(ny).toFixed(1)}`).join(' ');
+  return pts
+    .map(([nx, ny], i) => `${i === 0 ? 'M' : 'L'}${X(nx).toFixed(1)},${Y(ny).toFixed(1)}`)
+    .join(' ');
 }
 
 function remove(p: Pending | null, fade = true) {
@@ -58,12 +64,21 @@ function remove(p: Pending | null, fade = true) {
     p.root.remove();
     return;
   }
-  const a = p.root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-out', fill: 'forwards' });
+  const a = p.root.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: 140,
+    easing: 'ease-out',
+    fill: 'forwards',
+  });
   a.onfinish = () => p.root.remove();
 }
 
 /** Lift the card trace (`plot` is its plot box) into the overlay. No-op for reduced motion. */
-export function startHandoff(runId: string, feature: string, plot: HTMLElement, pts: [number, number][]) {
+export function startHandoff(
+  runId: string,
+  feature: string,
+  plot: HTMLElement,
+  pts: [number, number][],
+) {
   if (reduced() || pts.length === 0) return;
   remove(pending, false);
   const from = plot.getBoundingClientRect();
@@ -71,11 +86,17 @@ export function startHandoff(runId: string, feature: string, plot: HTMLElement, 
   root.setAttribute('aria-hidden', 'true');
   root.setAttribute('class', 'handoff-ghost');
   // inline so the overlay never depends on a page stylesheet that may be unloading
-  root.setAttribute('style', 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:91;overflow:visible');
+  root.setAttribute(
+    'style',
+    'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:91;overflow:visible',
+  );
   const mk = (stroke: string, width: number, extra = '') => {
     const p = document.createElementNS(SVGNS, 'path');
     p.setAttribute('d', pathIn(from, pts));
-    p.setAttribute('style', `fill:none;stroke:${stroke};stroke-width:${width};stroke-linecap:round;stroke-linejoin:round;${extra}`);
+    p.setAttribute(
+      'style',
+      `fill:none;stroke:${stroke};stroke-width:${width};stroke-linecap:round;stroke-linejoin:round;${extra}`,
+    );
     root.appendChild(p);
     return p;
   };
@@ -84,7 +105,19 @@ export function startHandoff(runId: string, feature: string, plot: HTMLElement, 
   const ink = mk('#ffb020', 2);
   ink.style.opacity = '0';
   document.body.appendChild(root);
-  const p: Pending = { runId, feature, from, pts, root, claim, claimGlow, ink, timer: 0, raf: 0, claimed: false };
+  const p: Pending = {
+    runId,
+    feature,
+    from,
+    pts,
+    root,
+    claim,
+    claimGlow,
+    ink,
+    timer: 0,
+    raf: 0,
+    claimed: false,
+  };
   p.timer = window.setTimeout(() => !p.claimed && remove(p), WAIT_MS);
   pending = p;
   // the card's own trace goes dark at once so there are never two copies on screen
@@ -95,7 +128,12 @@ export function startHandoff(runId: string, feature: string, plot: HTMLElement, 
  * Called by the detail page's ink trace on mount. Returns true when a trace is travelling to `target`;
  * `onLand` fires when it arrives (the caller reveals its own ink then).
  */
-export function claimHandoff(runId: string, feature: string, target: HTMLElement, onLand: () => void): boolean {
+export function claimHandoff(
+  runId: string,
+  feature: string,
+  target: HTMLElement,
+  onLand: () => void,
+): boolean {
   const p = pending;
   if (!p || p.claimed || p.runId !== runId || p.feature !== feature || reduced()) return false;
   p.claimed = true;

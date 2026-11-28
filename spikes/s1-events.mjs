@@ -54,7 +54,9 @@ export async function runSpikeS1() {
     await page.waitForTimeout(1600);
 
     const exposureEvents = intercepted
-      .flatMap((i) => (Array.isArray(i.body) ? i.body : Array.isArray(i.body?.events) ? i.body.events : []))
+      .flatMap((i) =>
+        Array.isArray(i.body) ? i.body : Array.isArray(i.body?.events) ? i.body.events : [],
+      )
       .filter((e) => e.event === '$flag_exposure');
     const first = exposureEvents[0];
     const pass =

@@ -145,7 +145,9 @@ export class FlagsmithRestClient {
       parsed = text;
     }
     if (!res.ok) {
-      throw new Error(`Flagsmith API ${method} ${pathClean} -> ${res.status}: ${JSON.stringify(parsed)}`);
+      throw new Error(
+        `Flagsmith API ${method} ${pathClean} -> ${res.status}: ${JSON.stringify(parsed)}`,
+      );
     }
     return parsed as T;
   }
@@ -159,7 +161,9 @@ export class FlagsmithRestClient {
   }
 
   async getExperiment(id: number): Promise<RawExperimentRecord> {
-    return this.request<RawExperimentRecord>(`environments/${this.environmentKey}/experiments/${id}/`);
+    return this.request<RawExperimentRecord>(
+      `environments/${this.environmentKey}/experiments/${id}/`,
+    );
   }
 
   async listMetrics(): Promise<RawMetricRecord[]> {
@@ -174,9 +178,9 @@ export class FlagsmithRestClient {
   }
 
   async listFeatureHealthProviders(projectId: number): Promise<RawFeatureHealthProvider[]> {
-    const data = await this.request<{ results?: RawFeatureHealthProvider[] } | RawFeatureHealthProvider[]>(
-      `projects/${projectId}/feature-health/providers/`,
-    );
+    const data = await this.request<
+      { results?: RawFeatureHealthProvider[] } | RawFeatureHealthProvider[]
+    >(`projects/${projectId}/feature-health/providers/`);
     return Array.isArray(data) ? data : (data.results ?? []);
   }
 
@@ -184,12 +188,19 @@ export class FlagsmithRestClient {
     projectId: number,
     name: 'Webhook' | 'Grafana' = 'Webhook',
   ): Promise<RawFeatureHealthProvider> {
-    return this.request<RawFeatureHealthProvider>(`projects/${projectId}/feature-health/providers/`, 'POST', {
-      name,
-    });
+    return this.request<RawFeatureHealthProvider>(
+      `projects/${projectId}/feature-health/providers/`,
+      'POST',
+      {
+        name,
+      },
+    );
   }
 
-  async postFeatureHealthWebhook(webhookUrl: string, payload: FeatureHealthWebhookPayload): Promise<void> {
+  async postFeatureHealthWebhook(
+    webhookUrl: string,
+    payload: FeatureHealthWebhookPayload,
+  ): Promise<void> {
     const baseOrigin = new URL(this.baseUrl).origin;
     const targetUrl = webhookUrl.startsWith('/')
       ? `${baseOrigin}${webhookUrl}`
@@ -221,23 +232,45 @@ export class FlagsmithRestClient {
     }
   }
 
-  async getExposures(experimentId: number): Promise<{ exposures: { as_of?: string; payload?: unknown } | null }> {
-    return this.request(`environments/${this.environmentKey}/experiments/${experimentId}/exposures/`);
+  async getExposures(
+    experimentId: number,
+  ): Promise<{ exposures: { as_of?: string; payload?: unknown } | null }> {
+    return this.request(
+      `environments/${this.environmentKey}/experiments/${experimentId}/exposures/`,
+    );
   }
 
-  async getResults(experimentId: number): Promise<{ results: { as_of?: string; payload?: unknown } | null }> {
+  async getResults(
+    experimentId: number,
+  ): Promise<{ results: { as_of?: string; payload?: unknown } | null }> {
     return this.request(`environments/${this.environmentKey}/experiments/${experimentId}/results/`);
   }
 
   async refreshExposures(experimentId: number): Promise<void> {
     try {
-      await this.request(`environments/${this.environmentKey}/experiments/${experimentId}/exposures/refresh/`, 'POST', {});
+      await this.request(
+        `environments/${this.environmentKey}/experiments/${experimentId}/exposures/refresh/`,
+        'POST',
+        {},
+      );
     } catch {
       // Respect 5-minute refresh throttle or pre-start restrictions silently
     }
   }
 
-  async evaluateIdentitySdk(identity: string): Promise<Record<string, { enabled: boolean; value: unknown; variant?: string | null; experiment?: { id: number; name?: string; inExperiment: boolean } | null }>> {
+  async evaluateIdentitySdk(
+    identity: string,
+  ): Promise<
+    Record<
+      string,
+      {
+        enabled: boolean;
+        value: unknown;
+        variant?: string | null;
+        experiment?: { id: number; name?: string; inExperiment: boolean } | null;
+      }
+    >
+  > {
     const url = `${this.baseUrl}/identities/?identifier=${encodeURIComponent(identity)}`;
     const res = await fetch(url, {
       headers: { 'X-Environment-Key': this.environmentKey },
@@ -254,7 +287,15 @@ export class FlagsmithRestClient {
         metadata?: { experiment?: { id: number; name?: string; in_experiment?: boolean } };
       }[];
     };
-    const out: Record<string, { enabled: boolean; value: unknown; variant?: string | null; experiment?: { id: number; name?: string; inExperiment: boolean } | null }> = {};
+    const out: Record<
+      string,
+      {
+        enabled: boolean;
+        value: unknown;
+        variant?: string | null;
+        experiment?: { id: number; name?: string; inExperiment: boolean } | null;
+      }
+    > = {};
     for (const f of json.flags ?? []) {
       const key = f.feature.name.toLowerCase().replace(/ /g, '_');
       out[key] = {
@@ -273,7 +314,11 @@ export class FlagsmithRestClient {
     return out;
   }
 
-  async buildSnapshot(expId: number, rawExp?: RawExperimentRecord, allMetrics?: RawMetricRecord[]): Promise<FlagsmithMetricsSnapshot> {
+  async buildSnapshot(
+    expId: number,
+    rawExp?: RawExperimentRecord,
+    allMetrics?: RawMetricRecord[],
+  ): Promise<FlagsmithMetricsSnapshot> {
     const [expResp, resResp] = await Promise.all([
       this.getExposures(expId).catch(() => ({ exposures: null })),
       this.getResults(expId).catch(() => ({ results: null })),
@@ -324,7 +369,8 @@ export class FlagsmithRestClient {
       const meta = m.metric_id !== undefined ? metricLookup.get(m.metric_id) : undefined;
       const expMeta = m.metric_id !== undefined ? expMetricLookup.get(m.metric_id) : undefined;
       const resolvedEvent = m.event_name ?? meta?.definition?.event ?? '';
-      const resolvedName = m.metric_name ?? meta?.name ?? expMeta?.metric_name ?? `Metric ${m.metric_id ?? ''}`;
+      const resolvedName =
+        m.metric_name ?? meta?.name ?? expMeta?.metric_name ?? `Metric ${m.metric_id ?? ''}`;
       const isSeen = resolvedEvent.startsWith('seen_') || resolvedName.startsWith('Seen:');
 
       if (isSeen && m.variants) {
@@ -332,12 +378,19 @@ export class FlagsmithRestClient {
         seenEventName = resolvedEvent;
         seenRatesByVariant = {};
         for (const [variantKey, stats] of Object.entries(m.variants)) {
-          if (stats && typeof stats.n === 'number' && stats.n > 0 && typeof stats.sum === 'number') {
+          if (
+            stats &&
+            typeof stats.n === 'number' &&
+            stats.n > 0 &&
+            typeof stats.sum === 'number'
+          ) {
             seenRatesByVariant[variantKey] = Math.round((stats.sum / stats.n) * 1000) / 1000;
           }
         }
       } else if (measuredLift === undefined && m.inference) {
-        const entry = Object.entries(m.inference).find(([k, inf]) => k !== 'control' && typeof inf?.lift === 'number');
+        const entry = Object.entries(m.inference).find(
+          ([k, inf]) => k !== 'control' && typeof inf?.lift === 'number',
+        );
         if (entry) {
           const [, inf] = entry;
           measuredLift = inf.lift;
@@ -368,7 +421,12 @@ export class FlagsmithRestClient {
 export function toExperimentContext(
   raw: RawExperimentRecord,
   allMetrics: RawMetricRecord[],
-  contractOverride?: { route?: string; selector?: string; visualDiff?: boolean; expectedSplit?: Record<string, number> },
+  contractOverride?: {
+    route?: string;
+    selector?: string;
+    visualDiff?: boolean;
+    expectedSplit?: Record<string, number>;
+  },
 ): ExperimentContext {
   const metricById = new Map(allMetrics.map((m) => [m.id, m]));
   const mvOptions = raw.feature.multivariate_options ?? [];

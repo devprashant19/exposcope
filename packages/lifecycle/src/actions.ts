@@ -54,7 +54,9 @@ export interface SafeRestartPlan {
 
 async function isPrMerged(prNumber: number): Promise<boolean> {
   try {
-    const { stdout } = await execa('gh', ['pr', 'view', String(prNumber), '--json', 'state'], { timeout: 8000 });
+    const { stdout } = await execa('gh', ['pr', 'view', String(prNumber), '--json', 'state'], {
+      timeout: 8000,
+    });
     const parsed = JSON.parse(stdout) as { state?: string };
     return parsed.state === 'MERGED';
   } catch {
@@ -116,7 +118,12 @@ export async function safeRestartExperiment(
 
   const readout = computeReadoutDate({
     baselineRate: 0.1,
-    dailyExposuresTotal: opts.dailyExposuresEstimate ?? Math.max(200, Object.values(snap.exposureCountsByVariant ?? {}).reduce((a, b) => a + b, 0)),
+    dailyExposuresTotal:
+      opts.dailyExposuresEstimate ??
+      Math.max(
+        200,
+        Object.values(snap.exposureCountsByVariant ?? {}).reduce((a, b) => a + b, 0),
+      ),
     relativeMde: opts.relativeMde ?? 0.1,
     arms: Math.max(2, (raw.feature.multivariate_options?.length ?? 1) + 1),
   });
@@ -124,7 +131,10 @@ export async function safeRestartExperiment(
   const dateTag = new Date().toISOString().slice(0, 10);
   const v2Name = raw.name.endsWith(' v2') ? `${raw.name} (new)` : `${raw.name} v2`;
   const prTag = opts.prNumber ? `PR #${opts.prNumber}; ` : '';
-  const scoreTag = opts.beforeScore !== undefined ? `v1 Exposure Integrity Score ${opts.beforeScore} -> ${opts.afterScore}` : `score ${opts.afterScore}`;
+  const scoreTag =
+    opts.beforeScore !== undefined
+      ? `v1 Exposure Integrity Score ${opts.beforeScore} -> ${opts.afterScore}`
+      : `score ${opts.afterScore}`;
   const v2Hypothesis =
     `${(raw.hypothesis ?? '').trim()}\n\n[Exposcope restart ${dateTag}: ${prTag}${scoreTag}. Readout: ${readout.readoutDateIso} (pre-registered; do not stop early)]`.trim();
 
@@ -142,7 +152,9 @@ export async function safeRestartExperiment(
     feature_state_value: { type: 'string', value: raw.feature.initial_value ?? 'control' },
     multivariate_feature_state_values: (raw.feature.multivariate_options ?? []).map((mv) => ({
       multivariate_feature_option: mv.id,
-      percentage_allocation: Math.round(50 / Math.max(1, raw.feature.multivariate_options?.length ?? 1)),
+      percentage_allocation: Math.round(
+        50 / Math.max(1, raw.feature.multivariate_options?.length ?? 1),
+      ),
     })),
   };
 
@@ -164,7 +176,9 @@ export async function safeRestartExperiment(
     rollout_percentage: baseRollout.rollout_percentage,
     feature_state_value: baseRollout.feature_state_value,
     multivariate_feature_state_values: baseRollout.multivariate_feature_state_values,
-    ...(segIds.length > 0 ? { audience: { match: rawAud?.match ?? 'any', segment_ids: segIds } } : {}),
+    ...(segIds.length > 0
+      ? { audience: { match: rawAud?.match ?? 'any', segment_ids: segIds } }
+      : {}),
   };
 
   const calls: SafeRestartPlan['calls'] = [
@@ -180,7 +194,9 @@ export async function safeRestartExperiment(
   const unkeyed = (raw.feature.multivariate_options ?? []).filter((o) => !o.key);
   if (unkeyed.length > 0 && client.projectId) {
     for (const opt of unkeyed) {
-      const derivedKey = (opt.string_value ?? `variant_${opt.id}`).toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+      const derivedKey = (opt.string_value ?? `variant_${opt.id}`)
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '_');
       calls.push({
         step: 2,
         method: 'PATCH',
@@ -255,12 +271,32 @@ export async function safeRestartExperiment(
   }
 
   const step1Res = await client.cli.api(calls[0]!.path, 'POST', calls[0]!.body);
-  appendAuditLog({ t: new Date().toISOString(), action: 'flagsmith-complete', path: calls[0]!.path, status: 200, res: step1Res }, opts.auditLogPath, [client.environmentKey]);
+  appendAuditLog(
+    {
+      t: new Date().toISOString(),
+      action: 'flagsmith-complete',
+      path: calls[0]!.path,
+      status: 200,
+      res: step1Res,
+    },
+    opts.auditLogPath,
+    [client.environmentKey],
+  );
 
   // Execute optional Step 2 unkeyed option fixes
   for (const c of calls.filter((x) => x.step === 2)) {
     const r2 = await client.cli.api(c.path, 'PATCH', c.body);
-    appendAuditLog({ t: new Date().toISOString(), action: 'flagsmith-key-variant', path: c.path, status: 200, res: r2 }, opts.auditLogPath, [client.environmentKey]);
+    appendAuditLog(
+      {
+        t: new Date().toISOString(),
+        action: 'flagsmith-key-variant',
+        path: c.path,
+        status: 200,
+        res: r2,
+      },
+      opts.auditLogPath,
+      [client.environmentKey],
+    );
   }
 
   // Approval 2: Create & start v2
@@ -295,11 +331,19 @@ export async function safeRestartExperiment(
       'POST',
       createPayload,
     );
-    appendAuditLog({ t: new Date().toISOString(), action: 'flagsmith-create-v2', newId: created.id }, opts.auditLogPath, [client.environmentKey]);
+    appendAuditLog(
+      { t: new Date().toISOString(), action: 'flagsmith-create-v2', newId: created.id },
+      opts.auditLogPath,
+      [client.environmentKey],
+    );
 
     const startPath = `api/v1/environments/${client.environmentKey}/experiments/${created.id}/start/`;
     await client.cli.api(startPath, 'POST', {});
-    appendAuditLog({ t: new Date().toISOString(), action: 'flagsmith-start-v2', newId: created.id }, opts.auditLogPath, [client.environmentKey]);
+    appendAuditLog(
+      { t: new Date().toISOString(), action: 'flagsmith-start-v2', newId: created.id },
+      opts.auditLogPath,
+      [client.environmentKey],
+    );
 
     return {
       oldExperimentId: raw.id,
@@ -333,23 +377,34 @@ export async function installSeenMetric(
 ): Promise<{ metricId: number; attached: boolean; skippedApproval?: boolean }> {
   const metrics = await client.rest.listMetrics();
   const eventName = `seen_${opts.feature}`;
-  let metric = metrics.find((m) => m.definition?.event === eventName || m.name === `Seen: ${opts.feature}`);
+  let metric = metrics.find(
+    (m) => m.definition?.event === eventName || m.name === `Seen: ${opts.feature}`,
+  );
 
   const exp = opts.experimentId
     ? await client.rest.getExperiment(opts.experimentId)
-    : await findExperimentForFeature(client.rest, opts.feature, ['created', 'running', 'paused']).catch(() => null);
+    : await findExperimentForFeature(client.rest, opts.feature, [
+        'created',
+        'running',
+        'paused',
+      ]).catch(() => null);
 
   const metricPayload = {
     name: `Seen: ${opts.feature}`,
-    description: 'Informational Exposcope metric measuring real-traffic viewport visibility (>=50% for >=500ms).',
+    description:
+      'Informational Exposcope metric measuring real-traffic viewport visibility (>=50% for >=500ms).',
     aggregation: 'occurrence',
     direction: 'informational',
     definition: { version: 1, event: eventName },
   };
 
   const previewLines = [
-    metric ? `Reuse existing metric #${metric.id} (${metric.name})` : `POST api/v1/environments/${client.environmentKey}/experiment-metrics/\n${JSON.stringify(metricPayload, null, 2)}`,
-    exp ? `POST api/v1/environments/${client.environmentKey}/experiments/${exp.id}/metrics/ {"metric": <id>, "expected_direction": "increase"}` : '(No active experiment found to attach; metric will be ready for start/restart)',
+    metric
+      ? `Reuse existing metric #${metric.id} (${metric.name})`
+      : `POST api/v1/environments/${client.environmentKey}/experiment-metrics/\n${JSON.stringify(metricPayload, null, 2)}`,
+    exp
+      ? `POST api/v1/environments/${client.environmentKey}/experiments/${exp.id}/metrics/ {"metric": <id>, "expected_direction": "increase"}`
+      : '(No active experiment found to attach; metric will be ready for start/restart)',
   ].join('\n\n');
 
   const decision = await approve({
@@ -375,7 +430,11 @@ export async function installSeenMetric(
       'POST',
       metricPayload,
     );
-    appendAuditLog({ t: new Date().toISOString(), action: 'flagsmith-create-seen-metric', metricId: metric!.id }, opts.auditLogPath, [client.environmentKey]);
+    appendAuditLog(
+      { t: new Date().toISOString(), action: 'flagsmith-create-seen-metric', metricId: metric!.id },
+      opts.auditLogPath,
+      [client.environmentKey],
+    );
   }
 
   let attached = false;
@@ -387,7 +446,16 @@ export async function installSeenMetric(
         { metric: metric!.id, expected_direction: 'increase' },
       );
       attached = true;
-      appendAuditLog({ t: new Date().toISOString(), action: 'flagsmith-attach-seen-metric', experimentId: exp.id, metricId: metric!.id }, opts.auditLogPath, [client.environmentKey]);
+      appendAuditLog(
+        {
+          t: new Date().toISOString(),
+          action: 'flagsmith-attach-seen-metric',
+          experimentId: exp.id,
+          metricId: metric!.id,
+        },
+        opts.auditLogPath,
+        [client.environmentKey],
+      );
     } catch {
       attached = false;
     }
@@ -414,10 +482,18 @@ export async function gatedStartExperiment(
     auditLogPath?: string;
     promptFn?: (msg: string) => Promise<string | symbol>;
   },
-): Promise<{ started: boolean; experimentId: number; score: number; readoutDateIso?: string; reason: string }> {
+): Promise<{
+  started: boolean;
+  experimentId: number;
+  score: number;
+  readoutDateIso?: string;
+  reason: string;
+}> {
   const exp = await findExperimentForFeature(client.rest, opts.feature, ['created']);
   if (exp.status !== 'created') {
-    throw new Error(`Experiment #${exp.id} ("${exp.name}") is "${exp.status}", expected "created" for gated start.`);
+    throw new Error(
+      `Experiment #${exp.id} ("${exp.name}") is "${exp.status}", expected "created" for gated start.`,
+    );
   }
 
   if (opts.installSeenIfMissing !== false) {
@@ -470,7 +546,16 @@ export async function gatedStartExperiment(
   }
 
   await client.cli.api(startPath, 'POST', {});
-  appendAuditLog({ t: new Date().toISOString(), action: 'flagsmith-start', experimentId: exp.id, score: audit.score }, opts.auditLogPath, [client.environmentKey]);
+  appendAuditLog(
+    {
+      t: new Date().toISOString(),
+      action: 'flagsmith-start',
+      experimentId: exp.id,
+      score: audit.score,
+    },
+    opts.auditLogPath,
+    [client.environmentKey],
+  );
   const readout = computeReadoutDate({ baselineRate: 0.1, dailyExposuresTotal: 400 });
 
   return {
@@ -516,7 +601,11 @@ export async function annotateExperiment(
 
   if (!decision.approved) return { updated: false, experimentId: exp.id };
   await client.cli.api(pathUrl, 'PATCH', payload);
-  appendAuditLog({ t: new Date().toISOString(), action: 'flagsmith-annotate', experimentId: exp.id }, opts.auditLogPath, [client.environmentKey]);
+  appendAuditLog(
+    { t: new Date().toISOString(), action: 'flagsmith-annotate', experimentId: exp.id },
+    opts.auditLogPath,
+    [client.environmentKey],
+  );
   return { updated: true, experimentId: exp.id };
 }
 
@@ -552,6 +641,10 @@ export async function pauseExperiment(
 
   if (!decision.approved) return { paused: false, experimentId: exp.id };
   await client.cli.api(pathUrl, 'POST', {});
-  appendAuditLog({ t: new Date().toISOString(), action: 'flagsmith-pause', experimentId: exp.id }, opts.auditLogPath, [client.environmentKey]);
+  appendAuditLog(
+    { t: new Date().toISOString(), action: 'flagsmith-pause', experimentId: exp.id },
+    opts.auditLogPath,
+    [client.environmentKey],
+  );
   return { paused: true, experimentId: exp.id };
 }

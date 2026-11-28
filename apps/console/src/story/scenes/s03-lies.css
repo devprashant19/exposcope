@@ -4,120 +4,382 @@
  * Plex Sans for all copy; Plex Mono only for code.
  */
 .lies {
-  position: relative; height: 100%; padding-top: 24px;
-  display: grid; grid-template-columns: minmax(300px, 0.95fr) 1.75fr; align-items: center; gap: clamp(20px, 2.6vw, 48px);
+  position: relative;
+  height: 100%;
+  padding-top: 24px;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.95fr) 1.75fr;
+  align-items: center;
+  gap: clamp(20px, 2.6vw, 48px);
 }
 .lies::before {
-  content: ''; position: absolute; inset: -96px calc(-1 * var(--s-gutter)) -40px; pointer-events: none; z-index: -1;
+  content: '';
+  position: absolute;
+  inset: -96px calc(-1 * var(--s-gutter)) -40px;
+  pointer-events: none;
+  z-index: -1;
   background:
     radial-gradient(55% 60% at 88% 8%, rgba(255, 140, 40, 0.14), transparent 70%),
     radial-gradient(40% 50% at 10% 100%, rgba(255, 176, 32, 0.06), transparent 70%);
 }
-.lies-text { display: grid; gap: 20px; align-content: center; }
-.lies-title { font-size: clamp(34px, min(3.5vw, 7vh), 66px); }
-.lies-lede { margin: 0; max-width: 34ch; font: 400 clamp(15px, 1.1vw, 18px)/1.55 var(--s-display); color: var(--s-ink-2); }
-.lies-legend { list-style: none; margin: 8px 0 0; padding: 18px 0 0; display: grid; gap: 12px; max-width: 360px; border-top: 1px solid var(--s-glass-line); }
-.lies-legend li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: baseline; font: 400 14px/1.45 var(--s-display); color: var(--s-ink-2); }
-.lies-legend b { color: var(--s-ink); font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; margin-right: 6px; }
-.lies-legend i { display: block; height: 2px; border-radius: 2px; transform: translateY(-4px); }
-.lies-legend .lg-a { background: var(--s-claim); box-shadow: 0 0 10px rgba(255, 176, 32, 0.6); }
-.lies-legend .lg-g { background: var(--s-seen); box-shadow: 0 0 10px rgba(59, 227, 143, 0.55); }
+.lies-text {
+  display: grid;
+  gap: 20px;
+  align-content: center;
+}
+.lies-title {
+  font-size: clamp(34px, min(3.5vw, 7vh), 66px);
+}
+.lies-lede {
+  margin: 0;
+  max-width: 34ch;
+  font: 400 clamp(15px, 1.1vw, 18px)/1.55 var(--s-display);
+  color: var(--s-ink-2);
+}
+.lies-legend {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 18px 0 0;
+  display: grid;
+  gap: 12px;
+  max-width: 360px;
+  border-top: 1px solid var(--s-glass-line);
+}
+.lies-legend li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  font: 400 14px/1.45 var(--s-display);
+  color: var(--s-ink-2);
+}
+.lies-legend b {
+  color: var(--s-ink);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 12px;
+  margin-right: 6px;
+}
+.lies-legend i {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  transform: translateY(-4px);
+}
+.lies-legend .lg-a {
+  background: var(--s-claim);
+  box-shadow: 0 0 10px rgba(255, 176, 32, 0.6);
+}
+.lies-legend .lg-g {
+  background: var(--s-seen);
+  box-shadow: 0 0 10px rgba(59, 227, 143, 0.55);
+}
 
 .lies-track {
-  position: relative; min-width: 0; container-type: inline-size;
+  position: relative;
+  min-width: 0;
+  container-type: inline-size;
   /* soft edge on the left only; the mask box is huge so the corner fly-in from the bottom-right is not clipped */
   -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 40px, #000 58px);
   mask-image: linear-gradient(90deg, transparent 0, transparent 40px, #000 58px);
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-size: 400vw 400vh; mask-size: 400vw 400vh;
-  -webkit-mask-position: 0 -150vh; mask-position: 0 -150vh;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 400vw 400vh;
+  mask-size: 400vw 400vh;
+  -webkit-mask-position: 0 -150vh;
+  mask-position: 0 -150vh;
 }
 .lies-row {
   --drift: 0;
   --gap: clamp(14px, 1.2vw, 20px);
-  list-style: none; margin: 0; padding: 0 0 0 58px; display: flex; gap: var(--gap); width: max-content;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 58px;
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
   perspective: 1400px;
   /* drift = exactly enough to bring the last card into the column (cards are sized so three fit after the fade) */
   transform: translateX(calc(var(--drift) * min(0px, 100cqw - 100%)));
   will-change: transform;
 }
 .lies-card {
-  width: clamp(268px, calc((100cqw - 58px - 2 * var(--gap)) / 3), 360px); padding: 20px 20px 18px; display: grid; gap: 12px; align-content: start;
-  transform-origin: 100% 100%; will-change: transform, opacity, filter;
+  width: clamp(268px, calc((100cqw - 58px - 2 * var(--gap)) / 3), 360px);
+  padding: 20px 20px 18px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  transform-origin: 100% 100%;
+  will-change: transform, opacity, filter;
   /* near-solid fill so the galaxy behind never shows through the text; a softer, more translucent edge */
   background: linear-gradient(180deg, rgba(34, 22, 15, 0.95), rgba(14, 9, 6, 0.96));
   border-color: rgba(255, 228, 200, 0.075);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 214, 0.05);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 236, 214, 0.05);
 }
-.lies-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.lies-code { font: 500 12px/1 var(--s-mono); letter-spacing: 0.08em; color: var(--s-ink-3); }
-.lies-verdict { font: 500 11px/1 var(--s-display); letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
-.lies-verdict.tone-a { color: var(--s-claim); background: rgba(255, 176, 32, 0.08); }
-.lies-verdict.tone-g { color: var(--s-seen); background: rgba(59, 227, 143, 0.07); }
-.lies-name { font-size: clamp(26px, 2vw, 34px); line-height: 1; }
+.lies-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.lies-code {
+  font: 500 12px/1 var(--s-mono);
+  letter-spacing: 0.08em;
+  color: var(--s-ink-3);
+}
+.lies-verdict {
+  font: 500 11px/1 var(--s-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.lies-verdict.tone-a {
+  color: var(--s-claim);
+  background: rgba(255, 176, 32, 0.08);
+}
+.lies-verdict.tone-g {
+  color: var(--s-seen);
+  background: rgba(59, 227, 143, 0.07);
+}
+.lies-name {
+  font-size: clamp(26px, 2vw, 34px);
+  line-height: 1;
+}
 
-.lies-trace { width: 100%; height: auto; display: block; overflow: visible; margin: 2px 0 4px; }
-.lies-rail { stroke: rgba(255, 228, 200, 0.12); stroke-width: 1; }
-.lies-ch { font: 500 7px var(--s-display); letter-spacing: 0.14em; text-transform: uppercase; }
-.lies-ch-a { fill: var(--s-claim); }
-.lies-ch-g { fill: var(--s-seen); }
-.lies-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.lies-line-a { stroke: var(--s-claim); filter: drop-shadow(0 0 3px rgba(255, 176, 32, 0.7)); }
-.lies-line-g { stroke: var(--s-seen); filter: drop-shadow(0 0 3px rgba(59, 227, 143, 0.6)); }
-.lies-line.is-dash { stroke-dasharray: 3 4; opacity: 0.55; filter: none; }
-.lies-mark line { stroke: rgba(255, 236, 214, 0.32); stroke-width: 1; stroke-dasharray: 1 3; }
-.lies-mark text { font: 400 7px var(--s-display); fill: var(--s-ink-2); letter-spacing: 0.04em; }
-.lies-mark.is-ghost line { stroke: rgba(255, 236, 214, 0.18); }
-.lies-mark.is-ghost text { fill: var(--s-ink-3); }
-.lies-cross { stroke: var(--s-gap); stroke-width: 1.8; fill: none; stroke-linecap: round; }
-.lies-note { font: 500 7px var(--s-display); letter-spacing: 0.08em; text-transform: uppercase; }
-.lies-note-r { fill: var(--s-gap); }
-.lies-note-a { fill: var(--s-claim); }
-.lies-note-g { fill: var(--s-seen); }
+.lies-trace {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  margin: 2px 0 4px;
+}
+.lies-rail {
+  stroke: rgba(255, 228, 200, 0.12);
+  stroke-width: 1;
+}
+.lies-ch {
+  font: 500 7px var(--s-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.lies-ch-a {
+  fill: var(--s-claim);
+}
+.lies-ch-g {
+  fill: var(--s-seen);
+}
+.lies-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.lies-line-a {
+  stroke: var(--s-claim);
+  filter: drop-shadow(0 0 3px rgba(255, 176, 32, 0.7));
+}
+.lies-line-g {
+  stroke: var(--s-seen);
+  filter: drop-shadow(0 0 3px rgba(59, 227, 143, 0.6));
+}
+.lies-line.is-dash {
+  stroke-dasharray: 3 4;
+  opacity: 0.55;
+  filter: none;
+}
+.lies-mark line {
+  stroke: rgba(255, 236, 214, 0.32);
+  stroke-width: 1;
+  stroke-dasharray: 1 3;
+}
+.lies-mark text {
+  font: 400 7px var(--s-display);
+  fill: var(--s-ink-2);
+  letter-spacing: 0.04em;
+}
+.lies-mark.is-ghost line {
+  stroke: rgba(255, 236, 214, 0.18);
+}
+.lies-mark.is-ghost text {
+  fill: var(--s-ink-3);
+}
+.lies-cross {
+  stroke: var(--s-gap);
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+}
+.lies-note {
+  font: 500 7px var(--s-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lies-note-r {
+  fill: var(--s-gap);
+}
+.lies-note-a {
+  fill: var(--s-claim);
+}
+.lies-note-g {
+  fill: var(--s-seen);
+}
 
-.lies-snippet { margin: 0; font: 400 11.5px/1.55 var(--s-mono); padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 228, 200, 0.07); overflow: hidden; }
-.lies-snippet code { font: inherit; color: #e9dccd; white-space: pre; }
-.lies-sentence { margin: 0; font: 400 14.5px/1.5 var(--s-display); color: var(--s-ink-2); }
-.lies-sdk { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-top: 10px; border-top: 1px solid var(--s-glass-line); }
-.lies-sdk-k { font: 500 11px/1 var(--s-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--s-ink-3); margin-right: 2px; }
-.lies-sdk code { font: 500 12px/1 var(--s-mono); color: var(--s-claim); padding: 5px 7px; border-radius: 6px; background: rgba(255, 176, 32, 0.08); }
-.lies-sdk-n { font: 400 12.5px/1 var(--s-display); color: var(--s-ink-3); }
+.lies-snippet {
+  margin: 0;
+  font: 400 11.5px/1.55 var(--s-mono);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 228, 200, 0.07);
+  overflow: hidden;
+}
+.lies-snippet code {
+  font: inherit;
+  color: #e9dccd;
+  white-space: pre;
+}
+.lies-sentence {
+  margin: 0;
+  font: 400 14.5px/1.5 var(--s-display);
+  color: var(--s-ink-2);
+}
+.lies-sdk {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--s-glass-line);
+}
+.lies-sdk-k {
+  font: 500 11px/1 var(--s-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--s-ink-3);
+  margin-right: 2px;
+}
+.lies-sdk code {
+  font: 500 12px/1 var(--s-mono);
+  color: var(--s-claim);
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: rgba(255, 176, 32, 0.08);
+}
+.lies-sdk-n {
+  font: 400 12.5px/1 var(--s-display);
+  color: var(--s-ink-3);
+}
 
 /* a column too narrow for three cards shows exactly two, so each rest shows whole cards (1-2, then 3-4) */
 @container (min-width: 540px) and (max-width: 920px) {
-  .lies-card { width: calc((100cqw - 58px - var(--gap)) / 2); }
+  .lies-card {
+    width: calc((100cqw - 58px - var(--gap)) / 2);
+  }
 }
 
 /* short screens: tighten the card */
 @media (max-height: 820px) and (min-width: 721px) {
-  .lies-card { gap: 9px; padding: 16px 18px 14px; }
-  .lies-sentence { font-size: 13.5px; line-height: 1.42; }
-  .lies-snippet { padding: 8px 10px; }
-  .lies-snippet { font-size: 11px; line-height: 1.45; }
-  .lies-legend li { font-size: 13px; }
-  .lies-text { gap: 16px; }
+  .lies-card {
+    gap: 9px;
+    padding: 16px 18px 14px;
+  }
+  .lies-sentence {
+    font-size: 13.5px;
+    line-height: 1.42;
+  }
+  .lies-snippet {
+    padding: 8px 10px;
+  }
+  .lies-snippet {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .lies-legend li {
+    font-size: 13px;
+  }
+  .lies-text {
+    gap: 16px;
+  }
 }
 @media (max-width: 720px) {
-  .lies { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; gap: 18px; padding-top: 16px; }
-  .lies-text { gap: 12px; }
-  .lies-lede { font-size: 14.5px; }
-  .lies-legend { gap: 6px; margin-top: 0; padding-top: 12px; }
-  .lies-legend li { font-size: 12.5px; grid-template-columns: 18px 1fr; gap: 8px; }
-  .lies-lede { display: none; }
-  .lies-track { -webkit-mask-image: none; mask-image: none; }
+  .lies {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 18px;
+    padding-top: 16px;
+  }
+  .lies-text {
+    gap: 12px;
+  }
+  .lies-lede {
+    font-size: 14.5px;
+  }
+  .lies-legend {
+    gap: 6px;
+    margin-top: 0;
+    padding-top: 12px;
+  }
+  .lies-legend li {
+    font-size: 12.5px;
+    grid-template-columns: 18px 1fr;
+    gap: 8px;
+  }
+  .lies-lede {
+    display: none;
+  }
+  .lies-track {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
   /* phones: the drift steps exactly one card per rest */
-  .lies-row { --cw: min(318px, calc(100vw - 2 * var(--s-gutter))); padding-left: 0; transform: translateX(calc(var(--drift) * -3 * (var(--cw) + var(--gap)))); }
-  .lies-card { width: var(--cw); padding: 16px; gap: 9px; }
-  .lies-name { font-size: 26px; }
-  .lies-sdk-n { display: none; }
-  .lies-sentence { font-size: 14px; }
+  .lies-row {
+    --cw: min(318px, calc(100vw - 2 * var(--s-gutter)));
+    padding-left: 0;
+    transform: translateX(calc(var(--drift) * -3 * (var(--cw) + var(--gap))));
+  }
+  .lies-card {
+    width: var(--cw);
+    padding: 16px;
+    gap: 9px;
+  }
+  .lies-name {
+    font-size: 26px;
+  }
+  .lies-sdk-n {
+    display: none;
+  }
+  .lies-sentence {
+    font-size: 14px;
+  }
 }
 
 /* reduced motion: a calm grid of the four cards under the text */
-.story-static .lies { height: auto; grid-template-columns: 1fr; }
-.story-static .lies-track { -webkit-mask-image: none; mask-image: none; }
-.story-static .lies-row { padding-left: 0; transform: none; width: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
-.story-static .lies-card { width: auto; }
+.story-static .lies {
+  height: auto;
+  grid-template-columns: 1fr;
+}
+.story-static .lies-track {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.story-static .lies-row {
+  padding-left: 0;
+  transform: none;
+  width: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+}
+.story-static .lies-card {
+  width: auto;
+}
 .s-glass.lies-card {
   /* beats the shared .s-glass fill (same specificity, loaded later), which left the cards see-through */
   background: linear-gradient(180deg, rgba(34, 22, 15, 0.95), rgba(14, 9, 6, 0.96));

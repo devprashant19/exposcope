@@ -26,7 +26,13 @@ import { renderSparklineSvg } from '../src/trend.js';
 
 const SECRET = 'ser.TopSecretEnvKey12345'; // gitleaks:allow (fake key: tests that redaction removes it)
 
-function audit(runId: string, generatedAt: string, feature: string, score: number, codes: string[] = []): AuditRunOutput {
+function audit(
+  runId: string,
+  generatedAt: string,
+  feature: string,
+  score: number,
+  codes: string[] = [],
+): AuditRunOutput {
   return {
     schemaVersion: '1.0.0',
     runId,
@@ -59,7 +65,13 @@ function audit(runId: string, generatedAt: string, feature: string, score: numbe
           fixHint: 'CM-1' as const,
         })),
         dilution: { control: 0.2, banner: 0.8 },
-        thresholdsUsed: { visibleRatio: 0.5, visibleMs: 500, flickerMs: 100, failBelowScore: 80, profileWeights: {} },
+        thresholdsUsed: {
+          visibleRatio: 0.5,
+          visibleMs: 500,
+          flickerMs: 100,
+          failBelowScore: 80,
+          profileWeights: {},
+        },
       },
     ],
   };
@@ -91,10 +103,17 @@ function makeRunsDir(): string {
     const dir = path.join(runs, a.runId);
     fs.mkdirSync(path.join(dir, 'screenshots'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'audit.json'), JSON.stringify(a));
-    fs.writeFileSync(path.join(dir, 'sessions.ndjson'), sessions.map((s) => JSON.stringify(s)).join('\n') + '\n');
+    fs.writeFileSync(
+      path.join(dir, 'sessions.ndjson'),
+      sessions.map((s) => JSON.stringify(s)).join('\n') + '\n',
+    );
     fs.writeFileSync(path.join(dir, 'screenshots', 'a.png'), 'png');
   };
-  write(audit('buglab-b1', '2026-11-26T10:00:00Z', 'free_shipping_banner', 57, ['XS-01']), [session('s1', 'buglab-b1'), session('s2', 'buglab-b1'), session('s3', 'buglab-b1')]);
+  write(audit('buglab-b1', '2026-11-26T10:00:00Z', 'free_shipping_banner', 57, ['XS-01']), [
+    session('s1', 'buglab-b1'),
+    session('s2', 'buglab-b1'),
+    session('s3', 'buglab-b1'),
+  ]);
   write(audit('buglab-none', '2026-11-26T11:00:00Z', 'free_shipping_banner', 100));
   write(audit('e2e-live-b1', '2026-11-26T09:00:00Z', 'free_shipping_banner', 40, ['XS-01']));
   fs.mkdirSync(path.join(root, 'bug-lab'), { recursive: true });
@@ -132,7 +151,12 @@ describe('console API data mapping', () => {
     expect(b1.kind).toBe('bug-lab');
     expect(b1.sessionCount).toBe(3);
     expect(b1.screenshotCount).toBe(1);
-    expect(b1.experiments[0]).toMatchObject({ score: 57, issueCodes: ['XS-01'], dilutionMax: 0.8, worstSeverity: 'high' });
+    expect(b1.experiments[0]).toMatchObject({
+      score: 57,
+      issueCodes: ['XS-01'],
+      dilutionMax: 0.8,
+      worstSeverity: 'high',
+    });
     expect(out.trend.free_shipping_banner!.map((p) => p.score)).toEqual([40, 57, 100]);
     expect(buildFeatureTrend([])).toEqual({});
   });
@@ -148,20 +172,46 @@ describe('console API data mapping', () => {
   });
 
   it('scores bug-lab cases with the bug-lab/score.ts rule', () => {
-    const b1 = scoreLabCase({ lab: 'B1', expect: [{ code: 'XS-01', feature: 'free_shipping_banner' }] }, audit('buglab-b1', 't', 'free_shipping_banner', 57, ['XS-01']));
+    const b1 = scoreLabCase(
+      { lab: 'B1', expect: [{ code: 'XS-01', feature: 'free_shipping_banner' }] },
+      audit('buglab-b1', 't', 'free_shipping_banner', 57, ['XS-01']),
+    );
     expect(b1).toMatchObject({ tp: 1, fn: 0, fp: 0, passed: true });
-    const extra = scoreLabCase({ lab: 'B1', expect: [{ code: 'XS-01', feature: 'free_shipping_banner' }] }, audit('buglab-b1', 't', 'free_shipping_banner', 30, ['XS-01', 'XS-07']));
+    const extra = scoreLabCase(
+      { lab: 'B1', expect: [{ code: 'XS-01', feature: 'free_shipping_banner' }] },
+      audit('buglab-b1', 't', 'free_shipping_banner', 30, ['XS-01', 'XS-07']),
+    );
     expect(extra).toMatchObject({ tp: 1, fp: 1, passed: true });
-    const clean = scoreLabCase({ lab: 'none', expect: [] }, audit('buglab-none', 't', 'free_shipping_banner', 60, ['XS-03']));
+    const clean = scoreLabCase(
+      { lab: 'none', expect: [] },
+      audit('buglab-none', 't', 'free_shipping_banner', 60, ['XS-03']),
+    );
     expect(clean).toMatchObject({ fp: 1, passed: false, clean: true });
-    const missing = scoreLabCase({ lab: 'B9', expect: [{ code: 'XS-09', feature: 'checkout_cta_copy' }] }, null);
+    const missing = scoreLabCase(
+      { lab: 'B9', expect: [{ code: 'XS-09', feature: 'checkout_cta_copy' }] },
+      null,
+    );
     expect(missing).toMatchObject({ hasRun: false, fn: 1, passed: false });
 
     const lab = buildLab(
-      { app: 'brewbox', cases: [{ lab: 'B1', expect: [{ code: 'XS-01', feature: 'f' }] }, { lab: 'none', expect: [] }] },
+      {
+        app: 'brewbox',
+        cases: [
+          { lab: 'B1', expect: [{ code: 'XS-01', feature: 'f' }] },
+          { lab: 'none', expect: [] },
+        ],
+      },
       (id) => (id === 'buglab-b1' ? audit(id, 't', 'f', 57, ['XS-01']) : audit(id, 't', 'f', 100)),
     );
-    expect(lab.totals).toMatchObject({ tp: 1, fn: 0, fp: 0, recall: 1, precision: 1, cleanFp: 0, passed: 2 });
+    expect(lab.totals).toMatchObject({
+      tp: 1,
+      fn: 0,
+      fp: 0,
+      recall: 1,
+      precision: 1,
+      cleanFp: 0,
+      passed: 2,
+    });
   });
 
   it('renders an SVG sparkline instead of ASCII blocks', () => {
@@ -178,12 +228,23 @@ describe('exposcope ui server', () => {
   it('serves the JSON API, run artifacts, SPA fallback and rejects traversal', async () => {
     const runs = makeRunsDir();
     const consoleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xs-console-dist-'));
-    fs.writeFileSync(path.join(consoleDir, 'index.html'), '<!doctype html><title>Exposcope Console</title><div id="root"></div>');
+    fs.writeFileSync(
+      path.join(consoleDir, 'index.html'),
+      '<!doctype html><title>Exposcope Console</title><div id="root"></div>',
+    );
     fs.mkdirSync(path.join(consoleDir, 'assets'));
     fs.writeFileSync(path.join(consoleDir, 'assets', 'app.js'), 'console.log(1)');
-    const ui = await startUiServer({ runsDir: runs, port: 0, consoleDir, watchUrl: 'http://127.0.0.1:9', secrets: [SECRET] });
+    const ui = await startUiServer({
+      runsDir: runs,
+      port: 0,
+      consoleDir,
+      watchUrl: 'http://127.0.0.1:9',
+      secrets: [SECRET],
+    });
     try {
-      const list = (await (await fetch(`${ui.url}/api/runs`)).json()) as { runs: { runId: string }[] };
+      const list = (await (await fetch(`${ui.url}/api/runs`)).json()) as {
+        runs: { runId: string }[];
+      };
       expect(list.runs).toHaveLength(3);
 
       const one = (await (await fetch(`${ui.url}/api/runs/buglab-b1`)).json()) as AuditRunOutput;
@@ -193,13 +254,17 @@ describe('exposcope ui server', () => {
       expect(JSON.parse(sess).returned).toBe(1);
       expect(sess).not.toContain(SECRET);
 
-      const lab = (await (await fetch(`${ui.url}/api/lab`)).json()) as { totals: { tp: number; fn: number; cases: number } };
+      const lab = (await (await fetch(`${ui.url}/api/lab`)).json()) as {
+        totals: { tp: number; fn: number; cases: number };
+      };
       expect(lab.totals).toMatchObject({ cases: 3, tp: 1, fn: 1 });
 
       expect((await fetch(`${ui.url}/api/runs/nope`)).status).toBe(404);
       expect((await fetch(`${ui.url}/api/runs/..%2F..%2Fetc`)).status).toBe(404); // decoded path never matches a run route
       expect((await fetch(`${ui.url}/api/runs/bad%20id`)).status).toBe(400);
-      expect((await fetch(`${ui.url}/runs/..%2F..%2Fbug-lab%2Fground-truth.json`)).status).toBe(403);
+      expect((await fetch(`${ui.url}/runs/..%2F..%2Fbug-lab%2Fground-truth.json`)).status).toBe(
+        403,
+      );
       expect((await fetch(`${ui.url}/runs/buglab-b1/screenshots/a.png`)).status).toBe(200);
 
       const live = (await (await fetch(`${ui.url}/api/live/status`)).json()) as { active: boolean };
@@ -209,7 +274,9 @@ describe('exposcope ui server', () => {
       const spa = await fetch(`${ui.url}/audits/buglab-b1`);
       expect(spa.status).toBe(200);
       expect(await spa.text()).toContain('Exposcope Console');
-      expect((await fetch(`${ui.url}/assets/app.js`)).headers.get('cache-control')).toContain('immutable');
+      expect((await fetch(`${ui.url}/assets/app.js`)).headers.get('cache-control')).toContain(
+        'immutable',
+      );
       expect((await fetch(`${ui.url}/assets/missing.js`)).status).toBe(404);
       expect(await (await fetch(`${ui.url}/legacy`)).text()).toContain('<svg');
       expect((await fetch(`${ui.url}/api/runs`, { method: 'POST' })).status).toBe(405);

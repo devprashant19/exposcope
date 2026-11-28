@@ -45,7 +45,9 @@ export function computeDilutionByVariant(
     for (const [profile, w] of Object.entries(profileWeights)) {
       const pSessions = vSessions.filter((s) => s.profile === profile);
       const exposed = pSessions.filter((s) =>
-        s.events.some((e) => e.event === '$flag_exposure' && e.feature_name === feature && e.delivered),
+        s.events.some(
+          (e) => e.event === '$flag_exposure' && e.feature_name === feature && e.delivered,
+        ),
       );
       if (exposed.length === 0) continue;
       const diluted = exposed.filter((s) => {
@@ -56,7 +58,8 @@ export function computeDilutionByVariant(
       weightedExposed += w;
       weightedDiluted += w * (diluted.length / exposed.length);
     }
-    out[variant] = weightedExposed > 0 ? Math.round((weightedDiluted / weightedExposed) * 1000) / 1000 : 0;
+    out[variant] =
+      weightedExposed > 0 ? Math.round((weightedDiluted / weightedExposed) * 1000) / 1000 : 0;
   }
   return out;
 }
@@ -98,13 +101,22 @@ export function estimateCorrectedEffect(params: {
 /**
  * Bounce-loss bias `ℓ`: share of `bounce-3s` sessions whose exposure failed to reach Flagsmith naturally (`F-24`).
  */
-export function estimateBounceLoss(sessions: Session[], feature: string): BounceLossEstimate | undefined {
-  const bounce = sessions.filter((s) => s.identity.feature === feature && s.profile === 'bounce-3s');
+export function estimateBounceLoss(
+  sessions: Session[],
+  feature: string,
+): BounceLossEstimate | undefined {
+  const bounce = sessions.filter(
+    (s) => s.identity.feature === feature && s.profile === 'bounce-3s',
+  );
   if (bounce.length === 0) return undefined;
   let lostCount = 0;
   for (const s of bounce) {
     const natural = s.events.some(
-      (e) => e.event === '$flag_exposure' && e.feature_name === feature && e.phase === 'natural' && e.delivered,
+      (e) =>
+        e.event === '$flag_exposure' &&
+        e.feature_name === feature &&
+        e.phase === 'natural' &&
+        e.delivered,
     );
     if (!natural) lostCount++;
   }

@@ -56,7 +56,9 @@ export async function upsertPrComment(params: {
     issue_number: params.issueNumber,
     per_page: 50,
   });
-  const existing = comments.find((c) => typeof c.body === 'string' && c.body.includes(COMMENT_MARKER));
+  const existing = comments.find(
+    (c) => typeof c.body === 'string' && c.body.includes(COMMENT_MARKER),
+  );
   if (existing) {
     await octokit.rest.issues.updateComment({
       owner: params.owner,
@@ -76,23 +78,33 @@ export async function upsertPrComment(params: {
 
 export async function runAction(opts: RunActionOptions): Promise<RunActionResult> {
   if (!fs.existsSync(opts.auditPath)) {
-    throw new Error(`Exposcope audit JSON not found at "${opts.auditPath}". Run \`exposcope run --ci\` first.`);
+    throw new Error(
+      `Exposcope audit JSON not found at "${opts.auditPath}". Run \`exposcope run --ci\` first.`,
+    );
   }
-  const secrets = (opts.secrets ?? [
-    process.env.FLAGSMITH_ENVIRONMENT_KEY ?? '',
-    process.env.FLAGSMITH_API_KEY ?? '',
-    process.env.EXPOSCOPE_USER_TOKEN ?? '',
-  ]).filter(Boolean);
+  const secrets = (
+    opts.secrets ?? [
+      process.env.FLAGSMITH_ENVIRONMENT_KEY ?? '',
+      process.env.FLAGSMITH_API_KEY ?? '',
+      process.env.EXPOSCOPE_USER_TOKEN ?? '',
+    ]
+  ).filter(Boolean);
 
   const run = JSON.parse(fs.readFileSync(opts.auditPath, 'utf8')) as AuditRunOutput;
   const threshold = opts.failBelowScore ?? 80;
   const score = run.overallScore;
   const findingsCount =
-    run.experiments.reduce((sum, e) => sum + e.findings.filter((f) => f.severity !== 'info').length, 0) +
-    run.coExposureFindings.filter((f) => f.severity !== 'info').length;
+    run.experiments.reduce(
+      (sum, e) => sum + e.findings.filter((f) => f.severity !== 'info').length,
+      0,
+    ) + run.coExposureFindings.filter((f) => f.severity !== 'info').length;
 
-  const sarifPath = path.resolve(opts.sarifOutPath ?? path.join(path.dirname(opts.auditPath), 'exposcope.sarif'));
-  const markdownPath = path.resolve(opts.markdownOutPath ?? path.join(path.dirname(opts.auditPath), 'summary.md'));
+  const sarifPath = path.resolve(
+    opts.sarifOutPath ?? path.join(path.dirname(opts.auditPath), 'exposcope.sarif'),
+  );
+  const markdownPath = path.resolve(
+    opts.markdownOutPath ?? path.join(path.dirname(opts.auditPath), 'summary.md'),
+  );
   fs.mkdirSync(path.dirname(sarifPath), { recursive: true });
   fs.mkdirSync(path.dirname(markdownPath), { recursive: true });
 
@@ -157,7 +169,9 @@ async function mainFromGithubEnv(): Promise<void> {
   await core.summary.write().catch(() => undefined);
 
   if (!res.passed) {
-    core.setFailed(`Exposcope Exposure Integrity Score ${res.score}/100 is below threshold ${threshold}.`);
+    core.setFailed(
+      `Exposcope Exposure Integrity Score ${res.score}/100 is below threshold ${threshold}.`,
+    );
   }
 }
 

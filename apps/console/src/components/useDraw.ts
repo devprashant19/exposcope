@@ -13,7 +13,12 @@ import { EASE_OUT_EXPO } from '../lib/motion';
 
 export function useDraw(
   target: number,
-  { active = true, duration = 1, delay = 0, repeat = false }: { active?: boolean; duration?: number; delay?: number; repeat?: boolean } = {},
+  {
+    active = true,
+    duration = 1,
+    delay = 0,
+    repeat = false,
+  }: { active?: boolean; duration?: number; delay?: number; repeat?: boolean } = {},
 ): MotionValue<number> {
   const reduce = useReducedMotion();
   const mv = useMotionValue(reduce ? target : 0);
@@ -24,7 +29,14 @@ export function useDraw(
     }
     if (!active) return;
     const controls = repeat
-      ? animate(mv, [0, target, target], { duration, delay, times: [0, 0.6, 1], repeat: Infinity, repeatDelay: 0.6, ease: 'easeInOut' })
+      ? animate(mv, [0, target, target], {
+          duration,
+          delay,
+          times: [0, 0.6, 1],
+          repeat: Infinity,
+          repeatDelay: 0.6,
+          ease: 'easeInOut',
+        })
       : animate(mv, target, { duration, delay, ease: EASE_OUT_EXPO });
     return () => controls.stop();
   }, [target, active, duration, delay, repeat, reduce, mv]);

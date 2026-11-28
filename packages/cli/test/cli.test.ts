@@ -16,7 +16,12 @@ import { resolveConfigAndClients } from '../src/pipeline.js';
 import * as seenSubpath from '../src/seen.js';
 import * as reactSubpath from '../src/react.js';
 import * as testSubpath from '../src/test.js';
-import { buildSparklineAscii, buildTrendPoints, formatTrendTerminal, renderTrendSvg } from '../src/trend.js';
+import {
+  buildSparklineAscii,
+  buildTrendPoints,
+  formatTrendTerminal,
+  renderTrendSvg,
+} from '../src/trend.js';
 import { loadRecordedServerEvents, startRecordServer } from '../src/record-server.js';
 import { startWatchServer } from '../src/watch.js';
 import { startUiServer } from '../src/ui.js';
@@ -27,16 +32,31 @@ describe('exposcope CLI and Phase 8 utilities', () => {
     const names = program.commands.map((c) => c.name());
     expect(names).toEqual(
       expect.arrayContaining([
-        'init', 'plan', 'crawl', 'diagnose', 'run', 'xray',
-        'fix', 'restart', 'start', 'annotate', 'pause',
-        'metrics', 'drift', 'trend', 'ui', 'record-server', 'mcp',
+        'init',
+        'plan',
+        'crawl',
+        'diagnose',
+        'run',
+        'xray',
+        'fix',
+        'restart',
+        'start',
+        'annotate',
+        'pause',
+        'metrics',
+        'drift',
+        'trend',
+        'ui',
+        'record-server',
+        'mcp',
       ]),
     );
     expect(program.helpInformation()).toContain('Exposure is a claim. Exposcope checks it.');
     const runHelp = program.commands.find((c) => c.name() === 'run')?.helpInformation() ?? '';
     expect(runHelp).toContain('--report-health');
     expect(runHelp).toContain('--yes');
-    for (const flag of ['--url', '--api-url', '--route', '--selector']) expect(runHelp).toContain(flag);
+    for (const flag of ['--url', '--api-url', '--route', '--selector'])
+      expect(runHelp).toContain(flag);
     expect(typeof seenSubpath.trackSeen).toBe('function');
     expect(typeof reactSubpath.Exposure).toBe('function');
     expect(typeof testSubpath.registerExposureMatchers).toBe('function');
@@ -92,9 +112,16 @@ describe('exposcope CLI and Phase 8 utilities', () => {
     const out = path.join(tmp, 'exposcope.yml');
     const prog = rootPkg.buildProgram();
     await prog.parseAsync([
-      'node', 'exposcope', 'init',
-      '--non-interactive', '--config', out,
-      '--feature', 'hero_cta', '--app-url', 'http://localhost:3000',
+      'node',
+      'exposcope',
+      'init',
+      '--non-interactive',
+      '--config',
+      out,
+      '--feature',
+      'hero_cta',
+      '--app-url',
+      'http://localhost:3000',
     ]);
     const yaml = fs.readFileSync(out, 'utf8');
     expect(yaml).toContain('feature: hero_cta');
@@ -105,14 +132,24 @@ describe('exposcope CLI and Phase 8 utilities', () => {
   it('init writes a commented, parseable config for an external URL without FLAGSMITH_API_KEY', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xs-cli-init-'));
     const out = path.join(tmp, 'exposcope.yml');
-    await rootPkg.buildProgram().parseAsync([
-      'node', 'exposcope', 'init',
-      '--non-interactive', '--config', out,
-      '--app-url', 'https://staging.example.com',
-      '--feature', 'pricing_cta',
-      '--route', '/pricing',
-      '--api-url', 'https://api.flagsmith.com/api/v1/',
-    ]);
+    await rootPkg
+      .buildProgram()
+      .parseAsync([
+        'node',
+        'exposcope',
+        'init',
+        '--non-interactive',
+        '--config',
+        out,
+        '--app-url',
+        'https://staging.example.com',
+        '--feature',
+        'pricing_cta',
+        '--route',
+        '/pricing',
+        '--api-url',
+        'https://api.flagsmith.com/api/v1/',
+      ]);
     const yaml = fs.readFileSync(out, 'utf8');
     expect(yaml).toContain('# ');
     expect(yaml).toContain('feature: pricing_cta');
@@ -125,14 +162,26 @@ describe('exposcope CLI and Phase 8 utilities', () => {
     expect(cfg.flagsmith.environment).toBe('env-key-test');
     expect(cfg.flagsmith.apiKey).toBe('');
     expect(cfg.app.baseUrl).toBe('https://staging.example.com');
-    expect(cfg.experiments[0]).toMatchObject({ feature: 'pricing_cta', route: '/pricing', selector: '[data-flag="pricing_cta"]' });
+    expect(cfg.experiments[0]).toMatchObject({
+      feature: 'pricing_cta',
+      route: '/pricing',
+      selector: '[data-flag="pricing_cta"]',
+    });
   });
 
   it('init derives the events URL from --api-url (Cloud and self-hosted)', () => {
-    expect(rootPkg.eventsApiUrlFor('https://api.flagsmith.com/api/v1/')).toBe('https://events.api.flagsmith.com/');
-    expect(rootPkg.eventsApiUrlFor('https://edge.api.flagsmith.com/api/v1/')).toBe('https://events.api.flagsmith.com/');
-    expect(rootPkg.eventsApiUrlFor('https://flags.acme.dev/api/v1/')).toBe('https://flags.acme.dev/api/');
-    expect(rootPkg.eventsApiUrlFor('http://localhost:8100/api/v1/')).toBe('http://localhost:8100/api/');
+    expect(rootPkg.eventsApiUrlFor('https://api.flagsmith.com/api/v1/')).toBe(
+      'https://events.api.flagsmith.com/',
+    );
+    expect(rootPkg.eventsApiUrlFor('https://edge.api.flagsmith.com/api/v1/')).toBe(
+      'https://events.api.flagsmith.com/',
+    );
+    expect(rootPkg.eventsApiUrlFor('https://flags.acme.dev/api/v1/')).toBe(
+      'https://flags.acme.dev/api/',
+    );
+    expect(rootPkg.eventsApiUrlFor('http://localhost:8100/api/v1/')).toBe(
+      'http://localhost:8100/api/',
+    );
   });
 
   it('init refuses to overwrite an existing config unless --force', async () => {
@@ -141,10 +190,14 @@ describe('exposcope CLI and Phase 8 utilities', () => {
     fs.writeFileSync(out, 'mine: true\n');
     const exitCode = process.exitCode;
     try {
-      await rootPkg.buildProgram().parseAsync(['node', 'exposcope', 'init', '--non-interactive', '--config', out]);
+      await rootPkg
+        .buildProgram()
+        .parseAsync(['node', 'exposcope', 'init', '--non-interactive', '--config', out]);
       expect(fs.readFileSync(out, 'utf8')).toBe('mine: true\n');
       expect(process.exitCode).toBe(1);
-      await rootPkg.buildProgram().parseAsync(['node', 'exposcope', 'init', '--non-interactive', '--force', '--config', out]);
+      await rootPkg
+        .buildProgram()
+        .parseAsync(['node', 'exposcope', 'init', '--non-interactive', '--force', '--config', out]);
       expect(fs.readFileSync(out, 'utf8')).toContain('flagsmith:');
     } finally {
       process.exitCode = exitCode;
@@ -163,7 +216,14 @@ describe('exposcope CLI and Phase 8 utilities', () => {
         runId: 'run-1',
         generatedAt: '2026-11-25T10:00:00Z',
         overallScore: 52,
-        experiments: [{ feature: 'free_shipping_banner', score: 52, dilution: { banner: 0.7 }, findings: [{ severity: 'high' }] }],
+        experiments: [
+          {
+            feature: 'free_shipping_banner',
+            score: 52,
+            dilution: { banner: 0.7 },
+            findings: [{ severity: 'high' }],
+          },
+        ],
       }),
     );
     fs.writeFileSync(
@@ -172,7 +232,9 @@ describe('exposcope CLI and Phase 8 utilities', () => {
         runId: 'run-2',
         generatedAt: '2026-11-26T10:00:00Z',
         overallScore: 98,
-        experiments: [{ feature: 'free_shipping_banner', score: 98, dilution: { banner: 0.0 }, findings: [] }],
+        experiments: [
+          { feature: 'free_shipping_banner', score: 98, dilution: { banner: 0.0 }, findings: [] },
+        ],
       }),
     );
 

@@ -60,7 +60,15 @@ export function useApi<T>(url: string | null): ApiState<T> {
     setState({ data: cached, error: null, loading: cached === undefined });
     fetchJson<T>(url)
       .then((data) => alive && setState({ data, error: null, loading: false }))
-      .catch((err: unknown) => alive && setState({ data: undefined, error: err instanceof Error ? err.message : String(err), loading: false }));
+      .catch(
+        (err: unknown) =>
+          alive &&
+          setState({
+            data: undefined,
+            error: err instanceof Error ? err.message : String(err),
+            loading: false,
+          }),
+      );
     return () => {
       alive = false;
     };

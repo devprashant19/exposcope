@@ -46,7 +46,9 @@ describe('FlagsmithCli flag update helpers', () => {
       environmentKey: 'raw-secret-123',
       yes: true,
     });
-    expect(cmd).toBe('flagsmith flag update free_shipping_banner -e "$FLAGSMITH_ENVIRONMENT_KEY" --disable --yes');
+    expect(cmd).toBe(
+      'flagsmith flag update free_shipping_banner -e "$FLAGSMITH_ENVIRONMENT_KEY" --disable --yes',
+    );
     expect(cmd).not.toContain('raw-secret-123');
   });
 

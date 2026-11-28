@@ -54,7 +54,12 @@ export interface TrackSeenOptions {
   /** Custom metric event name. Default `seen_${feature}` (must not start with `$`). */
   eventName?: string;
   /** Optional callback invoked immediately after `trackEvent` fires. */
-  onSeen?: (info: { feature: string; eventName: string; variant: string | null; identity: string }) => void;
+  onSeen?: (info: {
+    feature: string;
+    eventName: string;
+    variant: string | null;
+    identity: string;
+  }) => void;
   /** Optional custom dedupe set (primarily for tests or isolated sessions). */
   dedupeStore?: Set<string>;
 }
@@ -126,7 +131,9 @@ export function recordSeenEvent(
   } = opts;
 
   if (eventName.startsWith('$')) {
-    throw new Error(`Invalid eventName "${eventName}": Flagsmith reserves "$" prefixes for SDK events.`);
+    throw new Error(
+      `Invalid eventName "${eventName}": Flagsmith reserves "$" prefixes for SDK events.`,
+    );
   }
 
   const identity = resolveIdentity(flagsmith);
@@ -223,7 +230,11 @@ export function trackSeen(
       if (disconnected) return;
       const entry = entries[0];
       if (!entry) return;
-      if (entry.isIntersecting && entry.intersectionRatio >= ratio && isElementRenderable(element)) {
+      if (
+        entry.isIntersecting &&
+        entry.intersectionRatio >= ratio &&
+        isElementRenderable(element)
+      ) {
         if (timer === null) {
           timer = setTimeout(() => {
             timer = null;

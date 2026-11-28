@@ -36,7 +36,11 @@ export function assertSyntheticIdentities(ids: string[], allowRealIds = false): 
   }
 }
 
-async function runPool<T, R>(items: T[], concurrency: number, worker: (item: T) => Promise<R>): Promise<R[]> {
+async function runPool<T, R>(
+  items: T[],
+  concurrency: number,
+  worker: (item: T) => Promise<R>,
+): Promise<R[]> {
   const results: R[] = new Array(items.length);
   let cursor = 0;
   const runners = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
@@ -73,11 +77,16 @@ export async function planIdentities(params: {
     const buckets = new Map<string, PlannedIdentity[]>();
     for (const v of targetVariants) buckets.set(v, []);
 
-    const maxAttempts = Math.max(targetVariants.length * options.identitiesPerVariant * 3, options.identitiesPerVariant * maxMult);
+    const maxAttempts = Math.max(
+      targetVariants.length * options.identitiesPerVariant * 3,
+      options.identitiesPerVariant * maxMult,
+    );
     let attempts = 0;
 
     while (attempts < maxAttempts) {
-      const remainingVariants = targetVariants.filter((v) => (buckets.get(v)?.length ?? 0) < options.identitiesPerVariant);
+      const remainingVariants = targetVariants.filter(
+        (v) => (buckets.get(v)?.length ?? 0) < options.identitiesPerVariant,
+      );
       if (remainingVariants.length === 0) break;
 
       const batchSize = Math.min(concurrency, maxAttempts - attempts);
@@ -96,7 +105,9 @@ export async function planIdentities(params: {
         if (cliOk) {
           try {
             const ev = await cli.evaluate(exp.feature, id);
-            const expected = ev.variant || (ev.value !== null && ev.value !== undefined ? String(ev.value) : 'control');
+            const expected =
+              ev.variant ||
+              (ev.value !== null && ev.value !== undefined ? String(ev.value) : 'control');
             // The CLI reports the variant but not enrolment. With a rollout below 100%, most identities get the
             // control value WITHOUT being in the experiment, so enrolment comes from the SDK flags endpoint's
             // `metadata.experiment.in_experiment` (what the browser SDK itself uses to decide on exposure).
@@ -112,7 +123,8 @@ export async function planIdentities(params: {
         }
         const flags = await rest.evaluateIdentitySdk(id);
         const f = flags[exp.feature.toLowerCase().replace(/ /g, '_')];
-        const expected = f?.variant || (f?.value !== null && f?.value !== undefined ? String(f.value) : 'control');
+        const expected =
+          f?.variant || (f?.value !== null && f?.value !== undefined ? String(f.value) : 'control');
         const enrolled = f?.experiment ? f.experiment.inExperiment : Boolean(f?.enabled);
         return { id, expected, enrolled };
       });

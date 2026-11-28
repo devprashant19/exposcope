@@ -49,9 +49,9 @@ pnpm -s exposcope run -c G:/exposcope-audits/poemdle-app/exposcope.yml \
 - **Run ID:** `poemdle-sdk` (`10` identities × `6` profiles = `60` sessions)
 - **Exposure Integrity Score:** **`40/100`**
 
-| Finding | Severity | Rate | Breakdown | What happened (plain English) |
-|---|---|---:|---|---|
-| `XS-02` Missing exposure | High | `100%` | `control: 100%`, `compact: 100%`; `full: 100%` | `<footer>` sits below the fold (`y = 1057` desktop, `y = 1766` mobile), so only `full` scroll sessions saw it (`inViewMs = 13,336 ms`). Every visible enrolled session emitted zero `$flag_exposure` events because `flagsmith@3.23.2` predates Flagsmith Experimentation and `src/Home.js` only reads `footer.enabled`. |
+| Finding                  | Severity |   Rate | Breakdown                                      | What happened (plain English)                                                                                                                                                                                                                                                                                            |
+| ------------------------ | -------- | -----: | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `XS-02` Missing exposure | High     | `100%` | `control: 100%`, `compact: 100%`; `full: 100%` | `<footer>` sits below the fold (`y = 1057` desktop, `y = 1766` mobile), so only `full` scroll sessions saw it (`inViewMs = 13,336 ms`). Every visible enrolled session emitted zero `$flag_exposure` events because `flagsmith@3.23.2` predates Flagsmith Experimentation and `src/Home.js` only reads `footer.enabled`. |
 
 - **Identity finding (`sdk` adapter):** `poemdle-app` never calls `flagsmith.identify()` itself, so real visitors only hit `/api/v1/flags/` with no user ID and cannot be split into experiment arms without app code changes. During the crawl, Exposcope's `sdk` adapter found `window.flagsmith` (exposed by `FlagsmithProvider`) and called `identify('xs-poemdle-sdk-...')`, which triggered `/api/v1/identities/?identifier=...` on self-hosted Flagsmith.
 - **SRM / Flagsmith `/exposures/`:** `0` exposures recorded in both arms (`observed: { control: 0, compact: 0 }`).

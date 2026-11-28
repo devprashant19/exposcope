@@ -8,6 +8,7 @@ Scripts proving the four core assumptions against real self-hosted Flagsmith (`h
 4. `s4-exit-flush.mjs` — With default `flushInterval` (10s), are exposures lost on 3s close, and does `pagehide` / `visibilitychange` + `flushEvents()` actually deliver the POST?
 
 Run from repo root (after `infra/bootstrap.sh` and `pnpm install`):
+
 ```bash
 node spikes/run-all.mjs
 ```

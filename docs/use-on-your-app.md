@@ -21,13 +21,13 @@ In a terminal, leave out `--non-interactive` and `init` asks for each value. It 
 - **Environment variables.** Values may use `${VAR}` (the run stops with `Missing environment variable` if it is unset or empty) or `${VAR:-fallback}`. The generated file uses `environment: ${FLAGSMITH_ENVIRONMENT_KEY}` and `apiKey: ${FLAGSMITH_API_KEY:-}`. The API key is optional for read-only runs, so a run works when only the environment key is set.
 - **`app.identity.adapter`** says how each synthetic identity gets into your app. The generated file uses `query` with `param: fs_identity`.
 
-| Adapter | Required field | What the crawler does |
-|---|---|---|
-| `query` | `param` | Adds `?<param>=<identity>` to the URL |
-| `localStorage` | `key` | Sets that localStorage key before the page loads |
-| `cookie` | `cookieName` | Sets that cookie |
-| `custom` | `customSnippet` | After load, runs your snippet with `{{identity}}` replaced |
-| `sdk` | none | After load, calls `window.flagsmith.identify(<identity>)` if it exists |
+| Adapter        | Required field  | What the crawler does                                                  |
+| -------------- | --------------- | ---------------------------------------------------------------------- |
+| `query`        | `param`         | Adds `?<param>=<identity>` to the URL                                  |
+| `localStorage` | `key`           | Sets that localStorage key before the page loads                       |
+| `cookie`       | `cookieName`    | Sets that cookie                                                       |
+| `custom`       | `customSnippet` | After load, runs your snippet with `{{identity}}` replaced             |
+| `sdk`          | none            | After load, calls `window.flagsmith.identify(<identity>)` if it exists |
 
 Your app has to read the identity from that place and pass it to Flagsmith; Exposcope does not change your code.
 
@@ -69,13 +69,13 @@ score = clamp(100 - sum(weight * rate * 100), 0, 100)
 
 `rate` is the share of sessions a finding affects. Weights:
 
-| Finding | Weight |
-|---|---|
-| `XS-01`, `XS-02`, `XS-05` | 0.6 |
-| `XS-13` | 0.5 |
-| `XS-03`, `XS-07`, `XS-10`, `XS-11` | 0.4 |
-| `XS-04`, `XS-08`, `XS-09` | 0.3 |
-| `XS-06`, `XS-12`, `XS-14` | 0 |
+| Finding                            | Weight |
+| ---------------------------------- | ------ |
+| `XS-01`, `XS-02`, `XS-05`          | 0.6    |
+| `XS-13`                            | 0.5    |
+| `XS-03`, `XS-07`, `XS-10`, `XS-11` | 0.4    |
+| `XS-04`, `XS-08`, `XS-09`          | 0.3    |
+| `XS-06`, `XS-12`, `XS-14`          | 0      |
 
 Findings of severity `info` cost nothing. `XS-06`, and `XS-12` when it is critical, cap the score at **20** whenever their rate is above zero, whatever else is found.
 
@@ -114,14 +114,14 @@ jobs:
         run: echo "score=${{ steps.exposcope.outputs.score }} passed=${{ steps.exposcope.outputs.passed }}"
 ```
 
-| Input | Default | What |
-|---|---|---|
-| `environment-key` | required | Becomes `FLAGSMITH_ENVIRONMENT_KEY` |
-| `api-key` | empty | Becomes `FLAGSMITH_API_KEY` |
-| `config` | `exposcope.yml` | Config path |
-| `fail-below-score` | `80` | Fails the check below this score |
-| `upload-sarif` | `true` | Upload SARIF to Code Scanning |
-| `comment-pr` | `true` | Post or update a sticky PR comment |
+| Input              | Default         | What                                |
+| ------------------ | --------------- | ----------------------------------- |
+| `environment-key`  | required        | Becomes `FLAGSMITH_ENVIRONMENT_KEY` |
+| `api-key`          | empty           | Becomes `FLAGSMITH_API_KEY`         |
+| `config`           | `exposcope.yml` | Config path                         |
+| `fail-below-score` | `80`            | Fails the check below this score    |
+| `upload-sarif`     | `true`          | Upload SARIF to Code Scanning       |
+| `comment-pr`       | `true`          | Post or update a sticky PR comment  |
 
 Outputs: `score`, `sarif-path`, `passed`.
 

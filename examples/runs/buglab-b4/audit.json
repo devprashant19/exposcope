@@ -83,18 +83,7 @@
             ],
             "details": {
               "maxDurationMs": 269,
-              "durationsMs": [
-                269,
-                262,
-                262,
-                260,
-                256,
-                261,
-                258,
-                266,
-                255,
-                267
-              ]
+              "durationsMs": [269, 262, 262, 260, 256, 261, 258, 266, 255, 267]
             }
           },
           "explanation": "50% of sessions showed `checkout_cta_copy` flickering between variants before settling (up to 269ms).",

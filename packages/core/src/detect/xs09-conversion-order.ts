@@ -28,7 +28,12 @@ export const xs09ConversionOrder: Detector = {
     const metricNames = new Set(exp.metrics.map((m) => m.eventName));
     const affected = new Set<string>();
     const eventIndices: number[] = [];
-    const pairs: { sessionId: string; metricEvent: string; metricTs: number; firstExposureTs: number | null }[] = [];
+    const pairs: {
+      sessionId: string;
+      metricEvent: string;
+      metricTs: number;
+      firstExposureTs: number | null;
+    }[] = [];
 
     for (const s of applicable) {
       const exposures = s.events.filter(

@@ -64,7 +64,12 @@ describe('@exposcope/test matchers', () => {
 
     page.emitRequest({
       events: [
-        { event: '$flag_exposure', feature_name: 'free_shipping_banner', identifier: 'xs-1', value: 'banner' },
+        {
+          event: '$flag_exposure',
+          feature_name: 'free_shipping_banner',
+          identifier: 'xs-1',
+          value: 'banner',
+        },
         { event: 'seen_free_shipping_banner', feature_name: null, identifier: 'xs-1', value: 1 },
       ],
     });
@@ -85,7 +90,14 @@ describe('@exposcope/test matchers', () => {
     const page = createMockPage(0.0);
     const capture = capturePageExposures(page);
     page.emitRequest({
-      events: [{ event: '$flag_exposure', feature_name: 'checkout_cta_copy', identifier: 'xs-2', value: 'urgent' }],
+      events: [
+        {
+          event: '$flag_exposure',
+          feature_name: 'checkout_cta_copy',
+          identifier: 'xs-2',
+          value: 'urgent',
+        },
+      ],
     });
 
     const beforeRes = await exposureMatchers.toRecordExposureBeforeVisible(
@@ -103,7 +115,14 @@ describe('@exposcope/test matchers', () => {
     capture.triggerExitFlush = vi.fn(async () => {
       await origTrigger(1).catch(() => undefined);
       page.emitRequest({
-        events: [{ event: '$flag_exposure', feature_name: 'free_shipping_banner', identifier: 'xs-3', value: 'control' }],
+        events: [
+          {
+            event: '$flag_exposure',
+            feature_name: 'free_shipping_banner',
+            identifier: 'xs-3',
+            value: 'control',
+          },
+        ],
       });
     });
 

@@ -19,7 +19,10 @@ import {
 async function main() {
   const rootDir = process.cwd();
   loadLocalEnvFiles(rootDir);
-  const { cfg } = resolveConfigAndClients({ cwd: rootDir, configPath: path.join(rootDir, 'exposcope.yml') });
+  const { cfg } = resolveConfigAndClients({
+    cwd: rootDir,
+    configPath: path.join(rootDir, 'exposcope.yml'),
+  });
   const appSrv = await ensureAppServerRunning(cfg, rootDir, false);
 
   try {

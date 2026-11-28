@@ -55,7 +55,11 @@ export interface StoryLine {
 }
 
 const t = (text: string): StoryPart => ({ kind: 'text', text });
-const n = (value: number, format: Extract<StoryPart, { kind: 'num' }>['format'], note?: string): StoryPart => ({
+const n = (
+  value: number,
+  format: Extract<StoryPart, { kind: 'num' }>['format'],
+  note?: string,
+): StoryPart => ({
   kind: 'num',
   value,
   format,
@@ -80,10 +84,19 @@ export function buildStory(exp: ExperimentAudit, lens: LensRow[]): StoryLine[] {
         n(seen, 'int'),
         t(' of '),
         n(exposed, 'int'),
-        t(' exposed sessions actually had the variant on screen, and no exposure defects were found.'),
+        t(
+          ' exposed sessions actually had the variant on screen, and no exposure defects were found.',
+        ),
       ],
     });
-    lines.push({ tone: 'good', parts: [t('Exposure Integrity Score '), n(exp.score, 'score'), t('. Flagsmith results for this experiment can be read as-is.')] });
+    lines.push({
+      tone: 'good',
+      parts: [
+        t('Exposure Integrity Score '),
+        n(exp.score, 'score'),
+        t('. Flagsmith results for this experiment can be read as-is.'),
+      ],
+    });
     return lines;
   }
 
@@ -95,7 +108,9 @@ export function buildStory(exp: ExperimentAudit, lens: LensRow[]): StoryLine[] {
       parts: [
         t('About '),
         n(worstD, 'pct', 'weighted'),
-        t(` of "${worstVariant}" users Flagsmith counted as exposed never saw it on screen, weighted to a typical traffic mix (${describeProfileMix(exp.thresholdsUsed?.profileWeights)}).`),
+        t(
+          ` of "${worstVariant}" users Flagsmith counted as exposed never saw it on screen, weighted to a typical traffic mix (${describeProfileMix(exp.thresholdsUsed?.profileWeights)}).`,
+        ),
       ],
     });
     lines.push({
@@ -131,11 +146,18 @@ export function buildStory(exp: ExperimentAudit, lens: LensRow[]): StoryLine[] {
       const parts: StoryPart[] = [
         t('Flagsmith reports '),
         n(v.measured, 'signed-pct'),
-        t('. If users who never saw it behave like control, the effect among people who did see it is roughly '),
+        t(
+          '. If users who never saw it behave like control, the effect among people who did see it is roughly ',
+        ),
         n(v.corrected, 'signed-pct', 'estimate'),
       ];
       if (v.low !== null && v.high !== null) {
-        parts.push(t(', somewhere between '), n(v.low, 'signed-pct'), t(' and '), n(v.high, 'signed-pct'));
+        parts.push(
+          t(', somewhere between '),
+          n(v.low, 'signed-pct'),
+          t(' and '),
+          n(v.high, 'signed-pct'),
+        );
       }
       parts.push(t('. Treat it as a direction, not a result: it is not significance-tested.'));
       lines.push({ tone: 'neutral', parts });

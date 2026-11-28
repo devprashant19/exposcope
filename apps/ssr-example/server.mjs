@@ -14,7 +14,10 @@ import process from 'node:process';
 import { URL } from 'node:url';
 
 const PORT = Number.parseInt(process.env.SSR_PORT || '5176', 10);
-const RAW_API = (process.env.FLAGSMITH_API_URL || 'http://localhost:8000/api/v1').replace(/\/+$/, '');
+const RAW_API = (process.env.FLAGSMITH_API_URL || 'http://localhost:8000/api/v1').replace(
+  /\/+$/,
+  '',
+);
 const FLAGSMITH_API_URL = /\/api\/v1$/i.test(RAW_API) ? RAW_API : `${RAW_API}/api/v1`;
 const ENV_KEY = process.env.FLAGSMITH_ENVIRONMENT_KEY || '';
 const RECORD_URL = (process.env.EXPOSCOPE_RECORD_URL || 'http://127.0.0.1:4792/v1/events').trim();
@@ -26,14 +29,19 @@ async function evaluateAndRecord(identity) {
 
   try {
     if (ENV_KEY && identity) {
-      const res = await fetch(`${FLAGSMITH_API_URL}/identities/?identifier=${encodeURIComponent(identity)}`, {
-        headers: { 'X-Environment-Key': ENV_KEY },
-      });
+      const res = await fetch(
+        `${FLAGSMITH_API_URL}/identities/?identifier=${encodeURIComponent(identity)}`,
+        {
+          headers: { 'X-Environment-Key': ENV_KEY },
+        },
+      );
       if (res.ok) {
         const data = await res.json();
         const flag = (data.flags || []).find((f) => f.feature?.name === 'free_shipping_banner');
         if (flag) {
-          variant = flag.variant || (flag.feature_state_value ? String(flag.feature_state_value) : 'control');
+          variant =
+            flag.variant ||
+            (flag.feature_state_value ? String(flag.feature_state_value) : 'control');
           experimentId = flag.metadata?.experiment?.id ?? 2;
           inExperiment = Boolean(flag.metadata?.experiment?.in_experiment);
         }

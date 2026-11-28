@@ -5,7 +5,13 @@
  * Data source: none.
  */
 import type { StoryScene } from '../engine/types';
-import { auditPageScene, auditsPageScene, howPageScene, labPageScene, livePageScene } from './pages';
+import {
+  auditPageScene,
+  auditsPageScene,
+  howPageScene,
+  labPageScene,
+  livePageScene,
+} from './pages';
 import { heroScene } from './s01-hero';
 import { wordsScene } from './s02-words';
 import { liesScene } from './s03-lies';

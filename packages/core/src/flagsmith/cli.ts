@@ -40,7 +40,11 @@ function quoteShellArg(v: string): string {
   return /^[A-Za-z0-9_./:=-]+$/.test(v) ? v : JSON.stringify(v);
 }
 
-export function buildFlagUpdateArgs(feature: string, opts: FlagUpdateOptions = {}, environmentKey?: string): string[] {
+export function buildFlagUpdateArgs(
+  feature: string,
+  opts: FlagUpdateOptions = {},
+  environmentKey?: string,
+): string[] {
   const args = ['flag', 'update', feature];
   const envKey = opts.environmentKey ?? environmentKey;
   if (envKey) args.push('-e', envKey);
@@ -87,7 +91,8 @@ export function buildFlagUpdateUndoCommand(
   if (req.value !== undefined) {
     if (previous && previous.value !== undefined && previous.value !== null) {
       undo.value = String(previous.value);
-      if (typeof previous.value === 'number' && Number.isInteger(previous.value)) undo.type = 'integer';
+      if (typeof previous.value === 'number' && Number.isInteger(previous.value))
+        undo.type = 'integer';
       else if (typeof previous.value === 'boolean') undo.type = 'boolean';
       else if (req.type) undo.type = req.type;
     } else {
@@ -254,7 +259,10 @@ export class FlagsmithCli {
     }
   }
 
-  async flagGet(feature: string, environmentKey = this.environmentKey): Promise<CliFlagState | null> {
+  async flagGet(
+    feature: string,
+    environmentKey = this.environmentKey,
+  ): Promise<CliFlagState | null> {
     const args = ['flag', 'get', feature, '-e', environmentKey, '--json'];
     const start = Date.now();
     try {

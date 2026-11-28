@@ -12,7 +12,14 @@
  */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { EXIT, VIEW } from '../lib/motion';
 
@@ -109,7 +116,13 @@ export function Lightbox({
       const t = from.getBoundingClientRect();
       const r = img.getBoundingClientRect();
       if (!onScreen(t) || !r.width) return;
-      img.animate([{ transformOrigin: '0 0', ...flipFrom(t, r) }, { transformOrigin: '0 0', transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' }], OPEN);
+      img.animate(
+        [
+          { transformOrigin: '0 0', ...flipFrom(t, r) },
+          { transformOrigin: '0 0', transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' },
+        ],
+        OPEN,
+      );
     };
     if (img.complete && img.naturalWidth) run();
     else img.addEventListener('load', run, { once: true });
@@ -143,9 +156,22 @@ export function Lightbox({
       return;
     }
     const r = img.getBoundingClientRect();
-    const a = img.animate([{ transformOrigin: '0 0', transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' }, { transformOrigin: '0 0', ...flipFrom(t, r) }], { ...CLOSE, fill: 'forwards' });
-    dialogRef.current?.animate([{ backgroundColor: 'rgba(7, 5, 5, 0.96)' }, { backgroundColor: 'rgba(7, 5, 5, 0)' }], { ...CLOSE, fill: 'forwards' });
-    dialogRef.current?.querySelectorAll<HTMLElement>('.fv-bar, .fv-strip').forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }));
+    const a = img.animate(
+      [
+        { transformOrigin: '0 0', transform: 'none', clipPath: 'inset(0px 0px 0px 0px)' },
+        { transformOrigin: '0 0', ...flipFrom(t, r) },
+      ],
+      { ...CLOSE, fill: 'forwards' },
+    );
+    dialogRef.current?.animate(
+      [{ backgroundColor: 'rgba(7, 5, 5, 0.96)' }, { backgroundColor: 'rgba(7, 5, 5, 0)' }],
+      { ...CLOSE, fill: 'forwards' },
+    );
+    dialogRef.current
+      ?.querySelectorAll<HTMLElement>('.fv-bar, .fv-strip')
+      .forEach((n) =>
+        n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }),
+      );
     a.onfinish = () => finish(cur);
   }, [index, origin, reduce, finish]);
 
@@ -162,7 +188,11 @@ export function Lightbox({
     if (!open || index === null) return;
     const strip = stripRef.current;
     const el = strip?.children[index] as HTMLElement | undefined;
-    if (strip && el) strip.scrollTo({ left: el.offsetLeft - strip.clientWidth / 2 + el.clientWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
+    if (strip && el)
+      strip.scrollTo({
+        left: el.offsetLeft - strip.clientWidth / 2 + el.clientWidth / 2,
+        behavior: reduce ? 'auto' : 'smooth',
+      });
   }, [open, index, reduce]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -183,7 +213,9 @@ export function Lightbox({
       onIndex(items.length - 1);
     } else if (e.key === 'Tab') {
       // keep focus inside the dialog
-      const f = [...(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? [])];
+      const f = [
+        ...(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? []),
+      ];
       if (f.length === 0) return;
       const first = f[0]!;
       const last = f[f.length - 1]!;
@@ -216,25 +248,55 @@ export function Lightbox({
             if (e.target === e.currentTarget) requestClose();
           }}
         >
-          <motion.div className="fv-bar" initial={reduce ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...VIEW, delay: 0.18 }}>
+          <motion.div
+            className="fv-bar"
+            initial={reduce ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...VIEW, delay: 0.18 }}
+          >
             <span className="fv-count mono" aria-live="polite">
               {String((index ?? 0) + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
             </span>
             <span className="fv-cap">{item.caption}</span>
             <span className="fv-nav">
-              <button type="button" className="fv-btn" aria-label="Previous frame" onClick={() => step(-1)} disabled={items.length < 2}>
+              <button
+                type="button"
+                className="fv-btn"
+                aria-label="Previous frame"
+                onClick={() => step(-1)}
+                disabled={items.length < 2}
+              >
                 <ChevronLeft size={16} aria-hidden />
               </button>
-              <button type="button" className="fv-btn" aria-label="Next frame" onClick={() => step(1)} disabled={items.length < 2}>
+              <button
+                type="button"
+                className="fv-btn"
+                aria-label="Next frame"
+                onClick={() => step(1)}
+                disabled={items.length < 2}
+              >
                 <ChevronRight size={16} aria-hidden />
               </button>
-              <button ref={closeRef} type="button" className="fv-btn fv-close" aria-label="Close viewer" onClick={requestClose}>
+              <button
+                ref={closeRef}
+                type="button"
+                className="fv-btn fv-close"
+                aria-label="Close viewer"
+                onClick={requestClose}
+              >
                 <X size={16} aria-hidden /> <span className="mono">Esc</span>
               </button>
             </span>
           </motion.div>
           <div className="fv-stage" onClick={(e) => e.target === e.currentTarget && requestClose()}>
-            <img ref={imgRef} src={item.src} alt={item.alt} className="fv-img" decoding="async" onLoad={(e) => fitImage(e.currentTarget)} />
+            <img
+              ref={imgRef}
+              src={item.src}
+              alt={item.alt}
+              className="fv-img"
+              decoding="async"
+              onLoad={(e) => fitImage(e.currentTarget)}
+            />
           </div>
           {items.length > 1 && (
             <motion.div
@@ -247,8 +309,22 @@ export function Lightbox({
               transition={{ ...VIEW, delay: 0.2 }}
             >
               {items.map((it, i) => (
-                <button key={`${it.src}-${i}`} type="button" className="fv-thumb" aria-label={`Frame ${i + 1}: ${it.alt}`} aria-current={i === index ? 'true' : undefined} onClick={() => onIndex(i)}>
-                  <img src={it.thumb ?? it.src} alt="" loading="lazy" decoding="async" width={80} height={50} />
+                <button
+                  key={`${it.src}-${i}`}
+                  type="button"
+                  className="fv-thumb"
+                  aria-label={`Frame ${i + 1}: ${it.alt}`}
+                  aria-current={i === index ? 'true' : undefined}
+                  onClick={() => onIndex(i)}
+                >
+                  <img
+                    src={it.thumb ?? it.src}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    width={80}
+                    height={50}
+                  />
                 </button>
               ))}
             </motion.div>

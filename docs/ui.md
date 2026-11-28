@@ -6,12 +6,12 @@ Where the data comes from, and how the hosted build answers the same requests wi
 
 ## Running it
 
-| How | Command | Data |
-| :--- | :--- | :--- |
-| Against your runs | `pnpm build`, then `pnpm exposcope ui` | `.exposcope/runs/`, on http://127.0.0.1:4791 |
-| Against the bundled runs | `pnpm demo:replay` | `examples/runs/` |
+| How                      | Command                                                  | Data                                                                                                                                    |
+| :----------------------- | :------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| Against your runs        | `pnpm build`, then `pnpm exposcope ui`                   | `.exposcope/runs/`, on http://127.0.0.1:4791                                                                                            |
+| Against the bundled runs | `pnpm demo:replay`                                       | `examples/runs/`                                                                                                                        |
 | Hot reload while editing | `pnpm --filter console dev`, with `exposcope ui` running | Vite on port 4793 proxies `/api` and `/runs` to `EXPOSCOPE_UI_URL` (default `http://127.0.0.1:4791`), see `apps/console/vite.config.ts` |
-| Hosted, static | the Vercel build in `vercel.json` | `examples/runs/`, pre-rendered by `scripts/build-static-site.mjs` |
+| Hosted, static           | the Vercel build in `vercel.json`                        | `examples/runs/`, pre-rendered by `scripts/build-static-site.mjs`                                                                       |
 
 If `apps/console/dist` has not been built, `exposcope ui` serves a plain HTML table of runs at `/` instead, and prints a warning.
 
@@ -19,16 +19,16 @@ If `apps/console/dist` has not been built, `exposcope ui` serves a plain HTML ta
 
 From `apps/console/src/App.tsx:136-143`. Every route, the home page included, is a separate chunk loaded with `React.lazy`.
 
-| Route | Page | What it shows | Data source |
-| :--- | :--- | :--- | :--- |
-| `/` | `story/StoryPage.tsx` | The scroll story, then the real pages embedded in it (below) | `/api/lab` for the hero cards; the embedded pages make their own calls |
-| `/audits` | `pages/Audits.tsx` | Four stat cards (runs, below the pass line, sessions, mean score), search and filters, then one card per run: experiment, run id, score with pass or fail at 80, the experiment's score history as a line, finding codes | `/api/runs` |
-| `/audits/:runId` | `pages/AuditDetail.tsx` | The case file: verdict stamp, score history, evidence print with the element circled; then the SRM-versus-score contrast, the dilution lens, the corrected-effect estimate, the exposure funnel; findings as exhibits with frame strips and code locations; the identity timeline; the evidence gallery, the Flagsmith cross-check and a link to the static report | `/api/runs/:runId`, `/api/runs/:runId/sessions`, `/api/runs` (for the trend) |
-| `/live` | `pages/Live.tsx` | One channel card per session as a `--watch` crawl streams in, with claim, seen and gap counters. With nothing streaming: the command to run, and "Replay last run", which replays a recorded run on its own clock | `/api/live/status`, `/api/live/events` (SSE); replay uses `/api/runs/:runId/sessions` and `/api/runs/:runId` |
-| `/lab` | `pages/Lab.tsx` | The bug-lab scorecard: recall, precision, clean-build false positives, cases passing, and one row per case with expected and detected codes, each linking to its audit | `/api/lab` |
-| `/how` | `pages/How.tsx` | Four SDK facts as animated swim-lane timelines, each with a buggy / fixed toggle | None: illustrative timelines, labelled as such in the module header |
-| `/demo/hero` | `pages/HeroPlayer.tsx` | The hero instrument (a mock store and an oscilloscope on one scripted clock) at full size, with no chrome, for recording video | Scripted demo data, labelled "demo data" |
-| anything else | `pages/NotFound.tsx` | "Nothing was measured here", the path, links back | None |
+| Route            | Page                    | What it shows                                                                                                                                                                                                                                                                                                                                                      | Data source                                                                                                  |
+| :--------------- | :---------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| `/`              | `story/StoryPage.tsx`   | The scroll story, then the real pages embedded in it (below)                                                                                                                                                                                                                                                                                                       | `/api/lab` for the hero cards; the embedded pages make their own calls                                       |
+| `/audits`        | `pages/Audits.tsx`      | Four stat cards (runs, below the pass line, sessions, mean score), search and filters, then one card per run: experiment, run id, score with pass or fail at 80, the experiment's score history as a line, finding codes                                                                                                                                           | `/api/runs`                                                                                                  |
+| `/audits/:runId` | `pages/AuditDetail.tsx` | The case file: verdict stamp, score history, evidence print with the element circled; then the SRM-versus-score contrast, the dilution lens, the corrected-effect estimate, the exposure funnel; findings as exhibits with frame strips and code locations; the identity timeline; the evidence gallery, the Flagsmith cross-check and a link to the static report | `/api/runs/:runId`, `/api/runs/:runId/sessions`, `/api/runs` (for the trend)                                 |
+| `/live`          | `pages/Live.tsx`        | One channel card per session as a `--watch` crawl streams in, with claim, seen and gap counters. With nothing streaming: the command to run, and "Replay last run", which replays a recorded run on its own clock                                                                                                                                                  | `/api/live/status`, `/api/live/events` (SSE); replay uses `/api/runs/:runId/sessions` and `/api/runs/:runId` |
+| `/lab`           | `pages/Lab.tsx`         | The bug-lab scorecard: recall, precision, clean-build false positives, cases passing, and one row per case with expected and detected codes, each linking to its audit                                                                                                                                                                                             | `/api/lab`                                                                                                   |
+| `/how`           | `pages/How.tsx`         | Four SDK facts as animated swim-lane timelines, each with a buggy / fixed toggle                                                                                                                                                                                                                                                                                   | None: illustrative timelines, labelled as such in the module header                                          |
+| `/demo/hero`     | `pages/HeroPlayer.tsx`  | The hero instrument (a mock store and an oscilloscope on one scripted clock) at full size, with no chrome, for recording video                                                                                                                                                                                                                                     | Scripted demo data, labelled "demo data"                                                                     |
+| anything else    | `pages/NotFound.tsx`    | "Nothing was measured here", the path, links back                                                                                                                                                                                                                                                                                                                  | None                                                                                                         |
 
 Every page except `/` and `/demo/*` sits inside `components/Shell.tsx`: a sticky header with the wordmark, the navigation pill (Audits, Live, Bug-lab, How it breaks), a link back to the overview, and a Live pill that polls `/api/live/status` every 5 s and says idle or streaming.
 
@@ -47,34 +47,34 @@ Two behaviours that are easy to miss:
 
 ### Structure
 
-| Part | File | What it does |
-| :--- | :--- | :--- |
-| Page | `StoryPage.tsx` | Owns the shared `GLState`, runs the loader, then tweens the particle sphere into the lens (1.4 s) and dissolves the solid ring in (1.9 s) |
-| Engine | `engine/StoryEngine.tsx` | A spacer as tall as the sum of the scene lengths (in viewport heights) scrolls natively, smoothed by Lenis. A sticky full-screen stage holds the WebGL canvas and every scene's DOM layer. One GSAP timeline, scrubbed by ScrollTrigger across the spacer, plays every scene: 1 time unit is 1 viewport height of scroll |
-| Scene contract | `engine/types.ts` | Each scene has an `id`, `title`, `length`, rest points (`rests`), a `Layer` component whose default markup is already the finished, readable state, and a `build(ctx)` that adds its tweens at its place on the timeline |
-| Hand-over patterns | `engine/helpers.ts` | `revealIn`, `fadeOut`, `rollSwap`, `cornerFlyIn`, `blockSlideUp`, `glTo`, with the same timings everywhere |
-| Scene list | `scenes/index.ts` | The order, below |
-| Header, menu, cursor, loader, GL host | `chrome.tsx` | Progress as a percentage and a thin bar; a menu that jumps to any chapter; a lagging cursor dot (not on touch screens); the loader, whose count follows real readiness: 50 for fonts loaded, 50 for the first GL frames |
-| Header links | `scenes/nav.ts` | Overview, Audits, Live, Bug-lab, How it breaks, Demo: each scrolls to a scene |
-| WebGL stage | `gl/StageGL.ts` | Below |
+| Part                                  | File                     | What it does                                                                                                                                                                                                                                                                                                             |
+| :------------------------------------ | :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page                                  | `StoryPage.tsx`          | Owns the shared `GLState`, runs the loader, then tweens the particle sphere into the lens (1.4 s) and dissolves the solid ring in (1.9 s)                                                                                                                                                                                |
+| Engine                                | `engine/StoryEngine.tsx` | A spacer as tall as the sum of the scene lengths (in viewport heights) scrolls natively, smoothed by Lenis. A sticky full-screen stage holds the WebGL canvas and every scene's DOM layer. One GSAP timeline, scrubbed by ScrollTrigger across the spacer, plays every scene: 1 time unit is 1 viewport height of scroll |
+| Scene contract                        | `engine/types.ts`        | Each scene has an `id`, `title`, `length`, rest points (`rests`), a `Layer` component whose default markup is already the finished, readable state, and a `build(ctx)` that adds its tweens at its place on the timeline                                                                                                 |
+| Hand-over patterns                    | `engine/helpers.ts`      | `revealIn`, `fadeOut`, `rollSwap`, `cornerFlyIn`, `blockSlideUp`, `glTo`, with the same timings everywhere                                                                                                                                                                                                               |
+| Scene list                            | `scenes/index.ts`        | The order, below                                                                                                                                                                                                                                                                                                         |
+| Header, menu, cursor, loader, GL host | `chrome.tsx`             | Progress as a percentage and a thin bar; a menu that jumps to any chapter; a lagging cursor dot (not on touch screens); the loader, whose count follows real readiness: 50 for fonts loaded, 50 for the first GL frames                                                                                                  |
+| Header links                          | `scenes/nav.ts`          | Overview, Audits, Live, Bug-lab, How it breaks, Demo: each scrolls to a scene                                                                                                                                                                                                                                            |
+| WebGL stage                           | `gl/StageGL.ts`          | Below                                                                                                                                                                                                                                                                                                                    |
 
 The scenes, in order, from `scenes/index.ts` and each scene's `length`:
 
-| Scene id | Title | Length (viewport heights) | File |
-| :--- | :--- | :--- | :--- |
-| `hero` | Exposure is a claim | 1.5 | `s01-hero.tsx` |
-| `words` | Counted, seen, proven | 2.2 | `s02-words.tsx` |
-| `lies` | Four ways an exposure lies | 1.8 | `s03-lies.tsx` |
-| `steps` | How Exposcope checks it | 2.4 | `s05-steps.tsx` |
-| `flagsmith` | Where Flagsmith fits | 3.0 | `s07-flagsmith.tsx` |
-| `p-audits` | Audits | 2.2 | `pages.tsx` |
-| `p-audit` | An audit, up close | 2.6 | `pages.tsx` |
-| `p-live` | Live | 2.2 | `pages.tsx` |
-| `p-lab` | Bug-lab | 2.2 | `pages.tsx` |
-| `p-how` | How it breaks | 2.2 | `pages.tsx` |
-| `video` | Watch it work | 1.6 | `s11-video.tsx` |
-| `start` | Try it in 60 seconds | 1.0 | `s13-start.tsx` |
-| `faq` | FAQ | 2.0 | `s16-faq.tsx` |
+| Scene id    | Title                      | Length (viewport heights) | File                |
+| :---------- | :------------------------- | :------------------------ | :------------------ |
+| `hero`      | Exposure is a claim        | 1.5                       | `s01-hero.tsx`      |
+| `words`     | Counted, seen, proven      | 2.2                       | `s02-words.tsx`     |
+| `lies`      | Four ways an exposure lies | 1.8                       | `s03-lies.tsx`      |
+| `steps`     | How Exposcope checks it    | 2.4                       | `s05-steps.tsx`     |
+| `flagsmith` | Where Flagsmith fits       | 3.0                       | `s07-flagsmith.tsx` |
+| `p-audits`  | Audits                     | 2.2                       | `pages.tsx`         |
+| `p-audit`   | An audit, up close         | 2.6                       | `pages.tsx`         |
+| `p-live`    | Live                       | 2.2                       | `pages.tsx`         |
+| `p-lab`     | Bug-lab                    | 2.2                       | `pages.tsx`         |
+| `p-how`     | How it breaks              | 2.2                       | `pages.tsx`         |
+| `video`     | Watch it work              | 1.6                       | `s11-video.tsx`     |
+| `start`     | Try it in 60 seconds       | 1.0                       | `s13-start.tsx`     |
+| `faq`       | FAQ                        | 2.0                       | `s16-faq.tsx`       |
 
 The file numbers (`s05`, `s07`, …) are from the original sixteen-chapter plan in [`design/story-redesign.md`](design/story-redesign.md#4-scenes-patterns-from-the-motion-plan--exposcope-content); the missing numbers were replaced by the embedded pages.
 
@@ -104,18 +104,18 @@ Two sets of tokens, with the same values for the shared roles. The story scopes 
 
 **App pages** (`apps/console/src/styles/global.css:13-122`, on `:root`):
 
-| Token | Value | Job |
-| :--- | :--- | :--- |
-| `--bg` | `#070505` | Page background, a warm near-black |
-| `--panel`, `--panel-2`, `--panel-3` | `#120d0b`, `#191210`, `#231a16` | Raised surfaces |
-| `--glass`, `--glass-line` | `rgba(255, 236, 214, 0.045)`, `rgba(255, 228, 200, 0.14)` | Translucent cards and their 1 px hairline |
-| `--text`, `--text-2`, `--text-3` | `#f4eee7`, `#c4b8ad`, `#968a80` | Ink, from primary to quiet |
-| `--accent`, `--trace-claim` | `#ffb020` | Amber: the claim, what Flagsmith was told |
-| `--seen`, `--trace-seen` | `#3be38f` | Green: seen on screen |
-| `--crit`, `--trace-gap` | `#ff5b4f` | Red: the gap, a failing check |
-| `--info` | `#8cc8ff` | Cache and informational marks |
-| `--flush` | `#c9a2ff` | Exposures that only arrived after a forced flush |
-| `--store-*` | light palette | The mock Brewbox store keeps its own light brand colours inside the dark frame |
+| Token                               | Value                                                     | Job                                                                            |
+| :---------------------------------- | :-------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| `--bg`                              | `#070505`                                                 | Page background, a warm near-black                                             |
+| `--panel`, `--panel-2`, `--panel-3` | `#120d0b`, `#191210`, `#231a16`                           | Raised surfaces                                                                |
+| `--glass`, `--glass-line`           | `rgba(255, 236, 214, 0.045)`, `rgba(255, 228, 200, 0.14)` | Translucent cards and their 1 px hairline                                      |
+| `--text`, `--text-2`, `--text-3`    | `#f4eee7`, `#c4b8ad`, `#968a80`                           | Ink, from primary to quiet                                                     |
+| `--accent`, `--trace-claim`         | `#ffb020`                                                 | Amber: the claim, what Flagsmith was told                                      |
+| `--seen`, `--trace-seen`            | `#3be38f`                                                 | Green: seen on screen                                                          |
+| `--crit`, `--trace-gap`             | `#ff5b4f`                                                 | Red: the gap, a failing check                                                  |
+| `--info`                            | `#8cc8ff`                                                 | Cache and informational marks                                                  |
+| `--flush`                           | `#c9a2ff`                                                 | Exposures that only arrived after a forced flush                               |
+| `--store-*`                         | light palette                                             | The mock Brewbox store keeps its own light brand colours inside the dark frame |
 
 The comment at the top of `global.css` sets the rule: components use roles, never raw hex, and status colours are for state, not decoration.
 
@@ -131,16 +131,16 @@ Contrast has not been measured; no figure is quoted.
 
 The timings are one set, in CSS (`global.css`) and mirrored in `apps/console/src/lib/motion.ts`:
 
-| Token | Value | Use |
-| :--- | :--- | :--- |
-| snap | 120 ms | Chips, toggles, hovers |
-| move | 240 ms | Panels, tabs, the lightbox; exits about 160 ms |
-| scene | 720 ms | Route changes, the trace hand-off |
-| data | the run's own clock | Anything replaying a session |
-| `--ease-out-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` | Everything that enters |
-| `--ease-travel` | `cubic-bezier(0.83, 0, 0.17, 1)` | Things moving between places |
-| `--ease-stamp` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | The verdict stamp only |
-| stagger | 30 ms, capped at 8 items | Lists and grids (`staggerDelay`) |
+| Token             | Value                               | Use                                            |
+| :---------------- | :---------------------------------- | :--------------------------------------------- |
+| snap              | 120 ms                              | Chips, toggles, hovers                         |
+| move              | 240 ms                              | Panels, tabs, the lightbox; exits about 160 ms |
+| scene             | 720 ms                              | Route changes, the trace hand-off              |
+| data              | the run's own clock                 | Anything replaying a session                   |
+| `--ease-out-expo` | `cubic-bezier(0.16, 1, 0.3, 1)`     | Everything that enters                         |
+| `--ease-travel`   | `cubic-bezier(0.83, 0, 0.17, 1)`    | Things moving between places                   |
+| `--ease-stamp`    | `cubic-bezier(0.34, 1.56, 0.64, 1)` | The verdict stamp only                         |
+| stagger           | 30 ms, capped at 8 items            | Lists and grids (`staggerDelay`)               |
 
 The rules, from [`design/console-motion.md`](design/console-motion.md#motion-appsconsolesrclibmotionts-mirrors-the-css) and visible in the code:
 
@@ -157,11 +157,11 @@ In the story, durations are in scroll units, not seconds: at a normal scrolling 
 
 `prefers-reduced-motion: reduce` is honoured in three layers:
 
-| Layer | What happens | Where |
-| :--- | :--- | :--- |
-| Motion library | `MotionConfig reducedMotion="user"` wraps the app, so every Motion animation respects the setting | `App.tsx:148` |
-| CSS | Animations shortened to 0.001 ms and run once; smooth scrolling off; the route scan line hidden; the story grain, Lab and Live animations switched off | `global.css:605-612`, `fx.css:84-86`, `story.css:180`, `pages/lab.css`, `pages/live.css` |
-| Each component | Renders its final state at once instead of animating towards it | below |
+| Layer          | What happens                                                                                                                                           | Where                                                                                    |
+| :------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| Motion library | `MotionConfig reducedMotion="user"` wraps the app, so every Motion animation respects the setting                                                      | `App.tsx:148`                                                                            |
+| CSS            | Animations shortened to 0.001 ms and run once; smooth scrolling off; the route scan line hidden; the story grain, Lab and Live animations switched off | `global.css:605-612`, `fx.css:84-86`, `story.css:180`, `pages/lab.css`, `pages/live.css` |
+| Each component | Renders its final state at once instead of animating towards it                                                                                        | below                                                                                    |
 
 The story changes most. With reduced motion, `StoryEngine` renders every scene's `Layer` as an ordinary stacked section in reading order: no spacer, no pinning, no Lenis, no timeline, and no WebGL stage at all (`StoryEngine.tsx:170-181`). There is no loader; the intro state is `static`, so the embedded pages mount at once. Each scene's CSS has `.story-static` rules that lay its content out as a page. This works because of the scene contract: a `Layer`'s default markup must already be the finished, readable state, and all "from" states are set in `build()`.
 
@@ -169,18 +169,18 @@ On the app pages: the hero instrument does not autoplay and shows its settled fi
 
 ## Performance decisions
 
-| Decision | Why | Where |
-| :--- | :--- | :--- |
-| **Embedded pages drop backdrop blur and filters** | The embedded copy is a scaled, moving page over a WebGL canvas. Blur there costs a full repaint every frame. The comment records "~1 fps on the case file with them, ~70 fps without". The real pages keep their blur | `scenes/pages.css:366-368`, plus `contain: strict` on the frame |
-| **Every route is code-split** | The story pulls in three.js, GSAP and Lenis. Splitting it out keeps them off the app pages; commit `0519556` records the app pages loading 322 kB instead of 1.1 MB. I did not re-measure this | `App.tsx:63-75` |
-| **Images inside story layers load eagerly** | A story layer is `visibility: hidden` until its scene plays, and lazy images in hidden layers never loaded, which left the "Where Flagsmith fits" frame empty (commit `9f5580d`) | `s05-steps.tsx:41, 64`, `s07-flagsmith.tsx:27` |
-| Images on app pages load lazily, with width and height set | So a contact sheet never shifts while it loads | `pages/audit/ContactSheet.tsx` |
-| One WebGL context, DPR capped | Pixel ratio at most 1.5, or 1.25 under 768 px wide; antialiasing off on small screens | `StageGL.ts:97-99` |
-| Fewer particles on small screens | 14,000 points, or 7,000 under 768 px wide | `StageGL.ts:113` |
-| Bloom at half resolution | The bloom pass is resized to half the canvas | `StageGL.ts:476` |
-| The render loop skips hidden tabs | When `document.hidden`, the loop keeps its `requestAnimationFrame` but draws nothing | `StageGL.ts:484-486` |
-| Hidden embedded pages are moved off-frame | Their own animation clocks see themselves off screen and pause | `scenes/pages.tsx:51-65` |
-| No WebGL is not fatal | The stage constructor is wrapped in `try`; without WebGL the DOM story plays over the dark background | `chrome.tsx:172-176` |
+| Decision                                                   | Why                                                                                                                                                                                                                   | Where                                                           |
+| :--------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------- |
+| **Embedded pages drop backdrop blur and filters**          | The embedded copy is a scaled, moving page over a WebGL canvas. Blur there costs a full repaint every frame. The comment records "~1 fps on the case file with them, ~70 fps without". The real pages keep their blur | `scenes/pages.css:366-368`, plus `contain: strict` on the frame |
+| **Every route is code-split**                              | The story pulls in three.js, GSAP and Lenis. Splitting it out keeps them off the app pages; commit `0519556` records the app pages loading 322 kB instead of 1.1 MB. I did not re-measure this                        | `App.tsx:63-75`                                                 |
+| **Images inside story layers load eagerly**                | A story layer is `visibility: hidden` until its scene plays, and lazy images in hidden layers never loaded, which left the "Where Flagsmith fits" frame empty (commit `9f5580d`)                                      | `s05-steps.tsx:41, 64`, `s07-flagsmith.tsx:27`                  |
+| Images on app pages load lazily, with width and height set | So a contact sheet never shifts while it loads                                                                                                                                                                        | `pages/audit/ContactSheet.tsx`                                  |
+| One WebGL context, DPR capped                              | Pixel ratio at most 1.5, or 1.25 under 768 px wide; antialiasing off on small screens                                                                                                                                 | `StageGL.ts:97-99`                                              |
+| Fewer particles on small screens                           | 14,000 points, or 7,000 under 768 px wide                                                                                                                                                                             | `StageGL.ts:113`                                                |
+| Bloom at half resolution                                   | The bloom pass is resized to half the canvas                                                                                                                                                                          | `StageGL.ts:476`                                                |
+| The render loop skips hidden tabs                          | When `document.hidden`, the loop keeps its `requestAnimationFrame` but draws nothing                                                                                                                                  | `StageGL.ts:484-486`                                            |
+| Hidden embedded pages are moved off-frame                  | Their own animation clocks see themselves off screen and pause                                                                                                                                                        | `scenes/pages.tsx:51-65`                                        |
+| No WebGL is not fatal                                      | The stage constructor is wrapped in `try`; without WebGL the DOM story plays over the dark background                                                                                                                 | `chrome.tsx:172-176`                                            |
 
 Where the story's design brief differs from the code: [`design/story-redesign.md`](design/story-redesign.md#3-webgl-stage-appsconsolesrcstorygl) plans 24k particles (10k on mobile), and the code builds 14,000 and 7,000. Its section 6 plans a static lens image when there is no WebGL; the code shows no image.
 

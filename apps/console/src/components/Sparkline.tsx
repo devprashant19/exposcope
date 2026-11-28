@@ -46,7 +46,9 @@ export function Sparkline({
     [points, width, height],
   );
   if (points.length === 0) return null;
-  const d = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+  const d = coords
+    .map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
+    .join(' ');
   const passY = pad + 0.2 * (height - pad * 2);
   const hi = highlight ?? points.length - 1;
   const active = hover ?? null;
@@ -83,7 +85,14 @@ export function Sparkline({
         style={{ display: 'block', overflow: 'visible', cursor: 'crosshair' }}
       >
         <title id={`${id}-t`}>{summary}</title>
-        <line x1={pad} x2={width - pad} y1={passY} y2={passY} stroke="rgba(255,255,255,0.07)" strokeWidth={1} />
+        <line
+          x1={pad}
+          x2={width - pad}
+          y1={passY}
+          y2={passY}
+          stroke="rgba(255,255,255,0.07)"
+          strokeWidth={1}
+        />
         <motion.path
           d={d}
           fill="none"
@@ -94,11 +103,26 @@ export function Sparkline({
           style={{ pathLength: draw }}
         />
         {active !== null && (
-          <line x1={coords[active]!.x} x2={coords[active]!.x} y1={2} y2={height - 2} stroke="rgba(255,255,255,0.18)" strokeWidth={1} />
+          <line
+            x1={coords[active]!.x}
+            x2={coords[active]!.x}
+            y1={2}
+            y2={height - 2}
+            stroke="rgba(255,255,255,0.18)"
+            strokeWidth={1}
+          />
         )}
         {coords.map((c, i) =>
           i === hi || i === active ? (
-            <circle key={i} cx={c.x} cy={c.y} r={4} fill={i === hi ? 'var(--text)' : 'var(--accent)'} stroke={surface} strokeWidth={2} />
+            <circle
+              key={i}
+              cx={c.x}
+              cy={c.y}
+              r={4}
+              fill={i === hi ? 'var(--text)' : 'var(--accent)'}
+              stroke={surface}
+              strokeWidth={2}
+            />
           ) : null,
         )}
       </svg>
@@ -115,7 +139,9 @@ export function Sparkline({
             {points[active]!.value}
             <span className="faint">/100</span>
           </div>
-          <div className="mono" style={{ fontSize: 12 }}>{points[active]!.label}</div>
+          <div className="mono" style={{ fontSize: 12 }}>
+            {points[active]!.label}
+          </div>
         </div>
       )}
     </div>

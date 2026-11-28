@@ -98,7 +98,9 @@ export async function runSpikeS4() {
 
   return {
     spike: 'S4',
-    pass: none.routedCount === 0 && (navXhr.routedCount >= 1 || navKeepalive.routedCount >= 1 || vischangeEvent.routedCount >= 1),
+    pass:
+      none.routedCount === 0 &&
+      (navXhr.routedCount >= 1 || navKeepalive.routedCount >= 1 || vischangeEvent.routedCount >= 1),
     none,
     navXhr,
     navKeepalive,

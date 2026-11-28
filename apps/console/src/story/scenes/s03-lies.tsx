@@ -49,8 +49,10 @@ const LIES: Lie[] = [
       marks: [{ x: 22, label: 'page load' }],
       notes: [{ x: 236, y: 72, text: 'never on screen', c: 'r' }],
     },
-    snippet: "useEffect(() => {\n  flagsmith.getExperimentFlag(\n    'free_shipping_banner')\n}, []) // banner: 1,400px down",
-    sentence: 'Sent at page load for a banner 1,400 px below the fold. Visitors who never scroll are counted anyway.',
+    snippet:
+      "useEffect(() => {\n  flagsmith.getExperimentFlag(\n    'free_shipping_banner')\n}, []) // banner: 1,400px down",
+    sentence:
+      'Sent at page load for a banner 1,400 px below the fold. Visitors who never scroll are counted anyway.',
     sdk: ['getExperimentFlag()'],
     sdkNote: 'on mount',
   },
@@ -67,8 +69,10 @@ const LIES: Lie[] = [
       marks: [{ x: 70, label: 'banner visible' }],
       notes: [{ x: 236, y: 30, text: 'no event', c: 'r' }],
     },
-    snippet: "const v = flagsmith.getValue(\n  'free_shipping_banner')\n// banner renders, no\n// $flag_exposure is sent",
-    sentence: 'getValue() and hasFeature() read the flag but never record an exposure. People see the change and are never counted.',
+    snippet:
+      "const v = flagsmith.getValue(\n  'free_shipping_banner')\n// banner renders, no\n// $flag_exposure is sent",
+    sentence:
+      'getValue() and hasFeature() read the flag but never record an exposure. People see the change and are never counted.',
     sdk: ['getValue()', 'hasFeature()'],
     sdkNote: 'no exposure',
   },
@@ -89,8 +93,10 @@ const LIES: Lie[] = [
       notes: [{ x: 32, y: 30, text: 'skipped', c: 'r' }],
       crosses: [{ x: 24, y: 36 }],
     },
-    snippet: "// source: CACHE, not SERVER\nflagsmith.getExperimentFlag(\n  'checkout_cta_copy')\n// skipped, never retried",
-    sentence: 'Read once on mount from cached flags. The SDK only records exposures from server flags, so it silently skips this one.',
+    snippet:
+      "// source: CACHE, not SERVER\nflagsmith.getExperimentFlag(\n  'checkout_cta_copy')\n// skipped, never retried",
+    sentence:
+      'Read once on mount from cached flags. The SDK only records exposures from server flags, so it silently skips this one.',
     sdk: ['getExperimentFlag()'],
     sdkNote: 'before server flags',
   },
@@ -112,8 +118,10 @@ const LIES: Lie[] = [
       ],
       notes: [{ x: 72, y: 21, text: 'buffered', c: 'a' }],
     },
-    snippet: 'flagsmith.init({ ...,\n  eventProcessorConfig: {\n    flushInterval: 10000 } })\n// no flushEvents() on exit',
-    sentence: 'Exposures wait in a 10-second buffer. Visitors who leave sooner take theirs with them.',
+    snippet:
+      'flagsmith.init({ ...,\n  eventProcessorConfig: {\n    flushInterval: 10000 } })\n// no flushEvents() on exit',
+    sentence:
+      'Exposures wait in a 10-second buffer. Visitors who leave sooner take theirs with them.',
     sdk: ['flushEvents()'],
     sdkNote: 'not wired to exit',
   },
@@ -122,7 +130,12 @@ const LIES: Lie[] = [
 function ScopeTrace({ id, trace }: { id: string; trace: Trace }) {
   const clip = `lies-clip-${id}`;
   return (
-    <svg className="lies-trace" viewBox="0 0 240 96" role="img" aria-label="Scope trace: exposure sent (amber) against change on screen (green)">
+    <svg
+      className="lies-trace"
+      viewBox="0 0 240 96"
+      role="img"
+      aria-label="Scope trace: exposure sent (amber) against change on screen (green)"
+    >
       <defs>
         <clipPath id={clip}>
           <rect className="lies-clip" x="0" y="0" width="240" height="96" />
@@ -146,13 +159,27 @@ function ScopeTrace({ id, trace }: { id: string; trace: Trace }) {
           </g>
         ))}
         {trace.lines.map((l, i) => (
-          <path key={i} d={l.d} className={`lies-line lies-line-${l.c} ${l.dash ? 'is-dash' : ''}`} />
+          <path
+            key={i}
+            d={l.d}
+            className={`lies-line lies-line-${l.c} ${l.dash ? 'is-dash' : ''}`}
+          />
         ))}
         {trace.crosses?.map((c) => (
-          <path key={`${c.x}-${c.y}`} className="lies-cross" d={`M${c.x - 4} ${c.y - 4} l8 8 M${c.x + 4} ${c.y - 4} l-8 8`} />
+          <path
+            key={`${c.x}-${c.y}`}
+            className="lies-cross"
+            d={`M${c.x - 4} ${c.y - 4} l8 8 M${c.x + 4} ${c.y - 4} l-8 8`}
+          />
         ))}
         {trace.notes.map((n) => (
-          <text key={n.text} className={`lies-note lies-note-${n.c ?? 'r'}`} x={n.x} y={n.y} textAnchor={n.x > 200 ? 'end' : 'start'}>
+          <text
+            key={n.text}
+            className={`lies-note lies-note-${n.c ?? 'r'}`}
+            x={n.x}
+            y={n.y}
+            textAnchor={n.x > 200 ? 'end' : 'start'}
+          >
             {n.text}
           </text>
         ))}
@@ -171,12 +198,16 @@ function LiesLayer() {
           <br />
           exposure lies
         </h2>
-        <p className="lies-lede">Flagsmith counts whoever the SDK reports. These four bugs bend that count without a single error.</p>
+        <p className="lies-lede">
+          Flagsmith counts whoever the SDK reports. These four bugs bend that count without a single
+          error.
+        </p>
         <ul className="lies-legend" aria-label="How to read the traces">
           <li>
             <i className="lg-a" />
             <span>
-              <b>Exposed</b> the SDK sent <code className="s-code">$flag_exposure</code>, so Flagsmith counts the visitor
+              <b>Exposed</b> the SDK sent <code className="s-code">$flag_exposure</code>, so
+              Flagsmith counts the visitor
             </span>
           </li>
           <li>
@@ -244,10 +275,20 @@ export const liesScene: StoryScene = {
     cornerFlyIn(tl, q('.lies-card'), at + T_CARDS, { dur: 0.3, stagger: STAGGER });
     // each trace draws left to right as its card lands
     q('.lies-clip').forEach((r, i) => {
-      tl.fromTo(r, { attr: { width: 0 } }, { attr: { width: 240 }, duration: 0.3, ease: 'power1.inOut' }, at + T_CARDS + 0.12 + i * STAGGER);
+      tl.fromTo(
+        r,
+        { attr: { width: 0 } },
+        { attr: { width: 240 }, duration: 0.3, ease: 'power1.inOut' },
+        at + T_CARDS + 0.12 + i * STAGGER,
+      );
     });
     // the row drifts left; CSS turns --drift 0..1 into exactly the overflow of the row past its column
-    tl.fromTo(q('.lies-row'), { '--drift': 0 }, { '--drift': 1, duration: DRIFT_LEN, ease: 'power1.inOut' }, at + T_DRIFT);
+    tl.fromTo(
+      q('.lies-row'),
+      { '--drift': 0 },
+      { '--drift': 1, duration: DRIFT_LEN, ease: 'power1.inOut' },
+      at + T_DRIFT,
+    );
     fadeOut(tl, q('.lies-text, .lies-track'), at + T_LEAVE, { dur: 0.22, blur: 12, y: -12 });
   },
 };

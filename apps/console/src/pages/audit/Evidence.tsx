@@ -16,7 +16,17 @@ import type { ExperimentAudit, Session } from '../../lib/types';
 import { evidenceShots } from '../../lib/xray';
 import { ContactSheet, type OpenFrames } from './ContactSheet';
 
-export function EvidenceGallery({ sessions, exp, runId, onOpen }: { sessions: Session[]; exp: ExperimentAudit; runId: string; onOpen: OpenFrames }) {
+export function EvidenceGallery({
+  sessions,
+  exp,
+  runId,
+  onOpen,
+}: {
+  sessions: Session[];
+  exp: ExperimentAudit;
+  runId: string;
+  onOpen: OpenFrames;
+}) {
   const affected = new Set(exp.findings.flatMap((f) => f.affectedSessions));
   const all = evidenceShots(sessions, exp.feature, affected);
   const [mode, setMode] = useState<'affected' | 'all'>(affected.size > 0 ? 'affected' : 'all');
@@ -39,7 +49,10 @@ export function EvidenceGallery({ sessions, exp, runId, onOpen }: { sessions: Se
           <h2 className="ds-h2" id="ev-title">
             Evidence
           </h2>
-          <p className="ds-sub">Screenshots the crawler took, each labelled with what the screen showed for that session. Click a print to open the frame viewer.</p>
+          <p className="ds-sub">
+            Screenshots the crawler took, each labelled with what the screen showed for that
+            session. Click a print to open the frame viewer.
+          </p>
         </div>
         {affected.size > 0 && (
           <Tabs
@@ -56,7 +69,8 @@ export function EvidenceGallery({ sessions, exp, runId, onOpen }: { sessions: Se
       </div>
       {shown.length === 0 ? (
         <p className="ds-sub">
-          No screenshots were saved for this experiment. Re-run with <code className="inline">--xray</code> to capture them.
+          No screenshots were saved for this experiment. Re-run with{' '}
+          <code className="inline">--xray</code> to capture them.
         </p>
       ) : (
         <ContactSheet
@@ -71,7 +85,11 @@ export function EvidenceGallery({ sessions, exp, runId, onOpen }: { sessions: Se
             tag: <XrayChip state={s.state} />,
             ruler: (() => {
               const t = takenAt(s.sessionId, s.kind);
-              return t === null ? (s.kind === 'full' ? 'full page' : 'at exposure') : `t=${(t / 1000).toFixed(2)} s${s.kind === 'full' ? ' · end' : ''}`;
+              return t === null
+                ? s.kind === 'full'
+                  ? 'full page'
+                  : 'at exposure'
+                : `t=${(t / 1000).toFixed(2)} s${s.kind === 'full' ? ' · end' : ''}`;
             })(),
             id: `${runId}/${s.sessionId}`,
             width: 320,
@@ -80,7 +98,11 @@ export function EvidenceGallery({ sessions, exp, runId, onOpen }: { sessions: Se
           onOpen={onOpen}
         />
       )}
-      {shots.length > shown.length && <p className="ds-sub" style={{ marginBottom: 0 }}>Showing 12 of {shots.length}. The static report has the rest.</p>}
+      {shots.length > shown.length && (
+        <p className="ds-sub" style={{ marginBottom: 0 }}>
+          Showing 12 of {shots.length}. The static report has the rest.
+        </p>
+      )}
     </section>
   );
 }
@@ -88,7 +110,11 @@ export function EvidenceGallery({ sessions, exp, runId, onOpen }: { sessions: Se
 export function CrossCheck({ exp }: { exp: ExperimentAudit }) {
   const cc = exp.crossCheck;
   const variants = [
-    ...new Set([...Object.keys(cc?.crawlSentByVariant ?? {}), ...Object.keys(cc?.flagsmithCountedByVariant ?? {}), ...Object.keys(exp.dilution)]),
+    ...new Set([
+      ...Object.keys(cc?.crawlSentByVariant ?? {}),
+      ...Object.keys(cc?.flagsmithCountedByVariant ?? {}),
+      ...Object.keys(exp.dilution),
+    ]),
   ];
   return (
     <section aria-labelledby="cc-title" className="ds-crosscheck">
@@ -96,7 +122,10 @@ export function CrossCheck({ exp }: { exp: ExperimentAudit }) {
       <h2 className="ds-h2" id="cc-title">
         Flagsmith cross-check
       </h2>
-      <p className="ds-sub">What the crawl sent, what reached Flagsmith's warehouse for this run's identities, and Flagsmith's own exposure count.</p>
+      <p className="ds-sub">
+        What the crawl sent, what reached Flagsmith's warehouse for this run's identities, and
+        Flagsmith's own exposure count.
+      </p>
       <div className="table-wrap" style={{ marginTop: 12 }}>
         <table className="table">
           <thead>
@@ -113,25 +142,44 @@ export function CrossCheck({ exp }: { exp: ExperimentAudit }) {
                 <td className="mono">{v}</td>
                 <td className="n">{cc?.crawlSentByVariant?.[v] ?? '—'}</td>
                 <td className="n">{cc?.warehouseRowsByVariant?.[v] ?? '—'}</td>
-                <td className="n">{cc?.flagsmithCountedByVariant ? (cc.flagsmithCountedByVariant[v]?.toLocaleString('en-US') ?? '0') : '—'}</td>
+                <td className="n">
+                  {cc?.flagsmithCountedByVariant
+                    ? (cc.flagsmithCountedByVariant[v]?.toLocaleString('en-US') ?? '0')
+                    : '—'}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p className="faint" style={{ fontSize: 12.5, marginBottom: 0 }}>
-        Crawl = sessions in this run that POSTed <code className="inline">$flag_exposure</code>. Warehouse = identities from this run found in{' '}
-        <code className="inline">experimentation_sdkexperimentationevent</code>. Flagsmith = environment-wide total
+        Crawl = sessions in this run that POSTed <code className="inline">$flag_exposure</code>.
+        Warehouse = identities from this run found in{' '}
+        <code className="inline">experimentation_sdkexperimentationevent</code>. Flagsmith =
+        environment-wide total
         {cc?.flagsmithAsOf ? `, as of ${new Date(cc.flagsmithAsOf).toLocaleString('en-US')}` : ''}
         {cc?.pendingNote ? `. ${cc.pendingNote}` : '.'}
       </p>
       {exp.metricSemantics && exp.metricSemantics.length > 0 && (
         <div style={{ marginTop: 16 }}>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>Metric semantics</div>
-          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--text-2)', display: 'grid', gap: 4 }}>
+          <div className="eyebrow" style={{ marginBottom: 8 }}>
+            Metric semantics
+          </div>
+          <ul
+            style={{
+              margin: 0,
+              paddingLeft: 18,
+              fontSize: 13,
+              color: 'var(--text-2)',
+              display: 'grid',
+              gap: 4,
+            }}
+          >
             {exp.metricSemantics.map((m) => (
               <li key={m.metricName}>
-                <strong style={{ color: 'var(--text)' }}>{m.metricName}</strong> (<code className="inline">{m.eventName}</code>, {m.aggregation}): <Prose text={m.note} />
+                <strong style={{ color: 'var(--text)' }}>{m.metricName}</strong> (
+                <code className="inline">{m.eventName}</code>, {m.aggregation}):{' '}
+                <Prose text={m.note} />
               </li>
             ))}
           </ul>

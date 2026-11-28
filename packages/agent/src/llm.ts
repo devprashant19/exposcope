@@ -35,7 +35,9 @@ export function verifyNumericFidelity(prose: string, audit: ExperimentAudit): bo
 
   for (const num of extractNumbers(prose)) {
     const absNum = Math.abs(num);
-    const match = [...expanded].some((allowed) => Math.abs(allowed - num) < 0.15 || Math.abs(allowed - absNum) < 0.15);
+    const match = [...expanded].some(
+      (allowed) => Math.abs(allowed - num) < 0.15 || Math.abs(allowed - absNum) < 0.15,
+    );
     if (!match) return false;
   }
   return true;
@@ -106,7 +108,12 @@ export async function draftPatchWithLlm(params: {
     .trim();
 
   if (!diff.includes('--- ') || !diff.includes('+++ ')) return null;
-  const changedLines = diff.split('\n').filter((l) => (l.startsWith('+') || l.startsWith('-')) && !l.startsWith('+++') && !l.startsWith('---')).length;
+  const changedLines = diff
+    .split('\n')
+    .filter(
+      (l) =>
+        (l.startsWith('+') || l.startsWith('-')) && !l.startsWith('+++') && !l.startsWith('---'),
+    ).length;
   if (changedLines > 80) return null;
   return diff;
 }

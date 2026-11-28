@@ -16,7 +16,9 @@ export const xs05Identity: Detector = {
 
   appliesTo(session: Session, exp: ExperimentContext): boolean {
     if (session.identity.feature !== exp.feature) return false;
-    return session.events.some((e) => e.event === '$flag_exposure' && e.feature_name === exp.feature);
+    return session.events.some(
+      (e) => e.event === '$flag_exposure' && e.feature_name === exp.feature,
+    );
   },
 
   evaluate(sessions: Session[], exp: ExperimentContext, _cfg: Thresholds): Finding | null {
@@ -26,7 +28,12 @@ export const xs05Identity: Detector = {
     const metricNamesLower = new Set(exp.metrics.map((m) => m.eventName.toLowerCase()));
     const affected = new Set<string>();
     const eventIndices: number[] = [];
-    const mismatches: { sessionId: string; exposureId: string | null; otherId: string | null; event: string }[] = [];
+    const mismatches: {
+      sessionId: string;
+      exposureId: string | null;
+      otherId: string | null;
+      event: string;
+    }[] = [];
 
     for (const s of applicable) {
       const expEvents = s.events.filter(

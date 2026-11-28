@@ -15,14 +15,27 @@ function makeRawExp(status: RawExperimentRecord['status'] = 'running'): RawExper
       id: 2,
       name: 'free_shipping_banner',
       initial_value: 'control',
-      multivariate_options: [{ id: 10, string_value: 'banner', key: 'banner', default_percentage_allocation: 0 }],
+      multivariate_options: [
+        { id: 10, string_value: 'banner', key: 'banner', default_percentage_allocation: 0 },
+      ],
     },
-    metrics: [{ id: 1, metric: 2, metric_name: 'Checkout Completed', aggregation: 'occurrence', direction: 'up', expected_direction: 'increase' }],
+    metrics: [
+      {
+        id: 1,
+        metric: 2,
+        metric_name: 'Checkout Completed',
+        aggregation: 'occurrence',
+        direction: 'up',
+        expected_direction: 'increase',
+      },
+    ],
     experiment_rollout: {
       enabled: true,
       rollout_percentage: 100,
       feature_state_value: { type: 'string', value: 'control' },
-      multivariate_feature_state_values: [{ multivariate_feature_option: 10, percentage_allocation: 50 }],
+      multivariate_feature_state_values: [
+        { multivariate_feature_option: 10, percentage_allocation: 50 },
+      ],
     },
   };
 }
@@ -31,7 +44,10 @@ describe('Phase 6 Flagsmith lifecycle actions and gates', () => {
   it('refuses safe restart on low score, unmerged PR, or declined approval (0 CLI calls)', async () => {
     const cli = new FlagsmithCli({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
     const apiSpy = vi.spyOn(cli, 'api').mockResolvedValue({});
-    const rest = new FlagsmithRestClient({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
+    const rest = new FlagsmithRestClient({
+      apiUrl: 'http://localhost:8000',
+      environmentKey: 'env_1',
+    });
     vi.spyOn(rest, 'listExperiments').mockResolvedValue([makeRawExp('running')]);
     vi.spyOn(rest, 'getExperiment').mockResolvedValue(makeRawExp('running'));
     vi.spyOn(rest, 'listMetrics').mockResolvedValue([]);
@@ -39,7 +55,10 @@ describe('Phase 6 Flagsmith lifecycle actions and gates', () => {
 
     // Low score refused
     await expect(
-      safeRestartExperiment({ cli, rest, environmentKey: 'env_1', apiUrl: 'http://localhost:8000' }, { feature: 'free_shipping_banner', afterScore: 45 }),
+      safeRestartExperiment(
+        { cli, rest, environmentKey: 'env_1', apiUrl: 'http://localhost:8000' },
+        { feature: 'free_shipping_banner', afterScore: 45 },
+      ),
     ).rejects.toThrow(/below threshold/);
 
     // Dry run builds exact 4 calls (complete + create + start; step 2 skipped when keyed) without calling CLI write
@@ -75,7 +94,10 @@ describe('Phase 6 Flagsmith lifecycle actions and gates', () => {
       if (p.endsWith('/experiments/')) return { id: 99 };
       return {};
     });
-    const rest = new FlagsmithRestClient({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
+    const rest = new FlagsmithRestClient({
+      apiUrl: 'http://localhost:8000',
+      environmentKey: 'env_1',
+    });
     vi.spyOn(rest, 'listExperiments').mockResolvedValue([makeRawExp('running')]);
     vi.spyOn(rest, 'getExperiment').mockResolvedValue(makeRawExp('running'));
     vi.spyOn(rest, 'listMetrics').mockResolvedValue([]);
@@ -97,13 +119,18 @@ describe('Phase 6 Flagsmith lifecycle actions and gates', () => {
     expect(res.executed).toBe(true);
     expect(res.newExperimentId).toBe(99);
     expect(apiSpy).toHaveBeenCalledTimes(3);
-    expect(fs.readFileSync(auditLogPath, 'utf8').trim().split('\n').length).toBeGreaterThanOrEqual(4);
+    expect(fs.readFileSync(auditLogPath, 'utf8').trim().split('\n').length).toBeGreaterThanOrEqual(
+      4,
+    );
   });
 
   it('gatedStartExperiment blocks when score < threshold and starts when score passes + approved', async () => {
     const cli = new FlagsmithCli({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
     const apiSpy = vi.spyOn(cli, 'api').mockResolvedValue({});
-    const rest = new FlagsmithRestClient({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
+    const rest = new FlagsmithRestClient({
+      apiUrl: 'http://localhost:8000',
+      environmentKey: 'env_1',
+    });
     vi.spyOn(rest, 'listExperiments').mockResolvedValue([makeRawExp('created')]);
     vi.spyOn(rest, 'getExperiment').mockResolvedValue(makeRawExp('created'));
     vi.spyOn(rest, 'listMetrics').mockResolvedValue([]);
@@ -135,7 +162,10 @@ describe('Phase 6 Flagsmith lifecycle actions and gates', () => {
   it('installSeenMetric creates informational metric behind approval', async () => {
     const cli = new FlagsmithCli({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
     vi.spyOn(cli, 'api').mockResolvedValue({ id: 55 });
-    const rest = new FlagsmithRestClient({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
+    const rest = new FlagsmithRestClient({
+      apiUrl: 'http://localhost:8000',
+      environmentKey: 'env_1',
+    });
     vi.spyOn(rest, 'listMetrics').mockResolvedValue([]);
     vi.spyOn(rest, 'listExperiments').mockResolvedValue([makeRawExp('created')]);
     vi.spyOn(rest, 'getExperiment').mockResolvedValue(makeRawExp('created'));

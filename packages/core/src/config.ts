@@ -47,21 +47,24 @@ export const IdentityAdapterSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['param'],
-        message: 'Field `app.identity.param` is required when adapter is "query". Example: param: fs_identity',
+        message:
+          'Field `app.identity.param` is required when adapter is "query". Example: param: fs_identity',
       });
     }
     if (val.adapter === 'localStorage' && !val.key) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['key'],
-        message: 'Field `app.identity.key` is required when adapter is "localStorage". Example: key: bb_uid',
+        message:
+          'Field `app.identity.key` is required when adapter is "localStorage". Example: key: bb_uid',
       });
     }
     if (val.adapter === 'cookie' && !val.cookieName) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['cookieName'],
-        message: 'Field `app.identity.cookieName` is required when adapter is "cookie". Example: cookieName: fs_id',
+        message:
+          'Field `app.identity.cookieName` is required when adapter is "cookie". Example: cookieName: fs_id',
       });
     }
     if (val.adapter === 'custom' && !val.customSnippet) {
@@ -75,7 +78,9 @@ export const IdentityAdapterSchema = z
   });
 
 export const ExperimentContractSchema = z.object({
-  feature: z.string().min(1, 'Field `experiments[].feature` is required. Example: feature: free_shipping_banner'),
+  feature: z
+    .string()
+    .min(1, 'Field `experiments[].feature` is required. Example: feature: free_shipping_banner'),
   route: z.string().min(1).default('/'),
   selector: z.string().optional(),
   visualDiff: z.boolean().default(false),
@@ -110,7 +115,10 @@ export const ExposcopeConfigSchema = z.object({
   }),
   experiments: z
     .array(ExperimentContractSchema)
-    .min(1, 'Field `experiments` must list at least one experiment. Example: - feature: free_shipping_banner'),
+    .min(
+      1,
+      'Field `experiments` must list at least one experiment. Example: - feature: free_shipping_banner',
+    ),
   plan: z
     .object({
       identitiesPerVariant: z.number().int().min(1).max(200).default(20),

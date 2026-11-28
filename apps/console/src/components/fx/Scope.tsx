@@ -63,7 +63,12 @@ export interface ScopeScreenProps {
   className?: string;
   ariaLabel: string;
   /** called after each draw with a projector, so DOM overlays (labels) can be positioned on the plot */
-  onProject?: (p: { x: (v: number) => number; y: (v: number) => number; width: number; height: number }) => void;
+  onProject?: (p: {
+    x: (v: number) => number;
+    y: (v: number) => number;
+    width: number;
+    height: number;
+  }) => void;
 }
 
 export function ScopeScreen({
@@ -239,7 +244,14 @@ export function ScopeScreen({
     onProject?.({ x: xp, y: yp, width: W, height: H });
   });
 
-  return <canvas ref={canvasRef} className={`scope-canvas ${className ?? ''}`} role="img" aria-label={ariaLabel} />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className={`scope-canvas ${className ?? ''}`}
+      role="img"
+      aria-label={ariaLabel}
+    />
+  );
 }
 
 export interface Clock {
@@ -258,7 +270,12 @@ export interface Clock {
  */
 export function useClock(
   duration: number,
-  opts: { loop?: boolean; autoplay?: boolean; startAt?: number; ref?: RefObject<Element | null> } = {},
+  opts: {
+    loop?: boolean;
+    autoplay?: boolean;
+    startAt?: number;
+    ref?: RefObject<Element | null>;
+  } = {},
 ): Clock {
   const reduce = useReducedMotion();
   const { loop = true, autoplay = true, startAt = 0, ref } = opts;
@@ -271,9 +288,12 @@ export function useClock(
   useEffect(() => {
     const el = ref?.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => {
-      visible.current = e?.isIntersecting ?? true;
-    }, { threshold: 0.1 });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible.current = e?.isIntersecting ?? true;
+      },
+      { threshold: 0.1 },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, [ref]);
@@ -317,10 +337,13 @@ export function useClock(
     setT(0);
     setPlaying(true);
   }, []);
-  const seek = useCallback((v: number) => {
-    const c = Math.min(duration, Math.max(0, v));
-    tRef.current = c;
-    setT(c);
-  }, [duration]);
+  const seek = useCallback(
+    (v: number) => {
+      const c = Math.min(duration, Math.max(0, v));
+      tRef.current = c;
+      setT(c);
+    },
+    [duration],
+  );
   return { t, playing, play, pause, toggle, replay, seek };
 }

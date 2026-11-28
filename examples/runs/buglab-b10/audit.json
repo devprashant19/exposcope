@@ -99,31 +99,19 @@
               "flippedIdentities": [
                 {
                   "id": "xs-buglab-b10-3",
-                  "values": [
-                    "control",
-                    "urgent"
-                  ]
+                  "values": ["control", "urgent"]
                 },
                 {
                   "id": "xs-buglab-b10-4",
-                  "values": [
-                    "control",
-                    "urgent"
-                  ]
+                  "values": ["control", "urgent"]
                 },
                 {
                   "id": "xs-buglab-b10-1",
-                  "values": [
-                    "urgent",
-                    "control"
-                  ]
+                  "values": ["urgent", "control"]
                 },
                 {
                   "id": "xs-buglab-b10-2",
-                  "values": [
-                    "urgent",
-                    "control"
-                  ]
+                  "values": ["urgent", "control"]
                 }
               ]
             }

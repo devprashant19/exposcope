@@ -25,7 +25,13 @@ const NAV: { to: string; label: string; short?: string }[] = [
 export function Logo({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <path d="M2 11 L12 15" stroke="#ffb020" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
+      <path
+        d="M2 11 L12 15"
+        stroke="#ffb020"
+        strokeWidth="3"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
       <path d="M20 17 L30 21" stroke="#3be38f" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="16" cy="16" r="8.2" fill="none" stroke="#ffb020" strokeWidth="3" />
       <circle cx="16" cy="16" r="4" fill="rgba(255,176,32,0.18)" />
@@ -57,7 +63,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const live = useLiveActive();
   // Exact match, or a real sub-path ("/audits/b1"), never a prefix of another word ("/audits-old"). Unknown paths
   // (the 404) highlight nothing.
-  const activeTo = NAV.find((n) => loc.pathname === n.to || loc.pathname.startsWith(`${n.to}/`))?.to;
+  const activeTo = NAV.find(
+    (n) => loc.pathname === n.to || loc.pathname.startsWith(`${n.to}/`),
+  )?.to;
   return (
     <>
       <a className="skip" href="#main">
@@ -71,8 +79,15 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label="Primary" className="ah-nav">
             {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} aria-current={activeTo === n.to ? 'page' : undefined} className="ah-link">
-                {activeTo === n.to && <motion.span className="ah-marker" layoutId="nav-marker" transition={TWEEN} />}
+              <NavLink
+                key={n.to}
+                to={n.to}
+                aria-current={activeTo === n.to ? 'page' : undefined}
+                className="ah-link"
+              >
+                {activeTo === n.to && (
+                  <motion.span className="ah-marker" layoutId="nav-marker" transition={TWEEN} />
+                )}
                 <span className="ah-label">
                   {n.short ? (
                     <>
@@ -93,7 +108,11 @@ export function Shell({ children }: { children: ReactNode }) {
               </svg>
               <span>Overview</span>
             </Link>
-            <NavLink to="/live" className={`ah-live ${live ? 'on' : ''}`} aria-label={live ? 'Live: a run is streaming' : 'Live: idle'}>
+            <NavLink
+              to="/live"
+              className={`ah-live ${live ? 'on' : ''}`}
+              aria-label={live ? 'Live: a run is streaming' : 'Live: idle'}
+            >
               <span className="ah-live-dot" aria-hidden />
               <span>Live</span>
               <span className="ah-live-v">{live ? 'streaming' : 'idle'}</span>
@@ -101,7 +120,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1}>{children}</main>
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <footer className="af">
         <div className="container af-inner">
           <span className="af-plate">
@@ -111,7 +132,8 @@ export function Shell({ children }: { children: ReactNode }) {
             </span>
           </span>
           <span className="af-meta">
-            Reads <code className="inline">.exposcope/runs</code> through <code className="inline">exposcope ui</code>
+            Reads <code className="inline">.exposcope/runs</code> through{' '}
+            <code className="inline">exposcope ui</code>
           </span>
           <Link to="/" className="af-story">
             Back to the overview

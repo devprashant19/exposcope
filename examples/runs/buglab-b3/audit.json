@@ -134,9 +134,7 @@
                 }
               ],
               "tracedSessions": 24,
-              "sourcesAtCall": [
-                "NONE"
-              ]
+              "sourcesAtCall": ["NONE"]
             }
           },
           "explanation": "100% of renders called `getExperimentFlag('checkout_cta_copy')` while the SDK source was NONE (not SERVER), so the SDK silently recorded no `$flag_exposure` (SDK call trace).",

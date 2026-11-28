@@ -64,11 +64,30 @@ function CopyCommand({ cmd }: { cmd: string }) {
         $
       </span>
       <code ref={codeRef}>{cmd}</code>
-      <button type="button" className={`st-copy ${state !== 'idle' ? 'is-done' : ''}`} onClick={copy} aria-label={`Copy command: ${cmd}`}>
+      <button
+        type="button"
+        className={`st-copy ${state !== 'idle' ? 'is-done' : ''}`}
+        onClick={copy}
+        aria-label={`Copy command: ${cmd}`}
+      >
         {state === 'idle' ? (
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-            <rect x="4.5" y="4.5" width="8" height="8" rx="1.6" stroke="currentColor" strokeWidth="1.3" fill="none" />
-            <path d="M9.5 2.5v-.2A1.3 1.3 0 0 0 8.2 1H2.3A1.3 1.3 0 0 0 1 2.3v5.9a1.3 1.3 0 0 0 1.3 1.3h.2" stroke="currentColor" strokeWidth="1.3" fill="none" />
+            <rect
+              x="4.5"
+              y="4.5"
+              width="8"
+              height="8"
+              rx="1.6"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              fill="none"
+            />
+            <path
+              d="M9.5 2.5v-.2A1.3 1.3 0 0 0 8.2 1H2.3A1.3 1.3 0 0 0 1 2.3v5.9a1.3 1.3 0 0 0 1.3 1.3h.2"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              fill="none"
+            />
           </svg>
         ) : (
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
@@ -78,7 +97,11 @@ function CopyCommand({ cmd }: { cmd: string }) {
         <span>{state === 'copied' ? 'Copied' : state === 'selected' ? 'Selected' : 'Copy'}</span>
       </button>
       <span className="sr-only" role="status" aria-live="polite">
-        {state === 'copied' ? 'Command copied' : state === 'selected' ? 'Command selected, press Ctrl+C to copy' : ''}
+        {state === 'copied'
+          ? 'Command copied'
+          : state === 'selected'
+            ? 'Command selected, press Ctrl+C to copy'
+            : ''}
       </span>
     </div>
   );
@@ -94,7 +117,8 @@ function StartLayer() {
           Try it in <span className="s-amber">60&nbsp;seconds</span>
         </h2>
         <p className="s-body st-rv">
-          One command for the console over <b>real runs</b>, one for the <b>whole stack</b> with self-hosted Flagsmith.
+          One command for the console over <b>real runs</b>, one for the <b>whole stack</b> with
+          self-hosted Flagsmith.
         </p>
         <div className="start-cta st-rv">
           <Link to="/audits" className="s-btn">
@@ -128,7 +152,12 @@ export const startScene: StoryScene = {
   rests: [0.45],
   Layer: StartLayer,
   build: ({ tl, at, len, q }) => {
-        tl.fromTo(q('.start-bg'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'power1.out' }, at);
+    tl.fromTo(
+      q('.start-bg'),
+      { autoAlpha: 0 },
+      { autoAlpha: 1, duration: 0.5, ease: 'power1.out' },
+      at,
+    );
     revealIn(tl, q('.st-rv'), at + 0.02, { dur: 0.45, stagger: 0.06 });
     tl.fromTo(
       q('.start-card'),

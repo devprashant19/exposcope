@@ -17,24 +17,57 @@ import { XrayChip } from '../../components/Chips';
 import { ms } from '../../lib/format';
 import { listItem, listParent } from '../../lib/motion';
 import type { Session } from '../../lib/types';
-import { sessionTimeline, XRAY_LABEL, type MarkKind, type TimelineMark, type XrayState } from '../../lib/xray';
+import {
+  sessionTimeline,
+  XRAY_LABEL,
+  type MarkKind,
+  type TimelineMark,
+  type XrayState,
+} from '../../lib/xray';
 
 const MARK: Record<MarkKind, { color: string; label: string; shape?: 'round' | 'diamond' }> = {
   fetch: { color: 'var(--mark-fetch)', label: 'Flags fetch' },
   paint: { color: 'var(--info)', label: 'First paint' },
   visible: { color: 'var(--seen)', label: 'Visible (qualifying)' },
   'exposure-natural': { color: 'var(--warn)', label: '$flag_exposure', shape: 'diamond' },
-  'exposure-flush': { color: 'var(--flush)', label: '$flag_exposure (exit flush)', shape: 'diamond' },
+  'exposure-flush': {
+    color: 'var(--flush)',
+    label: '$flag_exposure (exit flush)',
+    shape: 'diamond',
+  },
   conversion: { color: 'var(--crit)', label: 'Conversion event', shape: 'round' },
   sdk: { color: 'var(--mark-sdk, rgba(255,255,255,0.55))', label: 'SDK call', shape: 'round' },
   action: { color: 'var(--mark-action)', label: 'User action', shape: 'round' },
 };
 /** paint order: exposures on top so a $flag_exposure is never hidden under a fetch/paint mark */
-const Z: Record<MarkKind, number> = { fetch: 1, sdk: 1, action: 1, paint: 2, conversion: 3, visible: 4, 'exposure-natural': 5, 'exposure-flush': 5 };
-const LEGEND_KINDS: MarkKind[] = ['fetch', 'paint', 'visible', 'exposure-natural', 'exposure-flush', 'conversion', 'sdk'];
+const Z: Record<MarkKind, number> = {
+  fetch: 1,
+  sdk: 1,
+  action: 1,
+  paint: 2,
+  conversion: 3,
+  visible: 4,
+  'exposure-natural': 5,
+  'exposure-flush': 5,
+};
+const LEGEND_KINDS: MarkKind[] = [
+  'fetch',
+  'paint',
+  'visible',
+  'exposure-natural',
+  'exposure-flush',
+  'conversion',
+  'sdk',
+];
 
 export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; feature: string }) {
-  const all = useMemo(() => sessions.filter((s) => s.identity.feature === feature).map((s) => sessionTimeline(s, feature)), [sessions, feature]);
+  const all = useMemo(
+    () =>
+      sessions
+        .filter((s) => s.identity.feature === feature)
+        .map((s) => sessionTimeline(s, feature)),
+    [sessions, feature],
+  );
   const variants = [...new Set(all.map((t) => t.variant))];
   const profiles = [...new Set(all.map((t) => t.profile))];
   const states = [...new Set(all.map((t) => t.state))] as XrayState[];
@@ -60,7 +93,12 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
   const [start, setStart] = useState(() => Number(params.get('tlf') ?? 0) || 0);
   const [showSdk, setShowSdk] = useState(false);
   const [table, setTable] = useState(false);
-  const [hover, setHover] = useState<{ row: string; mark: TimelineMark; x: number; y: number } | null>(null);
+  const [hover, setHover] = useState<{
+    row: string;
+    mark: TimelineMark;
+    x: number;
+    y: number;
+  } | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -94,7 +132,8 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
     const px = ts.map((t) => (pos(t) / 100) * trackPx);
     const order = px.map((x, i) => [x, i] as const).sort((a, b) => a[0] - b[0]);
     const placed = order.map(([x]) => x);
-    for (let k = 1; k < placed.length; k += 1) placed[k] = Math.max(placed[k]!, placed[k - 1]! + MIN_GAP);
+    for (let k = 1; k < placed.length; k += 1)
+      placed[k] = Math.max(placed[k]!, placed[k - 1]! + MIN_GAP);
     let k = 0;
     let prevEnd = -Infinity;
     while (k < placed.length) {
@@ -113,7 +152,12 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
     return out;
   };
 
-  const rows = all.filter((t) => (!variant || t.variant === variant) && (!profile || t.profile === profile) && (!state || t.state === state));
+  const rows = all.filter(
+    (t) =>
+      (!variant || t.variant === variant) &&
+      (!profile || t.profile === profile) &&
+      (!state || t.state === state),
+  );
   const visibleRows = expanded ? rows : rows.slice(0, 14);
 
   const ticks = useMemo(() => {
@@ -160,10 +204,21 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
     }
   };
 
-  const sel = (label: string, value: string, set: (v: string) => void, opts: string[], fmt: (s: string) => string = (s) => s) => (
+  const sel = (
+    label: string,
+    value: string,
+    set: (v: string) => void,
+    opts: string[],
+    fmt: (s: string) => string = (s) => s,
+  ) => (
     <label className="tl-select">
       <span className="sr-only">{label}</span>
-      <select className="input" value={value} onChange={(e) => set(e.target.value)} aria-label={label}>
+      <select
+        className="input"
+        value={value}
+        onChange={(e) => set(e.target.value)}
+        aria-label={label}
+      >
         <option value="">All {label.toLowerCase()}s</option>
         {opts.map((o) => (
           <option key={o} value={o}>
@@ -183,16 +238,31 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
             Identity timeline
           </h2>
           <p className="panel-sub">
-            {rows.length} of {all.length} sessions · drag to scrub when zoomed · hover or focus a mark for details
+            {rows.length} of {all.length} sessions · drag to scrub when zoomed · hover or focus a
+            mark for details
           </p>
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <ViewToggle table={table} onChange={setTable} label="identity timeline" />
-          <button type="button" className="icon-btn" onClick={() => setZoomAround(zoom / 2)} aria-label="Zoom out" disabled={zoom <= 1}>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setZoomAround(zoom / 2)}
+            aria-label="Zoom out"
+            disabled={zoom <= 1}
+          >
             <ZoomOut size={15} />
           </button>
-          <span className="mono faint" style={{ fontSize: 12, width: 28, textAlign: 'center' }}>{zoom}×</span>
-          <button type="button" className="icon-btn" onClick={() => setZoomAround(zoom * 2)} aria-label="Zoom in" disabled={zoom >= 8}>
+          <span className="mono faint" style={{ fontSize: 12, width: 28, textAlign: 'center' }}>
+            {zoom}×
+          </span>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setZoomAround(zoom * 2)}
+            aria-label="Zoom in"
+            disabled={zoom >= 8}
+          >
             <ZoomIn size={15} />
           </button>
         </div>
@@ -201,11 +271,24 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
         {sel('Variant', variant, setVariant, variants)}
         {sel('Profile', profile, setProfile, profiles)}
         {sel('State', state, setState, states, (s) => XRAY_LABEL[s as XrayState])}
-        <label className="muted" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
-          <input type="checkbox" checked={showSdk} onChange={(e) => setShowSdk(e.target.checked)} /> SDK calls
+        <label
+          className="muted"
+          style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 13 }}
+        >
+          <input type="checkbox" checked={showSdk} onChange={(e) => setShowSdk(e.target.checked)} />{' '}
+          SDK calls
         </label>
         {zoom > 1 && (
-          <label className="muted" style={{ display: 'inline-flex', gap: 8, alignItems: 'center', fontSize: 12.5, flex: '1 1 200px' }}>
+          <label
+            className="muted"
+            style={{
+              display: 'inline-flex',
+              gap: 8,
+              alignItems: 'center',
+              fontSize: 12.5,
+              flex: '1 1 200px',
+            }}
+          >
             Scrub
             <input
               type="range"
@@ -223,12 +306,22 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
       <div className="tl-legend" aria-hidden>
         {LEGEND_KINDS.filter((k) => showSdk || k !== 'sdk').map((k) => (
           <span key={k}>
-            <i className={MARK[k].shape === 'diamond' ? 'd' : MARK[k].shape === 'round' ? 'r' : ''} style={{ background: MARK[k].color }} />
+            <i
+              className={MARK[k].shape === 'diamond' ? 'd' : MARK[k].shape === 'round' ? 'r' : ''}
+              style={{ background: MARK[k].color }}
+            />
             {MARK[k].label}
           </span>
         ))}
         <span>
-          <i style={{ width: 18, height: 6, background: 'var(--seen-soft)', border: '1px solid rgba(59, 227, 143,0.35)' }} />
+          <i
+            style={{
+              width: 18,
+              height: 6,
+              background: 'var(--seen-soft)',
+              border: '1px solid rgba(59, 227, 143,0.35)',
+            }}
+          />
           On screen
         </span>
       </div>
@@ -236,17 +329,29 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
       {table && (
         <div className="table-wrap">
           <table className="table">
-            <caption className="sr-only">Identity timeline events per session (milliseconds since navigation)</caption>
+            <caption className="sr-only">
+              Identity timeline events per session (milliseconds since navigation)
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Session</th>
                 <th scope="col">Variant · profile</th>
                 <th scope="col">X-ray</th>
-                <th scope="col" className="n">Flags fetch</th>
-                <th scope="col" className="n">First paint</th>
-                <th scope="col" className="n">Visible</th>
-                <th scope="col" className="n">$flag_exposure</th>
-                <th scope="col" className="n">Conversion</th>
+                <th scope="col" className="n">
+                  Flags fetch
+                </th>
+                <th scope="col" className="n">
+                  First paint
+                </th>
+                <th scope="col" className="n">
+                  Visible
+                </th>
+                <th scope="col" className="n">
+                  $flag_exposure
+                </th>
+                <th scope="col" className="n">
+                  Conversion
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -258,8 +363,12 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
                 };
                 return (
                   <tr key={t.sessionId}>
-                    <th scope="row" className="mono" style={{ fontWeight: 500, fontSize: 12.5 }}>{t.identity}</th>
-                    <td>{t.variant} · {t.profile}</td>
+                    <th scope="row" className="mono" style={{ fontWeight: 500, fontSize: 12.5 }}>
+                      {t.identity}
+                    </th>
+                    <td>
+                      {t.variant} · {t.profile}
+                    </td>
                     <td>{XRAY_LABEL[t.state]}</td>
                     <td className="n">{at('fetch')}</td>
                     <td className="n">{at('paint')}</td>
@@ -286,11 +395,18 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
         }}
         style={{ cursor: zoom > 1 ? 'grab' : 'default', touchAction: 'pan-y' }}
       >
-        <motion.div variants={listParent} initial="hidden" animate="show" key={`${variant}-${profile}-${state}`}>
+        <motion.div
+          variants={listParent}
+          initial="hidden"
+          animate="show"
+          key={`${variant}-${profile}-${state}`}
+        >
           {visibleRows.map((t) => (
             <motion.div key={t.sessionId} className="tl-row" variants={listItem}>
               <div className="tl-who">
-                <div className="id" title={t.identity}>{t.identity.replace(/^xs-/, '')}</div>
+                <div className="id" title={t.identity}>
+                  {t.identity.replace(/^xs-/, '')}
+                </div>
                 <div className="sub">
                   {t.variant} · {t.profile}
                 </div>
@@ -301,12 +417,17 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
                   {t.visibleSpan && (
                     <div
                       className="span"
-                      style={{ left: `${pos(t.visibleSpan.from)}%`, width: `${((t.visibleSpan.to - t.visibleSpan.from) / windowMs) * 100}%` }}
+                      style={{
+                        left: `${pos(t.visibleSpan.from)}%`,
+                        width: `${((t.visibleSpan.to - t.visibleSpan.from) / windowMs) * 100}%`,
+                      }}
                     />
                   )}
                 </div>
                 {(() => {
-                  const shown = t.marks.filter((m) => (showSdk || m.kind !== 'sdk') && m.t >= from - 1 && m.t <= to + 1);
+                  const shown = t.marks.filter(
+                    (m) => (showSdk || m.kind !== 'sdk') && m.t >= from - 1 && m.t <= to + 1,
+                  );
                   const offsets = dodge(shown.map((m) => m.t));
                   return shown.map((m, i) => {
                     const spec = MARK[m.kind];
@@ -315,11 +436,28 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
                         key={`${m.kind}-${m.t}-${i}`}
                         type="button"
                         className="tl-mark"
-                        style={{ left: `calc(${pos(m.t)}% + ${offsets[i]!.toFixed(1)}px)`, zIndex: Z[m.kind] }}
+                        style={{
+                          left: `calc(${pos(m.t)}% + ${offsets[i]!.toFixed(1)}px)`,
+                          zIndex: Z[m.kind],
+                        }}
                         aria-label={`${t.identity} ${spec.label} at ${ms(m.t)}${m.detail ? `, ${m.detail}` : ''}`}
-                        onPointerEnter={(e) => setHover({ row: t.sessionId, mark: m, x: e.currentTarget.offsetLeft, y: (e.currentTarget.closest('.tl-row') as HTMLElement).offsetTop })}
+                        onPointerEnter={(e) =>
+                          setHover({
+                            row: t.sessionId,
+                            mark: m,
+                            x: e.currentTarget.offsetLeft,
+                            y: (e.currentTarget.closest('.tl-row') as HTMLElement).offsetTop,
+                          })
+                        }
                         onPointerLeave={() => setHover(null)}
-                        onFocus={(e) => setHover({ row: t.sessionId, mark: m, x: e.currentTarget.offsetLeft, y: (e.currentTarget.closest('.tl-row') as HTMLElement).offsetTop })}
+                        onFocus={(e) =>
+                          setHover({
+                            row: t.sessionId,
+                            mark: m,
+                            x: e.currentTarget.offsetLeft,
+                            y: (e.currentTarget.closest('.tl-row') as HTMLElement).offsetTop,
+                          })
+                        }
                         onBlur={() => setHover(null)}
                       >
                         <i
@@ -340,7 +478,13 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
           ))}
         </motion.div>
         {cursor !== null && (
-          <div className="tl-cursor" style={{ left: `calc(var(--who) + (100% - var(--who)) * ${(cursor - from) / windowMs})` }} aria-hidden>
+          <div
+            className="tl-cursor"
+            style={{
+              left: `calc(var(--who) + (100% - var(--who)) * ${(cursor - from) / windowMs})`,
+            }}
+            aria-hidden
+          >
             <span className="mono">{ms(cursor)}</span>
           </div>
         )}
@@ -355,7 +499,9 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
               style={{ left: `calc(var(--who) + ${hover.x}px - 60px)`, top: hover.y - 58 }}
             >
               <strong>{hover.mark.label}</strong>
-              <span className="num" style={{ marginLeft: 8 }}>{ms(hover.mark.t)}</span>
+              <span className="num" style={{ marginLeft: 8 }}>
+                {ms(hover.mark.t)}
+              </span>
               {hover.mark.detail && <div style={{ marginTop: 2 }}>{hover.mark.detail}</div>}
             </motion.div>
           )}
@@ -372,7 +518,12 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
         </div>
       </div>
       {rows.length > 14 && (
-        <button type="button" className="btn btn-sm btn-ghost" style={{ marginTop: 10 }} onClick={() => setExpanded((x) => !x)}>
+        <button
+          type="button"
+          className="btn btn-sm btn-ghost"
+          style={{ marginTop: 10 }}
+          onClick={() => setExpanded((x) => !x)}
+        >
           {expanded ? 'Show fewer' : `Show all ${rows.length} sessions`}
         </button>
       )}
@@ -380,7 +531,9 @@ export function IdentityTimeline({ sessions, feature }: { sessions: Session[]; f
         {states.map((s) => (
           <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <XrayChip state={s} />
-            <span className="num faint" style={{ fontSize: 12 }}>{all.filter((t) => t.state === s).length}</span>
+            <span className="num faint" style={{ fontSize: 12 }}>
+              {all.filter((t) => t.state === s).length}
+            </span>
           </span>
         ))}
       </div>

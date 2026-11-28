@@ -33,28 +33,30 @@ export interface FunnelRow {
 
 export function exposureFunnel(exp: ExperimentAudit, sessions: Session[]): FunnelRow[] {
   const feature = exp.feature;
-  const convNames = new Set((exp.metricSemantics ?? []).filter((m) => m.direction !== 'informational').map((m) => m.eventName));
+  const convNames = new Set(
+    (exp.metricSemantics ?? [])
+      .filter((m) => m.direction !== 'informational')
+      .map((m) => m.eventName),
+  );
   const rows = new Map<string, FunnelRow & { ids: Set<string> }>();
   for (const s of sessions) {
     if (s.identity.feature !== feature) continue;
     const v = s.identity.expected;
-    const row =
-      rows.get(v) ??
-      {
-        variant: v,
-        identities: 0,
-        ids: new Set<string>(),
-        stages: [
-          { key: 'evaluated', label: 'Evaluated', count: 0 },
-          { key: 'sent', label: 'Exposure sent', count: 0 },
-          { key: 'received', label: 'Received by Flagsmith', count: 0 },
-          { key: 'seen', label: 'Actually seen', count: 0 },
-          { key: 'converted', label: 'Converted', count: 0 },
-        ],
-        flagsmithCounted: exp.crossCheck?.flagsmithCountedByVariant?.[v] ?? null,
-        warehouseRows: exp.crossCheck?.warehouseRowsByVariant?.[v] ?? null,
-        seenRate: 0,
-      };
+    const row = rows.get(v) ?? {
+      variant: v,
+      identities: 0,
+      ids: new Set<string>(),
+      stages: [
+        { key: 'evaluated', label: 'Evaluated', count: 0 },
+        { key: 'sent', label: 'Exposure sent', count: 0 },
+        { key: 'received', label: 'Received by Flagsmith', count: 0 },
+        { key: 'seen', label: 'Actually seen', count: 0 },
+        { key: 'converted', label: 'Converted', count: 0 },
+      ],
+      flagsmithCounted: exp.crossCheck?.flagsmithCountedByVariant?.[v] ?? null,
+      warehouseRows: exp.crossCheck?.warehouseRowsByVariant?.[v] ?? null,
+      seenRate: 0,
+    };
     row.ids.add(s.identity.id);
     const exps = s.events.filter((e) => e.event === '$flag_exposure' && e.feature_name === feature);
     const received = exps.some((e) => e.delivered);
@@ -63,7 +65,9 @@ export function exposureFunnel(exp: ExperimentAudit, sessions: Session[]): Funne
     const converted =
       seen &&
       s.events.some((e) =>
-        convNames.size > 0 ? convNames.has(e.event) : e.event !== '$flag_exposure' && !e.event.startsWith('seen_'),
+        convNames.size > 0
+          ? convNames.has(e.event)
+          : e.event !== '$flag_exposure' && !e.event.startsWith('seen_'),
       );
     row.stages[0]!.count += 1;
     if (exps.length > 0) row.stages[1]!.count += 1;
@@ -78,11 +82,20 @@ export function exposureFunnel(exp: ExperimentAudit, sessions: Session[]): Funne
       identities: ids.size,
       seenRate: r.stages[1]!.count > 0 ? r.stages[3]!.count / r.stages[1]!.count : 0,
     }))
-    .sort((a, b) => (a.variant === 'control' ? -1 : b.variant === 'control' ? 1 : a.variant.localeCompare(b.variant)));
+    .sort((a, b) =>
+      a.variant === 'control'
+        ? -1
+        : b.variant === 'control'
+          ? 1
+          : a.variant.localeCompare(b.variant),
+    );
 }
 
 /** Prefers Flagsmith's own `Seen: <feature>` metric gap (real traffic); falls back to the crawl. */
-export function seenRateGap(exp: ExperimentAudit, funnel: FunnelRow[]): { gap: number | null; source: 'flagsmith-seen-metric' | 'crawl' } {
+export function seenRateGap(
+  exp: ExperimentAudit,
+  funnel: FunnelRow[],
+): { gap: number | null; source: 'flagsmith-seen-metric' | 'crawl' } {
   const fsGap = exp.seenComparison?.differentialDilutionGap;
   if (typeof fsGap === 'number') return { gap: fsGap, source: 'flagsmith-seen-metric' };
   const rates = funnel.filter((r) => r.stages[1]!.count > 0).map((r) => r.seenRate);
@@ -110,7 +123,13 @@ export function srmContrast(exp: ExperimentAudit): {
       : failing
         ? 'The split check cannot tell you whether users saw the variant; the integrity score can.'
         : 'Split is balanced and exposures match the screen: results can be read as-is.';
-  return { pValue: p, flagsmithPValue: exp.srm?.flagsmithSrmPValue ?? null, balanced, hiddenByBalance: hidden, caption };
+  return {
+    pValue: p,
+    flagsmithPValue: exp.srm?.flagsmithSrmPValue ?? null,
+    balanced,
+    hiddenByBalance: hidden,
+    caption,
+  };
 }
 
 export type CheckStatus = 'pass' | 'warn' | 'fail';
@@ -123,20 +142,33 @@ export function checkStatus(f: Finding): CheckStatus {
 
 /** One sentence per code: the SDK/engine behaviour that makes Flagsmith count it wrong (docs/findings.md). */
 export const WHY_FLAGSMITH_MISCOUNTS: Record<string, string> = {
-  'XS-01': '`getExperimentFlag` records `$flag_exposure` at evaluation time, so users who never scroll to the element still count as exposed.',
-  'XS-02': '`getValue()` / `hasFeature()` read flags without calling `trackExposureEvent`, so viewers are missing from results.',
-  'XS-03': '`getExperimentFlag` skips exposure silently unless `loadingState.source === SERVER`, so cached/default renders are never counted.',
-  'XS-04': 'Control paints before the server variant arrives, so one session mixes both experiences.',
-  'XS-05': '`results_query.py` joins metrics to exposures on `identifier + environment`; a different identifier drops the conversion.',
-  'XS-06': 'An unkeyed multivariate option cannot be attributed to a named variation in `results_query.py`.',
-  'XS-07': '`event-processor.ts` flushes every 10 s (`DEFAULT_FLUSH_INTERVAL = 10000`) with no unload flush, so short visits lose queued exposures.',
-  'XS-08': 'Local evaluation / Edge Proxy drifted from the environment document, so the rendered variant differs from Flagsmith’s bucket.',
-  'XS-09': '`results_query.py` only counts conversions at or after `first_exposure`, so earlier clicks vanish.',
-  'XS-10': '`event-processor.ts` drops the buffer on 401/403 and fails silently on blocked requests.',
-  'XS-11': 'Identities with more than one distinct exposure value are quarantined from results (`exposures_cte`).',
-  'XS-12': 'Metric joins on `definition.event` are exact and case-sensitive, so the conversion never counts.',
+  'XS-01':
+    '`getExperimentFlag` records `$flag_exposure` at evaluation time, so users who never scroll to the element still count as exposed.',
+  'XS-02':
+    '`getValue()` / `hasFeature()` read flags without calling `trackExposureEvent`, so viewers are missing from results.',
+  'XS-03':
+    '`getExperimentFlag` skips exposure silently unless `loadingState.source === SERVER`, so cached/default renders are never counted.',
+  'XS-04':
+    'Control paints before the server variant arrives, so one session mixes both experiences.',
+  'XS-05':
+    '`results_query.py` joins metrics to exposures on `identifier + environment`; a different identifier drops the conversion.',
+  'XS-06':
+    'An unkeyed multivariate option cannot be attributed to a named variation in `results_query.py`.',
+  'XS-07':
+    '`event-processor.ts` flushes every 10 s (`DEFAULT_FLUSH_INTERVAL = 10000`) with no unload flush, so short visits lose queued exposures.',
+  'XS-08':
+    'Local evaluation / Edge Proxy drifted from the environment document, so the rendered variant differs from Flagsmith’s bucket.',
+  'XS-09':
+    '`results_query.py` only counts conversions at or after `first_exposure`, so earlier clicks vanish.',
+  'XS-10':
+    '`event-processor.ts` drops the buffer on 401/403 and fails silently on blocked requests.',
+  'XS-11':
+    'Identities with more than one distinct exposure value are quarantined from results (`exposures_cte`).',
+  'XS-12':
+    'Metric joins on `definition.event` are exact and case-sensitive, so the conversion never counts.',
   'XS-13': 'The server SDK counted an exposure for a variant the browser never rendered.',
-  'XS-14': 'Metric joins use identity + event name only, so overlapping experiments share conversions.',
+  'XS-14':
+    'Metric joins use identity + event name only, so overlapping experiments share conversions.',
 };
 
 export function measuredVsThreshold(f: Finding, exp: ExperimentAudit): string {
@@ -187,7 +219,9 @@ export function filmstripFor(f: Finding, sessions: Session[], max = 6): Filmstri
   const sorted = [...s.frames].sort((a, b) => a.t - b.t);
   const pick: typeof sorted = [];
   if (sorted.length <= max) pick.push(...sorted);
-  else for (let i = 0; i < max; i++) pick.push(sorted[Math.round((i * (sorted.length - 1)) / (max - 1))]!);
+  else
+    for (let i = 0; i < max; i++)
+      pick.push(sorted[Math.round((i * (sorted.length - 1)) / (max - 1))]!);
   const ev = s.events.find((e) => e.event === '$flag_exposure' && e.feature_name === f.feature);
   const exposureT = ev ? Math.max(0, ev.timestamp - s.navigationStartMs) : null;
   const visibleT = s.visibility.find((v) => v.feature === f.feature)?.firstQualifyingVisMs ?? null;

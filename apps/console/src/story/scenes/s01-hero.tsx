@@ -52,8 +52,16 @@ function HeroLayer() {
     if (!root.current || intro !== 'play') return;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ delay: 0.55 });
-      tl.fromTo('.hero-reveal', { yPercent: 110 }, { yPercent: 0, duration: 1.2, stagger: 0.13, ease: 'expo.out' })
-        .fromTo('.hero-fade', { y: 22, autoAlpha: 0, filter: 'blur(8px)' }, { y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 1, stagger: 0.09, ease: 'expo.out' }, 0.5);
+      tl.fromTo(
+        '.hero-reveal',
+        { yPercent: 110 },
+        { yPercent: 0, duration: 1.2, stagger: 0.13, ease: 'expo.out' },
+      ).fromTo(
+        '.hero-fade',
+        { y: 22, autoAlpha: 0, filter: 'blur(8px)' },
+        { y: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 1, stagger: 0.09, ease: 'expo.out' },
+        0.5,
+      );
     }, root);
     return () => ctx.revert();
   }, [intro]);
@@ -61,22 +69,31 @@ function HeroLayer() {
     <div ref={root} className={`hero-root ${intro === 'pending' ? 'is-pre' : ''}`}>
       <div className="hero-head hero-out">
         <h1 className="hero-title">
-          <span className="mask"><span className="l1 hero-reveal">Exposure</span></span>
-          <span className="mask"><span className="l2 hero-reveal">is a claim —</span></span>
-          <span className="mask"><span className="l3 hero-reveal">we check it</span></span>
+          <span className="mask">
+            <span className="l1 hero-reveal">Exposure</span>
+          </span>
+          <span className="mask">
+            <span className="l2 hero-reveal">is a claim —</span>
+          </span>
+          <span className="mask">
+            <span className="l3 hero-reveal">we check it</span>
+          </span>
         </h1>
       </div>
       <div className="hero-side hero-out">
         <p className="hero-lede hero-fade">
-          Flagsmith counts a visitor as exposed the moment your code says so. Exposcope crawls your app as real Flagsmith
-          identities and proves every <span className="s-code">$flag_exposure</span> was actually seen.
+          Flagsmith counts a visitor as exposed the moment your code says so. Exposcope crawls your
+          app as real Flagsmith identities and proves every{' '}
+          <span className="s-code">$flag_exposure</span> was actually seen.
         </p>
         <button
           type="button"
           className="s-btn ghost hero-start hero-fade"
           onClick={() => window.dispatchEvent(new CustomEvent('story:jump', { detail: 'video' }))}
         >
-          <svg width="11" height="13" viewBox="0 0 12 14" aria-hidden><path d="M1 1l10 6-10 6z" fill="currentColor" /></svg>
+          <svg width="11" height="13" viewBox="0 0 12 14" aria-hidden>
+            <path d="M1 1l10 6-10 6z" fill="currentColor" />
+          </svg>
           Watch the demo
         </button>
       </div>
@@ -90,7 +107,8 @@ function HeroLayer() {
           </span>
         </span>
         <p>
-          Exposcope connects <b>what Flagsmith counts</b> with <b>what your visitors saw</b> — and fixes the gap <b>before you ship</b>.
+          Exposcope connects <b>what Flagsmith counts</b> with <b>what your visitors saw</b> — and
+          fixes the gap <b>before you ship</b>.
         </p>
       </div>
       <div className="hero-cards hero-out">

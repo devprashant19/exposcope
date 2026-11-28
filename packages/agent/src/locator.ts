@@ -19,7 +19,12 @@ const CANDIDATE_REGEX =
 function walkSourceFiles(dir: string, acc: string[] = []): string[] {
   if (!fs.existsSync(dir)) return acc;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git' || entry.name === '.exposcope') {
+    if (
+      entry.name === 'node_modules' ||
+      entry.name === 'dist' ||
+      entry.name === '.git' ||
+      entry.name === '.exposcope'
+    ) {
       continue;
     }
     const full = path.join(dir, entry.name);
@@ -36,7 +41,17 @@ async function findCandidateFiles(rootDir: string): Promise<string[]> {
   try {
     const { stdout } = await execa(
       'rg',
-      ['--files-with-matches', '--glob', '!**/node_modules/**', '--glob', '!**/dist/**', '--glob', '*.{ts,tsx,js,jsx}', CANDIDATE_REGEX, rootDir],
+      [
+        '--files-with-matches',
+        '--glob',
+        '!**/node_modules/**',
+        '--glob',
+        '!**/dist/**',
+        '--glob',
+        '*.{ts,tsx,js,jsx}',
+        CANDIDATE_REGEX,
+        rootDir,
+      ],
       { timeout: 8000 },
     );
     const files = stdout
@@ -218,7 +233,10 @@ export async function locateFlagsmithSites(rootDir: string): Promise<CodeLocatio
   return hints;
 }
 
-export function saveLocationsJson(hints: CodeLocationHint[], outPath = path.resolve('.exposcope', 'locations.json')): void {
+export function saveLocationsJson(
+  hints: CodeLocationHint[],
+  outPath = path.resolve('.exposcope', 'locations.json'),
+): void {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(hints, null, 2), 'utf8');
 }

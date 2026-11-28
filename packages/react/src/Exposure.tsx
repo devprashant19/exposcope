@@ -40,7 +40,8 @@ export function resolveFeatureContext(
 } {
   const flag = flagsmith.getAllFlags()?.[feature];
   const variant =
-    flag?.variant ?? (flag?.value !== undefined && flag?.value !== null ? String(flag.value) : null);
+    flag?.variant ??
+    (flag?.value !== undefined && flag?.value !== null ? String(flag.value) : null);
   return {
     flag,
     variant,
@@ -94,10 +95,10 @@ export function useExposureOnView(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-        const rect = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+        const rect =
+          typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
         const nonEmpty = rect ? rect.width > 0 && rect.height > 0 : true;
-        const docVisible =
-          typeof document === 'undefined' || document.visibilityState !== 'hidden';
+        const docVisible = typeof document === 'undefined' || document.visibilityState !== 'hidden';
 
         if (entry.isIntersecting && entry.intersectionRatio >= ratio && nonEmpty && docVisible) {
           if (timer === null) {
@@ -107,10 +108,15 @@ export function useExposureOnView(
               flagsmith.trackExposureEvent(feature, {
                 value: variant,
                 metadata:
-                  flag.experiment?.id !== undefined ? { experiment_id: flag.experiment.id } : undefined,
+                  flag.experiment?.id !== undefined
+                    ? { experiment_id: flag.experiment.id }
+                    : undefined,
               });
               if (alsoTrackSeen) {
-                recordSeenEvent(flagsmith, feature, { requireServerSource, requireExperiment: true });
+                recordSeenEvent(flagsmith, feature, {
+                  requireServerSource,
+                  requireExperiment: true,
+                });
               }
               onExposed?.({ feature, variant });
               observer.disconnect();
@@ -146,9 +152,7 @@ export function useExposureOnView(
 export interface ExposureProps {
   feature: string;
   flagsmith: FlagsmithReactClient;
-  children:
-    | React.ReactNode
-    | ((ctx: ReturnType<typeof resolveFeatureContext>) => React.ReactNode);
+  children: React.ReactNode | ((ctx: ReturnType<typeof resolveFeatureContext>) => React.ReactNode);
   ratio?: number;
   ms?: number;
   requireServerSource?: boolean;

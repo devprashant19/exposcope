@@ -175,7 +175,9 @@ pre,
   font-family: var(--font-mono);
   /* no programming ligatures: `===` and `=>` must read literally in prose and code */
   font-variant-ligatures: none;
-  font-feature-settings: 'liga' 0, 'calt' 0;
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0;
 }
 
 code.inline {
@@ -359,11 +361,15 @@ code.inline {
   background: var(--accent-grad);
   color: var(--accent-ink);
   font-weight: 600;
-  box-shadow: 0 8px 30px rgba(255, 122, 26, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 8px 30px rgba(255, 122, 26, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 36px rgba(255, 122, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow:
+    0 12px 36px rgba(255, 122, 26, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 .btn-sm {
   height: 36px;
@@ -571,7 +577,12 @@ h3 {
 
 .skeleton {
   border-radius: 14px;
-  background: linear-gradient(90deg, rgba(255, 236, 214, 0.03), rgba(255, 236, 214, 0.07), rgba(255, 236, 214, 0.03));
+  background: linear-gradient(
+    90deg,
+    rgba(255, 236, 214, 0.03),
+    rgba(255, 236, 214, 0.07),
+    rgba(255, 236, 214, 0.03)
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }

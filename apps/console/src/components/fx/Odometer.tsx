@@ -63,7 +63,12 @@ export function Odometer({
     }
     if (whenInView && !inView) return;
     setP(0);
-    const ctl = animate(0, 1, { duration: duration + a.length * 0.06, delay, ease: 'linear', onUpdate: setP });
+    const ctl = animate(0, 1, {
+      duration: duration + a.length * 0.06,
+      delay,
+      ease: 'linear',
+      onUpdate: setP,
+    });
     return () => ctl.stop();
   }, [reduce, inView, whenInView, trigger, duration, delay, a.length]);
 
@@ -72,7 +77,12 @@ export function Odometer({
   const ease = easeInOutQuint;
 
   return (
-    <span ref={ref} className={`odo ${className ?? ''}`} role="img" aria-label={ariaLabel ?? b.trim()}>
+    <span
+      ref={ref}
+      className={`odo ${className ?? ''}`}
+      role="img"
+      aria-label={ariaLabel ?? b.trim()}
+    >
       {b.split('').map((ch, i) => {
         const fromCh = a[i] ?? ' ';
         const local = Math.min(1, Math.max(0, (p * total - i * 0.06) / duration));

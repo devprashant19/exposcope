@@ -66,7 +66,8 @@ export const pageVariants: Variants = {
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 export const segment = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
 export const easeOutExpo = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
-export const easeInOutQuint = (x: number) => (x < 0.5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2);
+export const easeInOutQuint = (x: number) =>
+  x < 0.5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2;
 export const easeBack = (x: number) => {
   const c1 = 1.70158;
   const c3 = c1 + 1;

@@ -76,7 +76,11 @@ export function getProfileSpec(profile: ProfileName): ProfileBehaviorSpec {
   }
 }
 
-export async function applyNetworkProfile(context: BrowserContext, page: Page, spec: ProfileBehaviorSpec): Promise<void> {
+export async function applyNetworkProfile(
+  context: BrowserContext,
+  page: Page,
+  spec: ProfileBehaviorSpec,
+): Promise<void> {
   if (spec.isSlow3G) {
     try {
       const cdp = await context.newCDPSession(page);

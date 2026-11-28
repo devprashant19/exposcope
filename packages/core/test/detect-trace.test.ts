@@ -308,12 +308,18 @@ describe('Cloud regression: forced-flush-only exposures with a short SDK flush i
     session(id, {
       profile: 'half',
       events: [{ ...exposure('flush', true), sentAt }],
-      sdkTrace: { attached: true, calls: [], ...(flushIntervalMs !== undefined ? { flushIntervalMs } : {}) },
+      sdkTrace: {
+        attached: true,
+        calls: [],
+        ...(flushIntervalMs !== undefined ? { flushIntervalMs } : {}),
+      },
     });
 
   it('no XS-07 when the SDK timer (1500 ms) would deliver within the bounce window', () => {
     // buffered 1400 ms < 1500 ms interval: the crawl simply stopped watching before the next tick
-    expect(xs07LostExit.evaluate([flushOnly('c1', 1500), flushOnly('c2', 1500)], EXP, T)).toBeNull();
+    expect(
+      xs07LostExit.evaluate([flushOnly('c1', 1500), flushOnly('c2', 1500)], EXP, T),
+    ).toBeNull();
   });
 
   it('still XS-07 with the SDK default 10 s interval (the B7 bug)', () => {
@@ -355,7 +361,11 @@ describe('B7 regression: queued-but-undelivered exposure is XS-07, not XS-02', (
       session(id, {
         profile: 'bounce-3s',
         events: [],
-        sdkTrace: { attached: true, calls: [call('trackExposureEvent', 'SERVER')], flushIntervalMs: 10000 },
+        sdkTrace: {
+          attached: true,
+          calls: [call('trackExposureEvent', 'SERVER')],
+          flushIntervalMs: 10000,
+        },
       });
     const sessions = [bounce('q1'), bounce('q2')];
     expect(xs02Missing.evaluate(sessions, EXP, T)).toBeNull();

@@ -60,14 +60,9 @@
               "xs-poemdle-sdk-13-footer-full-57"
             ],
             "console": [],
-            "screenshots": [
-              "screenshots/xs-poemdle-sdk-1-footer-full-3-full.png"
-            ],
+            "screenshots": ["screenshots/xs-poemdle-sdk-1-footer-full-3-full.png"],
             "details": {
-              "readOnlyCalls": [
-                "getValue",
-                "hasFeature"
-              ]
+              "readOnlyCalls": ["getValue", "hasFeature"]
             }
           },
           "explanation": "100% of enrolled sessions with visible `footer` (>=500ms) emitted zero `$flag_exposure` events (even after forced flush). SDK call trace: the flag was read with `getValue()` / `hasFeature()`, which never records an exposure.",

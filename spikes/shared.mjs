@@ -22,11 +22,16 @@ export function loadFlagsmithEnv() {
     const eq = clean.indexOf('=');
     if (eq === -1) continue;
     const key = clean.slice(0, eq).trim();
-    const val = clean.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '');
+    const val = clean
+      .slice(eq + 1)
+      .trim()
+      .replace(/^['"]|['"]$/g, '');
     if (!process.env[key]) process.env[key] = val;
   }
   const apiBase = (process.env.FLAGSMITH_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
-  const restUrl = process.env.FLAGSMITH_REST_URL || (apiBase.endsWith('/api/v1') ? `${apiBase}/` : `${apiBase}/api/v1/`);
+  const restUrl =
+    process.env.FLAGSMITH_REST_URL ||
+    (apiBase.endsWith('/api/v1') ? `${apiBase}/` : `${apiBase}/api/v1/`);
   return {
     cliApiUrl: apiBase.replace(/\/api\/v1$/, ''),
     apiUrl: restUrl,
@@ -128,17 +133,24 @@ export async function ensureSpikeExperiment(cfg) {
       default_percentage_allocation: 0,
     });
   } else if (!optionOn.key) {
-    optionOn = await api('PATCH', `/projects/${cfg.projectId}/features/${feature.id}/mv-options/${optionOn.id}/`, {
-      feature: feature.id,
-      type: 'unicode',
-      string_value: 'on',
-      key: 'on',
-      default_percentage_allocation: 0,
-    });
+    optionOn = await api(
+      'PATCH',
+      `/projects/${cfg.projectId}/features/${feature.id}/mv-options/${optionOn.id}/`,
+      {
+        feature: feature.id,
+        type: 'unicode',
+        string_value: 'on',
+        key: 'on',
+        default_percentage_allocation: 0,
+      },
+    );
   }
 
   // Enable feature in the environment
-  const envStates = await api('GET', `/environments/${cfg.envKey}/featurestates/?feature=${feature.id}`);
+  const envStates = await api(
+    'GET',
+    `/environments/${cfg.envKey}/featurestates/?feature=${feature.id}`,
+  );
   const stateList = envStates.results || envStates;
   const envState = stateList[0];
   if (envState && !envState.enabled) {

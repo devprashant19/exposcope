@@ -41,7 +41,11 @@ export function verdictOf(exp: ExperimentAudit) {
 /** Desktop viewport as captured: natural size of the first non-mobile at-exposure screenshot of this feature. */
 function useViewport(sessions: Session[], feature: string, runId: string) {
   const shot = useMemo(
-    () => sessions.find((s) => s.identity.feature === feature && s.profile !== 'mobile' && s.screenshots?.atExposure)?.screenshots?.atExposure,
+    () =>
+      sessions.find(
+        (s) =>
+          s.identity.feature === feature && s.profile !== 'mobile' && s.screenshots?.atExposure,
+      )?.screenshots?.atExposure,
     [sessions, feature],
   );
   const [size, setSize] = useState<string | null>(null);
@@ -123,7 +127,10 @@ export function CaseFile({
   useEffect(() => {
     if (!waitingForPen) return;
     // if the print never places a circle (image failed / box off-image) the stamp still lands
-    const wait = penAt === null ? 2600 : Math.max(0, penAt + (PEN_DELAY + PEN_DONE_S) * 1000 - performance.now());
+    const wait =
+      penAt === null
+        ? 2600
+        : Math.max(0, penAt + (PEN_DELAY + PEN_DONE_S) * 1000 - performance.now());
     const t = window.setTimeout(() => setPenDone(true), wait);
     return () => window.clearTimeout(t);
   }, [waitingForPen, penAt]);
@@ -141,7 +148,9 @@ export function CaseFile({
   const seenNoExp = lens.reduce((s, r) => s + r.seenNotExposed, 0);
   const variants = lens.length ? lens.map((r) => r.variant) : Object.keys(exp.dilution);
   const dil = Object.entries(exp.dilution);
-  const hasMobile = sessions.some((s) => s.identity.feature === exp.feature && s.profile === 'mobile');
+  const hasMobile = sessions.some(
+    (s) => s.identity.feature === exp.feature && s.profile === 'mobile',
+  );
 
   return (
     <div className="case">
@@ -150,7 +159,9 @@ export function CaseFile({
 
       <header className="case-head">
         <h1 className="case-title">
-          <span className={`case-code mono ${main ? '' : 'is-clean'}`}>{main ? main.code : 'clean'}</span>
+          <span className={`case-code mono ${main ? '' : 'is-clean'}`}>
+            {main ? main.code : 'clean'}
+          </span>
           {exp.experimentName}
         </h1>
         <p className="case-sub">
@@ -181,7 +192,10 @@ export function CaseFile({
         </Cell>
         <Cell k="Sessions">
           <span className="mono">{sessionTotal ?? '…'}</span>
-          <span className="mg-sub">{exp.findings.length} finding{exp.findings.length === 1 ? '' : 's'} · fails below {failBelow}</span>
+          <span className="mg-sub">
+            {exp.findings.length} finding{exp.findings.length === 1 ? '' : 's'} · fails below{' '}
+            {failBelow}
+          </span>
         </Cell>
         <Cell k="Verdict" className="mg-verdict">
           <Stamp
@@ -189,7 +203,13 @@ export function CaseFile({
             show={stampShow}
             tone={fail ? 'crit' : 'ok'}
             rotate={fail ? -7.5 : -5.5}
-            sub={fail ? (main ? `${main.code} · ${main.title}` : `score ${exp.score} / 100`) : `score ${exp.score} / 100 · ${exp.findings.length === 0 ? 'no findings' : `${exp.findings.length} minor`}`}
+            sub={
+              fail
+                ? main
+                  ? `${main.code} · ${main.title}`
+                  : `score ${exp.score} / 100`
+                : `score ${exp.score} / 100 · ${exp.findings.length === 0 ? 'no findings' : `${exp.findings.length} minor`}`
+            }
             onLand={() => thud(sheet())}
           >
             {fail ? 'Claim not supported' : 'Claim verified'}
@@ -200,7 +220,14 @@ export function CaseFile({
       <div className={`case-grid${pen ? ' has-print' : ''}`}>
         {pen && main && (
           <div className="case-print">
-            <PenEvidence f={main} sessions={sessions} runId={runId} onOpen={onOpen} delay={PEN_DELAY} onPlaced={onPlaced} />
+            <PenEvidence
+              f={main}
+              sessions={sessions}
+              runId={runId}
+              onOpen={onOpen}
+              delay={PEN_DELAY}
+              onPlaced={onPlaced}
+            />
           </div>
         )}
         <dl className="ledger" aria-label="Key figures">
@@ -226,7 +253,10 @@ export function CaseFile({
             {sessionsReady ? (
               <>
                 <span className="num-f">{never}</span>
-                <span className="figure-sub"> · {exposed > 0 ? Math.round((never / exposed) * 100) : 0}%</span>
+                <span className="figure-sub">
+                  {' '}
+                  · {exposed > 0 ? Math.round((never / exposed) * 100) : 0}%
+                </span>
               </>
             ) : (
               <Skeleton w={100} h={28} />
@@ -241,7 +271,11 @@ export function CaseFile({
             <span className="num-f">{exp.score}</span>
             <span className="figure-sub"> / 100</span>
           </Row>
-          {dil.length > 0 && <div className="ledger-foot label">weighted dilution · {dil.map(([v, d]) => `${v} ${Math.round(d * 100)}%`).join(' · ')}</div>}
+          {dil.length > 0 && (
+            <div className="ledger-foot label">
+              weighted dilution · {dil.map(([v, d]) => `${v} ${Math.round(d * 100)}%`).join(' · ')}
+            </div>
+          )}
         </dl>
       </div>
       {story}

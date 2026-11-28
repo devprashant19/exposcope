@@ -16,7 +16,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AuditRunOutput } from '@exposcope/core';
 import { buildTrendPoints, renderSparklineSvg } from './trend.js';
-import { DEFAULT_SESSION_LIMIT, isValidRunId, listRuns, loadLab, readAudit, readSessions } from './console-api.js';
+import {
+  DEFAULT_SESSION_LIMIT,
+  isValidRunId,
+  listRuns,
+  loadLab,
+  readAudit,
+  readSessions,
+} from './console-api.js';
 
 export interface UiServerHandle {
   port: number;
@@ -75,7 +82,15 @@ export function resolveConsoleDir(explicit?: string | false): string | null {
 
 function escapeHtml(text: string): string {
   return text.replace(/[<>&"']/g, (ch) =>
-    ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch === '"' ? '&quot;' : '&#39;',
+    ch === '<'
+      ? '&lt;'
+      : ch === '>'
+        ? '&gt;'
+        : ch === '&'
+          ? '&amp;'
+          : ch === '"'
+            ? '&quot;'
+            : '&#39;',
   );
 }
 
@@ -103,9 +118,14 @@ function renderDashboardHtml(runsDir: string): string {
   const rows = runs
     .map((r) => {
       const reportExists = fs.existsSync(path.join(runsDir, r.runId, 'report', 'index.html'));
-      const reportLink = reportExists ? `<a href="/runs/${encodeURIComponent(r.runId)}/report/index.html">Open Report</a>` : '—';
+      const reportLink = reportExists
+        ? `<a href="/runs/${encodeURIComponent(r.runId)}/report/index.html">Open Report</a>`
+        : '—';
       const expSummary = r.experiments
-        .map((e) => `${escapeHtml(e.feature)}: ${e.score}/100 (${e.findings.map((f) => f.code).join(', ') || 'clean'})`)
+        .map(
+          (e) =>
+            `${escapeHtml(e.feature)}: ${e.score}/100 (${e.findings.map((f) => f.code).join(', ') || 'clean'})`,
+        )
         .join('<br/>');
       return `<tr>
         <td><code>${escapeHtml(r.runId)}</code></td>
@@ -159,13 +179,21 @@ function isInside(root: string, candidate: string): boolean {
 }
 
 /** Serves a file under `root` only (path traversal → false). */
-function serveFileUnder(root: string, rel: string, res: http.ServerResponse, cache = 'no-cache'): boolean {
+function serveFileUnder(
+  root: string,
+  rel: string,
+  res: http.ServerResponse,
+  cache = 'no-cache',
+): boolean {
   const rootResolved = path.resolve(root);
   const candidate = path.resolve(rootResolved, rel);
   if (!isInside(rootResolved, candidate)) return false;
   if (!fs.existsSync(candidate) || !fs.statSync(candidate).isFile()) return false;
   const ext = path.extname(candidate).toLowerCase();
-  res.writeHead(200, { 'Content-Type': MIME_BY_EXT[ext] ?? 'application/octet-stream', 'Cache-Control': cache });
+  res.writeHead(200, {
+    'Content-Type': MIME_BY_EXT[ext] ?? 'application/octet-stream',
+    'Cache-Control': cache,
+  });
   fs.createReadStream(candidate).pipe(res);
   return true;
 }
@@ -186,7 +214,11 @@ function probeWatch(watchUrl: string): Promise<boolean> {
 }
 
 /** Relays `GET <watchUrl>/events` (SSE) to the browser so the console stays same-origin. */
-function relayLiveEvents(watchUrl: string, req: http.IncomingMessage, res: http.ServerResponse): void {
+function relayLiveEvents(
+  watchUrl: string,
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+): void {
   const upstream = http.get(`${watchUrl.replace(/\/$/, '')}/events`, (up) => {
     res.writeHead(up.statusCode ?? 200, {
       'Content-Type': 'text/event-stream; charset=utf-8',

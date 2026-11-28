@@ -43,11 +43,17 @@ export function getEnvironmentKey(): string {
 }
 
 export function getApiUrl(): string {
-  return (import.meta.env.VITE_FLAGSMITH_API_URL as string | undefined) || 'http://localhost:8000/api/v1/';
+  return (
+    (import.meta.env.VITE_FLAGSMITH_API_URL as string | undefined) ||
+    'http://localhost:8000/api/v1/'
+  );
 }
 
 export function getEventsApiUrl(): string {
-  return (import.meta.env.VITE_FLAGSMITH_EVENTS_URL as string | undefined) || 'http://localhost:8000/api/';
+  return (
+    (import.meta.env.VITE_FLAGSMITH_EVENTS_URL as string | undefined) ||
+    'http://localhost:8000/api/'
+  );
 }
 
 let initPromise: Promise<void> | null = null;

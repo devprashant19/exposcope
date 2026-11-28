@@ -31,7 +31,8 @@ export function StoryPage() {
 
   const onLoaded = useCallback(() => {
     // the particle sphere becomes the lens, then the solid ring dissolves in with an ember edge
-    gsap.timeline()
+    gsap
+      .timeline()
       .to(gl, { assemble: 1, duration: 1.4, ease: 'power2.inOut' })
       .to(gl, { solidify: 1, duration: 1.9, ease: 'power1.inOut' }, 0.9);
     setIntro('play');

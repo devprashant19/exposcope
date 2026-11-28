@@ -22,7 +22,10 @@ import { claimHandoff, TRACE_PAD } from './handoff';
 /** Normalised (0..1) points: x evenly spaced, y = 1 − score/100 (0–100 domain, so every card shares one scale). */
 export function normPoints(series: TrendPoint[]): [number, number][] {
   const n = series.length;
-  return series.map((p, i) => [n === 1 ? 0.5 : i / (n - 1), 1 - Math.max(0, Math.min(100, p.score)) / 100]);
+  return series.map((p, i) => [
+    n === 1 ? 0.5 : i / (n - 1),
+    1 - Math.max(0, Math.min(100, p.score)) / 100,
+  ]);
 }
 
 /** Point in the plot as a percentage of the box (both axes). */
@@ -36,10 +39,12 @@ export function tracePath(pts: [number, number][]): string {
     const [x, y] = plotPct(pts[0]!);
     return `M${(x - 6).toFixed(2)},${y.toFixed(2)} L${(x + 6).toFixed(2)},${y.toFixed(2)}`;
   }
-  return pts.map((p, i) => {
-    const [x, y] = plotPct(p);
-    return `${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`;
-  }).join(' ');
+  return pts
+    .map((p, i) => {
+      const [x, y] = plotPct(p);
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`;
+    })
+    .join(' ');
 }
 
 export const PASS_Y_PCT = plotPct([0, 0.2])[1];
@@ -48,9 +53,20 @@ export function traceSummary(feature: string, series: TrendPoint[]): string {
   return `${feature} score history over ${series.length} run${series.length === 1 ? '' : 's'}: ${series.map((p) => `${p.runId} ${p.score}`).join(', ')}`;
 }
 
-export function PhosphorTrace({ series, runId, feature }: { series: TrendPoint[]; runId: string; feature: string }) {
+export function PhosphorTrace({
+  series,
+  runId,
+  feature,
+}: {
+  series: TrendPoint[];
+  runId: string;
+  feature: string;
+}) {
   const pts = normPoints(series);
-  const hi = Math.max(0, series.findIndex((p) => p.runId === runId));
+  const hi = Math.max(
+    0,
+    series.findIndex((p) => p.runId === runId),
+  );
   const [hx, hy] = pts.length ? plotPct(pts[hi]!) : [50, 50];
   return (
     <div className="ph-trace" data-trace-plot>
@@ -63,7 +79,9 @@ export function PhosphorTrace({ series, runId, feature }: { series: TrendPoint[]
           <path className="core" d={tracePath(pts)} />
         </svg>
       )}
-      {pts.length > 0 && <span className="ph-now" style={{ left: `${hx}%`, top: `${hy}%` }} aria-hidden />}
+      {pts.length > 0 && (
+        <span className="ph-now" style={{ left: `${hx}%`, top: `${hy}%` }} aria-hidden />
+      )}
       <span className="sr-only">{traceSummary(feature, series)}</span>
     </div>
   );
@@ -73,12 +91,23 @@ export function PhosphorTrace({ series, runId, feature }: { series: TrendPoint[]
  * The case sheet's ink trace. Claims a pending handoff for (runId, feature) on mount: if one is travelling here,
  * the ink stays hidden until the travelling trace lands, otherwise the line draws itself once.
  */
-export function InkTrace({ series, runId, feature }: { series: TrendPoint[]; runId: string; feature: string }) {
+export function InkTrace({
+  series,
+  runId,
+  feature,
+}: {
+  series: TrendPoint[];
+  runId: string;
+  feature: string;
+}) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'draw' | 'await' | 'landed'>('draw');
   const pts = normPoints(series);
-  const hi = Math.max(0, series.findIndex((p) => p.runId === runId));
+  const hi = Math.max(
+    0,
+    series.findIndex((p) => p.runId === runId),
+  );
   useLayoutEffect(() => {
     if (!ref.current || pts.length === 0) return;
     if (claimHandoff(runId, feature, ref.current, () => setMode('landed'))) setMode('await');
@@ -90,8 +119,13 @@ export function InkTrace({ series, runId, feature }: { series: TrendPoint[]; run
   return (
     <figure className="ink-trace" aria-label={traceSummary(feature, series)}>
       <figcaption className="ink-trace-cap">
-        <span className="label">Score history · <span className="mono">{feature}</span> · {series.length} run{series.length === 1 ? '' : 's'}</span>
-        <span className="label">this run <b className="mono">{cur.score}</b> · {shortDate(cur.generatedAt)}</span>
+        <span className="label">
+          Score history · <span className="mono">{feature}</span> · {series.length} run
+          {series.length === 1 ? '' : 's'}
+        </span>
+        <span className="label">
+          this run <b className="mono">{cur.score}</b> · {shortDate(cur.generatedAt)}
+        </span>
       </figcaption>
       <div ref={ref} className="ink-plot" style={{ opacity: mode === 'await' ? 0 : 1 }}>
         <span className="ink-pass" style={{ top: `${PASS_Y_PCT}%` }} aria-hidden>
@@ -110,7 +144,14 @@ export function InkTrace({ series, runId, feature }: { series: TrendPoint[]; run
         </motion.svg>
         {pts.map((p, i) => {
           const [x, y] = plotPct(p);
-          return <span key={series[i]!.runId} className={`ink-pt${i === hi ? ' on' : ''}`} style={{ left: `${x}%`, top: `${y}%` }} aria-hidden />;
+          return (
+            <span
+              key={series[i]!.runId}
+              className={`ink-pt${i === hi ? ' on' : ''}`}
+              style={{ left: `${x}%`, top: `${y}%` }}
+              aria-hidden
+            />
+          );
         })}
         <span className="ink-now" style={{ left: `${hx}%`, top: `${hy}%` }} aria-hidden />
       </div>

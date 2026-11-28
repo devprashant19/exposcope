@@ -156,7 +156,9 @@ export function buildProgram(): Command {
 
   program
     .name('exposcope')
-    .description('Exposure is a claim. Exposcope checks it. Verify Flagsmith experiment exposures in real browsers.')
+    .description(
+      'Exposure is a claim. Exposcope checks it. Verify Flagsmith experiment exposures in real browsers.',
+    )
     .version(EXPOSCOPE_CLI_VERSION);
 
   program
@@ -168,7 +170,10 @@ export function buildProgram(): Command {
     .option('--app-url <url>', 'Target web app base URL', 'http://localhost:5173')
     .option('--feature <name>', 'Initial Flagsmith feature name', 'free_shipping_banner')
     .option('--route <path>', 'Route where feature renders', '/')
-    .option('--selector <css>', 'Optional CSS selector for variant element (default: [data-flag="<feature>"])')
+    .option(
+      '--selector <css>',
+      'Optional CSS selector for variant element (default: [data-flag="<feature>"])',
+    )
     .option('--force', 'Overwrite the config file if it already exists')
     .action(async (cmd) => {
       const targetPath = path.resolve(cmd.config);
@@ -189,7 +194,11 @@ export function buildProgram(): Command {
           appUrl: () => clack.text({ message: 'Target App Base URL:', initialValue: appUrl }),
           feature: () => clack.text({ message: 'Experiment Feature Name:', initialValue: feature }),
           route: () => clack.text({ message: 'Route Path:', initialValue: route }),
-          selector: () => clack.text({ message: 'Variant CSS Selector:', initialValue: `[data-flag="${feature}"]` }),
+          selector: () =>
+            clack.text({
+              message: 'Variant CSS Selector:',
+              initialValue: `[data-flag="${feature}"]`,
+            }),
         });
         apiUrl = String(res.apiUrl);
         appUrl = String(res.appUrl);
@@ -198,7 +207,11 @@ export function buildProgram(): Command {
         selector = String(res.selector);
       }
 
-      fs.writeFileSync(targetPath, buildInitYaml({ apiUrl, appUrl, feature, route, selector }), 'utf8');
+      fs.writeFileSync(
+        targetPath,
+        buildInitYaml({ apiUrl, appUrl, feature, route, selector }),
+        'utf8',
+      );
       console.log(chalk.green(`✔ Wrote ${targetPath}`));
     });
 
@@ -213,11 +226,15 @@ export function buildProgram(): Command {
       const res = await runPlanOnly({
         configPath: cmd.config,
         feature: cmd.feature,
-        identitiesPerVariant: cmd.identities ? Number.parseInt(String(cmd.identities), 10) : undefined,
+        identitiesPerVariant: cmd.identities
+          ? Number.parseInt(String(cmd.identities), 10)
+          : undefined,
         runId: cmd.runId,
       });
       console.log(
-        chalk.green(`✔ Planned ${res.planned.length} identities across ${res.experiments.length} experiment(s) -> ${res.planPath}`),
+        chalk.green(
+          `✔ Planned ${res.planned.length} identities across ${res.experiments.length} experiment(s) -> ${res.planPath}`,
+        ),
       );
     });
 
@@ -238,7 +255,9 @@ export function buildProgram(): Command {
       const plan = await runPlanOnly({
         configPath: cmd.config,
         feature: cmd.feature,
-        identitiesPerVariant: cmd.identities ? Number.parseInt(String(cmd.identities), 10) : undefined,
+        identitiesPerVariant: cmd.identities
+          ? Number.parseInt(String(cmd.identities), 10)
+          : undefined,
         runId,
       });
       const { cwd, cfg, secrets } = resolveConfigAndClients({ configPath: cmd.config });
@@ -260,7 +279,11 @@ export function buildProgram(): Command {
           sessions.map((s) => redactKnownSecrets(JSON.stringify(s), secrets)).join('\n') + '\n',
           'utf8',
         );
-        console.log(chalk.green(`✔ Crawled ${sessions.length} sessions -> ${path.join(outDir, 'sessions.ndjson')}`));
+        console.log(
+          chalk.green(
+            `✔ Crawled ${sessions.length} sessions -> ${path.join(outDir, 'sessions.ndjson')}`,
+          ),
+        );
       } finally {
         await appServer.stop();
       }
@@ -285,13 +308,19 @@ export function buildProgram(): Command {
         noLlm: cmd.llm === false,
       });
       console.log(
-        formatRunTerminal(res.audit, summarizeSessionCounts(res.audit, res.sessions), res.reportIndexPath),
+        formatRunTerminal(
+          res.audit,
+          summarizeSessionCounts(res.audit, res.sessions),
+          res.reportIndexPath,
+        ),
       );
     });
 
   program
     .command('run')
-    .description('Run full audit pipeline: plan -> crawl -> diagnose -> reports (read-only on Flagsmith)')
+    .description(
+      'Run full audit pipeline: plan -> crawl -> diagnose -> reports (read-only on Flagsmith)',
+    )
     .option('-c, --config <path>', 'Path to exposcope.yml', 'exposcope.yml')
     .option('-f, --feature <name>', 'Audit single experiment feature')
     .option('--all', 'Audit all experiments configured in exposcope.yml')
@@ -306,15 +335,27 @@ export function buildProgram(): Command {
     .option('--json <path>', 'Write JSON output')
     .option('--no-llm', 'Disable optional Claude API calls')
     .option('--no-start', 'Skip auto-starting app server if not running')
-    .option('--url <baseUrl>', 'Target app base URL (overrides exposcope.yml app.baseUrl or runs without a config file)')
-    .option('--api-url <url>', 'Override Flagsmith admin API URL (e.g. http://host.docker.internal:8000/api/v1/)')
+    .option(
+      '--url <baseUrl>',
+      'Target app base URL (overrides exposcope.yml app.baseUrl or runs without a config file)',
+    )
+    .option(
+      '--api-url <url>',
+      'Override Flagsmith admin API URL (e.g. http://host.docker.internal:8000/api/v1/)',
+    )
     .option('--route <path>', 'Route path when running with --url without exposcope.yml', '/')
-    .option('--selector <css>', 'Variant CSS selector when running with --url without exposcope.yml')
+    .option(
+      '--selector <css>',
+      'Variant CSS selector when running with --url without exposcope.yml',
+    )
     .option('--query-extra <qs>', 'Extra URL query string passed to target routes')
     .option('--server-events <path>', 'Path to NDJSON recorded by `exposcope record-server`')
     .option('--check-drift', 'Compare Flagsmith CLI evaluation vs REST API for identity parity')
     .option('--notify <webhookUrl>', 'POST redacted summary to webhook URL')
-    .option('--report-health', 'Report audited features to Flagsmith Feature Health (Development only; requires approval)')
+    .option(
+      '--report-health',
+      'Report audited features to Flagsmith Feature Health (Development only; requires approval)',
+    )
     .option('--yes', 'Non-interactive approval override (ignored in --ci / EXPOSCOPE_CI=1)')
     .action(async (cmd) => {
       if (cmd.ci) process.env.EXPOSCOPE_CI = '1';
@@ -328,7 +369,9 @@ export function buildProgram(): Command {
         route: cmd.route,
         selector: cmd.selector,
         profiles: parseProfilesArg(cmd.profile),
-        identitiesPerVariant: cmd.identities ? Number.parseInt(String(cmd.identities), 10) : undefined,
+        identitiesPerVariant: cmd.identities
+          ? Number.parseInt(String(cmd.identities), 10)
+          : undefined,
         xray: Boolean(cmd.xray),
         watch: Boolean(cmd.watch),
         ciMode: Boolean(cmd.ci),
@@ -343,7 +386,11 @@ export function buildProgram(): Command {
       });
 
       console.log(
-        formatRunTerminal(res.audit, summarizeSessionCounts(res.audit, res.sessions), res.reportIndexPath),
+        formatRunTerminal(
+          res.audit,
+          summarizeSessionCounts(res.audit, res.sessions),
+          res.reportIndexPath,
+        ),
       );
 
       const clientOpts = {
@@ -369,8 +416,12 @@ export function buildProgram(): Command {
         });
         console.log(
           drift.mismatches.length === 0
-            ? chalk.green(`✔ Local-eval drift check: ${drift.checkedCount}/${drift.checkedCount} identities match`)
-            : chalk.red(`✖ Local-eval drift check: ${drift.mismatches.length} mismatch(es) across ${drift.checkedCount}`),
+            ? chalk.green(
+                `✔ Local-eval drift check: ${drift.checkedCount}/${drift.checkedCount} identities match`,
+              )
+            : chalk.red(
+                `✖ Local-eval drift check: ${drift.mismatches.length} mismatch(es) across ${drift.checkedCount}`,
+              ),
         );
       }
 
@@ -389,11 +440,18 @@ export function buildProgram(): Command {
         );
         if (health.executed) {
           for (const item of health.results) {
-            const label = item.status === 'unhealthy' ? chalk.red('UNHEALTHY') : chalk.green('HEALTHY');
-            console.log(`Feature Health (${health.environment}): ${item.feature} -> ${label} (${item.score}/100)`);
+            const label =
+              item.status === 'unhealthy' ? chalk.red('UNHEALTHY') : chalk.green('HEALTHY');
+            console.log(
+              `Feature Health (${health.environment}): ${item.feature} -> ${label} (${item.score}/100)`,
+            );
           }
         } else {
-          console.log(chalk.yellow(`Feature Health report skipped (${health.skippedReason ?? 'not approved'})`));
+          console.log(
+            chalk.yellow(
+              `Feature Health report skipped (${health.skippedReason ?? 'not approved'})`,
+            ),
+          );
         }
       }
       if (cmd.ci && res.audit.overallScore < threshold) {
@@ -421,7 +479,11 @@ export function buildProgram(): Command {
       });
       const shot = res.sessions.find((s) => s.screenshots?.xrayOverlay)?.screenshots?.xrayOverlay;
       console.log(
-        formatRunTerminal(res.audit, summarizeSessionCounts(res.audit, res.sessions), res.reportIndexPath),
+        formatRunTerminal(
+          res.audit,
+          summarizeSessionCounts(res.audit, res.sessions),
+          res.reportIndexPath,
+        ),
       );
       if (shot) {
         console.log(chalk.cyan(`X-ray screenshot: ${path.join(res.runDir, shot)}`));
@@ -430,7 +492,9 @@ export function buildProgram(): Command {
 
   program
     .command('fix [feature]')
-    .description('Generate deterministic codemod patches on a fix branch; push/PR requires human approval')
+    .description(
+      'Generate deterministic codemod patches on a fix branch; push/PR requires human approval',
+    )
     .option('-c, --config <path>', 'Path to exposcope.yml', 'exposcope.yml')
     .requiredOption('--run <runId>', 'Audit runId containing findings to fix')
     .option('--with-seen', 'Also insert @exposcope/seen tracking (U1)', false)
@@ -440,11 +504,28 @@ export function buildProgram(): Command {
     .option('--skip-branch', 'Apply edits in current working tree instead of checkout -B')
     .option('--skip-verify', 'Skip typecheck/test verification step')
     .option('--query-extra <qs>', 'Extra query string for the verification re-crawl (e.g. lab=B1)')
-    .option('--max-exposure-gap <pts>', 'Max per-arm exposure-rate gap after the fix, in points (default 10)')
-    .option('--flag-disable', 'Disable the feature flag in Flagsmith via `flagsmith flag update` after approval')
-    .option('--flag-enable', 'Enable the feature flag in Flagsmith via `flagsmith flag update` after approval')
-    .option('--flag-value <value>', 'Set the feature flag value in Flagsmith via `flagsmith flag update` after approval')
-    .option('--flag-weight <key=pct>', 'Set variant weight (repeatable or comma-separated) via `flagsmith flag update`', (val: string, prev: string[] = []) => [...prev, val], [])
+    .option(
+      '--max-exposure-gap <pts>',
+      'Max per-arm exposure-rate gap after the fix, in points (default 10)',
+    )
+    .option(
+      '--flag-disable',
+      'Disable the feature flag in Flagsmith via `flagsmith flag update` after approval',
+    )
+    .option(
+      '--flag-enable',
+      'Enable the feature flag in Flagsmith via `flagsmith flag update` after approval',
+    )
+    .option(
+      '--flag-value <value>',
+      'Set the feature flag value in Flagsmith via `flagsmith flag update` after approval',
+    )
+    .option(
+      '--flag-weight <key=pct>',
+      'Set variant weight (repeatable or comma-separated) via `flagsmith flag update`',
+      (val: string, prev: string[] = []) => [...prev, val],
+      [],
+    )
     .action(async (feature, cmd) => {
       loadLocalEnvFiles();
       const auditFile = path.resolve('.exposcope', 'runs', String(cmd.run), 'audit.json');
@@ -460,21 +541,36 @@ export function buildProgram(): Command {
       const hasFlagMutation = Boolean(
         cmd.flagDisable || cmd.flagEnable || cmd.flagValue !== undefined || weightsArr.length > 0,
       );
-      let flagUpdates: { feature: string; disable?: boolean; enable?: boolean; value?: string; weights?: Record<string, number> }[] | undefined;
+      let flagUpdates:
+        | {
+            feature: string;
+            disable?: boolean;
+            enable?: boolean;
+            value?: string;
+            weights?: Record<string, number>;
+          }[]
+        | undefined;
       let flagsmithCli;
       let environmentKey: string | undefined;
 
       if (hasFlagMutation) {
         const targetFeature = String(feature || audit.experiments[0]?.feature || '');
         if (!targetFeature) {
-          throw new Error('Specify a <feature> or audit run containing an experiment to update Flagsmith flag state.');
+          throw new Error(
+            'Specify a <feature> or audit run containing an experiment to update Flagsmith flag state.',
+          );
         }
         const parsedWeights: Record<string, number> = {};
-        for (const entry of weightsArr.flatMap((w) => w.split(',')).map((s) => s.trim()).filter(Boolean)) {
+        for (const entry of weightsArr
+          .flatMap((w) => w.split(','))
+          .map((s) => s.trim())
+          .filter(Boolean)) {
           const [k, rawPct] = entry.split('=');
           const pct = Number.parseFloat(rawPct ?? '');
           if (!k || Number.isNaN(pct)) {
-            throw new Error(`Invalid --flag-weight "${entry}". Expected <variantKey>=<percentage>.`);
+            throw new Error(
+              `Invalid --flag-weight "${entry}". Expected <variantKey>=<percentage>.`,
+            );
           }
           parsedWeights[k.trim()] = pct;
         }
@@ -501,7 +597,8 @@ export function buildProgram(): Command {
         nonInteractiveYes: Boolean(cmd.yes),
         skipBranch: Boolean(cmd.skipBranch),
         skipVerifyCmds: Boolean(cmd.skipVerify),
-        maxExposureGap: cmd.maxExposureGap !== undefined ? Number(cmd.maxExposureGap) / 100 : undefined,
+        maxExposureGap:
+          cmd.maxExposureGap !== undefined ? Number(cmd.maxExposureGap) / 100 : undefined,
         flagUpdates,
         flagsmithCli,
         environmentKey,
@@ -518,18 +615,30 @@ export function buildProgram(): Command {
             0,
           );
           // sessions enable the per-arm exposure parity (SRM-safety) check in runFixWorkflow
-          return { afterScore: check.audit.overallScore, remainingFindings, sessions: check.sessions };
+          return {
+            afterScore: check.audit.overallScore,
+            remainingFindings,
+            sessions: check.sessions,
+          };
         },
       });
 
-      console.log(chalk.green(`✔ Applied ${result.appliedFixes.length} fix(es) on branch ${result.branchName}`));
+      console.log(
+        chalk.green(
+          `✔ Applied ${result.appliedFixes.length} fix(es) on branch ${result.branchName}`,
+        ),
+      );
       console.log(`Score: ${result.beforeScore} -> ${result.afterScore ?? 'not re-crawled'}`);
       for (const step of result.manualSteps) console.log(chalk.yellow(`Manual step: ${step}`));
       for (const msg of result.verification?.messages ?? []) {
-        console.log(result.verification?.status === 'pass' ? chalk.green(`✔ ${msg}`) : chalk.red(`✖ ${msg}`));
+        console.log(
+          result.verification?.status === 'pass' ? chalk.green(`✔ ${msg}`) : chalk.red(`✖ ${msg}`),
+        );
       }
       if (result.verification?.status === 'fail') {
-        console.log(chalk.red('Fix verification failed: no branch was pushed and no PR was opened.'));
+        console.log(
+          chalk.red('Fix verification failed: no branch was pushed and no PR was opened.'),
+        );
         process.exitCode = 1;
       }
       if (result.prUrl) {
@@ -537,25 +646,40 @@ export function buildProgram(): Command {
       }
       for (const u of result.appliedFlagUpdates ?? []) {
         if (u.applied) {
-          console.log(chalk.green(`✔ Updated Flagsmith flag "${u.feature}" via ${u.via}: ${u.command}`));
+          console.log(
+            chalk.green(`✔ Updated Flagsmith flag "${u.feature}" via ${u.via}: ${u.command}`),
+          );
           console.log(chalk.yellow(`  Undo: ${u.undoCommand}`));
         } else {
-          console.log(chalk.yellow(`Flagsmith flag update skipped (${u.feature}): ${u.decision.reason}`));
+          console.log(
+            chalk.yellow(`Flagsmith flag update skipped (${u.feature}): ${u.decision.reason}`),
+          );
         }
       }
     });
 
   program
     .command('restart <feature>')
-    .description('Safe Restart (F-40): complete contaminated experiment as control and launch v2 (dry-run by default)')
+    .description(
+      'Safe Restart (F-40): complete contaminated experiment as control and launch v2 (dry-run by default)',
+    )
     .option('-c, --config <path>', 'Path to exposcope.yml', 'exposcope.yml')
     .requiredOption('--after-score <score>', 'Verified post-fix Exposure Integrity Score (0-100)')
     .option('--before-score <score>', 'Pre-fix baseline score')
     .option('--pr <number>', 'Fix PR number (must be MERGED unless --force-unmerged)')
     .option('--force-unmerged', 'Allow Safe Restart without merged PR check')
-    .option('--execute', 'Execute calls after 2x type-name human approvals (default is dry-run preview)')
-    .option('--relative-mde <mde>', 'Relative minimum detectable effect for readout date (default 0.1)')
-    .option('--daily-exposures <count>', 'Estimated daily exposures for readout date (default: observed exposures, at least 200)')
+    .option(
+      '--execute',
+      'Execute calls after 2x type-name human approvals (default is dry-run preview)',
+    )
+    .option(
+      '--relative-mde <mde>',
+      'Relative minimum detectable effect for readout date (default 0.1)',
+    )
+    .option(
+      '--daily-exposures <count>',
+      'Estimated daily exposures for readout date (default: observed exposures, at least 200)',
+    )
     .option('--ci', 'CI mode: refuses all Flagsmith writes')
     .option('--yes', 'Non-interactive test approval override (never works in --ci)')
     .action(async (feature, cmd) => {
@@ -571,7 +695,9 @@ export function buildProgram(): Command {
           forceUnmerged: Boolean(cmd.forceUnmerged),
           dryRun: !cmd.execute,
           relativeMde: cmd.relativeMde ? Number.parseFloat(String(cmd.relativeMde)) : undefined,
-          dailyExposuresEstimate: cmd.dailyExposures ? Number.parseInt(String(cmd.dailyExposures), 10) : undefined,
+          dailyExposuresEstimate: cmd.dailyExposures
+            ? Number.parseInt(String(cmd.dailyExposures), 10)
+            : undefined,
           ciMode: Boolean(cmd.ci),
           nonInteractiveYes: Boolean(cmd.yes),
         },
@@ -581,7 +707,9 @@ export function buildProgram(): Command {
 
   program
     .command('start <feature>')
-    .description('Gated Start (U4 / F-43): audit preview app BEFORE starting a created Flagsmith experiment')
+    .description(
+      'Gated Start (U4 / F-43): audit preview app BEFORE starting a created Flagsmith experiment',
+    )
     .option('-c, --config <path>', 'Path to exposcope.yml', 'exposcope.yml')
     .option('--score <score>', 'Supply precomputed score instead of running live preview crawl')
     .option('--min-score <threshold>', 'Minimum score required to start', '80')
@@ -598,7 +726,10 @@ export function buildProgram(): Command {
           nonInteractiveYes: Boolean(cmd.yes),
           auditPreviewFn: async () => {
             if (cmd.score !== undefined) {
-              return { score: Number.parseFloat(String(cmd.score)), summary: 'Supplied via --score flag' };
+              return {
+                score: Number.parseFloat(String(cmd.score)),
+                summary: 'Supplied via --score flag',
+              };
             }
             const res = await runAuditPipeline({
               configPath: cmd.config,
@@ -620,7 +751,9 @@ export function buildProgram(): Command {
 
   program
     .command('annotate <feature>')
-    .description('Append an audit note to an experiment hypothesis in Flagsmith (requires approval)')
+    .description(
+      'Append an audit note to an experiment hypothesis in Flagsmith (requires approval)',
+    )
     .option('-c, --config <path>', 'Path to exposcope.yml', 'exposcope.yml')
     .requiredOption('--notes <text>', 'Text to append to experiment hypothesis')
     .option('--ci', 'CI mode: refuses write')
@@ -629,7 +762,12 @@ export function buildProgram(): Command {
       const { cfg, cli, rest } = resolveConfigAndClients({ configPath: cmd.config });
       const res = await annotateExperiment(
         { cli, rest, environmentKey: cfg.flagsmith.environment, apiUrl: cfg.flagsmith.apiUrl },
-        { feature: String(feature), note: String(cmd.notes), ciMode: Boolean(cmd.ci), nonInteractiveYes: Boolean(cmd.yes) },
+        {
+          feature: String(feature),
+          note: String(cmd.notes),
+          ciMode: Boolean(cmd.ci),
+          nonInteractiveYes: Boolean(cmd.yes),
+        },
       );
       console.log(JSON.stringify(res, null, 2));
     });
@@ -645,15 +783,24 @@ export function buildProgram(): Command {
       const { cfg, cli, rest } = resolveConfigAndClients({ configPath: cmd.config });
       const res = await pauseExperiment(
         { cli, rest, environmentKey: cfg.flagsmith.environment, apiUrl: cfg.flagsmith.apiUrl },
-        { feature: String(feature), reason: String(cmd.reason), ciMode: Boolean(cmd.ci), nonInteractiveYes: Boolean(cmd.yes) },
+        {
+          feature: String(feature),
+          reason: String(cmd.reason),
+          ciMode: Boolean(cmd.ci),
+          nonInteractiveYes: Boolean(cmd.yes),
+        },
       );
       console.log(JSON.stringify(res, null, 2));
     });
 
-  const metricsCmd = program.command('metrics').description('Manage Flagsmith Exposcope Seen metrics (U1)');
+  const metricsCmd = program
+    .command('metrics')
+    .description('Manage Flagsmith Exposcope Seen metrics (U1)');
   metricsCmd
     .command('install <feature>')
-    .description('Create and attach informational `Seen: <feature>` metric (`seen_<feature>`) in Flagsmith')
+    .description(
+      'Create and attach informational `Seen: <feature>` metric (`seen_<feature>`) in Flagsmith',
+    )
     .option('-c, --config <path>', 'Path to exposcope.yml', 'exposcope.yml')
     .option('--experiment-id <id>', 'Target experiment ID')
     .option('--ci', 'CI mode: refuses write')
@@ -664,7 +811,9 @@ export function buildProgram(): Command {
         { cli, rest, environmentKey: cfg.flagsmith.environment, apiUrl: cfg.flagsmith.apiUrl },
         {
           feature: String(feature),
-          experimentId: cmd.experimentId ? Number.parseInt(String(cmd.experimentId), 10) : undefined,
+          experimentId: cmd.experimentId
+            ? Number.parseInt(String(cmd.experimentId), 10)
+            : undefined,
           ciMode: Boolean(cmd.ci),
           nonInteractiveYes: Boolean(cmd.yes),
         },
@@ -674,7 +823,9 @@ export function buildProgram(): Command {
 
   program
     .command('drift <feature>')
-    .description('Compare Flagsmith CLI evaluation against REST evaluation for local-eval/edge drift (F-65)')
+    .description(
+      'Compare Flagsmith CLI evaluation against REST evaluation for local-eval/edge drift (F-65)',
+    )
     .option('-c, --config <path>', 'Path to exposcope.yml', 'exposcope.yml')
     .option('-n, --identities <count>', 'Sample identity count', '10')
     .action(async (feature, cmd) => {
@@ -701,12 +852,25 @@ export function buildProgram(): Command {
     .option('--svg <path>', 'Optional SVG sparkline output path')
     .option('--json', 'Print trend points as JSON')
     .action((cmd) => {
-      const points = buildTrendPoints(cmd.runsDir, cmd.feature, Number.parseInt(String(cmd.limit), 10) || 20);
+      const points = buildTrendPoints(
+        cmd.runsDir,
+        cmd.feature,
+        Number.parseInt(String(cmd.limit), 10) || 20,
+      );
       if (cmd.svg) {
         fs.mkdirSync(path.dirname(path.resolve(cmd.svg)), { recursive: true });
-        fs.writeFileSync(path.resolve(cmd.svg), renderTrendSvg(points, cmd.feature ? `Exposcope · ${cmd.feature}` : 'Exposcope Score Trend'), 'utf8');
+        fs.writeFileSync(
+          path.resolve(cmd.svg),
+          renderTrendSvg(
+            points,
+            cmd.feature ? `Exposcope · ${cmd.feature}` : 'Exposcope Score Trend',
+          ),
+          'utf8',
+        );
       }
-      console.log(cmd.json ? JSON.stringify(points, null, 2) : formatTrendTerminal(points, cmd.feature));
+      console.log(
+        cmd.json ? JSON.stringify(points, null, 2) : formatTrendTerminal(points, cmd.feature),
+      );
     });
 
   program
@@ -714,8 +878,16 @@ export function buildProgram(): Command {
     .description('Launch the Exposcope Console: audits, live stream, bug-lab and explainer (F-67)')
     .option('-p, --port <port>', 'Port to listen on', '4791')
     .option('--runs-dir <dir>', 'Runs directory', '.exposcope/runs')
-    .option('--watch-url <url>', 'Live `run --watch` SSE server relayed at /live', 'http://127.0.0.1:4790')
-    .option('--host <host>', 'Interface to bind (0.0.0.0 inside Docker)', process.env.EXPOSCOPE_UI_HOST || '127.0.0.1')
+    .option(
+      '--watch-url <url>',
+      'Live `run --watch` SSE server relayed at /live',
+      'http://127.0.0.1:4790',
+    )
+    .option(
+      '--host <host>',
+      'Interface to bind (0.0.0.0 inside Docker)',
+      process.env.EXPOSCOPE_UI_HOST || '127.0.0.1',
+    )
     .action(async (cmd) => {
       const srv = await startUiServer({
         port: Number.parseInt(String(cmd.port), 10) || 4791,
@@ -725,14 +897,20 @@ export function buildProgram(): Command {
       });
       console.log(chalk.cyan(`Exposcope Console running at ${srv.url} (Ctrl+C to stop)`));
       if (!srv.consoleDir) {
-        console.log(chalk.yellow('Console build not found (apps/console/dist); serving the legacy table. Run `pnpm build` first.'));
+        console.log(
+          chalk.yellow(
+            'Console build not found (apps/console/dist); serving the legacy table. Run `pnpm build` first.',
+          ),
+        );
       }
       await new Promise(() => undefined);
     });
 
   program
     .command('record-server')
-    .description('Start HTTP collector capturing SSR server-side Flagsmith `/v1/events` batches (F-61)')
+    .description(
+      'Start HTTP collector capturing SSR server-side Flagsmith `/v1/events` batches (F-61)',
+    )
     .option('-p, --port <port>', 'Port to listen on', '4792')
     .option('-o, --out <path>', 'NDJSON output file', '.exposcope/server-events.ndjson')
     .option('--forward <url>', 'Optional upstream Flagsmith events URL to proxy batches to')

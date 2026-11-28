@@ -293,9 +293,10 @@ export function LabPage() {
         <span className="eyebrow">Bug-lab</span>
         <h1 className="app-title">Ten planted bugs, one clean build.</h1>
         <p className="app-lede">
-          Brewbox ships with ten deliberate exposure bugs behind <code className="inline">?lab=B1…B10</code>. Each was
-          crawled against a real self-hosted Flagsmith. A pass means the planted bug produced exactly its own finding,
-          and the clean build produced none.
+          Brewbox ships with ten deliberate exposure bugs behind{' '}
+          <code className="inline">?lab=B1…B10</code>. Each was crawled against a real self-hosted
+          Flagsmith. A pass means the planted bug produced exactly its own finding, and the clean
+          build produced none.
         </p>
       </header>
 
@@ -356,12 +357,15 @@ export function LabPage() {
                   Expected vs detected
                 </h2>
                 <p className="app-sub lab-statusline">
-                  <span className={`lab-run-tag ${sweeping ? '' : allDone ? 'is-stop' : 'is-armed'}`}>
+                  <span
+                    className={`lab-run-tag ${sweeping ? '' : allDone ? 'is-stop' : 'is-armed'}`}
+                  >
                     {sweeping ? 'Sweeping' : allDone ? 'Sweep done' : 'Ready'}
                   </span>
                   <span>
-                    {flipped} of {n} cases read. Expected is the ground truth in <code className="inline">bug-lab/ground-truth.json</code>;
-                    detected is measured from <code className="inline">.exposcope/runs/buglab-*</code>.
+                    {flipped} of {n} cases read. Expected is the ground truth in{' '}
+                    <code className="inline">bug-lab/ground-truth.json</code>; detected is measured
+                    from <code className="inline">.exposcope/runs/buglab-*</code>.
                   </span>
                 </p>
               </div>
@@ -395,8 +399,9 @@ export function LabPage() {
             </div>
             <p className="app-note">
               Scored live from each <code className="inline">buglab-*/audit.json</code> against{' '}
-              <code className="inline">bug-lab/ground-truth.json</code>: a finding counts when its code and feature match
-              (info-level findings ignored), the same rule as <code className="inline">bug-lab/score.ts</code>. Re-run with{' '}
+              <code className="inline">bug-lab/ground-truth.json</code>: a finding counts when its
+              code and feature match (info-level findings ignored), the same rule as{' '}
+              <code className="inline">bug-lab/score.ts</code>. Re-run with{' '}
               <code className="inline">pnpm bug-lab</code>.
             </p>
           </section>

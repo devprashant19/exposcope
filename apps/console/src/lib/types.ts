@@ -80,10 +80,22 @@ export interface Finding {
   rate: number;
   ratesByVariant?: Record<string, number>;
   ratesByProfile?: Record<string, number>;
-  evidence: { frames?: string[]; sessions?: string[]; screenshots?: string[]; details?: Record<string, unknown> };
+  evidence: {
+    frames?: string[];
+    sessions?: string[];
+    screenshots?: string[];
+    details?: Record<string, unknown>;
+  };
   explanation: string;
   fixHint: string | null;
-  locations?: { feature: string; kind: string; file: string; line: number; column: number; enclosingComponent?: string }[];
+  locations?: {
+    feature: string;
+    kind: string;
+    file: string;
+    line: number;
+    column: number;
+    enclosingComponent?: string;
+  }[];
 }
 
 export interface CorrectedEffect {
@@ -106,11 +118,22 @@ export interface ExperimentAudit {
   feature: string;
   sdkVersion?: string;
   score: number;
-  scoreBreakdown: { code: string; weight: number; rate: number; penalty: number; cappedAt?: number }[];
+  scoreBreakdown: {
+    code: string;
+    weight: number;
+    rate: number;
+    penalty: number;
+    cappedAt?: number;
+  }[];
   findings: Finding[];
   dilution: Record<string, number>;
   correctedEffect?: CorrectedEffect;
-  bounceLoss?: { lostCount: number; totalBounceSessions: number; lossRate: number; directionNote: string };
+  bounceLoss?: {
+    lostCount: number;
+    totalBounceSessions: number;
+    lossRate: number;
+    directionNote: string;
+  };
   srm?: {
     observed: Record<string, number>;
     expectedShares: Record<string, number>;
@@ -126,7 +149,13 @@ export interface ExperimentAudit {
     warehouseDetails?: { identifier: string; value: string | null; count: number }[];
     pendingNote?: string;
   };
-  metricSemantics?: { metricName: string; eventName: string; aggregation: string; direction: string; note: string }[];
+  metricSemantics?: {
+    metricName: string;
+    eventName: string;
+    aggregation: string;
+    direction: string;
+    note: string;
+  }[];
   seenComparison?: {
     metricName: string;
     perVariantSeenRate: Record<string, number>;

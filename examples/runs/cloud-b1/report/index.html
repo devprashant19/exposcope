@@ -1,157 +1,417 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Exposcope Audit Report · cloud-b1</title>
-<style>
-  :root {
-    --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #475569;
-    --border: #e2e8f0; --accent: #2563eb; --code-bg: #f1f5f9;
-    --crit: #b91c1c; --high: #c2410c; --med: #b45309; --ok: #15803d; --info: #0369a1;
-  }
-  html[data-theme="dark"] {
-    --bg: #0b1120; --surface: #111827; --ink: #f1f5f9; --muted: #94a3b8;
-    --border: #1e293b; --accent: #60a5fa; --code-bg: #1e293b;
-    --crit: #f87171; --high: #fb923c; --med: #fbbf24; --ok: #4ade80; --info: #38bdf8;
-  }
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) {
-      --bg: #0b1120; --surface: #111827; --ink: #f1f5f9; --muted: #94a3b8;
-      --border: #1e293b; --accent: #60a5fa; --code-bg: #1e293b;
-      --crit: #f87171; --high: #fb923c; --med: #fbbf24; --ok: #4ade80; --info: #38bdf8;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-  .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-  .score-big { font-size: 2.5rem; font-weight: 800; line-height: 1; }
-  .score-ok { color: var(--ok); } .score-warn { color: var(--med); } .score-bad { color: var(--crit); }
-  .meta-grid { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
-  .pill { background: var(--code-bg); padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; }
-  .summary-box { border-left: 4px solid var(--accent); padding: 12px 16px; background: var(--code-bg); border-radius: 0 8px 8px 0; font-size: 1.02rem; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-  .sev-critical { color: var(--crit); font-weight: 700; }
-  .sev-high { color: var(--high); font-weight: 700; }
-  .sev-medium { color: var(--med); font-weight: 700; }
-  .sev-info { color: var(--info); font-weight: 600; }
-  .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
-  .shot-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
-  .shot-card img { width: 100%; display: block; max-height: 360px; object-fit: contain; background: #000; }
-  .shot-cap { padding: 6px 10px; font-size: 0.8rem; color: var(--muted); }
-  .frame-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; }
-  .frame-strip img { height: 110px; border-radius: 6px; border: 1px solid var(--border); }
-  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
-  .summary-box code { background: var(--surface); }
-  pre { background: var(--code-bg); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
-  .tl-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-  select, button { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
-  .tl-row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
-  .tl-track { position: relative; height: 22px; background: var(--code-bg); border-radius: 6px; }
-  .tl-tick { position: absolute; top: 3px; width: 10px; height: 16px; border-radius: 3px; }
-  .tick-fetch { background: #64748b; } .tick-paint { background: #0ea5e9; } .tick-vis { background: #16a34a; }
-  .tick-exp-nat { background: #f59e0b; } .tick-exp-flush { background: #a855f7; } .tick-conv { background: #ec4899; }
-  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="header-row" style="margin-bottom:16px">
-    <div>
-      <div style="font-size:0.85rem;color:var(--muted);font-weight:600">EXPOSCOPE AUDIT REPORT</div>
-      <h1 style="margin:4px 0">Exposure is a claim. Exposcope checks it.</h1>
-      <div class="meta-grid">
-        <span class="pill">Run: cloud-b1</span>
-        <span class="pill">Overall Score: 60/100</span>
-        <span class="pill">Flagsmith: https://api.flagsmith.com/api/v1/</span>
-        <span class="pill">App: http://localhost:5175</span>
-        <span class="pill">CLI calls: 48</span>
-      </div>
-    </div>
-    <button type="button" id="themeBtn" onclick="toggleTheme()">Toggle Light/Dark</button>
-  </div>
-
-    <section class="card" id="exp-free_shipping_banner">
-    <!-- 1. Header -->
-    <div class="header-row">
-      <div>
-        <h2 style="margin:0">Free shipping banner (Cloud) (<code>free_shipping_banner</code>)</h2>
-        <div class="meta-grid">
-          <span>Experiment #694</span>
-          <span>Identities: 40</span>
-          <span>Profiles: 5</span>
-          <span>SDK: flagsmith-js-sdk/12.6.0</span>        </div>
-      </div>
-      <div style="text-align:right">
-        <div class="score-big score-warn">
-          60/100
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exposcope Audit Report · cloud-b1</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --accent: #2563eb;
+        --code-bg: #f1f5f9;
+        --crit: #b91c1c;
+        --high: #c2410c;
+        --med: #b45309;
+        --ok: #15803d;
+        --info: #0369a1;
+      }
+      html[data-theme='dark'] {
+        --bg: #0b1120;
+        --surface: #111827;
+        --ink: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #60a5fa;
+        --code-bg: #1e293b;
+        --crit: #f87171;
+        --high: #fb923c;
+        --med: #fbbf24;
+        --ok: #4ade80;
+        --info: #38bdf8;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) {
+          --bg: #0b1120;
+          --surface: #111827;
+          --ink: #f1f5f9;
+          --muted: #94a3b8;
+          --border: #1e293b;
+          --accent: #60a5fa;
+          --code-bg: #1e293b;
+          --crit: #f87171;
+          --high: #fb923c;
+          --med: #fbbf24;
+          --ok: #4ade80;
+          --info: #38bdf8;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 20px 64px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .score-big {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .score-ok {
+        color: var(--ok);
+      }
+      .score-warn {
+        color: var(--med);
+      }
+      .score-bad {
+        color: var(--crit);
+      }
+      .meta-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .pill {
+        background: var(--code-bg);
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+      }
+      .summary-box {
+        border-left: 4px solid var(--accent);
+        padding: 12px 16px;
+        background: var(--code-bg);
+        border-radius: 0 8px 8px 0;
+        font-size: 1.02rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .sev-critical {
+        color: var(--crit);
+        font-weight: 700;
+      }
+      .sev-high {
+        color: var(--high);
+        font-weight: 700;
+      }
+      .sev-medium {
+        color: var(--med);
+        font-weight: 700;
+      }
+      .sev-info {
+        color: var(--info);
+        font-weight: 600;
+      }
+      .shots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .shot-card {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--code-bg);
+      }
+      .shot-card img {
+        width: 100%;
+        display: block;
+        max-height: 360px;
+        object-fit: contain;
+        background: #000;
+      }
+      .shot-cap {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .frame-strip {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 8px 0;
+      }
+      .frame-strip img {
+        height: 110px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.88em;
+        background: var(--code-bg);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      .summary-box code {
+        background: var(--surface);
+      }
+      pre {
+        background: var(--code-bg);
+        padding: 12px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 0.82rem;
+      }
+      .tl-controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      select,
+      button {
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .tl-row {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.82rem;
+      }
+      .tl-track {
+        position: relative;
+        height: 22px;
+        background: var(--code-bg);
+        border-radius: 6px;
+      }
+      .tl-tick {
+        position: absolute;
+        top: 3px;
+        width: 10px;
+        height: 16px;
+        border-radius: 3px;
+      }
+      .tick-fetch {
+        background: #64748b;
+      }
+      .tick-paint {
+        background: #0ea5e9;
+      }
+      .tick-vis {
+        background: #16a34a;
+      }
+      .tick-exp-nat {
+        background: #f59e0b;
+      }
+      .tick-exp-flush {
+        background: #a855f7;
+      }
+      .tick-conv {
+        background: #ec4899;
+      }
+      .legend {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin-right: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header-row" style="margin-bottom: 16px">
+        <div>
+          <div style="font-size: 0.85rem; color: var(--muted); font-weight: 600">
+            EXPOSCOPE AUDIT REPORT
+          </div>
+          <h1 style="margin: 4px 0">Exposure is a claim. Exposcope checks it.</h1>
+          <div class="meta-grid">
+            <span class="pill">Run: cloud-b1</span>
+            <span class="pill">Overall Score: 60/100</span>
+            <span class="pill">Flagsmith: https://api.flagsmith.com/api/v1/</span>
+            <span class="pill">App: http://localhost:5175</span>
+            <span class="pill">CLI calls: 48</span>
+          </div>
         </div>
-        <div><svg xmlns="http://www.w3.org/2000/svg" width="191" height="20" role="img" aria-label="exposure integrity: 60/100">
-  <linearGradient id="s" x2="0" y2="100%">
-    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
-    <stop offset="1" stop-opacity=".1"/>
-  </linearGradient>
-  <clipPath id="r"><rect width="191" height="20" rx="3" fill="#fff"/></clipPath>
-  <g clip-path="url(#r)">
-    <rect width="133" height="20" fill="#334155"/>
-    <rect x="133" width="58" height="20" fill="#d97706"/>
-    <rect width="191" height="20" fill="url(#s)"/>
-  </g>
-  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
-    <text x="67" y="14">exposure integrity</text>
-    <text x="162" y="14" font-weight="bold">60/100</text>
-  </g>
-</svg></div>
+        <button type="button" id="themeBtn" onclick="toggleTheme()">Toggle Light/Dark</button>
       </div>
-    </div>
 
-    <!-- 2. What this means -->
-    <h3>What this means</h3>
-    <div class="summary-box">About 80% of <code>control</code> users Flagsmith counted as exposed to <code>free_shipping_banner</code> never saw it on screen (weighted to a typical traffic mix of 40% no-scroll, 40% half, 20% full). In this crawl, 80 of 120 audited sessions (67%, raw crawl count) were exposed without seeing it. Exposure Integrity Score is 60/100, indicating experiment results are distorted until fixed. Fix: apply codemod CM-1 (<code>exposcope fix</code>) to repair exposure tracking with your approval.</div>
+      <section class="card" id="exp-free_shipping_banner">
+        <!-- 1. Header -->
+        <div class="header-row">
+          <div>
+            <h2 style="margin: 0">
+              Free shipping banner (Cloud) (<code>free_shipping_banner</code>)
+            </h2>
+            <div class="meta-grid">
+              <span>Experiment #694</span>
+              <span>Identities: 40</span>
+              <span>Profiles: 5</span>
+              <span>SDK: flagsmith-js-sdk/12.6.0</span>
+            </div>
+          </div>
+          <div style="text-align: right">
+            <div class="score-big score-warn">60/100</div>
+            <div>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="191"
+                height="20"
+                role="img"
+                aria-label="exposure integrity: 60/100"
+              >
+                <linearGradient id="s" x2="0" y2="100%">
+                  <stop offset="0" stop-color="#bbb" stop-opacity=".1" />
+                  <stop offset="1" stop-opacity=".1" />
+                </linearGradient>
+                <clipPath id="r"><rect width="191" height="20" rx="3" fill="#fff" /></clipPath>
+                <g clip-path="url(#r)">
+                  <rect width="133" height="20" fill="#334155" />
+                  <rect x="133" width="58" height="20" fill="#d97706" />
+                  <rect width="191" height="20" fill="url(#s)" />
+                </g>
+                <g
+                  fill="#fff"
+                  text-anchor="middle"
+                  font-family="Verdana,Geneva,DejaVu Sans,sans-serif"
+                  font-size="11"
+                >
+                  <text x="67" y="14">exposure integrity</text>
+                  <text x="162" y="14" font-weight="bold">60/100</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
 
-    <!-- 3. Findings table + 4. Evidence -->
-    <h3>Findings (1)</h3>
+        <!-- 2. What this means -->
+        <h3>What this means</h3>
+        <div class="summary-box">
+          About 80% of <code>control</code> users Flagsmith counted as exposed to
+          <code>free_shipping_banner</code> never saw it on screen (weighted to a typical traffic
+          mix of 40% no-scroll, 40% half, 20% full). In this crawl, 80 of 120 audited sessions (67%,
+          raw crawl count) were exposed without seeing it. Exposure Integrity Score is 60/100,
+          indicating experiment results are distorted until fixed. Fix: apply codemod CM-1 (<code
+            >exposcope fix</code
+          >) to repair exposure tracking with your approval.
+        </div>
+
+        <!-- 3. Findings table + 4. Evidence -->
+        <h3>Findings (1)</h3>
         <table>
-      <thead>
-        <tr>
-          <th>Code</th><th>Finding</th><th>Severity</th><th>Rate</th><th>Fix</th>
-        </tr>
-      </thead>
-      <tbody>
-                <tr>
-          <td><code>XS-01</code></td>
-          <td>
-            <strong>Diluted exposure</strong>
-            <div style="color:var(--muted);font-size:0.84rem">67% of exposed sessions recorded <code>$flag_exposure</code> without the <code>free_shipping_banner</code> element reaching &gt;=50% viewport visibility for &gt;=500ms.</div>
-            <details style="margin-top:6px">
-              <summary style="cursor:pointer;color:var(--accent);font-size:0.82rem">Evidence &amp; Breakdown</summary>
-              <div style="margin-top:8px">
-                                  <div><strong>By variant:</strong> control: 67%, banner: 67%</div>
-                                                  <div><strong>By profile:</strong> no-scroll: 100%, half: 100%, mobile: 0%</div>
-                                                                  <div class="shots-grid">
-                                          <div class="shot-card">
-                        <img src="assets/screenshots/xs-cloud-b1-2-free_shipping_banner-no-scroll-1-at-exposure.png" alt="xs-cloud-b1-2 (no-scroll) at exposure" />
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Finding</th>
+              <th>Severity</th>
+              <th>Rate</th>
+              <th>Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>XS-01</code></td>
+              <td>
+                <strong>Diluted exposure</strong>
+                <div style="color: var(--muted); font-size: 0.84rem">
+                  67% of exposed sessions recorded <code>$flag_exposure</code> without the
+                  <code>free_shipping_banner</code> element reaching &gt;=50% viewport visibility
+                  for &gt;=500ms.
+                </div>
+                <details style="margin-top: 6px">
+                  <summary style="cursor: pointer; color: var(--accent); font-size: 0.82rem">
+                    Evidence &amp; Breakdown
+                  </summary>
+                  <div style="margin-top: 8px">
+                    <div><strong>By variant:</strong> control: 67%, banner: 67%</div>
+                    <div><strong>By profile:</strong> no-scroll: 100%, half: 100%, mobile: 0%</div>
+                    <div class="shots-grid">
+                      <div class="shot-card">
+                        <img
+                          src="assets/screenshots/xs-cloud-b1-2-free_shipping_banner-no-scroll-1-at-exposure.png"
+                          alt="xs-cloud-b1-2 (no-scroll) at exposure"
+                        />
                         <div class="shot-cap">xs-cloud-b1-2 (no-scroll) at exposure</div>
                       </div>
-                                          <div class="shot-card">
-                        <img src="assets/screenshots/xs-cloud-b1-2-free_shipping_banner-no-scroll-1-full.png" alt="xs-cloud-b1-2 (no-scroll) full page X-ray" />
+                      <div class="shot-card">
+                        <img
+                          src="assets/screenshots/xs-cloud-b1-2-free_shipping_banner-no-scroll-1-full.png"
+                          alt="xs-cloud-b1-2 (no-scroll) full page X-ray"
+                        />
                         <div class="shot-cap">xs-cloud-b1-2 (no-scroll) full page X-ray</div>
                       </div>
-                                          <div class="shot-card">
-                        <img src="assets/screenshots/xs-cloud-b1-2-free_shipping_banner-half-2-at-exposure.png" alt="xs-cloud-b1-2 (half) at exposure" />
+                      <div class="shot-card">
+                        <img
+                          src="assets/screenshots/xs-cloud-b1-2-free_shipping_banner-half-2-at-exposure.png"
+                          alt="xs-cloud-b1-2 (half) at exposure"
+                        />
                         <div class="shot-cap">xs-cloud-b1-2 (half) at exposure</div>
                       </div>
-                                          <div class="shot-card">
-                        <img src="assets/screenshots/xs-cloud-b1-2-free_shipping_banner-half-2-full.png" alt="xs-cloud-b1-2 (half) full page X-ray" />
+                      <div class="shot-card">
+                        <img
+                          src="assets/screenshots/xs-cloud-b1-2-free_shipping_banner-half-2-full.png"
+                          alt="xs-cloud-b1-2 (half) full page X-ray"
+                        />
                         <div class="shot-cap">xs-cloud-b1-2 (half) full page X-ray</div>
                       </div>
-                                      </div>
-                                                                  <pre>{
+                    </div>
+                    <pre>
+{
   &quot;headers&quot;: {
     &quot;X-Environment-Key&quot;: &quot;[REDACTED]&quot;
   },
@@ -172,987 +432,1741 @@
     &quot;status&quot;: 202
   }
 }</pre>
-                              </div>
-            </details>
-          </td>
-          <td class="sev-high">⚠️ high</td>
-          <td>67% <span style="color:var(--muted);font-size:0.8rem">raw (80/120 sessions)</span></td>
-          <td><code>CM-1</code></td>
-        </tr>
-              </tbody>
-    </table>
-    
-    <!-- 5. Identity timeline -->
-    <h3>Identity Timelines</h3>
-    <div class="legend">
-      <span><span class="dot tick-fetch"></span>Flags fetch</span>
-      <span><span class="dot tick-paint"></span>First paint</span>
-      <span><span class="dot tick-vis"></span>Visible (&ge;50% 500ms)</span>
-      <span><span class="dot tick-exp-nat"></span>$flag_exposure (natural)</span>
-      <span><span class="dot tick-exp-flush"></span>$flag_exposure (flush)</span>
-      <span><span class="dot tick-conv"></span>Conversion metric</span>
-    </div>
-    <div class="tl-controls">
-      <select class="tl-filter-variant" data-feat="free_shipping_banner" onchange="filterTimeline('free_shipping_banner')">
-        <option value="">All variants</option>
-        <option value="control">control</option><option value="banner">banner</option>      </select>
-      <select class="tl-filter-profile" data-feat="free_shipping_banner" onchange="filterTimeline('free_shipping_banner')">
-        <option value="">All profiles</option>
-        <option value="no-scroll">no-scroll</option><option value="half">half</option><option value="full">full</option><option value="bounce-3s">bounce-3s</option><option value="mobile">mobile</option>      </select>
-    </div>
-    <div id="tl-free_shipping_banner">
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-2</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4617ms) -&gt; First paint (4607ms) -&gt; $flag_exposure (natural, 4616ms)">
-                      <div class="tl-tick tick-fetch" style="left:55%" title="Flags fetch (4617ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:55%" title="First paint (4607ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:55%" title="$flag_exposure (natural, 4616ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-2</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4590ms) -&gt; First paint (4584ms) -&gt; $flag_exposure (natural, 4590ms)">
-                      <div class="tl-tick tick-fetch" style="left:55%" title="Flags fetch (4590ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:54%" title="First paint (4584ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:55%" title="$flag_exposure (natural, 4590ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-2</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4583ms) -&gt; First paint (4576ms) -&gt; Visible &gt;=50% (5538ms) -&gt; $flag_exposure (natural, 4582ms)">
-                      <div class="tl-tick tick-fetch" style="left:54%" title="Flags fetch (4583ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:54%" title="First paint (4576ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:66%" title="Visible &gt;=50% (5538ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:54%" title="$flag_exposure (natural, 4582ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-2</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4577ms) -&gt; First paint (4571ms) -&gt; $flag_exposure (natural, 4577ms)">
-                      <div class="tl-tick tick-fetch" style="left:53%" title="Flags fetch (4577ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:53%" title="First paint (4571ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:53%" title="$flag_exposure (natural, 4577ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-2</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (757ms) -&gt; First paint (750ms) -&gt; Visible &gt;=50% (1718ms) -&gt; $flag_exposure (natural, 757ms)">
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (757ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:16%" title="First paint (750ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:37%" title="Visible &gt;=50% (1718ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:16%" title="$flag_exposure (natural, 757ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-4</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (782ms) -&gt; First paint (776ms) -&gt; $flag_exposure (natural, 782ms)">
-                      <div class="tl-tick tick-fetch" style="left:19%" title="Flags fetch (782ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:19%" title="First paint (776ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:19%" title="$flag_exposure (natural, 782ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-4</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (815ms) -&gt; First paint (810ms) -&gt; $flag_exposure (natural, 816ms)">
-                      <div class="tl-tick tick-fetch" style="left:20%" title="Flags fetch (815ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:19%" title="First paint (810ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:20%" title="$flag_exposure (natural, 816ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-4</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (736ms) -&gt; First paint (732ms) -&gt; Visible &gt;=50% (1687ms) -&gt; $flag_exposure (natural, 736ms)">
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (736ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (732ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:41%" title="Visible &gt;=50% (1687ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:18%" title="$flag_exposure (natural, 736ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-4</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (805ms) -&gt; First paint (797ms) -&gt; $flag_exposure (natural, 768ms)">
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (805ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (797ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:17%" title="$flag_exposure (natural, 768ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-4</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (898ms) -&gt; First paint (892ms) -&gt; Visible &gt;=50% (1861ms) -&gt; $flag_exposure (natural, 898ms)">
-                      <div class="tl-tick tick-fetch" style="left:21%" title="Flags fetch (898ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:21%" title="First paint (892ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:44%" title="Visible &gt;=50% (1861ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:21%" title="$flag_exposure (natural, 898ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-5</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (657ms) -&gt; First paint (652ms) -&gt; $flag_exposure (natural, 657ms)">
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (657ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:16%" title="First paint (652ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:16%" title="$flag_exposure (natural, 657ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-5</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (509ms) -&gt; First paint (503ms) -&gt; $flag_exposure (natural, 509ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (509ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (503ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 509ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-5</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (717ms) -&gt; First paint (709ms) -&gt; Visible &gt;=50% (1662ms) -&gt; $flag_exposure (natural, 717ms)">
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (717ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (709ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:41%" title="Visible &gt;=50% (1662ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:18%" title="$flag_exposure (natural, 717ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-5</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (808ms) -&gt; First paint (799ms) -&gt; $flag_exposure (natural, 808ms)">
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (808ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (799ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:18%" title="$flag_exposure (natural, 808ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-5</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (876ms) -&gt; First paint (869ms) -&gt; Visible &gt;=50% (1833ms) -&gt; $flag_exposure (natural, 876ms)">
-                      <div class="tl-tick tick-fetch" style="left:21%" title="Flags fetch (876ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:21%" title="First paint (869ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:43%" title="Visible &gt;=50% (1833ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:21%" title="$flag_exposure (natural, 876ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-12</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (780ms) -&gt; First paint (768ms) -&gt; $flag_exposure (natural, 780ms)">
-                      <div class="tl-tick tick-fetch" style="left:19%" title="Flags fetch (780ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:19%" title="First paint (768ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:19%" title="$flag_exposure (natural, 780ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-12</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (803ms) -&gt; First paint (799ms) -&gt; $flag_exposure (natural, 803ms)">
-                      <div class="tl-tick tick-fetch" style="left:19%" title="Flags fetch (803ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:19%" title="First paint (799ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:19%" title="$flag_exposure (natural, 803ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-12</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (998ms) -&gt; First paint (995ms) -&gt; Visible &gt;=50% (1962ms) -&gt; $flag_exposure (natural, 999ms)">
-                      <div class="tl-tick tick-fetch" style="left:23%" title="Flags fetch (998ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:23%" title="First paint (995ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:45%" title="Visible &gt;=50% (1962ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:23%" title="$flag_exposure (natural, 999ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-12</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (958ms) -&gt; First paint (953ms) -&gt; $flag_exposure (natural, 958ms)">
-                      <div class="tl-tick tick-fetch" style="left:21%" title="Flags fetch (958ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:21%" title="First paint (953ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:21%" title="$flag_exposure (natural, 958ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-12</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (960ms) -&gt; First paint (955ms) -&gt; Visible &gt;=50% (1925ms) -&gt; $flag_exposure (natural, 960ms)">
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (960ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:22%" title="First paint (955ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:44%" title="Visible &gt;=50% (1925ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:22%" title="$flag_exposure (natural, 960ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-13</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (486ms) -&gt; First paint (482ms) -&gt; $flag_exposure (natural, 487ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (486ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (482ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 487ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-13</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (467ms) -&gt; First paint (462ms) -&gt; $flag_exposure (natural, 424ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (467ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (462ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:11%" title="$flag_exposure (natural, 424ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-13</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (550ms) -&gt; First paint (541ms) -&gt; Visible &gt;=50% (1468ms) -&gt; $flag_exposure (natural, 550ms)">
-                      <div class="tl-tick tick-fetch" style="left:14%" title="Flags fetch (550ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:14%" title="First paint (541ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:38%" title="Visible &gt;=50% (1468ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:14%" title="$flag_exposure (natural, 550ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-13</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (493ms) -&gt; First paint (488ms) -&gt; $flag_exposure (natural, 494ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (493ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (488ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 494ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-13</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (506ms) -&gt; First paint (499ms) -&gt; Visible &gt;=50% (1458ms) -&gt; $flag_exposure (natural, 505ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (506ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (499ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:38%" title="Visible &gt;=50% (1458ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 505ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-15</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (586ms) -&gt; First paint (581ms) -&gt; $flag_exposure (natural, 586ms)">
-                      <div class="tl-tick tick-fetch" style="left:15%" title="Flags fetch (586ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (581ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:15%" title="$flag_exposure (natural, 586ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-15</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (496ms) -&gt; First paint (492ms) -&gt; $flag_exposure (natural, 496ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (496ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (492ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 496ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-15</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (591ms) -&gt; First paint (587ms) -&gt; Visible &gt;=50% (1552ms) -&gt; $flag_exposure (natural, 591ms)">
-                      <div class="tl-tick tick-fetch" style="left:15%" title="Flags fetch (591ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (587ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:40%" title="Visible &gt;=50% (1552ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:15%" title="$flag_exposure (natural, 591ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-15</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (542ms) -&gt; First paint (537ms) -&gt; $flag_exposure (natural, 543ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (542ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (537ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 543ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-15</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (588ms) -&gt; First paint (582ms) -&gt; Visible &gt;=50% (1527ms) -&gt; $flag_exposure (natural, 588ms)">
-                      <div class="tl-tick tick-fetch" style="left:15%" title="Flags fetch (588ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (582ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:39%" title="Visible &gt;=50% (1527ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:15%" title="$flag_exposure (natural, 588ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-16</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (558ms) -&gt; First paint (552ms) -&gt; $flag_exposure (natural, 558ms)">
-                      <div class="tl-tick tick-fetch" style="left:14%" title="Flags fetch (558ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:14%" title="First paint (552ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:14%" title="$flag_exposure (natural, 558ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-16</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (599ms) -&gt; First paint (594ms) -&gt; $flag_exposure (natural, 599ms)">
-                      <div class="tl-tick tick-fetch" style="left:15%" title="Flags fetch (599ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (594ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:15%" title="$flag_exposure (natural, 599ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-16</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (582ms) -&gt; First paint (573ms) -&gt; Visible &gt;=50% (1498ms) -&gt; $flag_exposure (natural, 579ms)">
-                      <div class="tl-tick tick-fetch" style="left:15%" title="Flags fetch (582ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (573ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:39%" title="Visible &gt;=50% (1498ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:15%" title="$flag_exposure (natural, 579ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-16</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (696ms) -&gt; First paint (672ms) -&gt; $flag_exposure (natural, 678ms)">
-                      <div class="tl-tick tick-fetch" style="left:16%" title="Flags fetch (696ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:16%" title="First paint (672ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:16%" title="$flag_exposure (natural, 678ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-16</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (516ms) -&gt; First paint (506ms) -&gt; Visible &gt;=50% (1452ms) -&gt; $flag_exposure (natural, 516ms)">
-                      <div class="tl-tick tick-fetch" style="left:14%" title="Flags fetch (516ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (506ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:38%" title="Visible &gt;=50% (1452ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:14%" title="$flag_exposure (natural, 516ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-18</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (617ms) -&gt; First paint (612ms) -&gt; $flag_exposure (natural, 583ms)">
-                      <div class="tl-tick tick-fetch" style="left:15%" title="Flags fetch (617ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (612ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:15%" title="$flag_exposure (natural, 583ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-18</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (487ms) -&gt; First paint (482ms) -&gt; $flag_exposure (natural, 486ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (487ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (482ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 486ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-18</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (446ms) -&gt; First paint (441ms) -&gt; Visible &gt;=50% (1405ms) -&gt; $flag_exposure (natural, 447ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (446ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (441ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:37%" title="Visible &gt;=50% (1405ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 447ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-18</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (503ms) -&gt; First paint (498ms) -&gt; $flag_exposure (natural, 503ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (503ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (498ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 503ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-18</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (485ms) -&gt; First paint (481ms) -&gt; Visible &gt;=50% (1455ms) -&gt; $flag_exposure (natural, 485ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (485ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (481ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:38%" title="Visible &gt;=50% (1455ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 485ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-19</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (469ms) -&gt; First paint (466ms) -&gt; $flag_exposure (natural, 469ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (469ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (466ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 469ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-19</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (446ms) -&gt; First paint (441ms) -&gt; $flag_exposure (natural, 446ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (446ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (441ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 446ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-19</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (492ms) -&gt; First paint (488ms) -&gt; Visible &gt;=50% (1456ms) -&gt; $flag_exposure (natural, 492ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (492ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (488ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:38%" title="Visible &gt;=50% (1456ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 492ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-19</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (446ms) -&gt; First paint (442ms) -&gt; $flag_exposure (natural, 414ms)">
-                      <div class="tl-tick tick-fetch" style="left:11%" title="Flags fetch (446ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:11%" title="First paint (442ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:10%" title="$flag_exposure (natural, 414ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-19</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (449ms) -&gt; First paint (443ms) -&gt; Visible &gt;=50% (1413ms) -&gt; $flag_exposure (natural, 448ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (449ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (443ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:37%" title="Visible &gt;=50% (1413ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 448ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-20</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (572ms) -&gt; First paint (567ms) -&gt; $flag_exposure (natural, 572ms)">
-                      <div class="tl-tick tick-fetch" style="left:15%" title="Flags fetch (572ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (567ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:15%" title="$flag_exposure (natural, 572ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-20</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (419ms) -&gt; First paint (414ms) -&gt; $flag_exposure (natural, 419ms)">
-                      <div class="tl-tick tick-fetch" style="left:11%" title="Flags fetch (419ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:11%" title="First paint (414ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:11%" title="$flag_exposure (natural, 419ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-20</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (459ms) -&gt; First paint (455ms) -&gt; Visible &gt;=50% (1431ms) -&gt; $flag_exposure (natural, 423ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (459ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (455ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:38%" title="Visible &gt;=50% (1431ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:11%" title="$flag_exposure (natural, 423ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-20</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (447ms) -&gt; First paint (443ms) -&gt; $flag_exposure (natural, 447ms)">
-                      <div class="tl-tick tick-fetch" style="left:11%" title="Flags fetch (447ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:11%" title="First paint (443ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:11%" title="$flag_exposure (natural, 447ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-20</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (451ms) -&gt; First paint (448ms) -&gt; Visible &gt;=50% (1421ms) -&gt; $flag_exposure (natural, 417ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (451ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (448ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:37%" title="Visible &gt;=50% (1421ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:11%" title="$flag_exposure (natural, 417ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-21</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (733ms) -&gt; First paint (728ms) -&gt; $flag_exposure (natural, 732ms)">
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (733ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (728ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:18%" title="$flag_exposure (natural, 732ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-21</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (961ms) -&gt; First paint (958ms) -&gt; $flag_exposure (natural, 928ms)">
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (961ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:22%" title="First paint (958ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:22%" title="$flag_exposure (natural, 928ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-21</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (596ms) -&gt; First paint (591ms) -&gt; Visible &gt;=50% (1557ms) -&gt; $flag_exposure (natural, 595ms)">
-                      <div class="tl-tick tick-fetch" style="left:15%" title="Flags fetch (596ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (591ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:39%" title="Visible &gt;=50% (1557ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:15%" title="$flag_exposure (natural, 595ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-21</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (590ms) -&gt; First paint (586ms) -&gt; $flag_exposure (natural, 590ms)">
-                      <div class="tl-tick tick-fetch" style="left:14%" title="Flags fetch (590ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:14%" title="First paint (586ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:14%" title="$flag_exposure (natural, 590ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-21</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (716ms) -&gt; First paint (712ms) -&gt; Visible &gt;=50% (1670ms) -&gt; $flag_exposure (natural, 716ms)">
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (716ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (712ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:41%" title="Visible &gt;=50% (1670ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:18%" title="$flag_exposure (natural, 716ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-24</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (752ms) -&gt; First paint (748ms) -&gt; $flag_exposure (natural, 752ms)">
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (752ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (748ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:18%" title="$flag_exposure (natural, 752ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-24</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (714ms) -&gt; First paint (711ms) -&gt; $flag_exposure (natural, 714ms)">
-                      <div class="tl-tick tick-fetch" style="left:18%" title="Flags fetch (714ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:18%" title="First paint (711ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:18%" title="$flag_exposure (natural, 714ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-24</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (914ms) -&gt; First paint (912ms) -&gt; Visible &gt;=50% (1877ms) -&gt; $flag_exposure (natural, 914ms)">
-                      <div class="tl-tick tick-fetch" style="left:21%" title="Flags fetch (914ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:21%" title="First paint (912ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:44%" title="Visible &gt;=50% (1877ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:21%" title="$flag_exposure (natural, 914ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-24</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (653ms) -&gt; First paint (646ms) -&gt; $flag_exposure (natural, 650ms)">
-                      <div class="tl-tick tick-fetch" style="left:15%" title="Flags fetch (653ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (646ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:15%" title="$flag_exposure (natural, 650ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-24</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (456ms) -&gt; First paint (452ms) -&gt; Visible &gt;=50% (1432ms) -&gt; $flag_exposure (natural, 423ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (456ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (452ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:38%" title="Visible &gt;=50% (1432ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:11%" title="$flag_exposure (natural, 423ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-25</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (469ms) -&gt; First paint (466ms) -&gt; $flag_exposure (natural, 469ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (469ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (466ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 469ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-25</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (377ms) -&gt; First paint (372ms) -&gt; $flag_exposure (natural, 377ms)">
-                      <div class="tl-tick tick-fetch" style="left:10%" title="Flags fetch (377ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:10%" title="First paint (372ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:10%" title="$flag_exposure (natural, 377ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-25</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (447ms) -&gt; First paint (442ms) -&gt; Visible &gt;=50% (1404ms) -&gt; $flag_exposure (natural, 447ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (447ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (442ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:37%" title="Visible &gt;=50% (1404ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 447ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-25</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (508ms) -&gt; First paint (504ms) -&gt; $flag_exposure (natural, 508ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (508ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (504ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 508ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-25</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (432ms) -&gt; First paint (429ms) -&gt; Visible &gt;=50% (1415ms) -&gt; $flag_exposure (natural, 432ms)">
-                      <div class="tl-tick tick-fetch" style="left:11%" title="Flags fetch (432ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:11%" title="First paint (429ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:37%" title="Visible &gt;=50% (1415ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:11%" title="$flag_exposure (natural, 432ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-28</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (500ms) -&gt; First paint (496ms) -&gt; $flag_exposure (natural, 500ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (500ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (496ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 500ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-28</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (525ms) -&gt; First paint (520ms) -&gt; $flag_exposure (natural, 524ms)">
-                      <div class="tl-tick tick-fetch" style="left:14%" title="Flags fetch (525ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (520ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:14%" title="$flag_exposure (natural, 524ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-28</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (557ms) -&gt; First paint (553ms) -&gt; Visible &gt;=50% (1512ms) -&gt; $flag_exposure (natural, 557ms)">
-                      <div class="tl-tick tick-fetch" style="left:14%" title="Flags fetch (557ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:14%" title="First paint (553ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:39%" title="Visible &gt;=50% (1512ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:14%" title="$flag_exposure (natural, 557ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-28</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (419ms) -&gt; First paint (416ms) -&gt; $flag_exposure (natural, 419ms)">
-                      <div class="tl-tick tick-fetch" style="left:10%" title="Flags fetch (419ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:10%" title="First paint (416ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:10%" title="$flag_exposure (natural, 419ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-28</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (438ms) -&gt; First paint (435ms) -&gt; Visible &gt;=50% (1410ms) -&gt; $flag_exposure (natural, 438ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (438ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (435ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:37%" title="Visible &gt;=50% (1410ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 438ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-37</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (574ms) -&gt; First paint (570ms) -&gt; $flag_exposure (natural, 574ms)">
-                      <div class="tl-tick tick-fetch" style="left:15%" title="Flags fetch (574ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:15%" title="First paint (570ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:15%" title="$flag_exposure (natural, 574ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-37</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (478ms) -&gt; First paint (475ms) -&gt; $flag_exposure (natural, 478ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (478ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (475ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 478ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-37</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (440ms) -&gt; First paint (436ms) -&gt; Visible &gt;=50% (1402ms) -&gt; $flag_exposure (natural, 440ms)">
-                      <div class="tl-tick tick-fetch" style="left:12%" title="Flags fetch (440ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:12%" title="First paint (436ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:37%" title="Visible &gt;=50% (1402ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:12%" title="$flag_exposure (natural, 440ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-37</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (530ms) -&gt; First paint (524ms) -&gt; $flag_exposure (natural, 529ms)">
-                      <div class="tl-tick tick-fetch" style="left:13%" title="Flags fetch (530ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:13%" title="First paint (524ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:13%" title="$flag_exposure (natural, 529ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-37</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (974ms) -&gt; First paint (971ms) -&gt; Visible &gt;=50% (1941ms) -&gt; $flag_exposure (natural, 943ms)">
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (974ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:22%" title="First paint (971ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:45%" title="Visible &gt;=50% (1941ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:22%" title="$flag_exposure (natural, 943ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="no-scroll">
-        <div>
-          <strong>xs-cloud-b1-38</strong><br/>
-          <span style="color:var(--muted)">control · no-scroll · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (963ms) -&gt; First paint (960ms) -&gt; $flag_exposure (natural, 963ms)">
-                      <div class="tl-tick tick-fetch" style="left:22%" title="Flags fetch (963ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:22%" title="First paint (960ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:22%" title="$flag_exposure (natural, 963ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="half">
-        <div>
-          <strong>xs-cloud-b1-38</strong><br/>
-          <span style="color:var(--muted)">control · half · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (733ms) -&gt; First paint (729ms) -&gt; $flag_exposure (flush, 733ms) -&gt; $flag_exposure (flush, 733ms) -&gt; $flag_exposure (flush, 733ms)">
-                      <div class="tl-tick tick-fetch" style="left:9%" title="Flags fetch (733ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:9%" title="First paint (729ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:9%" title="$flag_exposure (flush, 733ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:9%" title="$flag_exposure (flush, 733ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:9%" title="$flag_exposure (flush, 733ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="full">
-        <div>
-          <strong>xs-cloud-b1-38</strong><br/>
-          <span style="color:var(--muted)">control · full · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (6193ms) -&gt; First paint (6189ms) -&gt; Visible &gt;=50% (6694ms) -&gt; $flag_exposure (flush, 6193ms)">
-                      <div class="tl-tick tick-fetch" style="left:80%" title="Flags fetch (6193ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:80%" title="First paint (6189ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:86%" title="Visible &gt;=50% (6694ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:80%" title="$flag_exposure (flush, 6193ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="bounce-3s">
-        <div>
-          <strong>xs-cloud-b1-38</strong><br/>
-          <span style="color:var(--muted)">control · bounce-3s · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (5100ms) -&gt; First paint (5095ms) -&gt; $flag_exposure (natural, 5100ms)">
-                      <div class="tl-tick tick-fetch" style="left:68%" title="Flags fetch (5100ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:68%" title="First paint (5095ms)"></div>
-                      <div class="tl-tick tick-exp-nat" style="left:68%" title="$flag_exposure (natural, 5100ms)"></div>
-                  </div>
-      </div>
-            <div class="tl-row" data-variant="control" data-profile="mobile">
-        <div>
-          <strong>xs-cloud-b1-38</strong><br/>
-          <span style="color:var(--muted)">control · mobile · server</span>
-        </div>
-        <div class="tl-track" title="Flags fetch (4771ms) -&gt; First paint (4762ms) -&gt; Visible &gt;=50% (5267ms) -&gt; $flag_exposure (flush, 4767ms)">
-                      <div class="tl-tick tick-fetch" style="left:64%" title="Flags fetch (4771ms)"></div>
-                      <div class="tl-tick tick-paint" style="left:63%" title="First paint (4762ms)"></div>
-                      <div class="tl-tick tick-vis" style="left:70%" title="Visible &gt;=50% (5267ms)"></div>
-                      <div class="tl-tick tick-exp-flush" style="left:64%" title="$flag_exposure (flush, 4767ms)"></div>
                   </div>
-      </div>
+                </details>
+              </td>
+              <td class="sev-high">⚠️ high</td>
+              <td>
+                67%
+                <span style="color: var(--muted); font-size: 0.8rem">raw (80/120 sessions)</span>
+              </td>
+              <td><code>CM-1</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 5. Identity timeline -->
+        <h3>Identity Timelines</h3>
+        <div class="legend">
+          <span><span class="dot tick-fetch"></span>Flags fetch</span>
+          <span><span class="dot tick-paint"></span>First paint</span>
+          <span><span class="dot tick-vis"></span>Visible (&ge;50% 500ms)</span>
+          <span><span class="dot tick-exp-nat"></span>$flag_exposure (natural)</span>
+          <span><span class="dot tick-exp-flush"></span>$flag_exposure (flush)</span>
+          <span><span class="dot tick-conv"></span>Conversion metric</span>
+        </div>
+        <div class="tl-controls">
+          <select
+            class="tl-filter-variant"
+            data-feat="free_shipping_banner"
+            onchange="filterTimeline('free_shipping_banner')"
+          >
+            <option value="">All variants</option>
+            <option value="control">control</option>
+            <option value="banner">banner</option>
+          </select>
+          <select
+            class="tl-filter-profile"
+            data-feat="free_shipping_banner"
+            onchange="filterTimeline('free_shipping_banner')"
+          >
+            <option value="">All profiles</option>
+            <option value="no-scroll">no-scroll</option>
+            <option value="half">half</option>
+            <option value="full">full</option>
+            <option value="bounce-3s">bounce-3s</option>
+            <option value="mobile">mobile</option>
+          </select>
+        </div>
+        <div id="tl-free_shipping_banner">
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-2</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4617ms) -&gt; First paint (4607ms) -&gt; $flag_exposure (natural, 4616ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 55%" title="Flags fetch (4617ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 55%" title="First paint (4607ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 55%"
+                title="$flag_exposure (natural, 4616ms)"
+              ></div>
+            </div>
           </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-2</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4590ms) -&gt; First paint (4584ms) -&gt; $flag_exposure (natural, 4590ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 55%" title="Flags fetch (4590ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 54%" title="First paint (4584ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 55%"
+                title="$flag_exposure (natural, 4590ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-2</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4583ms) -&gt; First paint (4576ms) -&gt; Visible &gt;=50% (5538ms) -&gt; $flag_exposure (natural, 4582ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 54%" title="Flags fetch (4583ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 54%" title="First paint (4576ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 66%"
+                title="Visible &gt;=50% (5538ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 54%"
+                title="$flag_exposure (natural, 4582ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-2</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4577ms) -&gt; First paint (4571ms) -&gt; $flag_exposure (natural, 4577ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 53%" title="Flags fetch (4577ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 53%" title="First paint (4571ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 53%"
+                title="$flag_exposure (natural, 4577ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-2</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (757ms) -&gt; First paint (750ms) -&gt; Visible &gt;=50% (1718ms) -&gt; $flag_exposure (natural, 757ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (757ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 16%" title="First paint (750ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 37%"
+                title="Visible &gt;=50% (1718ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 16%"
+                title="$flag_exposure (natural, 757ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-4</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (782ms) -&gt; First paint (776ms) -&gt; $flag_exposure (natural, 782ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 19%" title="Flags fetch (782ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 19%" title="First paint (776ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 19%"
+                title="$flag_exposure (natural, 782ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-4</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (815ms) -&gt; First paint (810ms) -&gt; $flag_exposure (natural, 816ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 20%" title="Flags fetch (815ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 19%" title="First paint (810ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 20%"
+                title="$flag_exposure (natural, 816ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-4</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (736ms) -&gt; First paint (732ms) -&gt; Visible &gt;=50% (1687ms) -&gt; $flag_exposure (natural, 736ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (736ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (732ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 41%"
+                title="Visible &gt;=50% (1687ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 18%"
+                title="$flag_exposure (natural, 736ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-4</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (805ms) -&gt; First paint (797ms) -&gt; $flag_exposure (natural, 768ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (805ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (797ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 17%"
+                title="$flag_exposure (natural, 768ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-4</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (898ms) -&gt; First paint (892ms) -&gt; Visible &gt;=50% (1861ms) -&gt; $flag_exposure (natural, 898ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 21%" title="Flags fetch (898ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 21%" title="First paint (892ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 44%"
+                title="Visible &gt;=50% (1861ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 21%"
+                title="$flag_exposure (natural, 898ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-5</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (657ms) -&gt; First paint (652ms) -&gt; $flag_exposure (natural, 657ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (657ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 16%" title="First paint (652ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 16%"
+                title="$flag_exposure (natural, 657ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-5</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (509ms) -&gt; First paint (503ms) -&gt; $flag_exposure (natural, 509ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (509ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (503ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 509ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-5</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (717ms) -&gt; First paint (709ms) -&gt; Visible &gt;=50% (1662ms) -&gt; $flag_exposure (natural, 717ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (717ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (709ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 41%"
+                title="Visible &gt;=50% (1662ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 18%"
+                title="$flag_exposure (natural, 717ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-5</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (808ms) -&gt; First paint (799ms) -&gt; $flag_exposure (natural, 808ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (808ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (799ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 18%"
+                title="$flag_exposure (natural, 808ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-5</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (876ms) -&gt; First paint (869ms) -&gt; Visible &gt;=50% (1833ms) -&gt; $flag_exposure (natural, 876ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 21%" title="Flags fetch (876ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 21%" title="First paint (869ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 43%"
+                title="Visible &gt;=50% (1833ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 21%"
+                title="$flag_exposure (natural, 876ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-12</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (780ms) -&gt; First paint (768ms) -&gt; $flag_exposure (natural, 780ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 19%" title="Flags fetch (780ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 19%" title="First paint (768ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 19%"
+                title="$flag_exposure (natural, 780ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-12</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (803ms) -&gt; First paint (799ms) -&gt; $flag_exposure (natural, 803ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 19%" title="Flags fetch (803ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 19%" title="First paint (799ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 19%"
+                title="$flag_exposure (natural, 803ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-12</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (998ms) -&gt; First paint (995ms) -&gt; Visible &gt;=50% (1962ms) -&gt; $flag_exposure (natural, 999ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 23%" title="Flags fetch (998ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 23%" title="First paint (995ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 45%"
+                title="Visible &gt;=50% (1962ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 23%"
+                title="$flag_exposure (natural, 999ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-12</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (958ms) -&gt; First paint (953ms) -&gt; $flag_exposure (natural, 958ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 21%" title="Flags fetch (958ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 21%" title="First paint (953ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 21%"
+                title="$flag_exposure (natural, 958ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-12</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (960ms) -&gt; First paint (955ms) -&gt; Visible &gt;=50% (1925ms) -&gt; $flag_exposure (natural, 960ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (960ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 22%" title="First paint (955ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 44%"
+                title="Visible &gt;=50% (1925ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 22%"
+                title="$flag_exposure (natural, 960ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-13</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (486ms) -&gt; First paint (482ms) -&gt; $flag_exposure (natural, 487ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (486ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (482ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 487ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-13</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (467ms) -&gt; First paint (462ms) -&gt; $flag_exposure (natural, 424ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (467ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (462ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 11%"
+                title="$flag_exposure (natural, 424ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-13</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (550ms) -&gt; First paint (541ms) -&gt; Visible &gt;=50% (1468ms) -&gt; $flag_exposure (natural, 550ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 14%" title="Flags fetch (550ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 14%" title="First paint (541ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 38%"
+                title="Visible &gt;=50% (1468ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 14%"
+                title="$flag_exposure (natural, 550ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-13</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (493ms) -&gt; First paint (488ms) -&gt; $flag_exposure (natural, 494ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (493ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (488ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 494ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-13</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (506ms) -&gt; First paint (499ms) -&gt; Visible &gt;=50% (1458ms) -&gt; $flag_exposure (natural, 505ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (506ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (499ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 38%"
+                title="Visible &gt;=50% (1458ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 505ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-15</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (586ms) -&gt; First paint (581ms) -&gt; $flag_exposure (natural, 586ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 15%" title="Flags fetch (586ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 15%" title="First paint (581ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 15%"
+                title="$flag_exposure (natural, 586ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-15</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (496ms) -&gt; First paint (492ms) -&gt; $flag_exposure (natural, 496ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (496ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (492ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 496ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-15</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (591ms) -&gt; First paint (587ms) -&gt; Visible &gt;=50% (1552ms) -&gt; $flag_exposure (natural, 591ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 15%" title="Flags fetch (591ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 15%" title="First paint (587ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 40%"
+                title="Visible &gt;=50% (1552ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 15%"
+                title="$flag_exposure (natural, 591ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-15</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (542ms) -&gt; First paint (537ms) -&gt; $flag_exposure (natural, 543ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (542ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (537ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 543ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-15</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (588ms) -&gt; First paint (582ms) -&gt; Visible &gt;=50% (1527ms) -&gt; $flag_exposure (natural, 588ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 15%" title="Flags fetch (588ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 15%" title="First paint (582ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 39%"
+                title="Visible &gt;=50% (1527ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 15%"
+                title="$flag_exposure (natural, 588ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-16</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (558ms) -&gt; First paint (552ms) -&gt; $flag_exposure (natural, 558ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 14%" title="Flags fetch (558ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 14%" title="First paint (552ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 14%"
+                title="$flag_exposure (natural, 558ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-16</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (599ms) -&gt; First paint (594ms) -&gt; $flag_exposure (natural, 599ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 15%" title="Flags fetch (599ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 15%" title="First paint (594ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 15%"
+                title="$flag_exposure (natural, 599ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-16</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (582ms) -&gt; First paint (573ms) -&gt; Visible &gt;=50% (1498ms) -&gt; $flag_exposure (natural, 579ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 15%" title="Flags fetch (582ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 15%" title="First paint (573ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 39%"
+                title="Visible &gt;=50% (1498ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 15%"
+                title="$flag_exposure (natural, 579ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-16</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (696ms) -&gt; First paint (672ms) -&gt; $flag_exposure (natural, 678ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 16%" title="Flags fetch (696ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 16%" title="First paint (672ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 16%"
+                title="$flag_exposure (natural, 678ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-16</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (516ms) -&gt; First paint (506ms) -&gt; Visible &gt;=50% (1452ms) -&gt; $flag_exposure (natural, 516ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 14%" title="Flags fetch (516ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (506ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 38%"
+                title="Visible &gt;=50% (1452ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 14%"
+                title="$flag_exposure (natural, 516ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-18</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (617ms) -&gt; First paint (612ms) -&gt; $flag_exposure (natural, 583ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 15%" title="Flags fetch (617ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 15%" title="First paint (612ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 15%"
+                title="$flag_exposure (natural, 583ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-18</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (487ms) -&gt; First paint (482ms) -&gt; $flag_exposure (natural, 486ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (487ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (482ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 486ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-18</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (446ms) -&gt; First paint (441ms) -&gt; Visible &gt;=50% (1405ms) -&gt; $flag_exposure (natural, 447ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (446ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (441ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 37%"
+                title="Visible &gt;=50% (1405ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 447ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-18</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (503ms) -&gt; First paint (498ms) -&gt; $flag_exposure (natural, 503ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (503ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (498ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 503ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-18</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (485ms) -&gt; First paint (481ms) -&gt; Visible &gt;=50% (1455ms) -&gt; $flag_exposure (natural, 485ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (485ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (481ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 38%"
+                title="Visible &gt;=50% (1455ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 485ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-19</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (469ms) -&gt; First paint (466ms) -&gt; $flag_exposure (natural, 469ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (469ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (466ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 469ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-19</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (446ms) -&gt; First paint (441ms) -&gt; $flag_exposure (natural, 446ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (446ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (441ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 446ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-19</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (492ms) -&gt; First paint (488ms) -&gt; Visible &gt;=50% (1456ms) -&gt; $flag_exposure (natural, 492ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (492ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (488ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 38%"
+                title="Visible &gt;=50% (1456ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 492ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-19</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (446ms) -&gt; First paint (442ms) -&gt; $flag_exposure (natural, 414ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 11%" title="Flags fetch (446ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 11%" title="First paint (442ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 10%"
+                title="$flag_exposure (natural, 414ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-19</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (449ms) -&gt; First paint (443ms) -&gt; Visible &gt;=50% (1413ms) -&gt; $flag_exposure (natural, 448ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (449ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (443ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 37%"
+                title="Visible &gt;=50% (1413ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 448ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-20</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (572ms) -&gt; First paint (567ms) -&gt; $flag_exposure (natural, 572ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 15%" title="Flags fetch (572ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 15%" title="First paint (567ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 15%"
+                title="$flag_exposure (natural, 572ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-20</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (419ms) -&gt; First paint (414ms) -&gt; $flag_exposure (natural, 419ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 11%" title="Flags fetch (419ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 11%" title="First paint (414ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 11%"
+                title="$flag_exposure (natural, 419ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-20</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (459ms) -&gt; First paint (455ms) -&gt; Visible &gt;=50% (1431ms) -&gt; $flag_exposure (natural, 423ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (459ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (455ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 38%"
+                title="Visible &gt;=50% (1431ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 11%"
+                title="$flag_exposure (natural, 423ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-20</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (447ms) -&gt; First paint (443ms) -&gt; $flag_exposure (natural, 447ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 11%" title="Flags fetch (447ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 11%" title="First paint (443ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 11%"
+                title="$flag_exposure (natural, 447ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-20</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (451ms) -&gt; First paint (448ms) -&gt; Visible &gt;=50% (1421ms) -&gt; $flag_exposure (natural, 417ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (451ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (448ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 37%"
+                title="Visible &gt;=50% (1421ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 11%"
+                title="$flag_exposure (natural, 417ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-21</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (733ms) -&gt; First paint (728ms) -&gt; $flag_exposure (natural, 732ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (733ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (728ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 18%"
+                title="$flag_exposure (natural, 732ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-21</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (961ms) -&gt; First paint (958ms) -&gt; $flag_exposure (natural, 928ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (961ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 22%" title="First paint (958ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 22%"
+                title="$flag_exposure (natural, 928ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-21</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (596ms) -&gt; First paint (591ms) -&gt; Visible &gt;=50% (1557ms) -&gt; $flag_exposure (natural, 595ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 15%" title="Flags fetch (596ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 15%" title="First paint (591ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 39%"
+                title="Visible &gt;=50% (1557ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 15%"
+                title="$flag_exposure (natural, 595ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-21</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (590ms) -&gt; First paint (586ms) -&gt; $flag_exposure (natural, 590ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 14%" title="Flags fetch (590ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 14%" title="First paint (586ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 14%"
+                title="$flag_exposure (natural, 590ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-21</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (716ms) -&gt; First paint (712ms) -&gt; Visible &gt;=50% (1670ms) -&gt; $flag_exposure (natural, 716ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (716ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (712ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 41%"
+                title="Visible &gt;=50% (1670ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 18%"
+                title="$flag_exposure (natural, 716ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-24</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (752ms) -&gt; First paint (748ms) -&gt; $flag_exposure (natural, 752ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (752ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (748ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 18%"
+                title="$flag_exposure (natural, 752ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-24</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (714ms) -&gt; First paint (711ms) -&gt; $flag_exposure (natural, 714ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 18%" title="Flags fetch (714ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 18%" title="First paint (711ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 18%"
+                title="$flag_exposure (natural, 714ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-24</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (914ms) -&gt; First paint (912ms) -&gt; Visible &gt;=50% (1877ms) -&gt; $flag_exposure (natural, 914ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 21%" title="Flags fetch (914ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 21%" title="First paint (912ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 44%"
+                title="Visible &gt;=50% (1877ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 21%"
+                title="$flag_exposure (natural, 914ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-24</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (653ms) -&gt; First paint (646ms) -&gt; $flag_exposure (natural, 650ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 15%" title="Flags fetch (653ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 15%" title="First paint (646ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 15%"
+                title="$flag_exposure (natural, 650ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-24</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (456ms) -&gt; First paint (452ms) -&gt; Visible &gt;=50% (1432ms) -&gt; $flag_exposure (natural, 423ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (456ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (452ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 38%"
+                title="Visible &gt;=50% (1432ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 11%"
+                title="$flag_exposure (natural, 423ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-25</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (469ms) -&gt; First paint (466ms) -&gt; $flag_exposure (natural, 469ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (469ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (466ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 469ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-25</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (377ms) -&gt; First paint (372ms) -&gt; $flag_exposure (natural, 377ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 10%" title="Flags fetch (377ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 10%" title="First paint (372ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 10%"
+                title="$flag_exposure (natural, 377ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-25</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (447ms) -&gt; First paint (442ms) -&gt; Visible &gt;=50% (1404ms) -&gt; $flag_exposure (natural, 447ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (447ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (442ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 37%"
+                title="Visible &gt;=50% (1404ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 447ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-25</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (508ms) -&gt; First paint (504ms) -&gt; $flag_exposure (natural, 508ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (508ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (504ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 508ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-25</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (432ms) -&gt; First paint (429ms) -&gt; Visible &gt;=50% (1415ms) -&gt; $flag_exposure (natural, 432ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 11%" title="Flags fetch (432ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 11%" title="First paint (429ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 37%"
+                title="Visible &gt;=50% (1415ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 11%"
+                title="$flag_exposure (natural, 432ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-28</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (500ms) -&gt; First paint (496ms) -&gt; $flag_exposure (natural, 500ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (500ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (496ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 500ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-28</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (525ms) -&gt; First paint (520ms) -&gt; $flag_exposure (natural, 524ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 14%" title="Flags fetch (525ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (520ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 14%"
+                title="$flag_exposure (natural, 524ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-28</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (557ms) -&gt; First paint (553ms) -&gt; Visible &gt;=50% (1512ms) -&gt; $flag_exposure (natural, 557ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 14%" title="Flags fetch (557ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 14%" title="First paint (553ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 39%"
+                title="Visible &gt;=50% (1512ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 14%"
+                title="$flag_exposure (natural, 557ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-28</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (419ms) -&gt; First paint (416ms) -&gt; $flag_exposure (natural, 419ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 10%" title="Flags fetch (419ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 10%" title="First paint (416ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 10%"
+                title="$flag_exposure (natural, 419ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-28</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (438ms) -&gt; First paint (435ms) -&gt; Visible &gt;=50% (1410ms) -&gt; $flag_exposure (natural, 438ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (438ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (435ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 37%"
+                title="Visible &gt;=50% (1410ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 438ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-37</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (574ms) -&gt; First paint (570ms) -&gt; $flag_exposure (natural, 574ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 15%" title="Flags fetch (574ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 15%" title="First paint (570ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 15%"
+                title="$flag_exposure (natural, 574ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-37</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (478ms) -&gt; First paint (475ms) -&gt; $flag_exposure (natural, 478ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (478ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (475ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 478ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-37</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (440ms) -&gt; First paint (436ms) -&gt; Visible &gt;=50% (1402ms) -&gt; $flag_exposure (natural, 440ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 12%" title="Flags fetch (440ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 12%" title="First paint (436ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 37%"
+                title="Visible &gt;=50% (1402ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 12%"
+                title="$flag_exposure (natural, 440ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-37</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (530ms) -&gt; First paint (524ms) -&gt; $flag_exposure (natural, 529ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 13%" title="Flags fetch (530ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 13%" title="First paint (524ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 13%"
+                title="$flag_exposure (natural, 529ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-37</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (974ms) -&gt; First paint (971ms) -&gt; Visible &gt;=50% (1941ms) -&gt; $flag_exposure (natural, 943ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (974ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 22%" title="First paint (971ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 45%"
+                title="Visible &gt;=50% (1941ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 22%"
+                title="$flag_exposure (natural, 943ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="no-scroll">
+            <div>
+              <strong>xs-cloud-b1-38</strong><br />
+              <span style="color: var(--muted)">control · no-scroll · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (963ms) -&gt; First paint (960ms) -&gt; $flag_exposure (natural, 963ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 22%" title="Flags fetch (963ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 22%" title="First paint (960ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 22%"
+                title="$flag_exposure (natural, 963ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="half">
+            <div>
+              <strong>xs-cloud-b1-38</strong><br />
+              <span style="color: var(--muted)">control · half · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (733ms) -&gt; First paint (729ms) -&gt; $flag_exposure (flush, 733ms) -&gt; $flag_exposure (flush, 733ms) -&gt; $flag_exposure (flush, 733ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 9%" title="Flags fetch (733ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 9%" title="First paint (729ms)"></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 9%"
+                title="$flag_exposure (flush, 733ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 9%"
+                title="$flag_exposure (flush, 733ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 9%"
+                title="$flag_exposure (flush, 733ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="full">
+            <div>
+              <strong>xs-cloud-b1-38</strong><br />
+              <span style="color: var(--muted)">control · full · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (6193ms) -&gt; First paint (6189ms) -&gt; Visible &gt;=50% (6694ms) -&gt; $flag_exposure (flush, 6193ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 80%" title="Flags fetch (6193ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 80%" title="First paint (6189ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 86%"
+                title="Visible &gt;=50% (6694ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 80%"
+                title="$flag_exposure (flush, 6193ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="bounce-3s">
+            <div>
+              <strong>xs-cloud-b1-38</strong><br />
+              <span style="color: var(--muted)">control · bounce-3s · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (5100ms) -&gt; First paint (5095ms) -&gt; $flag_exposure (natural, 5100ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 68%" title="Flags fetch (5100ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 68%" title="First paint (5095ms)"></div>
+              <div
+                class="tl-tick tick-exp-nat"
+                style="left: 68%"
+                title="$flag_exposure (natural, 5100ms)"
+              ></div>
+            </div>
+          </div>
+          <div class="tl-row" data-variant="control" data-profile="mobile">
+            <div>
+              <strong>xs-cloud-b1-38</strong><br />
+              <span style="color: var(--muted)">control · mobile · server</span>
+            </div>
+            <div
+              class="tl-track"
+              title="Flags fetch (4771ms) -&gt; First paint (4762ms) -&gt; Visible &gt;=50% (5267ms) -&gt; $flag_exposure (flush, 4767ms)"
+            >
+              <div class="tl-tick tick-fetch" style="left: 64%" title="Flags fetch (4771ms)"></div>
+              <div class="tl-tick tick-paint" style="left: 63%" title="First paint (4762ms)"></div>
+              <div
+                class="tl-tick tick-vis"
+                style="left: 70%"
+                title="Visible &gt;=50% (5267ms)"
+              ></div>
+              <div
+                class="tl-tick tick-exp-flush"
+                style="left: 64%"
+                title="$flag_exposure (flush, 4767ms)"
+              ></div>
+            </div>
+          </div>
+        </div>
 
-    <!-- 6. Flagsmith cross-check & Metric semantics -->
-    <h3>Flagsmith Cross-Check &amp; Metric Semantics</h3>
-    <table>
-      <thead><tr><th>Source</th><th>Counts / Status</th></tr></thead>
-      <tbody>
-        <tr><td>Crawl sent ($flag_exposure)</td><td>{&quot;control&quot;:101,&quot;banner&quot;:100}</td></tr>
-        <tr><td>Flagsmith API /exposures/</td><td>Flagsmith exposures refresh pending or throttled (5-minute refresh interval).</td></tr>
-                        <tr><td>SRM Preview</td><td>Flagsmith&#39;s SRM check may return null when expected shares fall back to environment defaults (known open PR #8798). (crawl/API p=0.9437680545244236, Flagsmith p=null)</td></tr>
-      </tbody>
-    </table>
-        <ul style="font-size:0.86rem;color:var(--muted)">
-              <li><strong>Checkout Completed</strong> (<code>checkout_completed</code>, occurrence): Occurrence: share of exposed identities with &gt;= 1 metric event at or after first_exposure (0 or 1 per identity).</li>
-          </ul>
-    
-    <!-- 7. Bias arithmetic -->
-    <h3>Bias &amp; Dilution Arithmetic</h3>
-    <p style="font-size:0.9rem">Dilution by variant, <strong>weighted</strong> to a typical traffic mix (40% no-scroll, 40% half, 20% full):
-      control 80% · banner 80%.
-      <span style="color:var(--muted)">The findings table above shows <strong>raw</strong> crawl rates (affected / applicable sessions), so the two numbers differ.</span></p>
-              <p style="font-size:0.88rem;color:var(--muted)"><strong>Bounce-loss bias (ℓ):</strong> 0% (0/40). All short bounce-3s sessions delivered their $flag_exposure before page exit.</p>
-      </section>
-  
-  
-  <!-- 8. Fix section -->
-  <section class="card">
-    <h3>Fix &amp; Verification</h3>
-          <p style="color:var(--muted)">Run <code>exposcope fix --run cloud-b1</code> to apply deterministic codemods on a branch, re-crawl to verify, and open a draft PR with your approval.</p>
+        <!-- 6. Flagsmith cross-check & Metric semantics -->
+        <h3>Flagsmith Cross-Check &amp; Metric Semantics</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Counts / Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Crawl sent ($flag_exposure)</td>
+              <td>{&quot;control&quot;:101,&quot;banner&quot;:100}</td>
+            </tr>
+            <tr>
+              <td>Flagsmith API /exposures/</td>
+              <td>Flagsmith exposures refresh pending or throttled (5-minute refresh interval).</td>
+            </tr>
+            <tr>
+              <td>SRM Preview</td>
+              <td>
+                Flagsmith&#39;s SRM check may return null when expected shares fall back to
+                environment defaults (known open PR #8798). (crawl/API p=0.9437680545244236,
+                Flagsmith p=null)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <ul style="font-size: 0.86rem; color: var(--muted)">
+          <li>
+            <strong>Checkout Completed</strong> (<code>checkout_completed</code>, occurrence):
+            Occurrence: share of exposed identities with &gt;= 1 metric event at or after
+            first_exposure (0 or 1 per identity).
+          </li>
+        </ul>
+
+        <!-- 7. Bias arithmetic -->
+        <h3>Bias &amp; Dilution Arithmetic</h3>
+        <p style="font-size: 0.9rem">
+          Dilution by variant, <strong>weighted</strong> to a typical traffic mix (40% no-scroll,
+          40% half, 20% full): control 80% · banner 80%.
+          <span style="color: var(--muted)"
+            >The findings table above shows <strong>raw</strong> crawl rates (affected / applicable
+            sessions), so the two numbers differ.</span
+          >
+        </p>
+        <p style="font-size: 0.88rem; color: var(--muted)">
+          <strong>Bounce-loss bias (ℓ):</strong> 0% (0/40). All short bounce-3s sessions delivered
+          their $flag_exposure before page exit.
+        </p>
       </section>
 
-  <!-- 9. Appendix -->
-  <section class="card">
-    <h3>Appendix</h3>
-    <p style="font-size:0.85rem;color:var(--muted)">Thresholds: <code>{&quot;visibleRatio&quot;:0.5,&quot;visibleMs&quot;:500,&quot;flickerMs&quot;:100,&quot;failBelowScore&quot;:80,&quot;profileWeights&quot;:{&quot;no-scroll&quot;:0.4,&quot;half&quot;:0.4,&quot;full&quot;:0.2}}</code></p>
-    <details>
-      <summary style="cursor:pointer;font-size:0.85rem">Flagsmith CLI Calls Log (<code>.exposcope/flagsmith-calls.log</code>)</summary>
-      <pre>{&quot;t&quot;:&quot;2026-11-26T16:56:24.724Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-9 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:535}
+      <!-- 8. Fix section -->
+      <section class="card">
+        <h3>Fix &amp; Verification</h3>
+        <p style="color: var(--muted)">
+          Run <code>exposcope fix --run cloud-b1</code> to apply deterministic codemods on a branch,
+          re-crawl to verify, and open a draft PR with your approval.
+        </p>
+      </section>
+
+      <!-- 9. Appendix -->
+      <section class="card">
+        <h3>Appendix</h3>
+        <p style="font-size: 0.85rem; color: var(--muted)">
+          Thresholds:
+          <code
+            >{&quot;visibleRatio&quot;:0.5,&quot;visibleMs&quot;:500,&quot;flickerMs&quot;:100,&quot;failBelowScore&quot;:80,&quot;profileWeights&quot;:{&quot;no-scroll&quot;:0.4,&quot;half&quot;:0.4,&quot;full&quot;:0.2}}</code
+          >
+        </p>
+        <details>
+          <summary style="cursor: pointer; font-size: 0.85rem">
+            Flagsmith CLI Calls Log (<code>.exposcope/flagsmith-calls.log</code>)
+          </summary>
+          <pre>
+{&quot;t&quot;:&quot;2026-11-26T16:56:24.724Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-9 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:535}
 {&quot;t&quot;:&quot;2026-11-26T16:56:24.744Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-11 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:534}
 {&quot;t&quot;:&quot;2026-11-26T16:56:24.830Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-12 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:605}
 {&quot;t&quot;:&quot;2026-11-26T16:56:26.044Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-10 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:1845}
@@ -1192,23 +2206,23 @@
 {&quot;t&quot;:&quot;2026-11-26T16:56:31.336Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-48 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:510}
 {&quot;t&quot;:&quot;2026-11-26T16:56:31.339Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-47 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:526}
 {&quot;t&quot;:&quot;2026-11-26T16:56:31.355Z&quot;,&quot;cmd&quot;:&quot;flagsmith evaluate free_shipping_banner --identity xs-cloud-b1-46 -e [REDACTED] --json&quot;,&quot;ok&quot;:true,&quot;durationMs&quot;:555}</pre>
-    </details>
-  </section>
-</div>
-<script>
-function toggleTheme() {
-  const cur = document.documentElement.getAttribute('data-theme');
-  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
-}
-function filterTimeline(feat) {
-  const v = document.querySelector('.tl-filter-variant[data-feat="' + feat + '"]').value;
-  const p = document.querySelector('.tl-filter-profile[data-feat="' + feat + '"]').value;
-  document.querySelectorAll('#tl-' + feat + ' .tl-row').forEach((row) => {
-    const mv = !v || row.getAttribute('data-variant') === v;
-    const mp = !p || row.getAttribute('data-profile') === p;
-    row.style.display = (mv && mp) ? 'grid' : 'none';
-  });
-}
-</script>
-</body>
+        </details>
+      </section>
+    </div>
+    <script>
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+      }
+      function filterTimeline(feat) {
+        const v = document.querySelector('.tl-filter-variant[data-feat="' + feat + '"]').value;
+        const p = document.querySelector('.tl-filter-profile[data-feat="' + feat + '"]').value;
+        document.querySelectorAll('#tl-' + feat + ' .tl-row').forEach((row) => {
+          const mv = !v || row.getAttribute('data-variant') === v;
+          const mp = !p || row.getAttribute('data-profile') === p;
+          row.style.display = mv && mp ? 'grid' : 'none';
+        });
+      }
+    </script>
+  </body>
 </html>

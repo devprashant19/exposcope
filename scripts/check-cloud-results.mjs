@@ -39,7 +39,10 @@ function loadEnvFile(file) {
     const eq = clean.indexOf('=');
     if (eq === -1) continue;
     const k = clean.slice(0, eq).trim();
-    const v = clean.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '');
+    const v = clean
+      .slice(eq + 1)
+      .trim()
+      .replace(/^['"]|['"]$/g, '');
     if (k && !process.env[k]) process.env[k] = v;
   }
 }
@@ -47,8 +50,12 @@ function loadEnvFile(file) {
 loadEnvFile(path.resolve(repoRoot, process.env.EXPOSCOPE_ENV_FILE || 'infra/flagsmith.cloud.env'));
 const envKey = process.env.FLAGSMITH_ENVIRONMENT_KEY;
 const token = process.env.EXPOSCOPE_USER_TOKEN;
-const restUrl = (process.env.FLAGSMITH_REST_URL || 'https://api.flagsmith.com/api/v1/').replace(/\/+$/, '');
-if (!envKey || !token) throw new Error('FLAGSMITH_ENVIRONMENT_KEY and EXPOSCOPE_USER_TOKEN must be set.');
+const restUrl = (process.env.FLAGSMITH_REST_URL || 'https://api.flagsmith.com/api/v1/').replace(
+  /\/+$/,
+  '',
+);
+if (!envKey || !token)
+  throw new Error('FLAGSMITH_ENVIRONMENT_KEY and EXPOSCOPE_USER_TOKEN must be set.');
 
 const secrets = [envKey, token];
 const redact = (s) => secrets.reduce((acc, x) => acc.split(x).join('[REDACTED]'), String(s));
@@ -71,9 +78,12 @@ async function call(method, apiPath) {
     // log is best effort
   }
   if (res.status === 402 || res.status === 403) {
-    throw new Error(`${method} ${redact(apiPath)} -> ${res.status} (plan limit or permission). Stopping.`);
+    throw new Error(
+      `${method} ${redact(apiPath)} -> ${res.status} (plan limit or permission). Stopping.`,
+    );
   }
-  if (!res.ok) throw new Error(`${method} ${redact(apiPath)} -> ${res.status}: ${redact(text).slice(0, 300)}`);
+  if (!res.ok)
+    throw new Error(`${method} ${redact(apiPath)} -> ${res.status}: ${redact(text).slice(0, 300)}`);
   return text ? JSON.parse(text) : null;
 }
 
@@ -110,12 +120,14 @@ if (flag('--refresh')) {
     await call('POST', `${env}/experiments/${experimentId}/${kind}/refresh/`);
     refreshed.push(kind);
   }
-  if (refreshed.length) console.log(`Requested refresh: ${refreshed.join(', ')} (re-run in a few minutes to read it).`);
+  if (refreshed.length)
+    console.log(`Requested refresh: ${refreshed.join(', ')} (re-run in a few minutes to read it).`);
 }
 
 const sumPoints = (points) => {
   const out = {};
-  for (const p of points ?? []) for (const [k, v] of Object.entries(p.new_identities ?? {})) out[k] = (out[k] ?? 0) + v;
+  for (const p of points ?? [])
+    for (const [k, v] of Object.entries(p.new_identities ?? {})) out[k] = (out[k] ?? 0) + v;
   return out;
 };
 
@@ -165,7 +177,16 @@ console.log(
 );
 
 if (flag('--save')) {
-  const out = path.join(repoRoot, 'docs', 'evidence', 'cloud', `results-${checkedAt.replace(/[:.]/g, '-')}.json`);
-  fs.writeFileSync(out, `${redact(JSON.stringify({ summary, raw: { warehouse, exposures, results } }, null, 2))}\n`);
+  const out = path.join(
+    repoRoot,
+    'docs',
+    'evidence',
+    'cloud',
+    `results-${checkedAt.replace(/[:.]/g, '-')}.json`,
+  );
+  fs.writeFileSync(
+    out,
+    `${redact(JSON.stringify({ summary, raw: { warehouse, exposures, results } }, null, 2))}\n`,
+  );
   console.log(`Saved ${path.relative(repoRoot, out)}`);
 }

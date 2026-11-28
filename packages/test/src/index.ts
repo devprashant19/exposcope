@@ -6,7 +6,12 @@
  * Flagsmith source: JS SDK `POST /api/v1/events` (`$flag_exposure`), `flushEvents`, and `/identities/|/flags/`.
  */
 
-import { expect as playwrightExpect, type Page, type Request, type Response } from '@playwright/test';
+import {
+  expect as playwrightExpect,
+  type Page,
+  type Request,
+  type Response,
+} from '@playwright/test';
 import {
   parseEventBatchBody,
   parseFlagsPayload,
@@ -198,7 +203,8 @@ export const exposureMatchers = {
     if (totalMatches === 0) {
       return {
         pass: false,
-        message: () => `Expected element matching selector "${selector}" to exist for feature "${feature}", but none was found.`,
+        message: () =>
+          `Expected element matching selector "${selector}" to exist for feature "${feature}", but none was found.`,
       };
     }
 
@@ -241,7 +247,8 @@ export const exposureMatchers = {
     if (existing.length === 0) {
       return {
         pass: false,
-        message: () => `Expected "$flag_exposure" for "${feature}" before visible, and none was recorded (good).`,
+        message: () =>
+          `Expected "$flag_exposure" for "${feature}" before visible, and none was recorded (good).`,
       };
     }
 
@@ -289,7 +296,9 @@ export const exposureMatchers = {
     const afterEvents = usedCapture.getEvents(feature);
     const minEvents = opts.minEvents ?? 1;
     const flushedCount = afterEvents.filter((e) => e.phase === 'flush').length;
-    const pass = afterEvents.length >= minEvents && (flushedCount > 0 || afterEvents.length > beforeCount || beforeCount >= minEvents);
+    const pass =
+      afterEvents.length >= minEvents &&
+      (flushedCount > 0 || afterEvents.length > beforeCount || beforeCount >= minEvents);
     return {
       pass,
       message: () =>

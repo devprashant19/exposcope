@@ -1,7 +1,7 @@
 flagsmith:
   apiUrl: ${EXPOSCOPE_FLAGSMITH_URL:-http://localhost:8000}/api/v1/
   environment: ${FLAGSMITH_ENVIRONMENT_KEY}
-  apiKey: ${FLAGSMITH_API_KEY}
+  apiKey: ${FLAGSMITH_API_KEY:-}
   eventsApiUrl: ${EXPOSCOPE_FLAGSMITH_URL:-http://localhost:8000}/api/
   databaseUrl: ${FLAGSMITH_DATABASE_URL:-postgresql://postgres:password@localhost:5432/flagsmith}
 

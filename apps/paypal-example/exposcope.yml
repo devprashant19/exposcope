@@ -1,7 +1,7 @@
 flagsmith:
   apiUrl: http://localhost:8000/api/v1/
   environment: ${FLAGSMITH_ENVIRONMENT_KEY}
-  apiKey: ${FLAGSMITH_API_KEY}
+  apiKey: ${FLAGSMITH_API_KEY:-}
   eventsApiUrl: http://localhost:8000/api/
 
 app:

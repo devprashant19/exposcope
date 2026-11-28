@@ -59,3 +59,37 @@ jobs:
           test "${{ steps.gate_fail.outputs.score }}" = "55"
           test "${{ steps.gate_fail.outputs.passed }}" = "false"
           test -s "${{ steps.gate_fail.outputs.sarif-path }}"
+
+  empty-api-key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage committed B1 audit (score 55)
+        run: |
+          mkdir -p .exposcope
+          cp examples/runs/buglab-b1/audit.json .exposcope/latest-audit.json
+
+      - name: Verify exposcope.yml loads with FLAGSMITH_API_KEY unset
+        env:
+          FLAGSMITH_ENVIRONMENT_KEY: selftest-env-key
+        run: |
+          unset FLAGSMITH_API_KEY
+          node -e 'const fs=require("fs"); const y=fs.readFileSync("exposcope.yml","utf8"); if(!y.includes("${FLAGSMITH_API_KEY:-}")) throw new Error("missing fallback");'
+
+      - name: Run ./action with no api-key input
+        id: gate_no_key
+        uses: ./action
+        with:
+          environment-key: selftest-env-key
+          config: exposcope.yml
+          fail-below-score: '50'
+          upload-sarif: 'false'
+          comment-pr: 'false'
+
+      - name: Assert empty api-key outputs and SARIF
+        run: |
+          echo "empty_api_key score=${{ steps.gate_no_key.outputs.score }} passed=${{ steps.gate_no_key.outputs.passed }} sarif=${{ steps.gate_no_key.outputs.sarif-path }}"
+          test "${{ steps.gate_no_key.outputs.score }}" = "55"
+          test "${{ steps.gate_no_key.outputs.passed }}" = "true"
+          test -s "${{ steps.gate_no_key.outputs.sarif-path }}"

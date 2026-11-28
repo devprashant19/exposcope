@@ -50,7 +50,7 @@ Writes a starter `exposcope.yml`, asking for each value when run in a terminal.
 | `--app-url <url>` | `http://localhost:5173` | Base URL of the app to crawl |
 | `--feature <name>` | `free_shipping_banner` | First experiment's feature |
 | `--route <path>` | `/` | Route where the feature renders |
-| `--selector <css>` | `[data-flag="free_shipping_banner"]` | Element that shows the variant |
+| `--selector <css>` | `[data-flag="<feature>"]` | Element that shows the variant |
 
 `eventsApiUrl` follows `--api-url`: `https://events.api.flagsmith.com/` for Flagsmith Cloud (`api.` or `edge.api.flagsmith.com`), otherwise the same host with `/api/` (`eventsApiUrlFor` in `packages/cli/src/index.ts`).
 

@@ -30,6 +30,7 @@ Every page, in four groups: how it works, how to check the results, reference fo
 | Document | What it answers |
 |---|---|
 | [Deployment](deployment.md) | Six ways to run it: the replay, the Docker demo, self-hosted with the CLI, Flagsmith Cloud, the GitHub Action and the hosted static console |
+| [Use on your own app](use-on-your-app.md) | Point Exposcope at your URL: `init`, a run, reading the score, and the GitHub Action |
 | [CLI reference](cli.md) | Every `exposcope` command and flag, which ones only read and which can write, and how the approval gate decides |
 | [Environment variables](environment.md) | Every variable the code reads, its default, whether it is secret, and the order the env files load in |
 | [Troubleshooting](troubleshooting.md) | Problems that have happened, how to tell them apart, and the fix for each |

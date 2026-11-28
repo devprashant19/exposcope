@@ -135,6 +135,8 @@ flowchart LR
 
 ## Quick Start
 
+> **Using Exposcope on your own app?** See [docs/use-on-your-app.md](docs/use-on-your-app.md): `exposcope init`, run against any URL, read the score, add the GitHub Action.
+
 ### One-command demo (Docker)
 Needs only Docker (no Node, pnpm or browser download on the host):
 ```bash

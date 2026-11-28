@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { parseConfigYaml } from '@exposcope/core';
 import * as rootPkg from '../src/index.js';
 import * as seenSubpath from '../src/seen.js';
 import * as reactSubpath from '../src/react.js';
@@ -49,6 +50,32 @@ describe('exposcope CLI and Phase 8 utilities', () => {
     expect(yaml).toContain('feature: hero_cta');
     expect(yaml).toContain('baseUrl: http://localhost:3000');
     expect(yaml).toContain('eventsApiUrl: http://localhost:8000/api/');
+  });
+
+  it('init writes a commented, parseable config for an external URL without FLAGSMITH_API_KEY', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xs-cli-init-'));
+    const out = path.join(tmp, 'exposcope.yml');
+    await rootPkg.buildProgram().parseAsync([
+      'node', 'exposcope', 'init',
+      '--non-interactive', '--config', out,
+      '--app-url', 'https://staging.example.com',
+      '--feature', 'pricing_cta',
+      '--route', '/pricing',
+      '--api-url', 'https://api.flagsmith.com/api/v1/',
+    ]);
+    const yaml = fs.readFileSync(out, 'utf8');
+    expect(yaml).toContain('# ');
+    expect(yaml).toContain('feature: pricing_cta');
+    expect(yaml).toContain('route: /pricing');
+    expect(yaml).toContain(`selector: '[data-flag="pricing_cta"]'`);
+    expect(yaml).toContain('baseUrl: https://staging.example.com');
+    expect(yaml).toContain('eventsApiUrl: https://events.api.flagsmith.com/');
+
+    const cfg = parseConfigYaml(yaml, { FLAGSMITH_ENVIRONMENT_KEY: 'env-key-test' });
+    expect(cfg.flagsmith.environment).toBe('env-key-test');
+    expect(cfg.flagsmith.apiKey).toBe('');
+    expect(cfg.app.baseUrl).toBe('https://staging.example.com');
+    expect(cfg.experiments[0]).toMatchObject({ feature: 'pricing_cta', route: '/pricing', selector: '[data-flag="pricing_cta"]' });
   });
 
   it('init derives the events URL from --api-url (Cloud and self-hosted)', () => {

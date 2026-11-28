@@ -110,9 +110,7 @@ export async function detectVariantSelectorMarkerless(params: {
 }): Promise<string | null> {
   const browser = await chromium.launch();
   try {
-    async function captureFull(
-      id: string,
-    ): Promise<{
+    async function captureFull(id: string): Promise<{
       png: PNG;
       pageHtmlInfo?: never;
       getSelectorAt: (cx: number, cy: number) => Promise<string | null>;

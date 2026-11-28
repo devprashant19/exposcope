@@ -258,9 +258,7 @@ export class FlagsmithRestClient {
     }
   }
 
-  async evaluateIdentitySdk(
-    identity: string,
-  ): Promise<
+  async evaluateIdentitySdk(identity: string): Promise<
     Record<
       string,
       {

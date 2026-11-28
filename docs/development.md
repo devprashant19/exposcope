@@ -4,7 +4,7 @@ A pnpm workspace: ten TypeScript packages under `packages/`, built with `tsc` to
 
 ## Setup
 
-Node 22 and pnpm 10 (`packageManager` pins `pnpm@10.20.0`; CI uses Node 22; `engines` allows `>=20`, which has not been tried).
+Node 20 and 22 with pnpm 10 (`packageManager` pins `pnpm@10.20.0`; CI tests both Node 20 and Node 22).
 
 ```bash
 pnpm install --frozen-lockfile   # about 30 s from a fresh clone (27 Nov 2026)
@@ -60,7 +60,7 @@ Build, typecheck, lint and test must pass before merging: `.github/workflows/ci.
 
 ## Formatting
 
-`.prettierrc` sets single quotes, semicolons, trailing commas and a width of 100. **The repo is not formatted as a whole.** `pnpm format:check` reports 249 files today (measured 27 Nov 2026), and CI does not run it. Do not run `pnpm format`: it rewrites every one of those files and buries your change in the diff. Format only the files you touched:
+`.prettierrc` sets single quotes, semicolons, trailing commas and a width of 100. CI checks formatting with `pnpm format:check`. Run `pnpm format` (or format the files you changed) before committing:
 
 ```bash
 pnpm exec prettier --write packages/core/src/detect/xs01-diluted.ts

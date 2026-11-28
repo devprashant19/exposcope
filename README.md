@@ -120,7 +120,7 @@ The Flagsmith Cloud account is private, so everything from that run is in the re
 - **Real users.** Every audit here used synthetic identities (`xs-<runId>-<n>`) on our own demo apps, plus `SEEDED` visitors on Cloud. No production app with real traffic has been audited, so how often each bug occurs in the wild is not measured.
 - **Other browsers.** `exposcope run --browser chromium|firefox|webkit` supports all three Playwright engines. `B1` (`XS-01`, `55/100`) and clean (`100/100`, 0 false positives) are verified on Firefox and WebKit ([`bug-lab/RESULTS.md`](bug-lab/RESULTS.md#cross-browser-spot-check---browser-firefox-and---browser-webkit)); `B2`–`B10` are measured on Chromium only.
 - **Other frameworks.** The bug-lab and the PayPal reproduction are React single-page apps; SSR is measured on our minimal Node HTTP example ([`docs/evidence/ssr/`](docs/evidence/ssr/README.md)), not Next.js, Remix, or Django.
-- **The corrected lift.** `Δ / (1 − d)` is an estimate under a stated assumption (people who never saw the change behave like control). It is not tested for significance.
+- **The corrected lift.** `Δ / (1 − d)` includes a seeded 95% bootstrap confidence interval (`correctedCiLow`..`correctedCiHigh`, flagging when it crosses zero), but it still relies on the stated assumption that unexposed-but-counted users behave like control.
 - **Live streaming on the hosted demo.** [exposcope.vercel.app](https://exposcope.vercel.app) is a static build: it replays recorded runs, and streaming needs `exposcope run --watch` on your machine.
 
 ---

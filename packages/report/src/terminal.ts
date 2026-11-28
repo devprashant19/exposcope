@@ -76,8 +76,12 @@ export function formatExperimentTerminal(
         : '';
     const ctw =
       ce.chanceToWin !== undefined ? `, ${Math.round(ce.chanceToWin * 100)}% chance to win` : '';
+    const correctedCi =
+      ce.correctedCiLow !== undefined && ce.correctedCiHigh !== undefined
+        ? ` [${formatSignedPct(ce.correctedCiLow)}, ${formatSignedPct(ce.correctedCiHigh)}]${ce.correctedCiCrossesZero ? ', crosses zero' : ''}`
+        : ', not tested for significance';
     lines.push(
-      `Flagsmith says ${formatSignedPct(ce.measuredLift)}${ci}${ctw}. Among users who saw it: ≈ ${c('1', formatSignedPct(ce.correctedLift))} (d=${formatPct(ce.dilutionRate)}, not tested for significance).`,
+      `Flagsmith says ${formatSignedPct(ce.measuredLift)}${ci}${ctw}. Among users who saw it: ≈ ${c('1', formatSignedPct(ce.correctedLift))} (d=${formatPct(ce.dilutionRate)}${correctedCi}).`,
     );
   }
   if (audit.seenComparison) {

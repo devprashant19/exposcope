@@ -147,4 +147,44 @@ describe('score, dilution, SRM, and readout estimators', () => {
     expect(readout.requiredPerArm).toBeGreaterThan(500);
     expect(readout.daysNeeded).toBeGreaterThanOrEqual(7);
   });
+
+  it('computes deterministic seeded bootstrap CI for Δ/(1-d) and flags intervals crossing zero', () => {
+    const sig = estimateCorrectedEffect({
+      metricName: 'checkout_completed',
+      measuredLift: 0.04,
+      ciLow: 0.02,
+      ciHigh: 0.06,
+      dilutionRate: 0.5,
+      bootstrapIterations: 500,
+      seed: 42,
+    });
+    const sigRepeat = estimateCorrectedEffect({
+      metricName: 'checkout_completed',
+      measuredLift: 0.04,
+      ciLow: 0.02,
+      ciHigh: 0.06,
+      dilutionRate: 0.5,
+      bootstrapIterations: 500,
+      seed: 42,
+    });
+    expect(sig?.correctedCiLow).toBe(sigRepeat?.correctedCiLow);
+    expect(sig?.correctedCiHigh).toBe(sigRepeat?.correctedCiHigh);
+    expect(sig?.correctedCiIterations).toBe(500);
+    expect(sig?.correctedCiCrossesZero).toBe(false);
+    expect(sig!.correctedCiLow!).toBeGreaterThan(0);
+    expect(sig!.correctedCiHigh!).toBeGreaterThan(sig!.correctedLift);
+
+    const crossingZero = estimateCorrectedEffect({
+      metricName: 'checkout_completed',
+      measuredLift: 0.01,
+      ciLow: -0.02,
+      ciHigh: 0.04,
+      dilutionRate: 0.5,
+      bootstrapIterations: 400,
+      seed: 7,
+    });
+    expect(crossingZero?.correctedCiCrossesZero).toBe(true);
+    expect(crossingZero!.correctedCiLow!).toBeLessThanOrEqual(0);
+    expect(crossingZero!.correctedCiHigh!).toBeGreaterThanOrEqual(0);
+  });
 });

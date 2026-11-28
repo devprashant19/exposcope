@@ -224,6 +224,10 @@ export interface CorrectedEffectEstimate {
   chanceToWin?: number;
   dilutionRate: number;
   correctedLift: number;
+  correctedCiLow?: number;
+  correctedCiHigh?: number;
+  correctedCiIterations?: number;
+  correctedCiCrossesZero?: boolean;
   assumptions: string[];
   disclaimer: string;
 }

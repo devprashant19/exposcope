@@ -44,8 +44,12 @@ export function buildMarkdownSummary(
   for (const exp of run.experiments) {
     if (exp.correctedEffect) {
       const ce = exp.correctedEffect;
+      const correctedCi =
+        ce.correctedCiLow !== undefined && ce.correctedCiHigh !== undefined
+          ? ` [${formatSignedPct(ce.correctedCiLow)}, ${formatSignedPct(ce.correctedCiHigh)}]${ce.correctedCiCrossesZero ? ', crosses zero' : ''}`
+          : ' (not tested for significance)';
       lines.push(
-        `- **${exp.feature}**: Flagsmith reports ${formatSignedPct(ce.measuredLift)}; among users who saw it (d=${formatPct(ce.dilutionRate)}): ~${formatSignedPct(ce.correctedLift)} (not tested for significance).`,
+        `- **${exp.feature}**: Flagsmith reports ${formatSignedPct(ce.measuredLift)}; among users who saw it (d=${formatPct(ce.dilutionRate)}): ~${formatSignedPct(ce.correctedLift)}${correctedCi}.`,
       );
     }
   }

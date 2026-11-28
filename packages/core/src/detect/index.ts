@@ -109,6 +109,10 @@ export function diagnoseExperiment(params: {
           ciHigh: flagsmithSnapshot.ciHigh,
           chanceToWin: flagsmithSnapshot.chanceToWin,
           dilutionRate: treatmentDilution,
+          sessions: expSessions,
+          feature: exp.feature,
+          variant: treatmentVariant,
+          profileWeights: thresholds.profileWeights,
         })
       : undefined;
 

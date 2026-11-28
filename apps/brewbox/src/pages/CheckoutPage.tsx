@@ -21,6 +21,7 @@ interface CheckoutPageProps {
 export function CheckoutPage({ lab }: CheckoutPageProps) {
   const navigate = useNavigate();
   const ctaRef = useRef<HTMLButtonElement | null>(null);
+  const guaranteeRef = useRef<HTMLDivElement | null>(null);
   const [email, setEmail] = useState('alex@brewbox.coffee');
   const [flickerSettled, setFlickerSettled] = useState(!lab.isActive('B4'));
   const cachedEvalDoneRef = useRef(false);
@@ -32,6 +33,20 @@ export function CheckoutPage({ lab }: CheckoutPageProps) {
   const flag = flags?.checkout_cta_copy;
   const serverVariant = flag?.variant ?? (flag?.value ? String(flag.value) : 'control');
   const inExperiment = Boolean(flag?.experiment?.inExperiment);
+
+  const guaranteeFlag = flags?.dispatch_guarantee_pill;
+  const guaranteeVariant =
+    guaranteeFlag?.variant ?? (guaranteeFlag?.value ? String(guaranteeFlag.value) : 'control');
+  const guaranteeInExp = Boolean(guaranteeFlag?.experiment?.inExperiment);
+  const guaranteeReady = source === 'SERVER';
+
+  useExposureOnView(flagsmith, 'dispatch_guarantee_pill', guaranteeRef, {
+    enabled: guaranteeReady && guaranteeInExp,
+    source,
+    variantKey: guaranteeVariant,
+    experimentId: guaranteeFlag?.experiment?.id,
+    identity: flagsmith.identity,
+  });
 
   // B4: Flicker, isolated. Once SERVER flags arrive, paint the control copy for 250ms, then swap to the
   // server variant (XS-04). Rendering waits for SERVER like the clean build, so B4 has no second,
@@ -148,6 +163,23 @@ export function CheckoutPage({ lab }: CheckoutPageProps) {
           <label htmlFor="address">Shipping address</label>
           <input id="address" type="text" defaultValue="742 Evergreen Terrace, Portland, OR" />
         </div>
+
+        {!guaranteeReady ? (
+          <div className="cta-skeleton" style={{ marginBottom: 14 }}>
+            Checking dispatch guarantee...
+          </div>
+        ) : (
+          <div
+            ref={guaranteeRef}
+            data-flag="dispatch_guarantee_pill"
+            data-variant={guaranteeVariant}
+            style={{ marginBottom: 14, fontSize: '0.88rem', fontWeight: 600 }}
+          >
+            {guaranteeFlag?.enabled && guaranteeVariant === 'express'
+              ? '24h express roast dispatch included'
+              : 'Standard weekly roast schedule applies.'}
+          </div>
+        )}
 
         {!readyToRenderCta ? (
           <div className="cta-skeleton" data-testid="cta-skeleton">

@@ -86,3 +86,5 @@ Archive the flag only after the PR is merged and deployed (`gh pr view <n> --jso
 | Archived | `flagsmith feature update $F --unarchive` |
 
 Report each run in at most 5 lines: environment, experiment id and status, gate result, verdict, and what is waiting for approval.
+
+Tested with: Antigravity (Gemini Hydrogen 4) and Claude Code (Opus 5.5)

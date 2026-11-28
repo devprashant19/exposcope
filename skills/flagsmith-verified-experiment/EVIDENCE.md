@@ -4,6 +4,8 @@ A real run on 27 Nov 2026 against the self-hosted Flagsmith at `http://localhost
 
 Scope: only the read-only steps and the non-production gate ran. **Nothing was created, started, paused, completed, rolled out, archived or deleted. Flagsmith Cloud was not touched.** Keys are redacted: commands show `$K` (Development client key) and `$PROD` (Production client key). The Admin API key came from `FLAGSMITH_API_KEY_localhost_8000` and was never printed.
 
+Tested with: Antigravity (Gemini Hydrogen 4) and Claude Code (Opus 5.5).
+
 ## Setup for the run
 
 ```bash
@@ -116,6 +118,131 @@ Baseline: the same reads without `--jq` or the scripts, measured on the same ins
 | **Total** | **29,839** | **~7,460** |
 
 The filtered output in the transcript is ~243 tokens, about **30× smaller** than the ~7,460 unfiltered.
+
+## Measured with a real agent
+
+The estimates above are characters ÷ 4. This section holds only values the agent harness reported for one real run.
+
+- **Agent and model:** Claude Code (`claude-opus-5-5`, v2.1.325), run non-interactively with writes disabled: `--permission-mode dontAsk --allowedTools "Read,Grep,Glob,Bash" --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"`.
+- **Target:** self-hosted Flagsmith at `http://localhost:8000`, project `1`, feature `free_shipping_banner`, experiment `#2`.
+- **Run:** 7 turns, 316,204 ms wall time (101,235 ms API time), reported cost `$1.0120148` (`$1.01`).
+
+Agent-reported token counts (`usage` / `modelUsage.claude-opus-5-5`):
+
+| Category | Tokens |
+|---|---:|
+| `input_tokens` | 14 |
+| `cache_creation_input_tokens` | 108,894 |
+| `cache_read_input_tokens` | 439,234 |
+| `output_tokens` (includes 411 thinking tokens) | 2,648 |
+| **Total across categories** | **550,790** |
+| New + output, excluding cache reads | 111,556 |
+| Peak context (Turn 7) | 108,896 |
+
+Context per turn:
+
+| Turn | Context tokens | Input | Cache creation | Cache read | Output | Tool |
+|---|---:|---:|---:|---:|---:|---|
+| Turn 1 | 36,585 | 2 | 36,583 | 0 | 5 | Read |
+| Turn 2 | 44,061 | 2 | 7,476 | 36,583 | 6 | Grep |
+| Turn 3 | 56,472 | 2 | 12,411 | 44,059 | 3 | Bash |
+| Turn 4 | 87,436 | 2 | 30,964 | 56,470 | 8 | Bash |
+| Turn 5 | 106,370 | 2 | 18,934 | 87,434 | 61 | Bash |
+| Turn 6 | 108,322 | 2 | 1,952 | 106,368 | 16 | Bash |
+| Turn 7 | 108,896 | 2 | 574 | 108,320 | 3 | none |
+
+Turn 1 already starts at 36,585 tokens because Claude Code's own system prompt and tool schemas are part of every session. A 1-turn `"Reply OK only"` check on the same CLI reported 36,857 input tokens. The step 4 readout and step 5 rollback snapshots in Turn 6 added 1,952 context tokens.
+
+Sanitized transcript of the tool calls (commands and outputs verbatim; no key or secret value appears anywhere in it, and the only env file mentioned is the sourced path `infra/flagsmith.env`, never its contents):
+
+```text
+[CALL Read] {"file_path": "G:\\exposcope\\skills\\flagsmith-verified-experiment\\SKILL.md"}
+[RESULT Read] (6185 chars read of SKILL.md)
+[CALL Grep] {"pattern": "-X|POST|PUT|PATCH|DELETE|--yes|update|create|complete|start", "path": "G:\\exposcope\\skills\\flagsmith-verified-experiment\\scripts", "output_mode": "content"}
+[RESULT Grep is_error=None]
+skills\flagsmith-verified-experiment\scripts\readout.sh:11:[Omitted long matching line]
+[CALL Bash] {"command": "cut -c1-400 skills/flagsmith-verified-experiment/scripts/readout.sh; echo ----; cut -c1-300 skills/flagsmith-verified-experiment/scripts/gate.sh", "description": "Inspect gate and readout scripts for writes"}
+[RESULT Bash is_error=False]
+#!/usr/bin/env bash
+# Compact experiment readout: exposures per arm + a verdict per arm on the primary metric.
+# Usage: scripts/readout.sh <environment_client_key> <experiment_id>
+# Verdict: ship    = chance_to_win >= 95% and CI low > 0
+#          control = chance_to_win <= 5% and CI high < 0
+#          wait    = anything else, including results not computed yet
+set -eu
+k=${1:?env key}; id=${2:?experiment id}; e=api/v1/environments/$k/experiments/$id
+pm=$(flagsmith api "$e/" --jq '[.metrics[]|select(.direction!="informational")|.metric][0]')
+flagsmith api "$e/exposures/" --jq '.exposures|if .==null then "exposed none yet" else "exposed \(.as_of[0:16]) " + (reduce (.payload.timeseries.points[].new_identities|to_entries[]) as $x ({};.[$x.key]+=$x.value)|tostring) end'
+flagsmith api "$e/results/" --jq ".results|if .==null then \"results none yet verdict=wait (POST .../experiments/$id/results/refresh/, max 1 per 5 min)\" else \"results \(.as_of[0:16]) srm_p=\(.payload.srm_p_value) metric=$pm\", (.payload.metrics[]|select(.metric_id==$pm)|(.variants|map_values(.n)|tostring), (.inference|to_entries[]|.value as \$i|\"\(.key) lift=\(\$i.lift*1000|round/10)% ci=[\(\$i
+----
+#!/usr/bin/env bash
+# Exposure-integrity gate: audit <feature> with Exposcope, print ONE line, exit 1 on STOP.
+# Usage: scripts/gate.sh <feature> [min_score=80] [extra exposcope run args...]
+# Needs: pnpm exposcope (run from the repo holding exposcope.yml), jq.
+set -u
+f=${1:?feature}; min=${2:-80}; shift $(( $# >= 2 ? 2 : 1 ))
+out=${TMPDIR:-/tmp}/xs-gate-$f.json
+pnpm -s exposcope run --feature "$f" --ci --no-llm --json "$out" "$@" >/dev/null 2>&1
+rc=$?
+[ -s "$out" ] || { echo "ERROR exposcope run failed (exit $rc); rerun without >/dev/null to see why"; exit 2; }
+jq -r --argjson min "$min" '.experiments[0] as $e
+  | ($e.findings|sort_by({critical:0,high:1,medium:2,low:3}[.severity] // 4)|first) as $t
+  | (if $e.score >= $min then "PASS" else "STOP" end) + " score=\($e.score)/100 min=\($min) run=\(.runId)"
+  + (if $t then " top=\($t.code) \($t.severity): \($t.explanation|gsub("`";""))" else " top=none" end)
+  + " srm_p=\($e.srm.pValue // "na"|tostring|.[0:5])"' "$out"
+s=$(jq '.experiments[0].score' "$out")
+[ "$s" -ge "$min" ]
+[CALL Bash] {"command": "set -a; . infra/flagsmith.env; set +a; export FLAGSMITH_API_URL=http://localhost:8000 FLAGSMITH_PROJECT=1; F=free_shipping_banner K=$FLAGSMITH_ENVIRONMENT_KEY PROD=$FLAGSMITH_PROD_ENVIRONMENT_KEY E=api/v1/environments/$K/experiments\necho \"## step0\"; flagsmith --version; flagsmith env get \"$K\" --jq .name; flagsmith env get \"$PROD\" --jq .name\necho \"## step1\"; flagsmith feature get $F --jq '{id,type,v:[.variants[]|{id,key}]}'\nflagsmith api $E/ --jq \".results[]|select(.feature.name==\\\"$F\\\")|{id,status,rollout_decision}\"\nX=(-- . ':!*.md' ':!*.json' ':!*.ndjson' ':!*.html' ':!*.lock' ':!*test*')\ngit grep -c -I -E \"[(,] *['\\\"]$F['\\\"]|\\.$F\\b\" \"${X[@]}\"\necho \"## step2\"; flagsmith api api/v1/environments/$K/warehouse-connections/ --jq length", "description": "Run skill steps 0-2 read-only checks"}
+[RESULT Bash is_error=False]
+## step0
+flagsmith version v2.0.0
+Development
+Production
+## step1
+{"id":2,"type":"multivariate","v":[{"id":2,"key":"banner"}]}
+{"id":2,"rollout_decision":null,"status":"running"}
+apps/brewbox/scripts/setup-cloud.sh:1
+apps/brewbox/scripts/setup-experiments.sh:1
+apps/brewbox/src/pages/HomePage.tsx:5
+apps/console/src/pages/How.tsx:2
+packages/cli/src/index.ts:1
+scripts/demo.mjs:1
+## step2
+1
+[ASSISTANT TEXT]
+Steps 0–2 are done. Now the exposure gate (step 3). It crawls with Playwright, so it may take a while.
+[CALL Bash] {"command": "set -a; . infra/flagsmith.env; set +a; export FLAGSMITH_API_URL=http://localhost:8000 FLAGSMITH_PROJECT=1; F=free_shipping_banner S=skills/flagsmith-verified-experiment\nbash $S/scripts/gate.sh $F 80; echo \"exit=$?\"\nbash $S/scripts/gate.sh $F 80 --query-extra lab=B1; echo \"exit=$?\"", "description": "Run exposure gate clean and with B1 bug", "timeout": 600000}
+[RESULT Bash is_error=False]
+PASS score=100/100 min=80 run=20261128131649-j28z top=none srm_p=0.840
+exit=0
+STOP score=55/100 min=80 run=20261128131838-4q61 top=XS-01 high: 75% of exposed sessions recorded $flag_exposure without the free_shipping_banner element reaching >=50% viewport visibility for >=500ms. srm_p=0.840
+exit=1
+[CALL Bash] {"command": "set -a; . infra/flagsmith.env; set +a; export FLAGSMITH_API_URL=http://localhost:8000 FLAGSMITH_PROJECT=1; F=free_shipping_banner K=$FLAGSMITH_ENVIRONMENT_KEY PROD=$FLAGSMITH_PROD_ENVIRONMENT_KEY S=skills/flagsmith-verified-experiment\necho \"## step4\"; bash $S/scripts/readout.sh \"$K\" 2\necho \"## step5 dev\"; flagsmith flag get $F -e \"$K\" --jq '{enabled,value,v:[.variants[]|{key,weight}]}'\necho \"## step5 prod\"; flagsmith flag get $F -e \"$PROD\" --jq '{enabled,value,v:[.variants[]|{key,weight}]}'", "description": "Run readout and read-only rollback snapshots"}
+[RESULT Bash is_error=False]
+## step4
+exposed 2026-11-26T07:43 {"banner":1793,"control":1781}
+results 2026-11-26T08:35 srm_p=null metric=2
+{"banner":1961,"control":1948}
+banner lift=21.1% ci=[-0.8,42.9] p_win=97% verdict=wait
+## step5 dev
+{"enabled":true,"v":[{"key":"banner","weight":0}],"value":"control"}
+## step5 prod
+{"enabled":true,"v":[{"key":"banner","weight":0}],"value":"control"}
+```
+
+The agent's closing report, verbatim:
+
+```text
+I ran every step read-only, made no writes, and printed no keys:
+
+1. **Environment:** Development; Production is a separate environment. Flagsmith CLI v2.0.0. Feature 2 is multivariate with one variant, `banner`. Experiment 2 is `running`, with no rollout decision yet and 1 warehouse connection. Six files call the flag in code: `HomePage.tsx` 5 times, the other five files once each.
+2. **Exposure gate:** the clean build passes at 100/100. With `lab=B1` it stops at 55/100 (exit 1, as expected), and the top finding is XS-01 (high): 75% of exposed sessions sent `$flag_exposure` without the banner being on screen long enough to count. On a STOP, the next step would be `pnpm exposcope fix --run 20261128131838-4q61`, which opens a draft PR only after approval.
+3. **Verdict: wait.** Banner lift is +21.1%, with a confidence interval of [−0.8, 42.9] and a 97% chance to win. Exposures are 1793 banner vs 1781 control. Because the interval still includes zero, the rule says keep running. The results date from 2026-11-26 08:35, and `srm_p` came back null in the results, so SRM couldn't be checked from Flagsmith (Exposcope's own figure was 0.84).
+4. **Rollback snapshot:** Development and Production are identical: enabled, value `control`, `banner` weight 0.
+5. **Waiting for approval:** nothing is pending. The next possible write is a results refresh (a POST, at most once every 5 minutes); completing or promoting the experiment shouldn't happen until the verdict is `ship`.
+
+The two gate crawls sent synthetic exposure events (`xs-<runId>-<n>` identities) into the Development environment. That is part of how the gate works, but those events now sit in Development's exposure data.
+```
 
 ## Reproduce
 

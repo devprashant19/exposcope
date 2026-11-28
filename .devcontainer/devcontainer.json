@@ -1,0 +1,18 @@
+{
+  "name": "Exposcope",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-20-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "onCreateCommand": "corepack enable && corepack prepare pnpm@10.20.0 --activate && sudo npx -y playwright@1.65.1 install-deps chromium && npx -y playwright@1.65.1 install chromium",
+  "postCreateCommand": "pnpm install && pnpm build",
+  "forwardPorts": [4791, 5173, 8000],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
+}

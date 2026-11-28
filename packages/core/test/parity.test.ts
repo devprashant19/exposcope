@@ -176,3 +176,46 @@ describe('computeExposureParity is inconclusive without evidence', () => {
     expect(rateGap([0.4])).toBe(0);
   });
 });
+
+function withBox(
+  sessions: Session[],
+  boundingBox: { x: number; y: number; width: number; height: number },
+): Session[] {
+  return sessions.map((session) => ({
+    ...session,
+    visibility: [
+      {
+        feature: F,
+        existsInDom: true,
+        inViewMs: 600,
+        maxRatio: 1,
+        boundingBox,
+      },
+    ],
+  }));
+}
+
+describe('computeExposureParity empty control slot (boundingBox) check', () => {
+  it('fails when control anchor collapses to 0px height while treatment renders non-zero size', () => {
+    const control = withBox(arm('control', '.xxx'), { x: 0, y: 900, width: 1200, height: 0 });
+    const treatment = withBox(arm('banner', '.xxx'), { x: 0, y: 900, width: 1200, height: 80 });
+    const r = computeExposureParity({
+      sessions: [...control, ...treatment],
+      feature: F,
+    });
+    expect(r.status).toBe('fail');
+    expect(r.gap).toBe(0);
+    expect(r.message).toContain('collapsed the exposure anchor in control');
+    expect(r.message).toContain('minHeight');
+  });
+
+  it('passes when both control and treatment anchors have non-zero dimensions', () => {
+    const control = withBox(arm('control', '.xxx'), { x: 0, y: 900, width: 1200, height: 80 });
+    const treatment = withBox(arm('banner', '.xxx'), { x: 0, y: 900, width: 1200, height: 80 });
+    const r = computeExposureParity({
+      sessions: [...control, ...treatment],
+      feature: F,
+    });
+    expect(r.status).toBe('pass');
+  });
+});

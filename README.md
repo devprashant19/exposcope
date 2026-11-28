@@ -375,7 +375,7 @@ All docs, grouped by reader: **[docs/README.md](docs/README.md)**
 
 - Flagsmith `2.295.2` `/results/` returns `srm_p_value: null` when expected shares fall back to environment defaults; Exposcope computes its own chi-squared SRM preview alongside.
 - Flagsmith refreshes `/exposures/` and `/results/` at most every ~5 minutes; Cloud computes them asynchronously.
-- With an empty control slot, the fix agent's parity check is positional only; the PR lists a `minHeight` manual step for that case.
+- With an empty control slot, the fix agent's parity check measures anchor `boundingBox` dimensions during re-crawl and fails if one arm collapses to `0px` width or height while another renders non-zero size; the PR still lists a `minHeight` check for visual layout parity.
 - Third-party auth walls or CAPTCHAs need a configured storage, cookie or query identity adapter.
 
 ## Credits & License

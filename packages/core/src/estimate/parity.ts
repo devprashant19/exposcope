@@ -51,6 +51,11 @@ function exposedFor(s: Session, feature: string): boolean {
   return s.events.some((e) => e.event === '$flag_exposure' && e.feature_name === feature);
 }
 
+function anchorBoxFor(s: Session, feature: string): { width: number; height: number } | undefined {
+  const v = s.visibility.find((x) => x.feature === feature && x.existsInDom && x.boundingBox);
+  return v?.boundingBox ? { width: v.boundingBox.width, height: v.boundingBox.height } : undefined;
+}
+
 export function computeExposureParity(params: {
   sessions: Session[];
   feature: string;
@@ -137,6 +142,33 @@ export function computeExposureParity(params: {
       message: `Fix would create differential exposure between arms (SRM risk): ${pair} (gap ${pts(gap)} > ${pts(maxGap)})`,
     };
   }
+
+  // Empty control slot check: if re-crawl measured bounding boxes and one arm's anchor collapsed
+  // to 0px width or height while another arm rendered non-zero dimensions, fail parity.
+  const armBoxes = arms.map((arm) => {
+    const inArm = compared.filter((s) => s.identity.expected === arm);
+    const boxes = inArm
+      .map((s) => anchorBoxFor(s, feature))
+      .filter((b): b is { width: number; height: number } => Boolean(b));
+    const nonZero = boxes.filter((b) => b.width > 0 && b.height > 0).length;
+    return { arm, measured: boxes.length, nonZero };
+  });
+  const hasNonZeroArm = armBoxes.some((b) => b.nonZero > 0);
+  const collapsedArms = armBoxes.filter((b) => b.measured > 0 && b.nonZero === 0);
+  if (hasNonZeroArm && collapsedArms.length > 0) {
+    const collapsedNames = collapsedArms.map((b) => armLabel(b.arm)).join(', ');
+    const renderedNames = armBoxes
+      .filter((b) => b.nonZero > 0)
+      .map((b) => armLabel(b.arm))
+      .join(', ');
+    return {
+      ...base,
+      status: 'fail',
+      gap,
+      message: `Fix collapsed the exposure anchor in ${collapsedNames} (0px width/height) while ${renderedNames} rendered non-zero dimensions (SRM risk: set minHeight on the placeholder)`,
+    };
+  }
+
   return {
     ...base,
     status: 'pass',

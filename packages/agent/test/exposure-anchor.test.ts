@@ -476,6 +476,41 @@ describe('runFixWorkflow post-fix exposure parity (SRM safety) gate', () => {
     expect(log).toContain('"status":"pass"');
   });
 
+  it('fails verification when re-crawl detects a collapsed empty control slot (0px height)', async () => {
+    const { rootDir, audit } = makeFixFixture();
+    const sessions = recrawl([true, true, false, true], [true, true, true, false]).map((s) => ({
+      ...s,
+      visibility: [
+        {
+          feature: 'free_shipping_banner',
+          existsInDom: true,
+          inViewMs: 600,
+          maxRatio: 1,
+          boundingBox:
+            s.identity.expected === 'control'
+              ? { x: 0, y: 900, width: 1200, height: 0 }
+              : { x: 0, y: 900, width: 1200, height: 72 },
+        },
+      ],
+    }));
+    const result = await runFixWorkflow({
+      rootDir,
+      audit,
+      skipBranch: true,
+      skipVerifyCmds: true,
+      nonInteractiveYes: true,
+      verifyRecrawlFn: async () => ({
+        afterScore: 95,
+        remainingFindings: 0,
+        sessions,
+      }),
+    });
+    expect(result.verification?.status).toBe('fail');
+    expect(result.verification?.messages[0]).toContain('collapsed the exposure anchor in control');
+    expect(result.pushDecision).toBeUndefined();
+    expect(result.prUrl).toBeUndefined();
+  });
+
   it('PR body carries the parity result and the manual steps', () => {
     const { audit } = makeFixFixture();
     const body = buildPrBody({

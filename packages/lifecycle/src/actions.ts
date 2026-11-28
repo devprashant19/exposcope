@@ -499,7 +499,7 @@ export async function annotateExperiment(
   const exp = await findExperimentForFeature(client.rest, opts.feature);
   const nextHypothesis = `${(exp.hypothesis ?? '').trim()}\n\n${opts.note}`.trim();
   const pathUrl = `api/v1/environments/${client.environmentKey}/experiments/${exp.id}/`;
-  const payload = { name: exp.name, feature: exp.feature.id, hypothesis: nextHypothesis };
+  const payload = { hypothesis: nextHypothesis };
 
   const decision = await approve({
     kind: 'flagsmith-write',

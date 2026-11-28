@@ -8,6 +8,12 @@
 - **Demo video (3 min):** [youtu.be/f0SLqn3Q9No](https://youtu.be/f0SLqn3Q9No)
 - **Detailed demo video (6 min):** [youtu.be/WhsfsVSQDP4](https://youtu.be/WhsfsVSQDP4)
 
+> **Start here**
+> - **Problem:** Flagsmith counts a visitor as exposed when the SDK sends `$flag_exposure`, not when the visitor sees the change. Exposures fired too early dilute both arms equally, so the sample-ratio check still passes while the lift shrinks.
+> - **What Exposcope does:** crawls your app in a real browser as real Flagsmith identities and compares every exposure with what was on screen. It scores the experiment out of 100, names each problem (`XS-01`–`XS-14`) with its file and line, and can fix it behind a human "yes".
+> - **Proof:** 10/10 planted bugs caught with 0 false positives; Flagsmith Cloud counts matched exactly; Flagsmith's own PayPal tutorial scores 60/100. See [Measured, not claimed](#measured-not-claimed).
+> - **Try it:** [the live console](https://exposcope.vercel.app), or [run it in 2 minutes](#run-it-in-2-minutes) on your own app.
+
 **If you have 60 seconds:**
 1. Open [exposcope.vercel.app](https://exposcope.vercel.app) (overview)
 2. Open [`/audits/buglab-b1`](https://exposcope.vercel.app/audits/buglab-b1) (full `XS-01` audit report)
@@ -153,15 +159,7 @@ It boots self-hosted Flagsmith 2.295.2 (same services as `infra/docker-compose.y
 Ports taken? `FLAGSMITH_PORT=8100 BREWBOX_PORT=5193 EXPOSCOPE_UI_PORT=4891 docker compose -f infra/docker-compose.demo.yml up --build`. Reset with `docker compose -f infra/docker-compose.demo.yml down -v`. First run pulls about 4 GB of images (the official Playwright image brings Chromium); the audit itself takes about 80 s.
 
 ### Hosted demo (Vercel, static)
-The console also deploys as a static site, built from the committed example runs (`examples/runs`): the overview,
-Audits, every audit with its evidence, Bug-lab and How it breaks work as they do locally. Live replays recorded runs;
-streaming a crawl needs `exposcope run --watch` on your machine.
-
-Import the repo in Vercel and keep the defaults: `vercel.json` sets the install and build commands and the output
-directory. The build compiles the CLI and its packages and the console, then runs `node scripts/build-static-site.mjs`, which writes every `/api/*` answer
-the console needs to `dist/data/` (through the same functions `exposcope ui` uses) and copies the run artifacts to
-`dist/runs/`; `vercel.json` rewrites the API URLs onto those files. To check a build locally: `pnpm build && node scripts/build-static-site.mjs`, then serve
-`apps/console/dist` with the same rewrites.
+[exposcope.vercel.app](https://exposcope.vercel.app) is the console built as a static site from the committed runs in `examples/runs`: every page works, and Live replays recorded runs (streaming a crawl needs `exposcope run --watch` on your machine). How it is built and deployed: [docs/deployment.md](docs/deployment.md#6-the-static-console-on-vercel).
 
 ### 0. Install and build
 Needs Node 22, pnpm 10 and Docker (for the self-hosted Flagsmith).

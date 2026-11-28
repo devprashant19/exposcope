@@ -90,7 +90,7 @@ Cost: no call in the measured Cloud run returned 402 or 403, the plan-limit answ
 
 Outputs: `score`, `sarif-path`, `passed`. It needs the app under test reachable from the runner, and a Flagsmith the runner can reach. **It can never write to Flagsmith or push**: `EXPOSCOPE_CI=1` makes `approve()` refuse.
 
-No workflow in this repo uses the action. `.github/workflows/ci.yml` runs build, typecheck, lint, unit tests and a gitleaks scan. See [What does not work](#what-does-not-work) before relying on the action.
+[`.github/workflows/action-selftest.yml`](../.github/workflows/action-selftest.yml) exercises `./action` on every push and pull request (green run: [`46169577332`](https://github.com/devprashant19/exposcope/actions/runs/46169577332), passing at threshold `50` and failing at threshold `80` with score `55` and SARIF written). `.github/workflows/ci.yml` runs build, typecheck, lint, unit tests and a gitleaks scan. See [What does not work](#what-does-not-work) for remaining limits.
 
 ## 6. The static console on Vercel
 
@@ -144,7 +144,7 @@ It scored `100/100` across 40 identities × 4 profiles. `--url` needs no `exposc
 
 ## What does not work
 
-- **The GitHub Action on a real runner.** It has not run on GitHub Actions. What was checked locally on 27 Nov 2026: its build command in a clean clone, and the gate against a real audit (score 55: exit 1 at threshold 80, exit 0 at 50, exit 1 with no audit file). One known limit: with the default empty `api-key`, a config that says `${FLAGSMITH_API_KEY}` with no fallback, as `exposcope.yml` does, stops with `Missing environment variable`; give the input, or a fallback in your config.
+- **The GitHub Action with an empty `api-key` and a bare `${FLAGSMITH_API_KEY}` config.** `.github/workflows/action-selftest.yml` verified `./action` on a real GitHub `ubuntu-latest` runner ([run `46169577332`](https://github.com/devprashant19/exposcope/actions/runs/46169577332), passing at threshold `50` and failing at `80` with score `55` and SARIF output). One known limit: with the default empty `api-key`, a config that says `${FLAGSMITH_API_KEY}` with no fallback, as `exposcope.yml` does, stops with `Missing environment variable`; give the input, or use `${FLAGSMITH_API_KEY:-}`.
 - **The root `Dockerfile` for anything but read-only audits.** It builds a CLI-only image on the Playwright 1.65.1 image with the Flagsmith CLI v2, and sets `EXPOSCOPE_CI=1`, so every write is refused. See [section 7](#7-cli-container-image-dockerfile--ghcr). For the full demo use the Docker demo above.
 - **Flagsmith writes on Cloud with only a personal token.** Writes go through `flagsmith api`, which needs a Master API key; the Cloud run used a personal token. See [cli.md](cli.md#not-verified).
 - **A public deployment of the console with real runs.** `exposcope ui` has no authentication. Run artifacts include screenshots of your app. Bind it to `127.0.0.1`, the default.

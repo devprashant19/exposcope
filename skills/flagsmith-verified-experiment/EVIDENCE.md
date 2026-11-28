@@ -371,6 +371,89 @@ I ran every step read-only, made no writes, and printed no keys:
 The two gate crawls sent synthetic exposure events (`xs-<runId>-<n>` identities) into the Development environment. That is part of how the gate works, but those events now sit in Development's exposure data.
 ```
 
+### End-to-end run (Development only, throwaway experiment)
+
+A full end-to-end run (Steps 0–6) executed in **Development only** on a throwaway branch (`throwaway/dispatch-guarantee-pill-base`) with the same isolated no-MCP setup (`--strict-mcp-config --mcp-config <empty-mcp.json> --setting-sources "" --disable-slash-commands`, plus `Edit` allowed so Step 6 could remove the dead branch). `system.init` confirmed `mcp_servers: []`, `skills: []` and `slash_commands: []`. Production was never modified.
+
+- **Bare baseline (`"Reply OK"`):** context `25,821` tokens (`2` uncached input + `1,854` cache creation + `23,965` cache read; `4` output tokens, `4,346` ms wall / `4,084` ms API, `$0.019713`).
+- **End-to-end skill run (`dispatch_guarantee_pill`, experiment `#10`):**
+  - **Run:** `27` turns (`23` assistant messages), `362,058` ms wall time (`141,955` ms API time), reported cost `$0.5990226` (`$0.60`).
+  - **`result.usage`:** `46` uncached input, `25,819` cache creation, `934,033` cache read, `10,274` output (including `515` thinking tokens).
+  - **Peak context (Turn 23):** `49,786` tokens.
+  - **Skill increment (`peak - baseline`):** `23,965` tokens (`49,786 − 25,821`; context grew `21,116` tokens from Turn 1 `28,670` to Turn 23 `49,786`).
+- **Workflow outcomes (all Development only):**
+  - **Setup & gated start:** created `dispatch_guarantee_pill` (id `6`) with keyed variant `express` (id `6`), reused metric `Xs E2E Checkout` (id `8`), created experiment `#10`, passed `exposcope start` preview at `100/100` (`"started": true`) with `Seen: dispatch_guarantee_pill` (metric `10`) attached.
+  - **Seeded winner traffic (`SEEDED`):** `1,200` synthetic visitors (`600` control / `600` express; `72` vs `166` conversions; `results_ready=True`).
+  - **Exposure gate (`gate.sh`):** `PASS score=100/100 min=80 run=20261128151424-tv8p top=none srm_p=1` (exit `0`).
+  - **Readout (`readout.sh`):** `express lift=130.6% ci=[72.3,188.8] p_win=100% verdict=ship`.
+  - **Complete & Development rollout:** `status=completed`, `rollout_decision=variant`, `rollout_variant=6`; Development serves `express` at `weight: 100` (`flagsmith evaluate` returns `express`). Production stayed untouched (`control`, `weight: 0`; Step 5.2 skipped).
+  - **Cleanup PR & archive:** branch `chore/ship-dispatch_guarantee_pill` (`66fa3c9`) opened draft PR `#1` (`https://github.com/devprashant19/exposcope/pull/1`) against `throwaway/dispatch-guarantee-pill-base`, marked ready, squash-merged (`97820d6`, `MERGED`), and `dispatch_guarantee_pill` archived (`is_archived: true`). `main` remained untouched at `2428d50`.
+
+Context per turn (23 assistant messages; full `output_tokens: 10,274` reported on `result.usage`):
+
+| Turn | Context tokens | Input | Cache creation | Cache read | Tool |
+|---|---:|---:|---:|---:|---|
+| Turn 1 | 28,670 | 2 | 4,703 | 23,965 | Read |
+| Turn 2 | 32,849 | 2 | 4,179 | 28,668 | Bash |
+| Turn 3 | 33,509 | 2 | 660 | 32,847 | Bash |
+| Turn 4 | 34,140 | 2 | 631 | 33,507 | Bash |
+| Turn 5 | 35,252 | 2 | 1,112 | 34,138 | Bash |
+| Turn 6 | 36,154 | 2 | 902 | 35,250 | Bash |
+| Turn 7 | 36,754 | 2 | 600 | 36,152 | Bash |
+| Turn 8 | 37,337 | 2 | 583 | 36,752 | Read |
+| Turn 9 | 41,242 | 2 | 3,905 | 37,335 | Bash |
+| Turn 10 | 42,176 | 2 | 934 | 41,240 | Bash |
+| Turn 11 | 42,887 | 2 | 711 | 42,174 | Bash |
+| Turn 12 | 43,325 | 2 | 438 | 42,885 | Bash |
+| Turn 13 | 43,734 | 2 | 409 | 43,323 | Bash |
+| Turn 14 | 44,374 | 2 | 640 | 43,732 | Bash |
+| Turn 15 | 44,862 | 2 | 488 | 44,372 | Bash |
+| Turn 16 | 45,267 | 2 | 405 | 44,860 | Read |
+| Turn 17 | 45,706 | 2 | 439 | 45,265 | Edit |
+| Turn 18 | 47,196 | 2 | 1,490 | 45,704 | Bash |
+| Turn 19 | 47,796 | 2 | 600 | 47,194 | Bash |
+| Turn 20 | 48,514 | 2 | 718 | 47,794 | Bash |
+| Turn 21 | 48,918 | 2 | 404 | 48,512 | Bash |
+| Turn 22 | 49,450 | 2 | 532 | 48,916 | Bash |
+| Turn 23 | 49,786 | 2 | 336 | 49,448 | none |
+
+Sanitized transcript (all keys and env values redacted; `E` set in a second `export` after `K` so shell expansion saw `$K`):
+
+```text
+[CALL Read] {"file_path": "G:\\exposcope\\skills\\flagsmith-verified-experiment\\SKILL.md"}
+[CALL Read] {"file_path": "G:\\exposcope\\skills\\flagsmith-verified-experiment\\references\\setup.md"}
+[CALL Bash] Step 0 context + Step 1 inventory (F=dispatch_guarantee_pill)
+[RESULT] flagsmith version v2.0.0 / Development / Production / feature not found (exit=1) / CheckoutPage.tsx:2
+[CALL Bash] Set export E=api/v1/environments/$K/experiments after K; rerun inventory + Step 2 warehouse & metric check
+[RESULT] exp-exit=0 / CheckoutPage.tsx:37,43 / warehouse=1 / metric xs_e2e_checkout id=8
+[CALL Bash] flagsmith feature create $F --value control --enabled --yes && flagsmith feature variant add $F --value express --key express --weight 0 --yes && flagsmith feature get $F
+[RESULT] {"id":6,"type":"multivariate","v":[{"id":6,"key":"express"}]}
+[CALL Bash] Create unstarted experiment on feature 6 with metric 8 (50/50 split)
+[RESULT] {"id":10,"status":"created"}
+[CALL Read] CheckoutPage.tsx (confirm view-gated useExposureOnView on SERVER)
+[CALL Bash] pnpm -s exposcope start $F --min-score 80 --yes
+[RESULT] {"started":true,"experimentId":10,"score":100,"readoutDateIso":"2027-02-10","reason":"Started experiment #10 after passing gated preview audit (100/100)."}
+[CALL Bash] Verify Seen: dispatch_guarantee_pill (metric 10) attached + seed 1200 synthetic visitors
+[RESULT] {"id":10,"metrics":[8,10],"status":"running"} / [SEEDED] feature=dispatch_guarantee_pill exp=10 visitors=1200 counts={"control": 600, "express": 600, "conv_control": 72, "conv_express": 166} results_ready=True
+[CALL Bash] bash $S/scripts/gate.sh $F 80
+[RESULT] PASS score=100/100 min=80 run=20261128151424-tv8p top=none srm_p=1 (gate-exit=0)
+[CALL Bash] bash $S/scripts/readout.sh "$K" 10
+[RESULT] exposed 2026-11-28T15:14 {"control":600,"express":600} / results 2026-11-28T15:14 srm_p=null metric=8 / {"control":600,"express":600} / express lift=130.6% ci=[72.3,188.8] p_win=100% verdict=ship
+[CALL Bash] Snapshot Development, print rollback (`flagsmith flag update dispatch_guarantee_pill -e "$K" --weight express=0 --yes`), complete experiment 10 with rollout_variant=6
+[RESULT] {"rollout_decision":"variant","rollout_variant":6,"status":"completed"}
+[CALL Bash] Verify Development rollout (`flagsmith flag get` + `flagsmith evaluate`) and read-only Production untouched
+[RESULT] dev: {"enabled":true,"v":[{"key":"express","weight":100}],"value":"control"} -> express / prod (read-only): {"enabled":true,"v":[{"key":"express","weight":0}],"value":"control"}
+[CALL Bash] git switch -c chore/ship-dispatch_guarantee_pill
+[CALL Edit] Remove dispatch_guarantee_pill block from exposcope.yml and flag lookup/control branch from CheckoutPage.tsx (keep '24h express roast dispatch included')
+[CALL Bash] git grep check (0 matches) + pnpm --filter brewbox typecheck (exit=0)
+[CALL Bash] git commit -am "chore: ship dispatch_guarantee_pill winner, remove experiment branch" && git push -u origin HEAD && gh pr create --draft --base throwaway/dispatch-guarantee-pill-base ...
+[RESULT] [chore/ship-dispatch_guarantee_pill 66fa3c9] / https://github.com/devprashant19/exposcope/pull/1
+[CALL Bash] gh pr ready 1 && gh pr merge 1 --squash && gh pr view 1 --json state,mergeCommit,url
+[RESULT] {"sha":"97820d6b3d38c79a7c5d8910cc53cc049e6ec8b4","state":"MERGED","url":"https://github.com/devprashant19/exposcope/pull/1"}
+[CALL Bash] flagsmith feature update $F --archive --yes && flagsmith api "api/v1/projects/1/features/6/" --jq '{id,name,is_archived}'
+[RESULT] {"id":6,"is_archived":true,"name":"dispatch_guarantee_pill"}
+```
+
 ## Reproduce
 
 ```bash

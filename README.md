@@ -50,6 +50,19 @@ Then open **http://127.0.0.1:4791**:
 
 With the self-hosted Flagsmith running (see [Quick Start](#quick-start)), `pnpm demo` audits planted bug B1 live and streams every session to `/live`.
 
+## Run it in 2 minutes
+
+The hosted console replays recorded runs. To run a real audit yourself, pick one:
+
+**On any app you can reach, with Docker only** (the published image is read-only: it never writes to Flagsmith or git):
+```bash
+export FLAGSMITH_ENVIRONMENT_KEY=<client-side key of the environment running your experiment>
+docker run --rm --init --shm-size=1gb -e FLAGSMITH_ENVIRONMENT_KEY   ghcr.io/devprashant19/exposcope:1.0.0 run --url https://your-app.example.com -f <feature> --no-llm --ci
+```
+Add `--selector '<css>'` if the variant's element has no `data-flag="<feature>"` marker. Self-hosted Flagsmith: add `--api-url http://<host>/api/v1/`.
+
+**In the browser, with nothing installed:** [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devprashant19/exposcope?quickstart=1). The codespace installs and builds everything; then run `pnpm demo:replay` and open the forwarded port 4791.
+
 ## What it looks like
 
 | | |

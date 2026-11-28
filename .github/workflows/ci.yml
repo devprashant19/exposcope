@@ -32,6 +32,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
+      - run: node scripts/verify-static-site.mjs
 
   secrets:
     runs-on: ubuntu-latest

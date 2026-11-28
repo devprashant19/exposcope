@@ -1,0 +1,227 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "ssr-buggy",
+  "generatedAt": "2026-11-28T16:42:49.894Z",
+  "flagsmithApiUrl": "http://localhost:8000/api/v1/",
+  "appBaseUrl": "http://127.0.0.1:5176",
+  "experiments": [
+    {
+      "schemaVersion": "1.0.0",
+      "runId": "ssr-buggy",
+      "timestamp": "2026-11-28T16:42:49.894Z",
+      "experimentId": 2,
+      "experimentName": "Free shipping banner",
+      "feature": "free_shipping_banner",
+      "score": 50,
+      "scoreBreakdown": [
+        {
+          "code": "XS-13",
+          "weight": 0.5,
+          "rate": 1,
+          "penalty": 50
+        }
+      ],
+      "findings": [
+        {
+          "code": "XS-13",
+          "title": "Server-counted, never delivered",
+          "severity": "high",
+          "feature": "free_shipping_banner",
+          "affectedSessions": [
+            "xs-ssr-buggy-1-free_shipping_banner-no-scroll-1",
+            "xs-ssr-buggy-1-free_shipping_banner-full-2",
+            "xs-ssr-buggy-2-free_shipping_banner-no-scroll-3",
+            "xs-ssr-buggy-2-free_shipping_banner-full-4",
+            "xs-ssr-buggy-7-free_shipping_banner-no-scroll-5",
+            "xs-ssr-buggy-7-free_shipping_banner-full-6",
+            "xs-ssr-buggy-9-free_shipping_banner-no-scroll-7",
+            "xs-ssr-buggy-9-free_shipping_banner-full-8",
+            "xs-ssr-buggy-3-free_shipping_banner-no-scroll-9",
+            "xs-ssr-buggy-3-free_shipping_banner-full-10",
+            "xs-ssr-buggy-4-free_shipping_banner-no-scroll-11",
+            "xs-ssr-buggy-4-free_shipping_banner-full-12",
+            "xs-ssr-buggy-5-free_shipping_banner-no-scroll-13",
+            "xs-ssr-buggy-5-free_shipping_banner-full-14",
+            "xs-ssr-buggy-6-free_shipping_banner-no-scroll-15",
+            "xs-ssr-buggy-6-free_shipping_banner-full-16"
+          ],
+          "applicableSessions": 16,
+          "rate": 1,
+          "ratesByVariant": {
+            "control": 1,
+            "banner": 1
+          },
+          "ratesByProfile": {
+            "no-scroll": 1,
+            "full": 1
+          },
+          "evidence": {
+            "sessions": [
+              "xs-ssr-buggy-1-free_shipping_banner-no-scroll-1",
+              "xs-ssr-buggy-1-free_shipping_banner-full-2",
+              "xs-ssr-buggy-2-free_shipping_banner-no-scroll-3",
+              "xs-ssr-buggy-2-free_shipping_banner-full-4",
+              "xs-ssr-buggy-7-free_shipping_banner-no-scroll-5",
+              "xs-ssr-buggy-7-free_shipping_banner-full-6",
+              "xs-ssr-buggy-9-free_shipping_banner-no-scroll-7",
+              "xs-ssr-buggy-9-free_shipping_banner-full-8",
+              "xs-ssr-buggy-3-free_shipping_banner-no-scroll-9",
+              "xs-ssr-buggy-3-free_shipping_banner-full-10",
+              "xs-ssr-buggy-4-free_shipping_banner-no-scroll-11",
+              "xs-ssr-buggy-4-free_shipping_banner-full-12",
+              "xs-ssr-buggy-5-free_shipping_banner-no-scroll-13",
+              "xs-ssr-buggy-5-free_shipping_banner-full-14",
+              "xs-ssr-buggy-6-free_shipping_banner-no-scroll-15",
+              "xs-ssr-buggy-6-free_shipping_banner-full-16"
+            ],
+            "details": {
+              "samples": [
+                {
+                  "sessionId": "xs-ssr-buggy-1-free_shipping_banner-no-scroll-1",
+                  "serverVariant": "control",
+                  "browserVariant": null,
+                  "existsInDom": false
+                },
+                {
+                  "sessionId": "xs-ssr-buggy-1-free_shipping_banner-full-2",
+                  "serverVariant": "control",
+                  "browserVariant": null,
+                  "existsInDom": false
+                },
+                {
+                  "sessionId": "xs-ssr-buggy-2-free_shipping_banner-no-scroll-3",
+                  "serverVariant": "control",
+                  "browserVariant": null,
+                  "existsInDom": false
+                },
+                {
+                  "sessionId": "xs-ssr-buggy-2-free_shipping_banner-full-4",
+                  "serverVariant": "control",
+                  "browserVariant": null,
+                  "existsInDom": false
+                },
+                {
+                  "sessionId": "xs-ssr-buggy-7-free_shipping_banner-no-scroll-5",
+                  "serverVariant": "control",
+                  "browserVariant": null,
+                  "existsInDom": false
+                },
+                {
+                  "sessionId": "xs-ssr-buggy-7-free_shipping_banner-full-6",
+                  "serverVariant": "control",
+                  "browserVariant": null,
+                  "existsInDom": false
+                }
+              ]
+            }
+          },
+          "explanation": "100% of SSR sessions emitted a server-side `$flag_exposure` whose variant HTML was never delivered or visible in the browser.",
+          "fixHint": null,
+          "locations": [
+            {
+              "feature": "*",
+              "kind": "trackEvent",
+              "file": "packages/seen/src/index.ts",
+              "line": 148,
+              "column": 3,
+              "enclosingComponent": "recordSeenEvent",
+              "detail": "<dynamic>"
+            },
+            {
+              "feature": "*",
+              "kind": "trackEvent",
+              "file": "apps/paypal-example/src/CheckoutPage.tsx",
+              "line": 24,
+              "column": 3,
+              "enclosingComponent": "onOrderConfirmed",
+              "detail": "checkout_completed"
+            },
+            {
+              "feature": "*",
+              "kind": "identify",
+              "file": "apps/brewbox/src/App.tsx",
+              "line": 28,
+              "column": 13,
+              "enclosingComponent": "toggleLogin"
+            }
+          ]
+        }
+      ],
+      "dilution": {
+        "control": 0.5,
+        "banner": 0.5
+      },
+      "correctedEffect": {
+        "metricName": "Metric 2",
+        "measuredLift": 0.210670576236614,
+        "ciLow": -0.007619064090266664,
+        "ciHigh": 0.4289602165634947,
+        "chanceToWin": 0.9707248155905649,
+        "dilutionRate": 0.5,
+        "correctedLift": 0.421341152473228,
+        "assumptions": [
+          "Unexposed-but-counted users (who never saw the variant) behave identically to control.",
+          "Dilution rate is estimated using the configured realistic scroll mix (default 40% no-scroll, 40% half, 20% full).",
+          "Linear scaling Δ_corrected = Δ_measured / (1 - d) applies to occurrence/proportion metrics."
+        ],
+        "disclaimer": "Approximation only — corrected lift is NOT tested for statistical significance. Fix the exposure code and run a clean v2 experiment."
+      },
+      "srm": {
+        "observed": {
+          "control": 1781,
+          "banner": 1793
+        },
+        "expectedShares": {
+          "control": 0.5,
+          "banner": 0.5
+        },
+        "pValue": 0.8409127556026466,
+        "flagsmithSrmPValue": null,
+        "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
+      },
+      "crossCheck": {
+        "crawlSentByVariant": {
+          "control": 16,
+          "banner": 16
+        },
+        "flagsmithCountedByVariant": {
+          "banner": 1793,
+          "control": 1781
+        },
+        "flagsmithAsOf": "2026-11-26T07:43:47.161312Z",
+        "warehouseRowsByVariant": {},
+        "warehouseDetails": [],
+        "warehouseSource": "postgres"
+      },
+      "metricSemantics": [
+        {
+          "metricName": "Checkout Completed",
+          "eventName": "checkout_completed",
+          "aggregation": "occurrence",
+          "direction": "up",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        },
+        {
+          "metricName": "Seen: free_shipping_banner",
+          "eventName": "seen_free_shipping_banner",
+          "aggregation": "occurrence",
+          "direction": "informational",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        }
+      ],
+      "thresholdsUsed": {
+        "visibleRatio": 0.5,
+        "visibleMs": 500,
+        "flickerMs": 100,
+        "failBelowScore": 80,
+        "profileWeights": {
+          "no-scroll": 0.5,
+          "full": 0.5
+        }
+      }
+    }
+  ],
+  "overallScore": 50,
+  "coExposureFindings": [],
+  "cliCallsCount": 12
+}

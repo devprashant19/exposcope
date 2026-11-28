@@ -74,6 +74,7 @@ A banner below the fold that records its exposure at page load counts every visi
 | Planted-bug lab (10 bugs + clean build, real Flagsmith 2.295.2) | **10/10 recall, 100% precision, 0 false positives on clean** | [`bug-lab/RESULTS.md`](bug-lab/RESULTS.md) |
 | Flagsmith Cloud (`api.flagsmith.com`) | B1 → `XS-01` (60/100); clean → **100/100**; Flagsmith's `/exposures/` matched the planned identities exactly (190 per arm: 40 crawled + 150 seeded) | [`docs/evidence/cloud/`](docs/evidence/cloud/README.md) |
 | Flagsmith's own PayPal tutorial, rebuilt verbatim | **60/100**: placement is sound, but with SDK defaults anyone who leaves within 10 s is never counted (`XS-07`) | [`docs/validation.md`](docs/validation.md) |
+| Server-rendered (SSR) Node app via `record-server` | Clean SSR → **100/100**; dropped fragment → **50/100** (`XS-13`, 100%) across 16 sessions | [`docs/evidence/ssr/`](docs/evidence/ssr/README.md) |
 | Fix agent safety | A correct fix passed (control 33.3% vs treatment 33.3%); a naive fix that still scored 70 was **blocked** (0% vs 33.3%, SRM risk) | [`docs/findings.md`](docs/findings.md#cm-1-rule-the-exposure-anchor-must-render-in-every-arm) |
 | Runtime | 48 browser sessions in 43.9 s (914 ms/session) | [`docs/benchmark.md`](docs/benchmark.md) |
 
@@ -91,7 +92,7 @@ The Flagsmith Cloud account is private, so everything from that run is in the re
 
 - **Real users.** Every audit here used synthetic identities (`xs-<runId>-<n>`) on our own demo apps, plus `SEEDED` visitors on Cloud. No production app with real traffic has been audited, so how often each bug occurs in the wild is not measured.
 - **Other browsers.** The crawler launches Chromium only (`packages/core/src/crawl/crawler.ts`). Firefox and Safari behaviour (for example `pagehide` timing) is not tested.
-- **Other frameworks.** The bug-lab and the PayPal reproduction are React single-page apps. Server-rendered apps are supported through `record-server`, but no server-rendered app is in the measured results.
+- **Other frameworks.** The bug-lab and the PayPal reproduction are React single-page apps; SSR is measured on our minimal Node HTTP example ([`docs/evidence/ssr/`](docs/evidence/ssr/README.md)), not Next.js, Remix, or Django.
 - **The corrected lift.** `Δ / (1 − d)` is an estimate under a stated assumption (people who never saw the change behave like control). It is not tested for significance.
 - **Live streaming on the hosted demo.** [exposcope.vercel.app](https://exposcope.vercel.app) is a static build: it replays recorded runs, and streaming needs `exposcope run --watch` on your machine.
 

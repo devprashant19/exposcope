@@ -1,0 +1,42 @@
+flagsmith:
+  apiUrl: ${EXPOSCOPE_FLAGSMITH_URL:-http://localhost:8000}/api/v1/
+  environment: ${FLAGSMITH_ENVIRONMENT_KEY}
+  apiKey: ${FLAGSMITH_API_KEY}
+  eventsApiUrl: ${EXPOSCOPE_FLAGSMITH_URL:-http://localhost:8000}/api/
+  databaseUrl: ${FLAGSMITH_DATABASE_URL:-postgresql://postgres:password@localhost:5432/flagsmith}
+
+app:
+  baseUrl: http://127.0.0.1:${SSR_PORT:-5176}
+  start: node apps/ssr-example/server.mjs
+  readyUrl: http://127.0.0.1:${SSR_PORT:-5176}/health
+  identity:
+    adapter: query
+    param: fs_identity
+
+experiments:
+  - feature: free_shipping_banner
+    route: /
+    selector: '[data-flag="free_shipping_banner"]'
+    visualDiff: false
+    metrics: [checkout_completed]
+    expectedSplit:
+      control: 50
+      banner: 50
+
+plan:
+  identitiesPerVariant: 4
+  maxAttemptsMultiplier: 20
+  concurrency: 4
+
+profiles:
+  - no-scroll
+  - full
+
+thresholds:
+  visibleRatio: 0.5
+  visibleMs: 500
+  flickerMs: 100
+  failBelowScore: 80
+  profileWeights:
+    no-scroll: 0.5
+    full: 0.5

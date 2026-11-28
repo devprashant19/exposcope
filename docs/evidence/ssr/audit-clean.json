@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "ssr-clean",
+  "generatedAt": "2026-11-28T16:41:28.546Z",
+  "flagsmithApiUrl": "http://localhost:8000/api/v1/",
+  "appBaseUrl": "http://127.0.0.1:5176",
+  "experiments": [
+    {
+      "schemaVersion": "1.0.0",
+      "runId": "ssr-clean",
+      "timestamp": "2026-11-28T16:41:28.545Z",
+      "experimentId": 2,
+      "experimentName": "Free shipping banner",
+      "feature": "free_shipping_banner",
+      "score": 100,
+      "scoreBreakdown": [],
+      "findings": [],
+      "dilution": {
+        "control": 0,
+        "banner": 0
+      },
+      "srm": {
+        "observed": {
+          "control": 1781,
+          "banner": 1793
+        },
+        "expectedShares": {
+          "control": 0.5,
+          "banner": 0.5
+        },
+        "pValue": 0.8409127556026466,
+        "flagsmithSrmPValue": null,
+        "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
+      },
+      "crossCheck": {
+        "crawlSentByVariant": {
+          "control": 16,
+          "banner": 16
+        },
+        "flagsmithCountedByVariant": {
+          "banner": 1793,
+          "control": 1781
+        },
+        "flagsmithAsOf": "2026-11-26T07:43:47.161312Z",
+        "warehouseRowsByVariant": {},
+        "warehouseDetails": [],
+        "warehouseSource": "postgres"
+      },
+      "metricSemantics": [
+        {
+          "metricName": "Checkout Completed",
+          "eventName": "checkout_completed",
+          "aggregation": "occurrence",
+          "direction": "up",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        },
+        {
+          "metricName": "Seen: free_shipping_banner",
+          "eventName": "seen_free_shipping_banner",
+          "aggregation": "occurrence",
+          "direction": "informational",
+          "note": "Occurrence: share of exposed identities with >= 1 metric event at or after first_exposure (0 or 1 per identity)."
+        }
+      ],
+      "thresholdsUsed": {
+        "visibleRatio": 0.5,
+        "visibleMs": 500,
+        "flickerMs": 100,
+        "failBelowScore": 80,
+        "profileWeights": {
+          "no-scroll": 0.5,
+          "full": 0.5
+        }
+      }
+    }
+  ],
+  "overallScore": 100,
+  "coExposureFindings": [],
+  "cliCallsCount": 12
+}

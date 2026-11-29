@@ -27,12 +27,38 @@ Flagsmith's experiment results count everyone who sent a `$flag_exposure` event.
 
 [![The Exposcope overview page: "Exposure is a claim, we check it", with the bug-lab and Flagsmith Cloud results](docs/evidence/ui/overview.jpg)](https://exposcope.vercel.app)
 
+**At a glance**
+
+| The result                                                                                    | The work behind it                                                                                                                                         | How you can check it                                                                                                                                                               |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **10/10** planted exposure bugs caught, **0** false positives on the clean build              | A bug-lab of **11** cases (10 bugs + clean) on real self-hosted Flagsmith 2.295.2, each crawled as real Flagsmith identities across **6** visitor profiles | [`bug-lab/RESULTS.md`](bug-lab/RESULTS.md), or `pnpm bug-lab` on your machine                                                                                                      |
+| **75%** of "exposed" B1 sessions never saw the banner (`XS-01`, 55/100)                       | **14** detectors (`XS-01`–`XS-14`), each tied to the file and line responsible                                                                             | [The B1 audit](https://exposcope.vercel.app/audits/buglab-b1) on the live console                                                                                                  |
+| Flagsmith Cloud `/exposures/` matched the plan **exactly**: 190 per arm                       | Crawled on `api.flagsmith.com`, cross-checked with Flagsmith's own `/exposures/` and `/results/`                                                           | [The unedited Flagsmith response](docs/evidence/cloud/results-2026-11-26T17-07-34-169Z.json)                                                                                       |
+| Flagsmith's own PayPal tutorial scores **60/100** (`XS-07`)                                   | Rebuilt as written; the SDK's 10 s flush loses visitors who leave early                                                                                    | [`docs/validation.md`](docs/validation.md) and [flagsmith-js-client#445](https://github.com/Flagsmith/flagsmith-js-client/issues/445)                                              |
+| The same verdicts on **Chromium, Firefox and WebKit**, and on **React, Next.js and Node SSR** | `exposcope run --browser chromium/firefox/webkit`, and `record-server` for SSR                                                                             | [Cross-browser](bug-lab/RESULTS.md#cross-browser-spot-check---browser-firefox-and---browser-webkit), [Next.js](docs/evidence/nextjs/README.md), [SSR](docs/evidence/ssr/README.md) |
+| The verdict is **written back into Flagsmith**: Feature Health and a note on the experiment   | Every write goes through `approve()`, Development only, with its undo command                                                                              | [Feature Health](docs/evidence/feature-health/flagsmith-feature-health-unhealthy.png), [exposure quality](docs/evidence/exposure-quality/README.md)                                |
+| One line to try it: `npx -y exposcope`, `npx -y exposcope mcp`, or the Docker image           | npm [`exposcope`](https://www.npmjs.com/package/exposcope), `ghcr.io/devprashant19/exposcope:1.0.0` and a GitHub Action                                    | [Run it in 2 minutes](#run-it-in-2-minutes)                                                                                                                                        |
+
+## For judges
+
+Entered in **Track 02**, **Track 03** and **Track 04**.
+
+| Track or criterion                           | Start here                                                                                                                                                                                                                                                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Track 02**, AI Agents and Feature Flags    | [Human approval gate](#human-approval-gate--safety): the fix agent rewrites the code, re-crawls, and **blocks its own bad fix** when it would break the split; every Flagsmith write needs a typed "yes" and prints its undo. Six write commands run live: [`docs/evidence/cli-writes/`](docs/evidence/cli-writes/) |
+| **Track 03**, Build on Open Source Flagsmith | [Full stack in one command](#full-stack-one-command-demo-docker): self-hosted Flagsmith 2.295.2, the Brewbox bug-lab and a real audit. Exposcope reads Flagsmith's own Postgres events table as a cross-check. Reuse guide: [`docs/use-on-your-app.md`](docs/use-on-your-app.md)                                    |
+| **Track 04**, Flagsmith Agent Skills         | [Track 04](#track-04-flagsmith-agent-skill): `flagsmith-verified-experiment` gates the experiment on exposure integrity before anyone reads the lift; transcript and token counts in [EVIDENCE.md](skills/flagsmith-verified-experiment/EVIDENCE.md)                                                                |
+| Use of Flagsmith                             | [How we use Flagsmith](#how-we-use-flagsmith): every Flagsmith surface used, where in the code, and the evidence                                                                                                                                                                                                    |
+| Impact                                       | [Why this matters](#why-this-matters), [Measured, not claimed](#measured-not-claimed), [What we found in Flagsmith](#what-we-found-in-flagsmith-along-the-way)                                                                                                                                                      |
+| Creativity                                   | [What makes this different](#what-makes-this-different)                                                                                                                                                                                                                                                             |
+| Demo video                                   | [3 minutes](https://youtu.be/4ZX8p3DSI10) · [in depth, 6 minutes](https://youtu.be/WhsfsVSQDP4)                                                                                                                                                                                                                     |
+
 **Contents**
 
 - **See it:** [Demo](#demo) · [Screens](#what-it-looks-like)
-- **Why it matters:** [The problem](#why-this-matters) · [Measured](#measured-not-claimed) · [Not verified](#what-is-not-verified)
+- **Why it matters:** [The problem](#why-this-matters) · [What makes it different](#what-makes-this-different) · [Measured](#measured-not-claimed) · [By the numbers](#by-the-numbers) · [Not verified](#what-is-not-verified)
 - **Use it:** [Quick Start](#quick-start) · [Agent Skill](#track-04-flagsmith-agent-skill) · [How we use Flagsmith](#how-we-use-flagsmith)
-- **Under the hood:** [Architecture](#architecture) · [Bug-lab](#brewbox-bug-lab-measured) · [Safety](#human-approval-gate--safety) · [Docs](#packages--docs) · [Limitations](#known-limitations)
+- **Under the hood:** [Architecture](#architecture) · [Bug-lab](#brewbox-bug-lab-measured) · [Safety](#human-approval-gate--safety) · [Docs](#packages--docs) · [Limitations](#known-limitations) · [What we found in Flagsmith](#what-we-found-in-flagsmith-along-the-way)
 
 ## Demo
 
@@ -122,6 +148,15 @@ Measured, not illustrated: on planted bug B1, **75% of exposed sessions never sa
 | Static lint of SDK calls                       | Sometimes: it can't know what's below the fold | Partly                | Yes                                    |
 | **Exposcope** (browser vs events, per session) | **Yes** (`XS-01`)                              | **Yes** (`XS-07`)     | **Yes**: file and line, plus a codemod |
 
+## What makes this different
+
+- **It checks the claim, not the counts.** Other checks (Flagsmith's SRM test, event-stream audits) read the events Flagsmith received. Exposcope compares each `$flag_exposure` with what a real browser showed in that session, so it catches dilution that leaves the counts internally consistent.
+- **Flagsmith picks the visitors.** The crawl uses real Flagsmith identities planned with `flagsmith evaluate`, so each session lands in the arm Flagsmith itself assigns, and the result is cross-checked against Flagsmith's own `/exposures/`, `/results/` and Postgres events table.
+- **It names the line, then proves the fix.** Each finding points at the file and line responsible. The fix agent applies a codemod and re-crawls, and a fix that would expose one arm but not the other is blocked even when its score improves.
+- **The verdict lives in Flagsmith.** `--report-health` marks the feature unhealthy in Feature Health and `--annotate-quality` writes "x% of exposures never on screen" onto the experiment, behind `approve()` with a printed undo.
+- **It prevents the bug as well as detecting it.** `useExposureOnView` records the exposure only once the variant is on screen, and the Playwright matchers fail a test when exposure and visibility disagree.
+- **Every number has a receipt.** Each figure in this README links to the run, transcript or Flagsmith response that produced it, including first runs that were wrong.
+
 ## Measured, not claimed
 
 | What                                                            | Result                                                                                                                                                                                                                          | Evidence                                                                                      |
@@ -151,6 +186,23 @@ The Flagsmith Cloud account is private, so everything from that run is in the re
 - **Other frameworks.** The bug-lab and the PayPal reproduction are React single-page apps; SSR is measured on our minimal Node HTTP example ([`docs/evidence/ssr/`](docs/evidence/ssr/README.md)) and Next.js App Router is measured on [`apps/next-example`](apps/next-example) (`B1` `40/100` `XS-01`, clean `100/100`, [`docs/evidence/nextjs/`](docs/evidence/nextjs/README.md)). Remix and Django are not in the measured results.
 - **The corrected lift.** `Δ / (1 − d)` includes a seeded 95% bootstrap confidence interval (`correctedCiLow`..`correctedCiHigh`, flagging when it crosses zero), but it still relies on the stated assumption that unexposed-but-counted users behave like control.
 - **Live streaming on the hosted demo.** [exposcope.vercel.app](https://exposcope.vercel.app) is a static build: it replays recorded runs, and streaming needs `exposcope run --watch` on your machine.
+
+## By the numbers
+
+| What                                    | Count                                                                                                                                    |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Detectors                               | **14** (`XS-01`–`XS-14`)                                                                                                                 |
+| Visitor profiles per identity           | **6**: no scroll, half, full, 3-second bounce, mobile, repeat visit                                                                      |
+| Bug-lab                                 | **11** cases (10 planted bugs + clean), **10/10** recall, **0** false positives on clean                                                 |
+| One default audit                       | **48** browser sessions in **43.9 s** ([benchmark](docs/benchmark.md))                                                                   |
+| Flagsmith Cloud                         | **190** exposures per arm, matched exactly (40 crawled + 150 seeded)                                                                     |
+| Browsers / app kinds measured           | **3** (Chromium, Firefox, WebKit) / **3** (React SPA, Next.js App Router, Node SSR), plus one third-party app                            |
+| Flagsmith write commands run live       | **6**, each behind `approve()`, plus one Flagsmith Cloud write verified by read-back                                                     |
+| Unit tests                              | **195**, on Node 20 and 22 in CI, with a format check, a static-site check and a gitleaks scan                                           |
+| Packages                                | **10** workspace packages, published as npm [`exposcope`](https://www.npmjs.com/package/exposcope) and `ghcr.io/devprashant19/exposcope` |
+| Real runs bundled with the live console | **15**                                                                                                                                   |
+| Issues reported to Flagsmith            | **3** filed, and **1** existing issue extended with our reproduction ([below](#reported-upstream))                                       |
+| Skill token cost                        | **6,800** tokens for the read-only demo run ([EVIDENCE.md](skills/flagsmith-verified-experiment/EVIDENCE.md))                            |
 
 ---
 
@@ -409,7 +461,18 @@ All docs, grouped by reader: **[docs/README.md](docs/README.md)**
 - With an empty control slot, the fix agent's parity check measures anchor `boundingBox` dimensions during re-crawl and fails if one arm collapses to `0px` width or height while another renders non-zero size; the PR still lists a `minHeight` check for visual layout parity.
 - Third-party auth walls or CAPTCHAs need a configured storage, cookie or query identity adapter.
 
-## Reported upstream
+## What we found in Flagsmith along the way
+
+Building and running Exposcope against real Flagsmith turned up behaviour worth knowing before you plan an experiment. Each point has a reproduction in this repo.
+
+- **An exposure means "evaluated", not "seen".** Anything below the fold that records its exposure at load dilutes both arms equally, and Flagsmith's SRM check cannot see it. Reference fix: `useExposureOnView` ([`packages/react`](packages/react)).
+- **Early leavers are never counted.** The JS SDK flushes events every 10 s and not on `pagehide`, so 3-second visits are lost. Flagsmith's own PayPal tutorial scores 60/100 because of it ([`docs/validation.md`](docs/validation.md)).
+- **`getValue()` records no exposure; `getExperimentFlag()` does.** Easy to miss: it produced zero exposures in our first Next.js example ([`docs/evidence/nextjs/`](docs/evidence/nextjs/README.md)).
+- **`srm_p_value` can be `null`.** On 2.295.2 it is null when the expected shares fall back to the environment defaults, so the SRM check disappears.
+- **`warehouse-connections` returns a plain array** while most list endpoints are paginated, which broke a generic `--jq` filter ([EVIDENCE.md](skills/flagsmith-verified-experiment/EVIDENCE.md)).
+- **There is no results webhook yet.** `exposcope watch-results` prototypes what one would enable, with the payload we would want ([`docs/evidence/results-watch/`](docs/evidence/results-watch/README.md)).
+
+### Reported upstream
 
 What we found while building Exposcope, reported to Flagsmith with reproductions:
 

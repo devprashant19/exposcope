@@ -255,7 +255,13 @@ export function CaseFile({
                 <span className="num-f">{never}</span>
                 <span className="figure-sub">
                   {' '}
-                  · {exposed > 0 ? Math.round((never / exposed) * 100) : 0}%
+                  ·{' '}
+                  {exp.exposureQuality
+                    ? Math.round(exp.exposureQuality.neverOnScreenRate * 100)
+                    : exposed > 0
+                      ? Math.round((never / exposed) * 100)
+                      : 0}
+                  %
                 </span>
               </>
             ) : (

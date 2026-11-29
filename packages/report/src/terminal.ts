@@ -68,6 +68,16 @@ export function formatExperimentTerminal(
   }
 
   lines.push('');
+  if (audit.exposureQuality && audit.exposureQuality.totalExposures > 0) {
+    const eq = audit.exposureQuality;
+    const armDetails = Object.entries(eq.byArm)
+      .map(([arm, data]) => `${arm}=${formatPct(data.neverOnScreenRate)}`)
+      .join(', ');
+    const armSuffix = armDetails ? ` [${armDetails}]` : '';
+    lines.push(
+      `Exposure quality: ${formatPct(eq.neverOnScreenRate)} of exposures never on screen (${eq.neverOnScreenCount}/${eq.totalExposures})${armSuffix}`,
+    );
+  }
   if (audit.correctedEffect) {
     const ce = audit.correctedEffect;
     const ci =

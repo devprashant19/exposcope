@@ -123,6 +123,23 @@ export function toCliHostUrl(apiUrl: string): string {
   return apiUrl.replace(/\/api\/v1\/?$/i, '').replace(/\/+$/, '');
 }
 
+export function resolveFlagsmithBinary(): string {
+  if (process.env.FLAGSMITH_CLI_PATH && fs.existsSync(process.env.FLAGSMITH_CLI_PATH)) {
+    return process.env.FLAGSMITH_CLI_PATH;
+  }
+  if (process.platform === 'win32') {
+    const candidates = [
+      'G:\\tools\\bin\\flagsmith.exe',
+      'C:\\tools\\bin\\flagsmith.exe',
+      path.join(process.env.USERPROFILE ?? '', 'bin', 'flagsmith.exe'),
+    ];
+    for (const c of candidates) {
+      if (fs.existsSync(c)) return c;
+    }
+  }
+  return 'flagsmith';
+}
+
 export function buildHostScopedEnv(
   hostUrl: string,
   apiKey?: string,
@@ -188,7 +205,7 @@ export class FlagsmithCli {
 
   async isAvailable(): Promise<boolean> {
     try {
-      await execa('flagsmith', ['--version'], { timeout: 5000 });
+      await execa(resolveFlagsmithBinary(), ['--version'], { timeout: 5000 });
       return true;
     } catch {
       return false;
@@ -208,7 +225,7 @@ export class FlagsmithCli {
     }
     const start = Date.now();
     try {
-      const { stdout } = await execa('flagsmith', args, {
+      const { stdout } = await execa(resolveFlagsmithBinary(), args, {
         env: buildHostScopedEnv(this.hostUrl, this.apiKey, this.environmentKey),
         timeout: 15000,
       });
@@ -246,7 +263,7 @@ export class FlagsmithCli {
 
     const start = Date.now();
     try {
-      const { stdout } = await execa('flagsmith', args, {
+      const { stdout } = await execa(resolveFlagsmithBinary(), args, {
         input,
         env: buildHostScopedEnv(this.hostUrl, this.apiKey, this.environmentKey),
         timeout: 20000,
@@ -266,7 +283,7 @@ export class FlagsmithCli {
     const args = ['flag', 'get', feature, '-e', environmentKey, '--json'];
     const start = Date.now();
     try {
-      const { stdout } = await execa('flagsmith', args, {
+      const { stdout } = await execa(resolveFlagsmithBinary(), args, {
         env: buildHostScopedEnv(this.hostUrl, this.apiKey, environmentKey),
         timeout: 15000,
       });
@@ -287,7 +304,7 @@ export class FlagsmithCli {
     const command = formatFlagUpdateCommand(feature, opts);
     const start = Date.now();
     try {
-      const { stdout } = await execa('flagsmith', args, {
+      const { stdout } = await execa(resolveFlagsmithBinary(), args, {
         env: buildHostScopedEnv(this.hostUrl, this.apiKey, envKey),
         timeout: 20000,
       });

@@ -255,6 +255,23 @@ export interface MetricSemanticsNote {
   note: string;
 }
 
+export interface ArmExposureQuality {
+  totalExposures: number;
+  neverOnScreenCount: number;
+  neverOnScreenRate: number;
+  onScreenCount: number;
+  onScreenRate: number;
+}
+
+export interface ExposureQuality {
+  totalExposures: number;
+  neverOnScreenCount: number;
+  neverOnScreenRate: number;
+  onScreenCount: number;
+  onScreenRate: number;
+  byArm: Record<string, ArmExposureQuality>;
+}
+
 export interface SeenMetricComparison {
   metricName: string;
   eventName: string;
@@ -321,6 +338,7 @@ export interface ExperimentAudit {
     cappedAt?: number;
   }[];
   findings: Finding[];
+  exposureQuality?: ExposureQuality;
   dilution: Record<Variant, number>;
   correctedEffect?: CorrectedEffectEstimate;
   bounceLoss?: BounceLossEstimate;

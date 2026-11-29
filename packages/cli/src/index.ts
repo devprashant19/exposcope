@@ -364,6 +364,10 @@ export function buildProgram(): Command {
       '--report-health',
       'Report audited features to Flagsmith Feature Health (Development only; requires approval)',
     )
+    .option(
+      '--annotate-quality',
+      'Annotate experiment hypothesis in Flagsmith with exposure quality (Development only; requires approval)',
+    )
     .option('--yes', 'Non-interactive approval override (ignored in --ci / EXPOSCOPE_CI=1)')
     .action(async (cmd) => {
       if (cmd.ci) process.env.EXPOSCOPE_CI = '1';
@@ -463,6 +467,53 @@ export function buildProgram(): Command {
           );
         }
       }
+      if (cmd.annotateQuality) {
+        const { cli, rest } = resolveConfigAndClients(clientOpts);
+        const today = new Date().toISOString().slice(0, 10);
+        let tag = '';
+        if (cmd.queryExtra && /lab=([^&]+)/i.test(cmd.queryExtra)) {
+          const match = cmd.queryExtra.match(/lab=([^&]+)/i)![1];
+          tag = match.toLowerCase() === 'none' ? 'clean' : match;
+        } else if (cmd.url && /lab=([^&]+)/i.test(cmd.url)) {
+          const match = cmd.url.match(/lab=([^&]+)/i)![1];
+          tag = match.toLowerCase() === 'none' ? 'clean' : match;
+        } else if (/b1/i.test(res.runId)) {
+          tag = 'B1';
+        } else if (/clean/i.test(res.runId)) {
+          tag = 'clean';
+        }
+
+        const tagSuffix = tag ? ` (${tag}, ${today})` : ` (${today})`;
+
+        for (const expAudit of res.audit.experiments) {
+          const pct = Math.round((expAudit.exposureQuality?.neverOnScreenRate ?? 0) * 100);
+          const note = `Exposcope: ${pct}% of exposures never on screen${tagSuffix}`;
+          const annotateRes = await annotateExperiment(
+            { cli, rest, environmentKey: cfg.flagsmith.environment, apiUrl: cfg.flagsmith.apiUrl },
+            {
+              feature: expAudit.feature,
+              note,
+              ciMode: Boolean(cmd.ci),
+              nonInteractiveYes: Boolean(cmd.yes),
+            },
+          );
+          if (annotateRes.updated) {
+            console.log(
+              chalk.green(`✔ Experiment #${annotateRes.experimentId} annotated: "${note}"`),
+            );
+            if (annotateRes.undoCommand) {
+              console.log(chalk.yellow(`  Undo: ${annotateRes.undoCommand}`));
+            }
+          } else {
+            console.log(
+              chalk.yellow(
+                `Experiment #${annotateRes.experimentId} annotation skipped (declined by approval gate)`,
+              ),
+            );
+          }
+        }
+      }
+
       if (cmd.ci && res.audit.overallScore < threshold) {
         process.exitCode = 1;
       }
@@ -779,6 +830,9 @@ export function buildProgram(): Command {
         },
       );
       console.log(JSON.stringify(res, null, 2));
+      if (res.updated && res.undoCommand) {
+        console.log(chalk.yellow(`Undo: ${res.undoCommand}`));
+      }
     });
 
   program

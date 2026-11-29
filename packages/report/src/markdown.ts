@@ -42,6 +42,16 @@ export function buildMarkdownSummary(
   }
 
   for (const exp of run.experiments) {
+    if (exp.exposureQuality && exp.exposureQuality.totalExposures > 0) {
+      const eq = exp.exposureQuality;
+      const armDetails = Object.entries(eq.byArm)
+        .map(([arm, data]) => `${arm}: ${formatPct(data.neverOnScreenRate)}`)
+        .join(', ');
+      const armSuffix = armDetails ? ` [${armDetails}]` : '';
+      lines.push(
+        `- **${exp.feature}** exposure quality: ${formatPct(eq.neverOnScreenRate)} of exposures never on screen (${eq.neverOnScreenCount}/${eq.totalExposures})${armSuffix}.`,
+      );
+    }
     if (exp.correctedEffect) {
       const ce = exp.correctedEffect;
       const correctedCi =

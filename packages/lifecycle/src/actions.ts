@@ -580,16 +580,25 @@ export async function annotateExperiment(
     auditLogPath?: string;
     promptFn?: (msg: string) => Promise<string | symbol>;
   },
-): Promise<{ updated: boolean; experimentId: number }> {
+): Promise<{ updated: boolean; experimentId: number; undoCommand: string }> {
+  const env = await client.rest.getEnvironment();
+  if (env.name.toLowerCase() !== 'development') {
+    throw new Error(
+      `Experiment annotation is restricted to the Development environment (got "${env.name}"). Refusing to annotate non-Development experiment.`,
+    );
+  }
+
   const exp = await findExperimentForFeature(client.rest, opts.feature);
-  const nextHypothesis = `${(exp.hypothesis ?? '').trim()}\n\n${opts.note}`.trim();
+  const previousHypothesis = exp.hypothesis ?? '';
+  const nextHypothesis = `${previousHypothesis.trim()}\n\n${opts.note}`.trim();
   const pathUrl = `api/v1/environments/${client.environmentKey}/experiments/${exp.id}/`;
   const payload = { hypothesis: nextHypothesis };
+  const undoCommand = `flagsmith api ${pathUrl} -X PATCH -d '${JSON.stringify({ hypothesis: previousHypothesis })}'`;
 
   const decision = await approve({
     kind: 'flagsmith-write',
     title: `Annotate experiment "${exp.name}" (#${exp.id})`,
-    preview: `PATCH ${pathUrl}\n${JSON.stringify({ hypothesis: nextHypothesis }, null, 2)}`,
+    preview: `PATCH ${pathUrl}\n${JSON.stringify({ hypothesis: nextHypothesis }, null, 2)}\nUndo: ${undoCommand}`,
     risk: 'Updates experiment hypothesis text in Flagsmith.',
     confirm: 'type-yes',
     ciMode: opts.ciMode,
@@ -599,14 +608,14 @@ export async function annotateExperiment(
     promptFn: opts.promptFn,
   });
 
-  if (!decision.approved) return { updated: false, experimentId: exp.id };
+  if (!decision.approved) return { updated: false, experimentId: exp.id, undoCommand };
   await client.cli.api(pathUrl, 'PATCH', payload);
   appendAuditLog(
     { t: new Date().toISOString(), action: 'flagsmith-annotate', experimentId: exp.id },
     opts.auditLogPath,
     [client.environmentKey],
   );
-  return { updated: true, experimentId: exp.id };
+  return { updated: true, experimentId: exp.id, undoCommand };
 }
 
 /**

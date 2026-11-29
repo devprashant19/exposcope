@@ -557,6 +557,13 @@ const REPORT_TEMPLATE = `<!doctype html>
         <div class="big <%= exp.score >= 80 ? 'score-ok' : (exp.score >= 50 ? 'score-warn' : 'score-bad') %>"><%= exp.score >= (exp.thresholdsUsed?.failBelowScore ?? 80) ? '✔' : '✘' %> <%= exp.score %>/100</div>
         <div class="k"><%= exp.scoreBreakdownText %></div>
       </div>
+      <% if (exp.exposureQuality && exp.exposureQuality.totalExposures > 0) { %>
+      <div class="contrast-cell">
+        <div class="k">Exposure Quality · Never on screen</div>
+        <div class="big <%= exp.exposureQuality.neverOnScreenRate === 0 ? 'score-ok' : (exp.exposureQuality.neverOnScreenRate < 0.2 ? 'score-warn' : 'score-bad') %>"><%= Math.round(exp.exposureQuality.neverOnScreenRate * 100) %>% never on screen</div>
+        <div class="k"><%= exp.exposureQuality.neverOnScreenCount %> / <%= exp.exposureQuality.totalExposures %> exposures<% if (Object.keys(exp.exposureQuality.byArm).length) { %> · <%= Object.entries(exp.exposureQuality.byArm).map(([k,v]) => k + ': ' + Math.round(v.neverOnScreenRate * 100) + '%').join(', ') %><% } %></div>
+      </div>
+      <% } %>
       <p class="contrast-cap"><%= exp.contrast.caption %></p>
     </div>
 

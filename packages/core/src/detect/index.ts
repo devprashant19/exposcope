@@ -15,6 +15,7 @@ import {
 import { computeExposureScore } from '../estimate/score.js';
 import { srmPValue } from '../estimate/stats.js';
 import { rateGap } from '../estimate/parity.js';
+import { computeExposureQuality } from '../estimate/quality.js';
 import type {
   AuditRunOutput,
   CrossCheckSummary,
@@ -197,6 +198,8 @@ export function diagnoseExperiment(params: {
     if (sdkVersion) break;
   }
 
+  const exposureQuality = computeExposureQuality(expSessions, exp.feature);
+
   return {
     schemaVersion: '1.0.0',
     runId,
@@ -208,6 +211,7 @@ export function diagnoseExperiment(params: {
     score,
     scoreBreakdown: breakdown,
     findings,
+    exposureQuality,
     dilution,
     correctedEffect,
     bounceLoss,

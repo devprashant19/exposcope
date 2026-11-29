@@ -47,6 +47,30 @@ export function DilutionLens({ exp, lens }: { exp: ExperimentAudit; lens: LensRo
         Exposed sessions per variant, split by whether the element was ever on screen. Raw crawl
         counts, all profiles.
       </p>
+      {exp.exposureQuality && exp.exposureQuality.totalExposures > 0 && (
+        <p
+          className="lens-callout"
+          style={{
+            margin: '8px 0 12px',
+            fontSize: '0.88rem',
+            color: 'var(--amber, #f59e0b)',
+            fontWeight: 500,
+          }}
+        >
+          <strong>Exposure quality:</strong>{' '}
+          {Math.round(exp.exposureQuality.neverOnScreenRate * 100)}% of exposures never on screen (
+          {exp.exposureQuality.neverOnScreenCount}/{exp.exposureQuality.totalExposures})
+          {Object.keys(exp.exposureQuality.byArm).length > 0 && (
+            <span>
+              {' '}
+              ·{' '}
+              {Object.entries(exp.exposureQuality.byArm)
+                .map(([k, v]) => `${k}=${Math.round(v.neverOnScreenRate * 100)}%`)
+                .join(', ')}
+            </span>
+          )}
+        </p>
+      )}
       <div className="lens-legend" aria-hidden>
         <span>
           <i style={{ background: 'var(--seen)' }} /> Seen · exposed

@@ -3,7 +3,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { FlagsmithCli, FlagsmithRestClient, type RawExperimentRecord } from '@exposcope/core';
-import { gatedStartExperiment, installSeenMetric, safeRestartExperiment } from '../src/index.js';
+import {
+  annotateExperiment,
+  gatedStartExperiment,
+  installSeenMetric,
+  safeRestartExperiment,
+} from '../src/index.js';
 
 function makeRawExp(status: RawExperimentRecord['status'] = 'running'): RawExperimentRecord {
   return {
@@ -176,5 +181,65 @@ describe('Phase 6 Flagsmith lifecycle actions and gates', () => {
     );
     expect(res.metricId).toBe(55);
     expect(res.attached).toBe(true);
+  });
+
+  it('annotateExperiment annotates hypothesis and returns undoCommand in Development', async () => {
+    const cli = new FlagsmithCli({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
+    const apiSpy = vi.spyOn(cli, 'api').mockResolvedValue({});
+    const rest = new FlagsmithRestClient({
+      apiUrl: 'http://localhost:8000',
+      environmentKey: 'env_1',
+    });
+    vi.spyOn(rest, 'getEnvironment').mockResolvedValue({
+      id: 1,
+      name: 'Development',
+      project: 1,
+      api_key: 'env_1',
+    });
+    vi.spyOn(rest, 'listExperiments').mockResolvedValue([makeRawExp('running')]);
+    vi.spyOn(rest, 'getExperiment').mockResolvedValue(makeRawExp('running'));
+
+    const res = await annotateExperiment(
+      { cli, rest, environmentKey: 'env_1', apiUrl: 'http://localhost:8000' },
+      {
+        feature: 'free_shipping_banner',
+        note: 'Exposcope: 75% of exposures never on screen (B1, 2026-11-29)',
+        promptFn: async () => 'yes',
+      },
+    );
+
+    expect(res.updated).toBe(true);
+    expect(res.experimentId).toBe(12);
+    expect(res.undoCommand).toContain('flagsmith api api/v1/environments/env_1/experiments/12/');
+    expect(apiSpy).toHaveBeenCalledWith(
+      'api/v1/environments/env_1/experiments/12/',
+      'PATCH',
+      expect.objectContaining({
+        hypothesis: expect.stringContaining(
+          'Exposcope: 75% of exposures never on screen (B1, 2026-11-29)',
+        ),
+      }),
+    );
+  });
+
+  it('annotateExperiment refuses write in non-Development environment', async () => {
+    const cli = new FlagsmithCli({ apiUrl: 'http://localhost:8000', environmentKey: 'env_prod' });
+    const rest = new FlagsmithRestClient({
+      apiUrl: 'http://localhost:8000',
+      environmentKey: 'env_prod',
+    });
+    vi.spyOn(rest, 'getEnvironment').mockResolvedValue({
+      id: 2,
+      name: 'Production',
+      project: 1,
+      api_key: 'env_prod',
+    });
+
+    await expect(
+      annotateExperiment(
+        { cli, rest, environmentKey: 'env_prod', apiUrl: 'http://localhost:8000' },
+        { feature: 'free_shipping_banner', note: 'test' },
+      ),
+    ).rejects.toThrow(/restricted to the Development environment/);
   });
 });

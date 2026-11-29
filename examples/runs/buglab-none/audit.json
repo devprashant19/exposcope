@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.0.0",
   "runId": "buglab-none",
-  "generatedAt": "2026-11-26T18:23:30.959Z",
+  "generatedAt": "2026-11-29T12:08:03.251Z",
   "flagsmithApiUrl": "http://localhost:8000/api/v1/",
   "appBaseUrl": "http://localhost:5183",
   "experiments": [
     {
       "schemaVersion": "1.0.0",
       "runId": "buglab-none",
-      "timestamp": "2026-11-26T18:23:30.958Z",
+      "timestamp": "2026-11-29T12:08:03.249Z",
       "experimentId": 2,
       "experimentName": "Free shipping banner",
       "feature": "free_shipping_banner",
@@ -16,6 +16,29 @@
       "score": 100,
       "scoreBreakdown": [],
       "findings": [],
+      "exposureQuality": {
+        "totalExposures": 8,
+        "neverOnScreenCount": 0,
+        "neverOnScreenRate": 0,
+        "onScreenCount": 8,
+        "onScreenRate": 1,
+        "byArm": {
+          "control": {
+            "totalExposures": 4,
+            "neverOnScreenCount": 0,
+            "neverOnScreenRate": 0,
+            "onScreenCount": 4,
+            "onScreenRate": 1
+          },
+          "banner": {
+            "totalExposures": 4,
+            "neverOnScreenCount": 0,
+            "neverOnScreenRate": 0,
+            "onScreenCount": 4,
+            "onScreenRate": 1
+          }
+        }
+      },
       "dilution": {
         "control": 0,
         "banner": 0
@@ -57,22 +80,22 @@
           {
             "identifier": "xs-buglab-none-1",
             "value": "banner",
-            "count": 10
+            "count": 15
           },
           {
             "identifier": "xs-buglab-none-10",
             "value": "control",
-            "count": 10
+            "count": 16
           },
           {
             "identifier": "xs-buglab-none-2",
             "value": "banner",
-            "count": 10
+            "count": 15
           },
           {
             "identifier": "xs-buglab-none-3",
             "value": "control",
-            "count": 12
+            "count": 18
           }
         ],
         "warehouseSource": "postgres"
@@ -108,7 +131,7 @@
     {
       "schemaVersion": "1.0.0",
       "runId": "buglab-none",
-      "timestamp": "2026-11-26T18:23:30.959Z",
+      "timestamp": "2026-11-29T12:08:03.250Z",
       "experimentId": 3,
       "experimentName": "Checkout CTA copy",
       "feature": "checkout_cta_copy",
@@ -116,6 +139,29 @@
       "score": 100,
       "scoreBreakdown": [],
       "findings": [],
+      "exposureQuality": {
+        "totalExposures": 25,
+        "neverOnScreenCount": 0,
+        "neverOnScreenRate": 0,
+        "onScreenCount": 25,
+        "onScreenRate": 1,
+        "byArm": {
+          "control": {
+            "totalExposures": 13,
+            "neverOnScreenCount": 0,
+            "neverOnScreenRate": 0,
+            "onScreenCount": 13,
+            "onScreenRate": 1
+          },
+          "urgent": {
+            "totalExposures": 12,
+            "neverOnScreenCount": 0,
+            "neverOnScreenRate": 0,
+            "onScreenCount": 12,
+            "onScreenRate": 1
+          }
+        }
+      },
       "dilution": {
         "control": 0,
         "urgent": 0
@@ -128,20 +174,20 @@
       },
       "srm": {
         "observed": {
-          "control": 12,
+          "control": 13,
           "urgent": 12
         },
         "expectedShares": {
           "control": 0.5,
           "urgent": 0.5
         },
-        "pValue": 1,
+        "pValue": 0.8414806307510496,
         "flagsmithSrmPValue": null,
         "warning": "Flagsmith's SRM check may return null when expected shares fall back to environment defaults (known open PR #8798)."
       },
       "crossCheck": {
         "crawlSentByVariant": {
-          "control": 12,
+          "control": 13,
           "urgent": 12
         },
         "flagsmithCountedByVariant": null,
@@ -154,22 +200,22 @@
           {
             "identifier": "xs-buglab-none-17",
             "value": "control",
-            "count": 35
+            "count": 56
           },
           {
             "identifier": "xs-buglab-none-18",
             "value": "urgent",
-            "count": 35
+            "count": 56
           },
           {
             "identifier": "xs-buglab-none-19",
             "value": "urgent",
-            "count": 35
+            "count": 56
           },
           {
             "identifier": "xs-buglab-none-20",
             "value": "control",
-            "count": 35
+            "count": 57
           }
         ],
         "warehouseSource": "postgres",
@@ -206,5 +252,5 @@
   ],
   "overallScore": 100,
   "coExposureFindings": [],
-  "cliCallsCount": 0
+  "cliCallsCount": 24
 }

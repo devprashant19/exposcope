@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.0.0",
   "runId": "buglab-b1",
-  "generatedAt": "2026-11-27T05:12:42.407Z",
+  "generatedAt": "2026-11-29T11:58:58.090Z",
   "flagsmithApiUrl": "http://localhost:8000/api/v1/",
-  "appBaseUrl": "http://localhost:5173",
+  "appBaseUrl": "http://localhost:5183",
   "experiments": [
     {
       "schemaVersion": "1.0.0",
       "runId": "buglab-b1",
-      "timestamp": "2026-11-27T05:12:42.406Z",
+      "timestamp": "2026-11-29T11:58:58.090Z",
       "experimentId": 2,
       "experimentName": "Free shipping banner",
       "feature": "free_shipping_banner",
@@ -69,7 +69,18 @@
               "xs-buglab-b1-3-free_shipping_banner-half-20",
               "xs-buglab-b1-3-free_shipping_banner-repeat-visit-24"
             ],
-            "events": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "events": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
             "screenshots": [
               "screenshots/xs-buglab-b1-1-free_shipping_banner-no-scroll-1-at-exposure.png",
               "screenshots/xs-buglab-b1-1-free_shipping_banner-half-2-at-exposure.png",
@@ -94,7 +105,7 @@
               "feature": "*",
               "kind": "exitFlush",
               "file": "apps/brewbox/src/flagsmithClient.ts",
-              "line": 76,
+              "line": 82,
               "column": 12,
               "enclosingComponent": "handleFlush"
             },
@@ -102,31 +113,58 @@
               "feature": "*",
               "kind": "init",
               "file": "apps/brewbox/src/flagsmithClient.ts",
-              "line": 84,
+              "line": 90,
               "column": 17,
               "enclosingComponent": "ensureFlagsmithInit"
             }
           ]
         }
       ],
+      "exposureQuality": {
+        "totalExposures": 24,
+        "neverOnScreenCount": 16,
+        "neverOnScreenRate": 0.667,
+        "onScreenCount": 8,
+        "onScreenRate": 0.333,
+        "byArm": {
+          "control": {
+            "totalExposures": 12,
+            "neverOnScreenCount": 8,
+            "neverOnScreenRate": 0.667,
+            "onScreenCount": 4,
+            "onScreenRate": 0.333
+          },
+          "banner": {
+            "totalExposures": 12,
+            "neverOnScreenCount": 8,
+            "neverOnScreenRate": 0.667,
+            "onScreenCount": 4,
+            "onScreenRate": 0.333
+          }
+        }
+      },
       "dilution": {
         "control": 0.8,
         "banner": 0.8
       },
       "correctedEffect": {
         "metricName": "Metric 2",
-        "measuredLift": 0.210670576236614,
-        "ciLow": -0.007619064090266664,
-        "ciHigh": 0.4289602165634947,
-        "chanceToWin": 0.9707248155905649,
+        "measuredLift": 0.22103040540540547,
+        "ciLow": 0.00005614087831207204,
+        "ciHigh": 0.4420046699324989,
+        "chanceToWin": 0.9750290885149488,
         "dilutionRate": 0.8,
-        "correctedLift": 1.0533528811830704,
+        "correctedLift": 1.1051520270270276,
+        "correctedCiLow": -0.0122,
+        "correctedCiHigh": 2.2465,
+        "correctedCiIterations": 1000,
+        "correctedCiCrossesZero": true,
         "assumptions": [
           "Unexposed-but-counted users (who never saw the variant) behave identically to control.",
           "Dilution rate is estimated using the configured realistic scroll mix (default 40% no-scroll, 40% half, 20% full).",
           "Linear scaling Δ_corrected = Δ_measured / (1 - d) applies to occurrence/proportion metrics."
         ],
-        "disclaimer": "Approximation only — corrected lift is NOT tested for statistical significance. Fix the exposure code and run a clean v2 experiment."
+        "disclaimer": "Bootstrap 95% CI (1000 iterations) crosses zero — inconclusive; assumes unexposed users behave like control. Fix the exposure code and run a clean v2 experiment."
       },
       "bounceLoss": {
         "lostCount": 0,
@@ -156,7 +194,34 @@
           "banner": 1793,
           "control": 1781
         },
-        "flagsmithAsOf": "2026-11-26T07:43:47.161312Z"
+        "flagsmithAsOf": "2026-11-26T07:43:47.161312Z",
+        "warehouseRowsByVariant": {
+          "control": 2,
+          "banner": 2
+        },
+        "warehouseDetails": [
+          {
+            "identifier": "xs-buglab-b1-1",
+            "value": "control",
+            "count": 75
+          },
+          {
+            "identifier": "xs-buglab-b1-2",
+            "value": "banner",
+            "count": 77
+          },
+          {
+            "identifier": "xs-buglab-b1-3",
+            "value": "banner",
+            "count": 77
+          },
+          {
+            "identifier": "xs-buglab-b1-5",
+            "value": "control",
+            "count": 76
+          }
+        ],
+        "warehouseSource": "postgres"
       },
       "metricSemantics": [
         {
@@ -189,5 +254,5 @@
   ],
   "overallScore": 55,
   "coExposureFindings": [],
-  "cliCallsCount": 0
+  "cliCallsCount": 8
 }

@@ -1,6 +1,6 @@
 {
   "name": "exposcope",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Exposure is a claim. Exposcope checks it. Verify Flagsmith experiment exposures in real browsers, measure bias, fix code with approval, and gate starts.",
   "license": "MIT",
   "type": "module",

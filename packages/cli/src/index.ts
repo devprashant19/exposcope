@@ -55,7 +55,7 @@ import { startRecordServer } from './record-server.js';
 import { buildTrendPoints, formatTrendTerminal, renderTrendSvg } from './trend.js';
 import { startUiServer } from './ui.js';
 
-export const EXPOSCOPE_CLI_VERSION = '1.0.1';
+export const EXPOSCOPE_CLI_VERSION = '1.0.2';
 
 function parseProfilesArg(raw?: string): ProfileName[] | undefined {
   if (!raw) return undefined;

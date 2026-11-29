@@ -1030,7 +1030,7 @@ export function buildProgram(): Command {
       );
 
       if (cmd.once) {
-        return;
+        process.exit(process.exitCode ?? 0);
       }
 
       console.log(chalk.gray(`Waiting for results updates... (Press Ctrl+C to stop)\n`));
@@ -1112,6 +1112,7 @@ export function buildProgram(): Command {
         exitOnChange,
         initialHash,
       });
+      process.exit(process.exitCode ?? 0);
     });
 
   program

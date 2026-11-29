@@ -7,6 +7,7 @@
 - **Live demo:** [exposcope.vercel.app](https://exposcope.vercel.app)
 - **Demo video (3 min):** [youtu.be/4ZX8p3DSI10](https://youtu.be/4ZX8p3DSI10)
 - **Detailed demo video (6 min):** [youtu.be/WhsfsVSQDP4](https://youtu.be/WhsfsVSQDP4)
+- **npm:** [npmjs.com/package/exposcope](https://www.npmjs.com/package/exposcope) (`npx -y exposcope --help`)
 
 > **Start here**
 >

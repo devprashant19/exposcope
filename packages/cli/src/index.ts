@@ -16,17 +16,24 @@ import { Command } from 'commander';
 import * as clack from '@clack/prompts';
 import {
   crawlSessions,
+  evaluateVerdict,
   eventsApiUrlFor,
+  extractResultsSummary,
+  hashExperimentResults,
   normalizeThresholds,
+  pollExperimentResults,
   redactKnownSecrets,
   toProfileList,
   type AuditRunOutput,
   type ProfileName,
+  type ResultsChangeEvent,
+  type WatchVerdict,
 } from '@exposcope/core';
 import { formatRunTerminal, buildMarkdownSummary } from '@exposcope/report';
 import { runFixWorkflow } from '@exposcope/agent';
 import {
   annotateExperiment,
+  findExperimentForFeature,
   gatedStartExperiment,
   installSeenMetric,
   pauseExperiment,
@@ -934,6 +941,177 @@ export function buildProgram(): Command {
       console.log(
         cmd.json ? JSON.stringify(points, null, 2) : formatTrendTerminal(points, cmd.feature),
       );
+    });
+
+  program
+    .command('watch-results [feature]')
+    .description(
+      'Watch Flagsmith experiment results for updates, re-evaluate exposure-integrity gate, and print verdict (ship/wait/stop)',
+    )
+    .option('-f, --feature <name>', 'Experiment feature name')
+    .option('-c, --config <path>', 'Path to exposcope.yml', 'exposcope.yml')
+    .option('--interval <seconds>', 'Polling interval in seconds', '5')
+    .option('--notify <webhookUrl>', 'POST redacted update to webhook URL on change')
+    .option('--score <score>', 'Supply precomputed exposure score (default: latest audit run)')
+    .option('--min-score <threshold>', 'Minimum exposure integrity score threshold', '80')
+    .option('--once', 'Exit after first check')
+    .option('--exit-on-change', 'Exit after first detected change')
+    .option('--max-checks <count>', 'Exit after max polling checks')
+    .action(async (featureArg, cmd) => {
+      const targetFeature =
+        (cmd.feature as string | undefined) || (featureArg as string | undefined);
+      if (!targetFeature) {
+        console.error(
+          chalk.red('Error: Feature name is required. Specify with -f <feature> or as argument.'),
+        );
+        process.exitCode = 1;
+        return;
+      }
+
+      const { cfg, rest, secrets } = resolveConfigAndClients({ configPath: cmd.config });
+      const minScore = Number.parseFloat(String(cmd.minScore ?? 80));
+      const intervalSec = Math.max(1, Number.parseFloat(String(cmd.interval ?? 5)));
+
+      const safeEnv = cfg.flagsmith.environment
+        ? `${cfg.flagsmith.environment.slice(0, 4)}...[REDACTED]`
+        : 'default';
+
+      const exp = await findExperimentForFeature(rest, targetFeature);
+      if (!exp) {
+        console.error(
+          chalk.red(
+            `No experiment found for feature "${targetFeature}" in environment "${safeEnv}".`,
+          ),
+        );
+        process.exitCode = 1;
+        return;
+      }
+
+      // Determine current exposure integrity score (supplied or latest audit trend point)
+      let score = 100;
+      if (cmd.score !== undefined) {
+        score = Number.parseFloat(String(cmd.score));
+      } else {
+        const trend = buildTrendPoints(undefined, targetFeature, 1);
+        if (trend.length > 0 && trend[0]) {
+          score = trend[0].score;
+        }
+      }
+
+      console.log(chalk.bold('Exposcope Results Watcher'));
+      console.log(
+        `Watching Flagsmith experiment: "${chalk.cyan(exp.name)}" (ID: ${exp.id}, Feature: "${targetFeature}")`,
+      );
+      console.log(
+        `Environment: ${safeEnv} | Interval: ${intervalSec}s | Gate threshold: ${minScore}/100 (Score: ${score})`,
+      );
+
+      // Fetch initial baseline results
+      const initialResults = await rest.getResults(exp.id);
+      const initialHash = hashExperimentResults(initialResults);
+      const initialSummary = extractResultsSummary(initialResults);
+      const initialVerdict = evaluateVerdict({
+        score,
+        failBelowScore: minScore,
+        resultsPayload: initialResults,
+      });
+
+      const colorVerdict = (v: WatchVerdict) => {
+        if (v === 'ship') return chalk.green.bold('SHIP');
+        if (v === 'stop') return chalk.red.bold('STOP');
+        return chalk.yellow.bold('WAIT');
+      };
+
+      console.log(
+        `Baseline hash: ${chalk.gray(initialHash || 'none')} (as_of: ${initialSummary.asOf ?? 'never'})`,
+      );
+      console.log(
+        `Baseline verdict: ${colorVerdict(initialVerdict.verdict)} - ${initialVerdict.reason}`,
+      );
+
+      if (cmd.once) {
+        return;
+      }
+
+      console.log(chalk.gray(`Waiting for results updates... (Press Ctrl+C to stop)\n`));
+
+      const onResultsChange = async (change: ResultsChangeEvent) => {
+        const summary = extractResultsSummary(change.results);
+        const verdictDetails = evaluateVerdict({
+          score,
+          failBelowScore: minScore,
+          resultsPayload: change.results,
+        });
+
+        const timestamp = new Date().toISOString();
+        console.log(
+          `[${chalk.gray(timestamp)}] ${chalk.green.bold('Results update detected!')} Hash: ${chalk.gray(change.previousHash)} -> ${chalk.cyan(change.currentHash)} (check #${change.checkNumber})`,
+        );
+        console.log(`Flagsmith as_of: ${summary.asOf ?? 'unknown'}`);
+        if (summary.sampleSizes && Object.keys(summary.sampleSizes).length > 0) {
+          console.log(
+            `Sample sizes: ${Object.entries(summary.sampleSizes)
+              .map(([k, v]) => `${k}=${v}`)
+              .join(', ')}`,
+          );
+        }
+        if (summary.lift !== undefined) {
+          const liftPct = (summary.lift * 100).toFixed(1);
+          const ciLowPct = summary.ciLow !== undefined ? (summary.ciLow * 100).toFixed(1) : '?';
+          const ciHighPct = summary.ciHigh !== undefined ? (summary.ciHigh * 100).toFixed(1) : '?';
+          const pWinPct =
+            summary.chanceToWin !== undefined ? (summary.chanceToWin * 100).toFixed(1) : '?';
+          console.log(
+            `Lift: ${liftPct}% | 95% CI: [${ciLowPct}%, ${ciHighPct}%] | Chance to win: ${pWinPct}% | SRM p-value: ${summary.srmPValue !== null && summary.srmPValue !== undefined ? summary.srmPValue.toFixed(3) : 'N/A'}`,
+          );
+        }
+        console.log(chalk.gray('-'.repeat(60)));
+        console.log(`Verdict: ${colorVerdict(verdictDetails.verdict)}`);
+        console.log(`Reason:  ${verdictDetails.reason}`);
+        console.log(chalk.gray('-'.repeat(60)) + '\n');
+
+        if (cmd.notify) {
+          const webhookPayload = {
+            event: 'experiment_results_updated',
+            source: 'exposcope_watcher',
+            timestamp,
+            feature: targetFeature,
+            experimentId: exp.id,
+            experimentName: exp.name,
+            previousHash: change.previousHash,
+            currentHash: change.currentHash,
+            verdict: verdictDetails.verdict,
+            reason: verdictDetails.reason,
+            exposureScore: score,
+            threshold: minScore,
+            summary,
+          };
+          try {
+            await fetch(cmd.notify, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(webhookPayload),
+            });
+            const safeNotifyUrl = redactKnownSecrets(String(cmd.notify), secrets);
+            console.log(chalk.gray(`Notification posted to ${safeNotifyUrl}`));
+          } catch (e) {
+            console.log(chalk.yellow(`Notification failed: ${(e as Error).message}`));
+          }
+        }
+      };
+
+      const maxChecks = cmd.maxChecks ? Number.parseInt(String(cmd.maxChecks), 10) : undefined;
+      const exitOnChange = Boolean(cmd.exitOnChange);
+
+      await pollExperimentResults(() => rest.getResults(exp.id), onResultsChange, {
+        intervalMs: Math.round(intervalSec * 1000),
+        feature: targetFeature,
+        experimentId: exp.id,
+        experimentName: exp.name,
+        maxChecks,
+        exitOnChange,
+        initialHash,
+      });
     });
 
   program

@@ -258,6 +258,18 @@ export class FlagsmithRestClient {
     }
   }
 
+  async refreshResults(experimentId: number): Promise<void> {
+    try {
+      await this.request(
+        `environments/${this.environmentKey}/experiments/${experimentId}/results/refresh/`,
+        'POST',
+        {},
+      );
+    } catch {
+      // Respect throttling or pre-start restrictions silently
+    }
+  }
+
   async evaluateIdentitySdk(identity: string): Promise<
     Record<
       string,

@@ -30,7 +30,7 @@ const CARDS = [
   },
 ];
 
-function CopyCommand({ cmd }: { cmd: string }) {
+export function CopyCommand({ cmd }: { cmd: string }) {
   const codeRef = useRef<HTMLElement>(null);
   const [state, setState] = useState<'idle' | 'copied' | 'selected'>('idle');
   const done = (s: 'copied' | 'selected') => {

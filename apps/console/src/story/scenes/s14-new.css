@@ -1,0 +1,192 @@
+/* S14 "Use it anywhere": Feature Health screenshot left; commands, measured results and links right. */
+.scene-new {
+  padding: 0;
+}
+.nw {
+  position: absolute;
+  inset: 0;
+  padding: 112px var(--s-gutter) 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 3.5vw, 64px);
+  align-items: center;
+}
+.nw-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 70% at 25% 55%, rgba(255, 150, 60, 0.1), transparent 70%),
+    linear-gradient(90deg, rgba(24, 13, 7, 0.45), rgba(7, 5, 5, 0.3));
+}
+.nw-left {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  align-content: center;
+  min-width: 0;
+}
+.nw-shot {
+  margin: 6px 0 0;
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+}
+.nw-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 52vh;
+  object-fit: contain;
+  object-position: top left;
+  border-radius: 10px;
+  background: #fff;
+}
+.nw-shot figcaption {
+  font: 400 13px/1.4 var(--s-display);
+  color: var(--s-ink-3);
+  padding: 0 4px 2px;
+}
+.nw-shot code {
+  font-family: var(--s-mono);
+  color: var(--s-claim);
+}
+.nw-right {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  align-content: center;
+  min-width: 0;
+}
+.nw-card {
+  padding: clamp(18px, 1.6vw, 26px);
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.nw-head {
+  margin: 0;
+  font: 500 13px/1.3 var(--s-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--s-ink-2);
+}
+.nw-cmd {
+  display: grid;
+  gap: 6px;
+}
+.nw-cmd-label {
+  margin: 0;
+  font: 400 13px/1.3 var(--s-display);
+  color: var(--s-ink-3);
+}
+.nw-cmd .st-cmd {
+  padding: 10px 10px 10px 14px;
+}
+.nw-cmd .st-cmd code {
+  font-size: clamp(12px, 0.85vw, 14px);
+}
+.nw-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.nw-chips a {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--s-glass-line);
+  background: rgba(255, 236, 214, 0.04);
+  text-decoration: none;
+  transition:
+    border-color 150ms,
+    background 150ms;
+}
+.nw-chips a:hover {
+  border-color: rgba(255, 176, 32, 0.6);
+  background: rgba(255, 176, 32, 0.06);
+}
+.nw-chips b {
+  font: 500 17px/1.1 var(--s-display);
+  color: var(--s-ink);
+}
+.nw-chips span {
+  font: 500 13px/1.3 var(--s-mono);
+  color: var(--s-seen);
+}
+.nw-links {
+  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+.nw-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 14px/1.3 var(--s-display);
+  color: var(--s-claim);
+  text-decoration: none;
+}
+.nw-links a:hover {
+  text-decoration: underline;
+}
+.nw-links a:focus-visible,
+.nw-chips a:focus-visible {
+  outline: 2px solid var(--s-claim);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) and (min-width: 721px) {
+  .nw {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  }
+  .nw .st-copy span {
+    display: none;
+  }
+  .nw .st-copy {
+    padding: 9px;
+  }
+}
+
+@media (max-width: 720px) {
+  .nw {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 16px;
+    padding: 104px var(--s-gutter) 24px;
+    overflow-y: auto;
+  }
+  .nw-shot img {
+    max-height: 24vh;
+  }
+  .nw-shot figcaption,
+  .nw-cmd:nth-child(4) {
+    display: none;
+  }
+  .nw-chips span {
+    font-size: 11px;
+  }
+  .nw-chips {
+    grid-template-columns: 1fr 1fr;
+  }
+  .nw .st-copy span {
+    display: none;
+  }
+  .nw .st-copy {
+    padding: 9px;
+  }
+}
+
+.story-static .nw {
+  position: relative;
+  inset: auto;
+  padding: 0;
+}
+.story-static .nw-bg {
+  display: none;
+}

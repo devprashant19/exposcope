@@ -5,7 +5,7 @@
 ![Flagsmith Cloud + self-hosted](https://img.shields.io/badge/Flagsmith-Cloud%20%2B%20self--hosted-2563eb) ![Bug-lab recall 10/10](https://img.shields.io/badge/bug--lab%20recall-10%2F10-16a34a) ![Precision 100%](https://img.shields.io/badge/precision-100%25-16a34a) ![Runs with no LLM](https://img.shields.io/badge/--no--llm-supported-64748b) ![License MIT](https://img.shields.io/badge/license-MIT-64748b) [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/devprashant19/exposcope?quickstart=1)
 
 - **Live demo:** [exposcope.vercel.app](https://exposcope.vercel.app)
-- **Demo video (3 min):** [youtu.be/f0SLqn3Q9No](https://youtu.be/f0SLqn3Q9No)
+- **Demo video (3 min):** [youtu.be/4ZX8p3DSI10](https://youtu.be/4ZX8p3DSI10)
 - **Detailed demo video (6 min):** [youtu.be/WhsfsVSQDP4](https://youtu.be/WhsfsVSQDP4)
 
 > **Start here**

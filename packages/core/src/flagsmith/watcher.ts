@@ -200,7 +200,7 @@ export function evaluateVerdict(params: {
   if (pWin >= 0.95 && ciLow !== undefined && ciLow > 0) {
     return {
       verdict: 'ship',
-      reason: `Statistically significant lift: ${(pWin * 100).toFixed(1)}% chance to win, 95% CI [${(ciLow * 100).toFixed(1)}%, ${((ciHigh ?? 0) * 100).toFixed(1)}%] strictly positive.`,
+      reason: `Statistically significant lift: ${(pWin * 100).toFixed(1)}% chance to win, 95% CI [${(ciLow * 100).toFixed(2)}%, ${((ciHigh ?? 0) * 100).toFixed(2)}%] strictly positive.`,
       score: params.score,
       threshold,
       summary,
@@ -221,7 +221,7 @@ export function evaluateVerdict(params: {
   // 5. Inconclusive: keep experiment running
   const ciStr =
     ciLow !== undefined && ciHigh !== undefined
-      ? `[${(ciLow * 100).toFixed(1)}%, ${(ciHigh * 100).toFixed(1)}%]`
+      ? `[${(ciLow * 100).toFixed(2)}%, ${(ciHigh * 100).toFixed(2)}%]`
       : 'interval pending';
   return {
     verdict: 'wait',

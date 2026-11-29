@@ -65,7 +65,7 @@ export function buildIdentityUrl(
 ): string {
   const url = new URL(baseUrl);
   const cleanRoute = route.startsWith('/') ? route : `/${route}`;
-  url.pathname = cleanRoute;
+  url.pathname = `${url.pathname.replace(/\/+$/, '')}${cleanRoute}`;
   url.searchParams.set(param, identity);
   if (queryExtra) {
     const extra = new URLSearchParams(queryExtra.replace(/^\?/, ''));
@@ -87,7 +87,7 @@ export async function applyIdentityAdapter(
   const adapter = cfg.app.identity;
   const targetUrl = new URL(cfg.app.baseUrl);
   const cleanRoute = route.startsWith('/') ? route : `/${route}`;
-  targetUrl.pathname = cleanRoute;
+  targetUrl.pathname = `${targetUrl.pathname.replace(/\/+$/, '')}${cleanRoute}`;
   if (queryExtra) {
     const extra = new URLSearchParams(queryExtra.replace(/^\?/, ''));
     for (const [k, v] of extra.entries()) {

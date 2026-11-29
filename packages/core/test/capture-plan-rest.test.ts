@@ -70,6 +70,11 @@ describe('Phase 2 capture, CLI, REST snapshot, and planner', () => {
     expect(url).toBe('http://localhost:5173/checkout?fs_identity=xs-1-2&lab=B3');
   });
 
+  it('keeps a base path in the app URL', () => {
+    const url = buildIdentityUrl('https://example.com/shop/', '/checkout', 'fs_identity', 'xs-1-2');
+    expect(url).toBe('https://example.com/shop/checkout?fs_identity=xs-1-2');
+  });
+
   it('buckets N identities per variant via mocked CLI evaluate', async () => {
     const cli = new FlagsmithCli({ apiUrl: 'http://localhost:8000', environmentKey: 'env_1' });
     vi.spyOn(cli, 'isAvailable').mockResolvedValue(true);

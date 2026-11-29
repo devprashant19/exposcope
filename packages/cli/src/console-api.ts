@@ -11,6 +11,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   redactKnownSecrets,
   type AuditRunOutput,
@@ -371,10 +372,13 @@ export function buildLab(
   };
 }
 
-/** Finds bug-lab/ground-truth.json next to the `.exposcope/runs` directory, else under cwd. */
+/** Finds bug-lab/ground-truth.json next to the `.exposcope/runs` directory, relative to bundle, else under cwd. */
 export function resolveGroundTruthPath(runsDir: string, explicit?: string): string | null {
+  const here = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
     explicit,
+    path.resolve(here, 'bug-lab', 'ground-truth.json'),
+    path.resolve(here, '..', 'bug-lab', 'ground-truth.json'),
     path.resolve(runsDir, '..', '..', 'bug-lab', 'ground-truth.json'),
     path.resolve('bug-lab', 'ground-truth.json'),
   ].filter((p): p is string => Boolean(p));

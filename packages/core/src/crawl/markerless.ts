@@ -6,7 +6,7 @@
  * Flagsmith source: Compares Flagsmith planner-resolved `control` vs treatment identity renders.
  */
 
-import { chromium } from 'playwright';
+import { chromium, type Browser } from 'playwright';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import type { ExposcopeConfig } from '../config.js';
@@ -108,7 +108,24 @@ export async function detectVariantSelectorMarkerless(params: {
   treatmentId: string;
   queryExtra?: string;
 }): Promise<string | null> {
-  const browser = await chromium.launch();
+  let browser: Browser;
+  try {
+    browser = await chromium.launch();
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (
+      msg.includes("Executable doesn't exist") ||
+      msg.includes('playwright install') ||
+      msg.includes('browserType.launch')
+    ) {
+      const friendlyErr = new Error(
+        'Playwright chromium is missing.\nRun: npx playwright install chromium',
+      );
+      (friendlyErr as unknown as { cause: unknown }).cause = err;
+      throw friendlyErr;
+    }
+    throw err;
+  }
   try {
     async function captureFull(id: string): Promise<{
       png: PNG;

@@ -2,7 +2,16 @@
 
 One binary, `exposcope`, with 17 commands. Most of them only read: they evaluate identities, crawl the app and write files under `.exposcope/`. Five can change Flagsmith, and `fix` can push a branch and open a pull request. **Every one of those remote writes goes through `approve()`**, which shows the payload, defaults to No, and always refuses in CI.
 
-The commands are registered in [`packages/cli/src/index.ts`](../packages/cli/src/index.ts) with commander. The flag tables below come from `--help` on the built CLI. After `pnpm build`, run any of them from the repo root:
+The commands are registered in [`packages/cli/src/index.ts`](../packages/cli/src/index.ts) with commander. The flag tables below come from `--help` on the built CLI.
+
+Run directly without installing via `npx` (Node >= 20):
+
+```bash
+npx -y exposcope --help
+npx -y exposcope <command> --help
+```
+
+Or from the monorepo root after `pnpm build`:
 
 ```bash
 pnpm exposcope --help
@@ -313,6 +322,21 @@ An MCP server over stdio, with four tools and no write tools ([`packages/mcp/src
 | `-c, --config <path>` | `exposcope.yml`   | Config for audits |
 | `--runs-dir <dir>`    | `.exposcope/runs` | Runs to read      |
 
+### MCP Client Configuration
+
+Add to your Claude Code, Cursor, or Cline `mcpServers` configuration:
+
+```json
+{
+  "mcpServers": {
+    "exposcope": {
+      "command": "npx",
+      "args": ["-y", "exposcope", "mcp"]
+    }
+  }
+}
+```
+
 ## Exit codes
 
 | Code | Means                                                                                                                                                                                                                      |
@@ -345,4 +369,4 @@ It writes, all under the current directory:
 
 - **Verified write commands (Development only, self-hosted Flagsmith `2.295.2`):** [`metrics install`](evidence/cli-writes/metrics-install.md), [`start`](evidence/cli-writes/start.md), [`annotate`](evidence/cli-writes/annotate.md), [`pause`](evidence/cli-writes/pause.md), [`restart --execute`](evidence/cli-writes/restart.md), and [`fix` push/draft PR](evidence/cli-writes/fix-pr.md) (targeting a throwaway base branch, then closed).
 - **Verified Cloud write (Development only, Flagsmith Cloud):** [`annotate`](evidence/cloud/write-annotate.md) on experiment `694` (`free_shipping_banner`) using a Master API key (`FLAGSMITH_API_KEY`). Writes against Cloud with only a personal token still fail because `flagsmith api` requires an `Api-Key`.
-- `mcp` and `drift` were not started for this page (`record-server` is verified in [docs/evidence/ssr/](evidence/ssr/README.md)).
+- `mcp` verified over stdio (JSON-RPC `initialize` and `tools/list`); `record-server` is verified in [docs/evidence/ssr/](evidence/ssr/README.md).

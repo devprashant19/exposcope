@@ -118,7 +118,12 @@ const REPORT_FONTS = [
 
 /** `src/assets/fonts` next to this module (vitest / tsx) or reached from `dist/` (built package). */
 function fontSourceDir(): string | null {
-  for (const rel of ['./assets/fonts/', '../src/assets/fonts/']) {
+  for (const rel of [
+    './assets/fonts/',
+    '../assets/fonts/',
+    '../src/assets/fonts/',
+    '../../assets/fonts/',
+  ]) {
     try {
       const dir = fileURLToPath(new URL(rel, import.meta.url));
       if (fs.existsSync(path.join(dir, REPORT_FONTS[0]!.file))) return dir;

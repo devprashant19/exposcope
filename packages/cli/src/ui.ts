@@ -74,6 +74,8 @@ export function resolveConsoleDir(explicit?: string | false): string | null {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
     explicit,
+    path.resolve(here, 'console'),
+    path.resolve(here, '..', 'console'),
     path.resolve(here, '..', '..', '..', 'apps', 'console', 'dist'),
     path.resolve('apps', 'console', 'dist'),
   ].filter((p): p is string => typeof p === 'string');

@@ -20,5 +20,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+*.tgz
+packages/cli/LICENSE
+packages/cli/README.md
+
 .next/
 next-env.d.ts

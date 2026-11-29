@@ -63,9 +63,9 @@ export function buildIdentityUrl(
   identity: string,
   queryExtra?: string,
 ): string {
-  const base = baseUrl.replace(/\/+$/, '');
+  const url = new URL(baseUrl);
   const cleanRoute = route.startsWith('/') ? route : `/${route}`;
-  const url = new URL(`${base}${cleanRoute}`);
+  url.pathname = cleanRoute;
   url.searchParams.set(param, identity);
   if (queryExtra) {
     const extra = new URLSearchParams(queryExtra.replace(/^\?/, ''));
@@ -85,9 +85,9 @@ export async function applyIdentityAdapter(
   queryExtra?: string,
 ): Promise<string> {
   const adapter = cfg.app.identity;
-  const base = cfg.app.baseUrl.replace(/\/+$/, '');
+  const targetUrl = new URL(cfg.app.baseUrl);
   const cleanRoute = route.startsWith('/') ? route : `/${route}`;
-  const targetUrl = new URL(`${base}${cleanRoute}`);
+  targetUrl.pathname = cleanRoute;
   if (queryExtra) {
     const extra = new URLSearchParams(queryExtra.replace(/^\?/, ''));
     for (const [k, v] of extra.entries()) {
@@ -112,7 +112,7 @@ export async function applyIdentityAdapter(
         {
           name: adapter.cookieName ?? 'fs_id',
           value: identity,
-          url: base,
+          url: targetUrl.origin,
         },
       ]);
       break;
@@ -620,7 +620,25 @@ export async function crawlSessions(opts: CrawlOptions): Promise<Session[]> {
   const concurrency = Math.max(1, opts.cfg.plan.concurrency ?? 8);
   const engine =
     opts.browser === 'firefox' ? firefox : opts.browser === 'webkit' ? webkit : chromium;
-  const browser = await engine.launch();
+  let browser: Browser;
+  try {
+    browser = await engine.launch();
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (
+      msg.includes("Executable doesn't exist") ||
+      msg.includes('playwright install') ||
+      msg.includes('browserType.launch')
+    ) {
+      const browserName = opts.browser ?? 'chromium';
+      const friendlyErr = new Error(
+        `Playwright ${browserName} is missing.\nRun: npx playwright install ${browserName}`,
+      );
+      (friendlyErr as unknown as { cause: unknown }).cause = err;
+      throw friendlyErr;
+    }
+    throw err;
+  }
   const sessions: Session[] = new Array(tasks.length);
   let cursor = 0;
   let completed = 0;

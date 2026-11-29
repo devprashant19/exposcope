@@ -55,7 +55,7 @@ import { startRecordServer } from './record-server.js';
 import { buildTrendPoints, formatTrendTerminal, renderTrendSvg } from './trend.js';
 import { startUiServer } from './ui.js';
 
-export const EXPOSCOPE_CLI_VERSION = '0.1.0';
+export const EXPOSCOPE_CLI_VERSION = '1.0.0';
 
 function parseProfilesArg(raw?: string): ProfileName[] | undefined {
   if (!raw) return undefined;
@@ -1203,8 +1203,28 @@ const isEntrypoint =
 if (isEntrypoint) {
   buildProgram()
     .parseAsync(process.argv)
+    .then(() => {
+      const cmdName = process.argv[2];
+      const daemonCommands = ['ui', 'watch-results', 'record-server'];
+      if (!cmdName || !daemonCommands.includes(cmdName)) {
+        process.exit(process.exitCode ?? 0);
+      }
+    })
     .catch((err) => {
-      console.error(chalk.red(`Error: ${(err as Error).message}`));
+      const msg = (err as Error)?.message ?? String(err);
+      if (
+        msg.includes("Executable doesn't exist") ||
+        msg.includes('playwright install') ||
+        msg.includes('is missing.\nRun: npx playwright install')
+      ) {
+        console.error(
+          chalk.red(
+            '\nPlaywright browser binary is missing.\nRun: npx playwright install chromium\n',
+          ),
+        );
+      } else {
+        console.error(chalk.red(`Error: ${msg}`));
+      }
       process.exit(1);
     });
 }

@@ -56,6 +56,34 @@ With the self-hosted Flagsmith running (see [Quick Start](#quick-start)), `pnpm 
 
 The hosted console replays recorded runs. To run a real audit yourself, pick one:
 
+**One-command via npm/npx** (no clone needed, runs on Node >= 20):
+
+```bash
+# Run help
+npx -y exposcope --help
+
+# Audit any reachable app
+export FLAGSMITH_ENVIRONMENT_KEY=<client-side key of the environment running your experiment>
+npx -y exposcope run --url https://your-app.example.com -f <feature> --no-llm --ci
+```
+
+Add `--selector '<css>'` if the variant's element has no `data-flag="<feature>"` marker. Self-hosted Flagsmith: add `--api-url http://<host>/api/v1/`.
+
+**Run as an MCP server:**
+
+Add to your Claude Code, Cursor, or Cline configuration:
+
+```json
+{
+  "mcpServers": {
+    "exposcope": {
+      "command": "npx",
+      "args": ["-y", "exposcope", "mcp"]
+    }
+  }
+}
+```
+
 **On any app you can reach, with Docker only** (the published image is read-only: it never writes to Flagsmith or git):
 
 ```bash

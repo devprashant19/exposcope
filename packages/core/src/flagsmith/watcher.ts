@@ -155,6 +155,7 @@ export function evaluateVerdict(params: {
   failBelowScore?: number;
   resultsPayload: unknown;
   primaryMetricId?: number;
+  minCiLow?: number;
 }): ResultsVerdictDetails {
   const threshold = params.failBelowScore ?? 80;
   const summary = extractResultsSummary(params.resultsPayload, params.primaryMetricId);
@@ -195,9 +196,12 @@ export function evaluateVerdict(params: {
   const pWin = summary.chanceToWin ?? 0;
   const ciLow = summary.ciLow;
   const ciHigh = summary.ciHigh;
+  const ciLowPct = ciLow !== undefined ? Number((ciLow * 100).toFixed(2)) : undefined;
+  const minCiLow = params.minCiLow ?? 0;
 
   // 3. Statistically significant positive lift: p_win >= 95% and CI strictly positive
-  if (pWin >= 0.95 && ciLow !== undefined && ciLow > 0) {
+  //    Requires ciLow > minCiLow and displayed lower bound > 0.00% so it never displays as "0.00%"
+  if (pWin >= 0.95 && ciLow !== undefined && ciLow > minCiLow && (ciLowPct ?? 0) > 0) {
     return {
       verdict: 'ship',
       reason: `Statistically significant lift: ${(pWin * 100).toFixed(1)}% chance to win, 95% CI [${(ciLow * 100).toFixed(2)}%, ${((ciHigh ?? 0) * 100).toFixed(2)}%] strictly positive.`,
@@ -211,7 +215,7 @@ export function evaluateVerdict(params: {
   if (pWin <= 0.05 && ciHigh !== undefined && ciHigh < 0) {
     return {
       verdict: 'stop',
-      reason: `Statistically significant negative impact: ${(pWin * 100).toFixed(1)}% chance to win, 95% CI strictly negative.`,
+      reason: `Statistically significant negative impact: ${(pWin * 100).toFixed(1)}% chance to win, 95% CI [${((ciLow ?? 0) * 100).toFixed(2)}%, ${(ciHigh * 100).toFixed(2)}%] strictly negative.`,
       score: params.score,
       threshold,
       summary,
@@ -223,9 +227,21 @@ export function evaluateVerdict(params: {
     ciLow !== undefined && ciHigh !== undefined
       ? `[${(ciLow * 100).toFixed(2)}%, ${(ciHigh * 100).toFixed(2)}%]`
       : 'interval pending';
+
+  let waitReason: string;
+  if (ciLow !== undefined && ciLow <= 0) {
+    waitReason = `Inconclusive readout: ${(pWin * 100).toFixed(0)}% chance to win, 95% CI ${ciStr} includes zero.`;
+  } else if (params.minCiLow !== undefined && ciLow !== undefined && ciLow <= params.minCiLow) {
+    waitReason = `Inconclusive readout: ${(pWin * 100).toFixed(0)}% chance to win, 95% CI ${ciStr} lower bound below minimum threshold (${(params.minCiLow * 100).toFixed(2)}%).`;
+  } else if (ciLow !== undefined && (ciLowPct ?? 0) <= 0) {
+    waitReason = `Inconclusive readout: ${(pWin * 100).toFixed(0)}% chance to win, 95% CI ${ciStr} lower bound too close to zero (< 0.01%).`;
+  } else {
+    waitReason = `Inconclusive readout: ${(pWin * 100).toFixed(0)}% chance to win, 95% CI ${ciStr} includes zero.`;
+  }
+
   return {
     verdict: 'wait',
-    reason: `Inconclusive readout: ${(pWin * 100).toFixed(0)}% chance to win, 95% CI ${ciStr} includes zero.`,
+    reason: waitReason,
     score: params.score,
     threshold,
     summary,

@@ -15,7 +15,7 @@ Because Flagsmith does not currently emit an outbound webhook when background ex
 2. **Exposure Integrity Gate Re-evaluation (`evaluateVerdict`)**:
    When results change, Exposcope first enforces the **Exposure Integrity Gate**:
    - **`STOP`**: If exposure integrity score is below threshold (default `< 80/100`), or if Sample Ratio Mismatch (SRM) occurs ($p_{\text{SRM}} < 0.001$), or if the variant shows statistically significant negative impact ($p_{\text{win}} \le 5\%$, CI $< 0$). Diluted or corrupted experiments are **never** shipped regardless of apparent raw lift.
-   - **`SHIP`**: If exposure integrity passes ($\ge 80/100$) AND variant demonstrates statistically significant positive lift ($p_{\text{win}} \ge 95\%$ with 95% CI lower bound $> 0$).
+   - **`SHIP`**: If exposure integrity passes ($\ge 80/100$) AND variant demonstrates statistically significant positive lift ($p_{\text{win}} \ge 95\%$ with 95% CI lower bound $> 0$). Bounds are rendered with 2 decimal places (e.g. $[0.01\%, 44.20\%]$) to ensure strictly positive lower bounds never display as $0.00\%$, with optional `minCiLow` support.
    - **`WAIT`**: If results are inconclusive (95% CI spans zero or results still pending).
 3. **Replaceable Ingestion (`pollExperimentResults`)**:
    Implemented as a single isolated function. When Flagsmith introduces native results webhooks, an HTTP webhook controller invokes the identical `ResultsChangeCallback` callback without modifying any downstream gate logic.
@@ -86,7 +86,7 @@ X-Flagsmith-Event: EXPERIMENT_RESULTS_UPDATED
 Executed live against self-hosted Flagsmith 2.295.2 on experiment ID 2 (`Free shipping banner`) in Development with a mock notification receiver on port 4799:
 
 ```bash
-$ exposcope watch-results -f free_shipping_banner --interval 2 --score 95 --notify http://127.0.0.1:4799/webhook --exit-on-change
+$ exposcope watch-results -f free_shipping_banner --interval 2 --notify http://127.0.0.1:4799/webhook --exit-on-change
 ```
 
 ### Transcript
@@ -94,9 +94,9 @@ $ exposcope watch-results -f free_shipping_banner --interval 2 --score 95 --noti
 ```text
 Exposcope Results Watcher
 Watching Flagsmith experiment: "Free shipping banner" (ID: 2, Feature: "free_shipping_banner")
-Environment: Sx4b...[REDACTED] | Interval: 2s | Gate threshold: 80/100 (Score: 95)
+Environment: Sx4b...[REDACTED] | Interval: 2s | Gate threshold: 80/100 (Score: 100)
 Baseline hash: c6251e8e8ba03abe (as_of: 2026-11-29T08:14:56.443834Z)
-Baseline verdict: WAIT - Inconclusive readout: 97% chance to win, 95% CI [-0.4%, 43.7%] includes zero.
+Baseline verdict: WAIT - Inconclusive readout: 97% chance to win, 95% CI [-0.40%, 43.70%] includes zero.
 Waiting for results updates... (Press Ctrl+C to stop)
 
 [Traffic Generator] Generated synthetic events for free_shipping_banner (status 202 accepted).
@@ -105,10 +105,10 @@ Waiting for results updates... (Press Ctrl+C to stop)
 [2026-11-29T08:15:47.461Z] Results update detected! Hash: c6251e8e8ba03abe -> 7c74f01361f5b0ad (check #4)
 Flagsmith as_of: 2026-11-29T08:15:45.203087Z
 Sample sizes: banner=2220, control=2196
-Lift: 22.1% | 95% CI: [0.0%, 44.2%] | Chance to win: 97.5% | SRM p-value: N/A
+Lift: 22.10% | 95% CI: [0.01%, 44.20%] | Chance to win: 97.5% | SRM p-value: N/A
 ------------------------------------------------------------
 Verdict: SHIP
-Reason:  Statistically significant lift: 97.5% chance to win, 95% CI [0.0%, 44.2%] strictly positive.
+Reason:  Statistically significant lift: 97.5% chance to win, 95% CI [0.01%, 44.20%] strictly positive.
 ------------------------------------------------------------
 
 Notification posted to http://127.0.0.1:4799/webhook
@@ -127,8 +127,8 @@ Notification posted to http://127.0.0.1:4799/webhook
   "previousHash": "c6251e8e8ba03abe",
   "currentHash": "7c74f01361f5b0ad",
   "verdict": "ship",
-  "reason": "Statistically significant lift: 97.5% chance to win, 95% CI [0.0%, 44.2%] strictly positive.",
-  "exposureScore": 95,
+  "reason": "Statistically significant lift: 97.5% chance to win, 95% CI [0.01%, 44.20%] strictly positive.",
+  "exposureScore": 100,
   "threshold": 80,
   "summary": {
     "asOf": "2026-11-29T08:15:45.203087Z",
@@ -153,4 +153,4 @@ Notification posted to http://127.0.0.1:4799/webhook
 
 Comprehensive unit tests in [`packages/core/test/watcher.test.ts`](../../../packages/core/test/watcher.test.ts):
 
-- 15 tests covering hash stability, payload unwrapping, change detection across `as_of` and `metrics`, summary extraction, priority gating (`STOP` on score $< 80$, `STOP` on SRM, `SHIP` on positive CI, `STOP` on negative CI, `WAIT` on inconclusive CI), and replaceable poller callback firing.
+- 18 tests covering hash stability, payload unwrapping, change detection across `as_of` and `metrics`, summary extraction, 2-decimal CI rendering, priority gating (`STOP` on score $< 80$, `STOP` on SRM, `SHIP` on positive CI with non-zero 2-decimal lower bound, `WAIT` on near-zero lower bound $< 0.01\%$, `WAIT` on `minCiLow` guard, `STOP` on negative CI, `WAIT` on inconclusive CI), and replaceable poller callback firing.

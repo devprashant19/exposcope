@@ -210,6 +210,97 @@ describe('evaluateVerdict', () => {
     expect(details.verdict).toBe('ship');
     expect(details.reason).toContain('Statistically significant lift');
     expect(details.reason).toContain('98.5% chance to win');
+    // CI bounds should use 2-decimal format
+    expect(details.reason).toMatch(/\[\d+\.\d{2}%,\s*\d+\.\d{2}%\]/);
+  });
+
+  it('verdicts SHIP for real Brewbox numbers where ciLow rounds to 0.01% (displayed as positive 2-decimal bound)', () => {
+    const brewboxRealPayload = {
+      as_of: '2026-11-29T08:15:45.203087Z',
+      payload: {
+        metrics: [
+          {
+            metric_id: 2,
+            inference: {
+              banner: {
+                lift: 0.22103,
+                ci_low: 0.00005614087831207204, // real Brewbox ci_low
+                ci_high: 0.4420046699324989,
+                chance_to_win: 0.9750290885149488,
+              },
+            },
+          },
+        ],
+        srm_p_value: null,
+      },
+    };
+    const details = evaluateVerdict({
+      score: 100,
+      failBelowScore: 80,
+      resultsPayload: brewboxRealPayload,
+    });
+    expect(details.verdict).toBe('ship');
+    expect(details.reason).toContain('Statistically significant lift: 97.5% chance to win');
+    expect(details.reason).toContain('95% CI [0.01%, 44.20%] strictly positive');
+  });
+
+  it('verdicts WAIT when ciLow is positive but rounds to 0.00% (< 0.005%, so not visibly positive at 2 decimals)', () => {
+    const nearZeroPayload = {
+      as_of: '2026-11-29T08:00:00Z',
+      payload: {
+        metrics: [
+          {
+            metric_id: 1,
+            inference: {
+              banner: {
+                lift: 0.15,
+                ci_low: 0.00001, // 0.001% -> rounds to 0.00%
+                ci_high: 0.3,
+                chance_to_win: 0.98,
+              },
+            },
+          },
+        ],
+        srm_p_value: null,
+      },
+    };
+    const details = evaluateVerdict({
+      score: 100,
+      failBelowScore: 80,
+      resultsPayload: nearZeroPayload,
+    });
+    expect(details.verdict).toBe('wait');
+    expect(details.reason).toContain('lower bound too close to zero (< 0.01%)');
+  });
+
+  it('verdicts WAIT when minCiLow (0.1%) is required and ciLow is below it', () => {
+    const brewboxRealPayload = {
+      as_of: '2026-11-29T08:15:45.203087Z',
+      payload: {
+        metrics: [
+          {
+            metric_id: 2,
+            inference: {
+              banner: {
+                lift: 0.22103,
+                ci_low: 0.00005614087831207204, // 0.0056% < 0.1%
+                ci_high: 0.4420046699324989,
+                chance_to_win: 0.9750290885149488,
+              },
+            },
+          },
+        ],
+        srm_p_value: null,
+      },
+    };
+    const details = evaluateVerdict({
+      score: 100,
+      failBelowScore: 80,
+      resultsPayload: brewboxRealPayload,
+      minCiLow: 0.001, // Require 0.1% minimum lower bound
+    });
+    expect(details.verdict).toBe('wait');
+    expect(details.reason).toContain('lower bound below minimum threshold (0.10%)');
   });
 
   it('verdicts STOP when exposure integrity passes but variant is statistically negative (p_win <= 5%, CI < 0)', () => {
@@ -231,6 +322,8 @@ describe('evaluateVerdict', () => {
     expect(details.verdict).toBe('wait');
     expect(details.reason).toContain('Inconclusive readout');
     expect(details.reason).toContain('includes zero');
+    // CI bounds should be formatted to 2 decimal places
+    expect(details.reason).toMatch(/\[-?\d+\.\d{2}%,\s*\d+\.\d{2}%\]/);
   });
 
   it('verdicts WAIT when results are not yet computed', () => {

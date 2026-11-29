@@ -1056,9 +1056,9 @@ export function buildProgram(): Command {
           );
         }
         if (summary.lift !== undefined) {
-          const liftPct = (summary.lift * 100).toFixed(1);
-          const ciLowPct = summary.ciLow !== undefined ? (summary.ciLow * 100).toFixed(1) : '?';
-          const ciHighPct = summary.ciHigh !== undefined ? (summary.ciHigh * 100).toFixed(1) : '?';
+          const liftPct = (summary.lift * 100).toFixed(2);
+          const ciLowPct = summary.ciLow !== undefined ? (summary.ciLow * 100).toFixed(2) : '?';
+          const ciHighPct = summary.ciHigh !== undefined ? (summary.ciHigh * 100).toFixed(2) : '?';
           const pWinPct =
             summary.chanceToWin !== undefined ? (summary.chanceToWin * 100).toFixed(1) : '?';
           console.log(

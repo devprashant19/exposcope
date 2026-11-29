@@ -380,6 +380,16 @@ All docs, grouped by reader: **[docs/README.md](docs/README.md)**
 - With an empty control slot, the fix agent's parity check measures anchor `boundingBox` dimensions during re-crawl and fails if one arm collapses to `0px` width or height while another renders non-zero size; the PR still lists a `minHeight` check for visual layout parity.
 - Third-party auth walls or CAPTCHAs need a configured storage, cookie or query identity adapter.
 
+## Reported upstream
+
+What we found while building Exposcope, reported to Flagsmith with reproductions:
+
+- [Flagsmith/flagsmith-js-client#445](https://github.com/Flagsmith/flagsmith-js-client/issues/445): exposure events are lost when a visitor leaves before the 10 s flush (we added the PayPal-tutorial result, 60/100).
+- [Flagsmith/flagsmith-js-client#449](https://github.com/Flagsmith/flagsmith-js-client/issues/449): docs, `getExperimentFlag()` records an exposure but `getValue()` does not.
+- [Flagsmith/flagsmith-js-client#450](https://github.com/Flagsmith/flagsmith-js-client/issues/450): feature request, record the exposure when the variant is actually on screen (reference: `useExposureOnView`).
+- [Flagsmith/flagsmith#9128](https://github.com/Flagsmith/flagsmith/issues/9128): `srm_p_value` is null with default variant weights (the same behaviour we saw on 2.295.2; already reported).
+- [Flagsmith/flagsmith#9179](https://github.com/Flagsmith/flagsmith/issues/9179): `warehouse-connections` returns a plain array while most list endpoints are paginated.
+
 ## Credits & License
 
 - Built for **Toggle Wars: The Flagsmith Experimentation Hackathon** (WeMakeDevs × Flagsmith): Track 02 (AI agents and feature flags), Track 03 (built on open-source, self-hosted Flagsmith) and Track 04 (Flagsmith Agent Skill).
